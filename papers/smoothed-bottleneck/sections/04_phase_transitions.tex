@@ -1,0 +1,76 @@
+\section{Budget Phase Transitions and Active-Core Geometry}
+\label{sec:phase}
+
+We now turn from worst-case smoothed barriers to the probabilistic behavior of the cherry-matching budget $h_D$ that powers exact branch-and-bound solvers~\cite{deng2026exactjoin_theory,deng2026exactjoin_systems}.
+For a positive floor-free query $G = (V, E)$, let $c_e = P(e)$, let $L_j$ be the minimum total weight of a $j$-edge matching in $G$, and for any proper budget $D = U - P(V)$ define $h_D = \max(\{0\} \cup \{j : L_j < D\})$ and the active core $K$ as the minimal subtree spanning all edges with $c_e < D$.
+Write $D_I$ for the optimal connected left-deep (IKKBZ) proper cost and $D_B$ for the unrestricted bushy proper optimum; whenever $D_I \le L_2$ (equivalently $h_{D_I} = 1$) or strictly $D_B < L_2$, the matching lower bound certifies $D_I = D_B$ (note that non-strict $D_B \le L_2$ fails at equality on the $P_4$ witness of \cref{thm:balanced-spider}(1), where $D_B = L_2 = 3/4 < 9/4 = D_I$; formalized in \texttt{FixedSmoothedPhase.P4.equality\_not\_sufficient}).
+
+\subsection{Sharp \texorpdfstring{$n^{-1/2}$}{1/sqrt(n)} Critical Window on Recursive-Tree Sweeps}
+
+Consider the expanding-edge sweep on uniform random recursive trees $T_n$ (each vertex $i \in \{1, \dots, n - 1\}$ attaches uniformly to a parent in $\{0, \dots, i - 1\}$): independently sample rounded base cardinalities $b_v$ on $[100, 10^5]$ (log-uniform density) and, independently per edge, draw an expanding tag with probability $p$ (selectivity $J_+ / \min(b_u, b_v)$) or a contracting tag with probability $1 - p$ ($J_- / \max(b_u, b_v)$), matching the OOD-NR sweep generator~\cite{deng2026exactjoin_systems}.
+Writing $Z_i = \log(b_i f_{p(i), i})$ for the directed log increment, the mean drift is $\mu(p) = \Delta(p - p_*)$ where exact integration of the rounded bins gives $p_* \approx 0.525615$, $\Delta = \mu_+ - \mu_- \approx 3.859236$, and coupled parent--sibling variance
+\[
+  s^2 = \operatorname{Var}(Z) + 2\operatorname{Var}\bigl(\E[Z \mid Y]\bigr) + 2\operatorname{Cov}\bigl(\E[Z \mid Y],\, \E[Z \mid X]\bigr) \Big|_{p = p_*} \approx (2.559949)^2.
+\]
+
+\begin{theorem}[Sharp $n^{-1/2}$ Gaussian Phase Transition Window]
+\label{thm:phase-window}
+Under the expanding-edge recursive-tree sweep with $F = 0$ and $p_n = p_* + t / \sqrt{n}$ ($t \in \R$ fixed), let $S = \log P(V)$, $a = 10$, and $\delta = 10^{-4}$ (minimum attainable pair price and directed multiplier). Up to events of probability $o(1)$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item On $\{S < 0\}$: $D_I \to a / (1 - \delta)$ in conditional probability, $D_I = D_B$, $h_{D_I} = 1$, and the active edges are precisely those of price $a$, with $|K| = \Theta(n)$ with high probability.
+  \item On $\{S > 0\}$: $h_{D_I} = \nu = \Theta(n)$ (full matching saturation) and $K = V$.
+  \item Consequently, $\Prb(h_{D_I} = 1) \to \Phi(-t\Delta / s)$ and $\Prb(h_{D_I} = \nu) \to \Phi(t\Delta / s)$, where $\Phi$ is the standard normal CDF.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof sketch]
+\emph{1. Forest prefix bound.} In any rooted forest of height $H$ with node weights in $[-C, C]$ and total $T$, processing negative-total subtrees before nonnegative-total subtrees at every sibling list produces a parent-before-child schedule whose prefix sums never exceed $\max(0, T) + CH$.
+Since $T_n$ has height $O(\log n)$ with high probability and all edge increments are bounded by a constant $C$, it suffices to treat the complement of $|S| \le A_0 \log n$ for large $A_0 > C C_h + 4$.
+
+\emph{2. Negative side ($S < -A_0 \log n$).} For any tolerance, choose $k$ large enough that the first $k$ vertices contain a max-base hub ($10^5$) with probability $\ge 1 - \epsilon$.
+Conditional on the first $k$ vertices, the hub acquires $\ge L$ minimum-cost contracting children ($b = 100$, coeff.\ $0.1$) and the first $k$ vertices together acquire $\ge c_0 k \log n$ contracting children (multiplier $\le 0.85$) with high probability.
+Attaching $L$ minimum children pays $a + a\delta + \dots + a\delta^{L-1}$, connecting the first $k$ vertices and absorbing the contracting buffer drives the log product below $-A_0 \log n$ at arbitrarily small extra cost, and the forest prefix bound ensures every remaining charge is $O(n^{-4})$, giving $D_I \to a / (1 - \delta) < 10.1 < 2a \le L_2$ and hence $h_{D_I} = 1$.
+Meanwhile, minimum-price edges still occur at a positive constant density, forcing $|K| = \Theta(n)$.
+
+\emph{3. Positive side ($S > A_0 \log n$) and window CLT.} Any linear order's last proper charge is at least $e^{S - C}$, dominating the sum of all bounded pair prices and forcing $h_{D_I} = \nu = \Theta(n)$ and $K = V$.
+Conditional on $T_n$ (whose max degree is $O(\log n)$ and sibling/consecutive edge-pair counts satisfy $N_s = n + o_p(n)$, $N_c = n + o_p(n)$), every connected $r$-tuple of edges ($r \ge 3$) in the line graph numbers $O_r(n (\log n)^{r-1})$, so normalized conditional cumulants of order $r \ge 3$ vanish.
+By moment determinacy of the normal law, $S / \sqrt{n} \Rightarrow \mathcal{N}(t\Delta, s^2)$, yielding the Gaussian limits.
+\end{proof}
+
+The same argument applies directly to the frozen \texttt{OOD-NR} distribution (negative drift $\E J < 0.88$, $a = 0.32$, $\delta = 3.2 \cdot 10^{-7}$), proving that asymptotically $h_{D_I} = 1$ with high probability (and at $F = 1$ a linear witness attains the all-floor baseline with high probability).
+
+\subsection{Dispersion Is Not a Substitute for Contraction}
+
+Under Gaussian log factors $\log b_v = \beta + \sigma_b X_v$, $\log f_e = \mu - \beta + \sigma_f Y_e$ ($\sigma^2 = \sigma_b^2 + \sigma_f^2 > 0$, $F = 0$), any fixed drift $\mu > 0$ forces $h_{D_I} = \nu$ and $K = V$ w.h.p., whereas any fixed $\mu < 0$ on trees of maximum degree $\exp(o(\sqrt{\log n}))$ forces $D_I / c_* \to 1$ and $h_{D_I} = 1$ w.h.p.
+At the critical drift $\mu = 0$, however, arbitrarily large dispersion $\sigma \to \infty$ does \emph{not} force $h_{D_I} = 1$:
+
+\begin{theorem}[Zero-Drift Non-Collapse on Paths and Balanced Spiders]
+\label{thm:balanced-spider}
+Zero-drift dispersion does not collapse the cherry budget to $h_{D_I} = 1$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Deterministic $P_4$ witness:} On a $4$-vertex path with $b_v = 1$ and factors $(1/4, 8, 1/2)$, the exact values $(D_B, D_I, L_2, h_{D_I}, |K|) = (3/4, 9/4, 3/4, 2, 4)$ separate $D_B < D_I$ and give $h_{D_I} = 2$ at $n = 4$.
+  \item \emph{Balanced $m$-arm spider ($N = 2m + 1$):} Under zero-drift Gaussian log-factors with diverging dispersion $w / \sqrt{2 \log m} \to \infty$, the limiting probability $\lim_{m \to \infty} \Prb(h_{D_I} = 1)$ equals $15/32$ under common bases ($\sigma_b = 0$) and $1/3$ when $\sigma_b = \sigma_f$ (strictly below $1$), governed by whether the first usable rank $J$ satisfies $J \le 2$ versus $J \ge 3$ where $L_2 = c_1 + c_2 < c_J$.
+  \item \emph{Bounded-center dichotomy under unit noise ($\sigma = 1$):} On the length-$2$ $m$-arm spider, constant bounded centers $b = 4, f = 1/2$ yield $h_{D_B} = h_{D_I} = m$ and $K = V$ w.h.p., whereas all-ones centers ($b = f = 1$) split $50/50$: with limiting probability $1/2$ ($\log P(V) > 0$) both budgets saturate to $m$, and with limiting probability $1/2$ ($\log P(V) < 0$) $h_{D_B} = h_{D_I} = 1$ with active core $|K| = N^{o(1)}$ in probability.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Active-Core Span Laws on Random Trees}
+
+Even when only $k$ edges are marked (e.g., at a fixed rank cutoff independent of the tree), the spanning subtree $K$ grows rapidly with tree diameter:
+
+\begin{proposition}[Active-Core Span Laws]
+\label{prop:cayley-span}
+Conditional on a tree of order $n$, let $K$ be the minimal subtree spanning a uniformly sampled $k$-subset of its $n - 1$ edges ($k \ge 1$):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \emph{Stars and paths:} $|K| = k + 1$ on a star; $\E|K| = 2 + (k - 1)n/(k + 1)$ on a path (already linear at $k = 2$).
+  \item \emph{Uniform labelled (Cayley) trees:} For $k = 2$, $|K| / \sqrt{n}$ converges to the Rayleigh law ($\Prb(X > x) = e^{-x^2/2}$, mean $\sqrt{\pi / 2}$); for $1 \ll k \ll n$, $\E|K| \sim \sqrt{2 n k}$.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+On a Cayley tree rooted at $0$, sampling $k$ non-root vertices and taking their parent edges shifts $|K|$ by at most~$1$.
+For $k = 2$, label symmetry and Pr\"ufer extension counts give $\Prb(d = j) = (n - 2)_{j - 1}(j + 1) n^{-j}$ and $\Prb(d \ge j) = \prod_{i=2}^j (1 - i/n)$, yielding the Rayleigh limit.
+For general $k$, double-counting oriented cuts of sizes $(a, n - a)$ via Cayley's formula gives
+\[
+  \E|K| = 1 + \frac{1}{2} \sum_{a=1}^{n-1} \frac{\binom{n}{a} a^{a-1}(n - a)^{n - a - 1}}{n^{n - 2}} \left[ 1 - \frac{\binom{a - 1}{k} + \binom{n - a - 1}{k}}{\binom{n - 1}{k}} \right].
+\]
+Applying Stirling's formula at scale $a = x n / k$ converts the sum into the convergent Riemann integral $(2\pi)^{-1/2} \sqrt{nk} \int_0^\infty x^{-3/2}(1 - e^{-x})\,dx = \sqrt{2nk}$.
+\end{proof}

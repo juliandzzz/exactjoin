@@ -1,0 +1,92 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\linespread{1.05}
+\emergencystretch=1.5em
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiGray}{HTML}{555555}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Gauge Equivalence and Complexity Cliffs of Local Join Cost Models}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Cout}{C_{\mathrm{out}}}
+\newcommand{\Csm}{C_{\mathrm{sm}}}
+\newcommand{\SigmaIR}{\Sigma\mathrm{IR}}
+\newcommand{\AffOp}{\mathrm{Aff}^+(\Q)}
+\newcommand{\opt}{\mathrm{opt}}
+\newcommand{\Opt}{\mathrm{Opt}}
+\newcommand{\FPT}{\mathrm{FPT}}
+\newcommand{\XP}{\mathrm{XP}}
+\newcommand{\sgn}{\operatorname{sgn}}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  \rule{\linewidth}{1.2pt}\\[0.9em]
+  {\LARGE\bfseries Gauge Equivalence and Complexity Cliffs\\[0.25em]
+  of Local Join Cost Models}\\[0.7em]
+  \rule{\linewidth}{0.5pt}\\[0.9em]
+  {\small Lean~4 Formalization \& Verification Scripts: \url{https://github.com/juliandzzz/exactjoin}}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+\noindent
+When can a query optimizer replace a physical local join cost $c(x, y, z)$---a symmetric function of the two input cardinalities $x, y$ and output cardinality $z$---by the logical intermediate-cardinality objective $\Cout$ without changing the set of optimal join trees?
+Cluet and Moerkotte (ICDT~1995) and Moerkotte's \emph{Building Query Compilers} define this relation as $\SigmaIR$-equivalence and infer that the local sort--merge cost $\Csm$ (charging $F(x) + F(y)$ with $F(t) = t(1 + \log t)$ or $t\log t$) belongs to $\SigmaIR$, inheriting polynomial-time left-deep optimization on trees via \textsc{IKKBZ}.
+We show that this inference fails already on a four-relation path with integral cardinalities throughout (even if cross products are allowed), and that optimizing $\Csm$ on floor-free diameter-$4$ left-deep trees is in fact \emph{strongly} $\mathrm{NP}$-hard.
+
+To explain both why symmetric linear physical proxies collapse to $\Cout$ while build--probe and sort--merge costs break tractability, we develop a structural classification of local join cost models along three independent axes.
+First, we give an exact \emph{gauge characterization} of $\SigmaIR$-equivalence (mechanized in Lean~4, zero \texttt{sorry}, standard axioms only): over positive rational multiplicative queries (for both $f_e \in (0, 1]$ and unrestricted $f_e > 0$), $c(x, y, z)$ preserves the optimal plan set of $\Cout$ on all queries of size at most~$4$ if and only if it preserves the entire weak plan ranking at all sizes, if and only if $c(x, y, z) = \lambda z + \Phi(x) + \Phi(y) - \Phi(z)$ ($\lambda > 0$) on general graphs---and with an additional arbitrary tree-edge invariant $+\Psi(z/(xy))$ on trees and Berge-acyclic hypergraphs.
+Any single cycle $C_g$ ($g \ge 3$) or $\alpha$-acyclic hypergraph with two-vertex edge overlap forces $\Psi$ into a multiplicative homomorphism absorbed by $\Phi$, giving exact girth cutoffs $n_0^{\Q}(g) = \max\{4, g\}$ (rational bases) and $n_0^{\Z}(g) = \max\{5, g\}$ (integer bases, $f_e \le 1$), while stars $K_{1,k}$ admit off-diagonal swap-margin freedom ($k_0 = 2$) and a monotone four-tier output cost has infinite determinacy ($n_0 = \infty$).
+Second, for connected smooth commuting $C^2$ one-dimensional state transformers, requiring exact state-independent swap signs on all nonempty words forces linear (Smith) or exponential (affine monoid $T_{p,q,r}$) representatives modulo a shared potential and constants (plus a fixed-difference-orbit lattice branch), whereas static-parameter kinks $xy\,G(z/(xy))$ remain inside $T_{p,q,0}$ and stay polynomial at $h = 1$ (Lean~4 verified).
+Third, departing from one-dimensional affine state dynamics triggers immediate $\mathrm{NP}$-hardness even at $h = 1$ on floor-free diameter-$4$ spiders---both via dynamic orientation kinks ($\alpha\min(x,y) + \beta\max(x,y) + \gamma z$ for all $\alpha > \beta \ge 0, \gamma \ge 0$) and without any kink via smooth two-mode costs ($z + z^2$, $\mathrm{NP}$-complete; $z\ln z + gz$, strongly $\mathrm{NP}$-hard).
+Finally, we distinguish algebraic exchange from algorithmic tractability by noting that cross-anchor LCA rewiring yields exact $\FPT(h_D + \mu)$ on isotone ordered-substitution objectives (including non-\textsc{ASI} quadratic charges $w(S)^2$), while floored edge-dominance fails sharply at $n = 8$.
+\end{abstract}
+\vspace{0.5em}
+
+\input{sections/01_intro}
+\input{sections/02_gauge_equivalence}
+\input{sections/03_asi_rigidity}
+\input{sections/04_h1_cliffs}
+\input{sections/05_beyond_asi}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

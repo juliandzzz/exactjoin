@@ -1,0 +1,112 @@
+\section{Adaptive Solver Architecture and Implementation}
+\label{sec:architecture}
+
+Sections~\ref{sec:reductions}--\ref{sec:engines} establish a clean library of exact reductions, optimality certificates, and residual search engines whose strengths correspond to directly observable structural properties of $(G, C)$.
+This section explains how \sys{} composes them into a single workload-independent executable (\auto{}), coordinates budget-proportional dual escalation, guarantees exact arithmetic across native register widths, and maps the four conceptual layers cleanly onto the mechanism-ablation labels evaluated in \Cref{sec:eval}.
+
+\subsection{Workload-Independent Structural Dispatch}
+\label{sec:arch:dispatch}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw=oiGray, rounded corners=2pt, align=center, inner sep=3pt,
+              minimum height=1.12cm, line width=0.65pt},
+  test/.style={box, draw=oiBlue, fill=oiBlue!6, text width=3.15cm},
+  engine/.style={box, draw=oiGreen!75!black, fill=oiGreen!7, text width=8.25cm},
+  arr/.style={-{Latex[length=1.8mm,width=1.3mm]}, line width=0.65pt, draw=oiGray!90!black}
+]
+\node[box, text width=2.05cm] (input) at (1.1,0)
+  {\textbf{Input query}\\$G=(V,E)$\\Oracle $C$};
+\node[test] (table) at (4.75,2.25) {Explicit\\cardinality table};
+\node[test] (tree) at (4.75,0.75) {Factorized tree\\($m = n - 1$)};
+\node[test] (wing) at (4.75,-0.75) {Factorized cyclic graph\\with pendant leaves};
+\node[test] (core) at (4.75,-2.25) {Factorized cyclic graph\\without pendant leaves};
+\foreach \target in {table,tree,wing,core} {
+  \draw[arr] (input.east) -- (2.65,0) |- (\target.west);
+}
+\node[engine] (bf) at (11.55,2.25)
+  {\textbf{\bfdense{}} (\Cref{sec:eng:bf})\\Bitmap partners and dense indexing};
+\node[engine] (bnb) at (11.55,0.75)
+  {\textbf{Star exit or floor-excess certificate}\\If open: staged \texttt{tree-bnb-quotient}};
+\node[engine] (wingeng) at (11.55,-0.75) {
+  \parbox[c]{3.9cm}{\centering \textbf{Cyclic-wing DP}\\\Cref{sec:red:wings}}\hfill
+  \parbox[c]{3.9cm}{\centering \textbf{If open}\\$n\le20$: \bfdense{}\\$n>20$: support BnB}};
+\node[engine] (coreeng) at (11.55,-2.25) {
+  \parbox[c]{3.9cm}{\centering \textbf{Dyadic \bfdense{}}\\$n\le20$}\hfill
+  \parbox[c]{3.9cm}{\centering \textbf{Support BnB}\\$n>20$}};
+\foreach \row in {wingeng,coreeng} {
+  \draw[oiGreen!75!black, line width=0.5pt] (\row.north) -- (\row.south);
+}
+\draw[arr] (table.east) -- (bf.west);
+\draw[arr] (tree.east) -- (bnb.west);
+\draw[arr] (wing.east) -- (wingeng.west);
+\draw[arr] (core.east) -- (coreeng.west);
+\end{tikzpicture}
+\caption{Structural dispatch in \auto{}. Factorized inputs first undergo a weighted-twin check, including the uniform-clique case. The diagram shows the remaining routes. A timeout returns no certificate.}
+\label{fig:arch}
+\end{figure}
+
+Given an input query $(G, C)$, \auto{} inspects only the oracle interface, exact rational symmetry, edge count $m$, degree-1 vertices, and vertex count $n$ (\Cref{fig:arch}):
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Explicit cardinality tables} $\to$ \bfdense{} (\Cref{sec:eng:bf}).
+  \item \textbf{Global symmetry fast path (factorized graphs)} $\to$ if $G$ admits a compact weighted-twin quotient ($\le 8{,}192$ states, $\le 250{,}000$ transitions)---which includes every uniform clique as the $r = 1$ single-class specialization in $O(n^2)$ steps (\Cref{sec:red:sym})---solve the quotient DP directly.
+  \item \textbf{Factorized trees ($m = n - 1$)} $\to$ floor-free star exit (\Cref{sec:red:asi}) and, for $F > 0$ with $n \ge 4$, the bounded floor-excess opening-prefix certificate (\Cref{sec:cert:excess}), followed if still open by three-stage \texttt{tree-bnb-quotient} (\Cref{sec:eng:bnb,sec:arch:staging}).
+  \item \textbf{Factorized cyclic graphs with pendant leaves ($m \ge n$, $\exists v:\deg(v)=1$)} $\to$ invoke unified \texttt{cyclic\_wings::solve} once (\Cref{sec:red:wings,sec:eng:quotient}): partitioned wing prefix DAG for positive floor-free deeper wings ($|K|\le 8$), falling back seamlessly to direct-leaf / single-prefix ASI DP. If uncertified within caps, hand any feasible witness directly to capped \bfdense{} ($n \le 20$) or cyclic support BnB with \texttt{cyclic\_bounds} ($n > 20$).
+  \item \textbf{Factorized cyclic cores without pendant leaves ($m \ge n$, $\forall v:\deg(v)\ge 2$)} $\to$ greedy-capped dyadic \bfdense{} for $n \le 20$ (\Cref{sec:eng:bf:dyadic}), or support BnB for $n > 20$.
+\end{enumerate}
+
+\subsection{Budget-Proportional Three-Stage Quotient Escalation}
+\label{sec:arch:staging}
+
+On factorized trees with $n \ge 16$, heavy dual quotient charts (\Cref{sec:cert:quotient}) solve hard multi-cherry snowflakes and spiders that stall top-down branch-and-bound, but running them eagerly adds unnecessary overhead to the $> 90\%$ of trees that certify in under 5\,ms.
+Notice why Stage~B pays off even when it does not certify the root before its time slice expires: any improving physical tree lowers $U$, and every completed cherry-class table exports sound lower bounds $\mathcal{D}$ that accelerate Stage~C.
+Given total query time budget $R$ (in milliseconds), \texttt{tree-bnb-quotient} splits $R$ dynamically across three stages:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Stage~A (fast algebraic BnB warmup).}
+  Run \texttt{SupportBnB} (Algorithm~1) with the core reduction and bound stack until certification, 256 root probes, or the warmup deadline $W = \min(120, \max(20, \lfloor R/4 \rfloor))$\,ms.
+  \item \textbf{Stage~B (bounded quotient search).}
+  If the root remains open, allocate $\lfloor 0.30 R \rfloor$\,ms to \texttt{cherry\_quotient::run} (raised to at least 30\,ms and capped at $\max(1, \lfloor R/2 \rfloor)$\,ms).
+  Within this slice, the two-cherry scout caps at 25\,ms, forced-cut peeling caps at 45\,ms, and residual quotient DP uses the remainder.
+  \item \textbf{Late Maximum-Touch fallback (\texttt{Stage::MaximumTouch}, between Stages~B and~C).}
+  If both Stage~A warmup and Stage~B bounded quotient leave the root open (never preempting a fast quotient proof) and $(G, C)$ is a floor-free positive contracting regular comb ($n \ge 16$, core-leaf count $c = 2$, at most two distinct pendant multipliers $q_v < 1$), \auto{} hands off directly to \texttt{mt-exact} (\Cref{sec:eng:quotient}).
+  Because zero frozen benchmark queries match this gate, existing suites incur zero overhead while combs that exceed the bounded cherry-quotient chart cap retain a polynomial-time exact fallback.
+  \item \textbf{Stage~C (informed BnB completion).}
+  For all other trees still open after Stage~B, resume \texttt{SupportBnB} with the remaining budget, any improved incumbent $U$, and all exported cherry-class lower bounds $\mathcal{D}$ (\texttt{FallbackBounds}).
+\end{itemize}
+
+\subsection{Exact Integer Scaling, Native Width, and Layer-to-Ablation Mapping}
+\label{sec:arch:arith}
+
+Two low-level implementation choices guarantee exactness and throughput without distorting the algorithmic abstraction.
+First, to eliminate floating-point rounding bugs in lower-bound comparisons and signed edge-potential subtraction, \sys{} parses all base cardinalities and selectivities as exact rationals and rescales them to exact common-denominator integers (\texttt{BigUint} on arbitrary-precision paths).
+Quotient-chart dynamic programs quantize dual lower bounds conservatively downward, and every lifted candidate plan is independently re-evaluated against the original exact rational oracle before returning.
+Second, because inner loops operate almost exclusively on vertex bitmasks, \sys{} instantiates its entire solver module tree twice at compile time via a single macro---once with \texttt{Word = u64} ($n \le 64$) and once with \texttt{Word = u128} ($65 \le n \le 128$)---compiling every union, intersection, and \texttt{trailing\_zeros} directly to native instructions.
+
+Finally, to connect our conceptual layering cleanly to the progressive mechanism ablation in \Cref{sec:eval:ablation} (which preserves the standard \texttt{M1}--\texttt{M6} ablation series on \texttt{SupportBnB}), \Cref{tab:layer_map} maps every mechanism label to its exact architectural layer and solver build.
+
+\begin{table}[!htbp]
+\centering
+\caption{Mapping from conceptual solver layers (Sections~\ref{sec:reductions}--\ref{sec:engines}) to progressive ablation labels (\texttt{M1}--\texttt{M6} and \auto{}) evaluated in \Cref{sec:eval:ablation}.}
+\label{tab:layer_map}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.75cm} >{\raggedright\arraybackslash}p{4.35cm} >{\raggedright\arraybackslash}p{2.15cm} X @{}}
+\toprule
+\textbf{Conceptual layer} & \textbf{Mechanism} & \textbf{Ablation label} & \textbf{Role} \\
+\midrule
+Exact Reductions (\Cref{sec:reductions}) & Single-cherry \ikkbz{}, expanding kernel, active-core bushy ASI & \texttt{M2}, \texttt{M3}, \texttt{M4} & Collapses $h_D=1$ subtrees and per-anchor heavy leaf forests inside \texttt{Probe}. \\
+\addlinespace[2pt]
+Exact Reductions (\Cref{sec:reductions}) & Weighted-twin DP (incl.\ $O(n^2)$ uniform cliques), leaf inventories, unified cyclic-wing DAG & \auto{} & Collapses symmetric twins/cliques, pendant leaves, and cyclic wings with off-core cherries. \\
+\addlinespace[2pt]
+Certificates (\Cref{sec:certificates}) & Edge-bijection + cherry budget, regional local shapes, quotient charts & \texttt{M1}, \texttt{M6}, \auto{} & Refutes subproblems via $\sum \lambda_e$, $h_D$, regional local-shape tables, and dual peeling. \\
+\addlinespace[2pt]
+Certificates (\Cref{sec:certificates}) & Floor-excess opening-prefix cert ($F>0$), fallback \texttt{cyclic\_bounds} & \auto{} & Certifies unit-floor trees before BnB and tightens large cyclic-wing pruning. \\
+\addlinespace[2pt]
+Residual Engines (\Cref{sec:engines}) & Support BnB + \lindp{} seeder, dyadic-capped \bfdense{}, Quotient DP & \texttt{M5}, \auto{} & Solves compact residual cores across factorized and non-monotone regimes. \\
+\addlinespace[2pt]
+Residual Engines (\Cref{sec:engines}) & Maximum-Touch DP (\texttt{mt-exact} / \texttt{mt-fptas}) & \auto{} & Late exact fallback for floor-free contracting combs ($c=2$); standalone $(1+\varepsilon)$ FPTAS. \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,57 @@
+\section{Optimization Without a Rank, Related Work, and Open Boundaries}
+\label{sec:beyond}
+
+\subsection{Separating Gauge Equivalence, \texorpdfstring{\textsc{ASI}}{ASI}, and Algorithmic Tractability}
+
+Putting \cref{sec:gauge,sec:rigidity,sec:cliffs} together might tempt one to conjecture that \textsc{ASI} rankability is necessary for polynomial or fixed-parameter tractability on trees.
+That conjecture is false in both directions.
+On the one hand, additive average-case tree-edge search ($C(S) = \sum_{v \in S} w_v$) satisfies linear Smith \textsc{ASI} on spines yet is $\mathrm{NP}$-complete on diameter-$4$ trees~\cite{jacobs2010treesearch} (and exhibits a $7$-vertex fixed-skeleton release obstruction: bases $(1, 1, 8, 1, 1, 4, 3)$ give fixed-skeleton optimum $59$ vs.\ fixed-skeleton prefix optimum $60$, while the global optimum $52$ changes the cut).
+On the other hand, in our companion manuscript~\cite{deng2026exactjoin_theory} (formalized in \texttt{lean/JoinOrderNext/CrossAnchorPrefix.lean}, $50$ theorems), we show that any nonnegative support objective satisfying connected-support isotonicity and ordered pendant substitution along a supplied/computable order $\prec$ admits a \emph{single} global cross-anchor prefix in some unrestricted optimum via LCA split-and-replay---yielding exact $3^{|K|}\mathrm{poly}(n, L)$ time and $\FPT(h_D + \mu)$ with no \textsc{ASI} assumption whatsoever.
+
+A concrete witness separating \textsc{ASI} from tractability is the two-target expected common search cost $C(S) = w(S)^2 = \bigl(\sum_{v \in S} w_v\bigr)^2$: on a spine, swapping a single step of weight $3$ against a two-step block $(6, 1)$ gives $\Delta(u) = 5 - 2u$, which reverses sign as $u$ crosses $5/2$ (no \textsc{ASI}!), yet $w(S)^2$ is isotone with ordered pendant substitution and hence enjoys exact cross-anchor $\FPT(h_D + \mu)$.
+As summarized in \cref{tab:layers}, gauge equivalence, \textsc{ASI} rankability, one-cherry tractability, and global cross-anchor rewiring are four logically distinct structural layers.
+
+\begin{table}[t]
+\centering
+\caption{Logical separation of the four structural layers across representative local join cost models.}
+\label{tab:layers}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.85cm} c c c >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Cost model $c(x, y, z)$} & \textbf{In $\SigmaIR$?} & \textbf{1D \textsc{ASI}?} & \textbf{$h = 1$ (trees)} & \textbf{Bushy / structural note} \\
+\midrule
+$\Cout = z$ ($F = 0$) & Yes & Yes & $\mathrm{P}$ & Strongly $\mathrm{NP}$-complete at $h \ge 2$ \\
+Sym.\ linear $\alpha(x + y) + \gamma z$ & Yes & Yes & $\mathrm{P}$ & Globally identical to $\Cout$ (\cref{lem:gauge-sufficiency}) \\
+Tree-edge $z + \Psi(z/(xy))$ & Trees only & Yes & $\mathrm{P}$ & Collapses to $\Phi$ on any cycle $C_g$ (\cref{thm:single-cycle}) \\
+Static kink $xy\,G(z/(xy))$ / $\sqrt{xyz}$ & No & Yes & $\mathrm{P}$ & Stays in $T_{p, q, 0}$ (\cref{prop:static-kink}) \\
+Build--probe $\alpha\min(x,y) + \beta\max(x,y) + \gamma z$ & No & No & $\mathrm{NP}$-comp. & $2^k\mathrm{poly}(n)$ in straddling count $k$ (\cref{thm:build-probe-hard}) \\
+Two-power $z + z^2$ & No & No & $\mathrm{NP}$-comp. & $C^\infty$ smooth 2D state $(x, x^2)$ (\cref{thm:smooth-cliffs}) \\
+Sort--merge $\Csm$ / $z\ln z + gz$ & No & No & Str.\ $\mathrm{NP}$-hard & Refutes~\cite{cluet1995,moerkotte2026bqc}; star-hard across $e^{-1-g}$ \\
+Unit floor $\max(1, P(S))$ & No & No & Str.\ $\mathrm{NP}$-hard & Expanding graphs still $\FPT(h_D + \mu)$~\cite{deng2026exactjoin_theory} \\
+Quadratic sum $w(S)^2$ & No & No & $\FPT$ in $|K|$ & Violates \textsc{ASI} yet admits cross-anchor rewire \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Related Work and Priority Positioning}
+
+\paragraph{Cost-model equivalence ($\SigmaIR$) and potential shaping.}
+Cluet and Moerkotte~\cite{cluet1995} introduced $\SigmaIR$ (equality of minimizing join trees with $\Cout$), reproduced in Moerkotte~\cite[\S3.1.3]{moerkotte2026bqc}; our \cref{ex:csm-reversal} and \cref{thm:smooth-cliffs}(2) correct their sort--merge $\SigmaIR$ and left-deep tractability inference, while \cref{thm:gauge-classification,thm:single-cycle,thm:topology-hierarchy} provide the exact converse characterization of $\SigmaIR$ across graphs, trees, cycles, stars, and hypergraphs.
+Potential telescoping $B_\Phi$ parallels reward shaping in reinforcement learning (Ng, Harada, and Russell~\cite[Thm.~1]{ng1999shaping}) and semigroup coboundary equations (Davison and Ebanks~\cite{davison1995cocycles}), but neither supplies the optimal-tie converse on restricted factorized join trees, the tree-edge invariant $\Psi(z/(xy))$, or the sharp $n_0 = 4/5$ determinacy cutoffs.
+
+\paragraph{\textsc{ASI} rigidity and non-\textsc{ASI} join ordering.}
+Block-rank characterizations of weak \textsc{ASI} go back to Monma and Sidney~\cite{monma1979sequencing}, Lawler~\cite{lawler1976sequencing}, Ibaraki and Kameda~\cite{ibaraki1984}, and Krishnamurthy, Boral, and Zaniolo~\cite{ikkbz1986}, with recent linear tensor-network extensions by Stoian, Milbradt, and Mendl~\cite{stoian2022tensorikkbz}.
+Our contribution in \cref{thm:asi-rigidity} is deriving the common positive ray and linear/exponential dichotomy directly from exact swap signs on all nonempty words without postulating separability or free job weights, together with the fixed-difference-orbit lattice transfer.
+(We leave a full line-by-line historical comparison with older Russian/scheduling priority-index papers such as Livshits--Kladov and Rothkopf as an explicit scope boundary rather than claiming blanket priority.)
+Finally, our build--probe and smooth-entropy reductions complement the unit-floor phase transition of~\cite{deng2026exactjoin_theory} by showing that neither cardinality floors nor nonsmooth kinks are needed for $h = 1$ intractability.
+
+\subsection{Open Problems}
+
+Three crisp questions remain open in this cost-model landscape:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Strong $\mathrm{NP}$-completeness of $z + z^2$ and build--probe $\min(x, y)$:} Both \cref{thm:build-probe-hard} and \cref{thm:smooth-cliffs}(1) reduce from binary \textsc{Subset Sum}; do they admit unary reductions ruling out pseudo-polynomial algorithms and an FPTAS, or do pseudo-polynomial $h = 1$ algorithms exist?
+  \item \textbf{All-positive strong hardness for $\Csm$:} Our strong $\mathrm{NP}$-hardness for $z\ln z + gz$ places intermediate cardinalities in $[e^{-1-g}, 1)$ (while our all-cardinalities-$\ge 1$ proof is weak $\mathrm{NP}$-hardness). Does strong $\mathrm{NP}$-hardness persist when all connected cardinalities are at least~$1$?
+  \item \textbf{Exact determinacy cutoffs for $\sqrt{xyz}$, $\min(x, y) + z$, and weak inclusion:} \Cref{thm:topology-hierarchy}(3) brackets these cutoffs in $[3, 5]$ and $[4, 5]$; pinning down their exact values (and characterizing finite vs.\ infinite determinacy $n_0(c_0)$ for general $c_0$) remains open.
+\end{enumerate}

@@ -1,0 +1,95 @@
+\section{Introduction}
+\label{sec:intro}
+
+Suppose a left-deep optimizer returns a join plan for a 100-relation tree.
+The plan is cheap to compute.
+What does it take to certify that no bushy plan costs less?
+Every genuinely bushy binary plan starts at least two vertex-disjoint joins of base relations (\emph{cherries}).
+If even the cheapest pair of disjoint base joins already exhausts the cost budget left after paying for the final output, a single test rules out all bushy competitors at once.
+When that sufficient test fails, it fails for an informative reason: two independently built branches may bypass an expensive intermediate that every left-deep plan must materialize.
+An exact optimizer must then decide which branches can coexist within the remaining budget, how far to grow them, and when to merge them.
+
+Classical exact join-order optimizers---System~R's \texttt{DPsize}~\cite{selinger1979}, \dpccp{}~\cite{moerkotte2006dpccp}, \dphyp{}~\cite{moerkotte2008dphyp}, convolution-based \dpconv{}~\cite{stoian2025dpconv}, and top-down A* search \tdsum{}~\cite{haffner2023tdsum}---never exploit that budget structure.
+They all index search by connected subsets of the query graph, a lattice that explodes even on trees.
+At a 500\,ms cap, both \dpccp{} and \tdsum{} time out and consume hundreds of megabytes of RAM on branching trees and cyclic graphs around $n = 20\text{--}30$ relations.
+Production engines therefore abandon exact search early; PostgreSQL~\cite{postgresql17} switches to randomized \geqo{} at \texttt{geqo\_threshold = 12}, trading exactness for planning speed at a steep cost in plan quality (\Cref{sec:eval:heuristics,sec:eval:pg17}).
+
+Two contrasting findings from our evaluation (\Cref{sec:eval}) frame the exact systems problem that \sys{} solves:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Fast certification when left-deep is already optimal:} All 450 held-out unfloored Neumann--Radke trees ($n = 20\text{--}100$) admit a left-deep global optimum, yet certifying that no bushy alternative improves it defeats subset-indexed DP beyond $n = 20$. \sys{} certifies all 450 (plus all 125 unit-floor $F=1$ trees) at \mOodNrSgm{}\,ms shifted geometric mean (SGM) latency.
+  \item \textbf{Exact scalability when branching is indispensable:} Across diverse held-out trees, \mBushyTotal{} certified queries strictly require a bushy plan to attain the optimum (every left-deep plan is suboptimal, by up to $2.25\times$ on trees and $3.32\times$ on \textsc{JOB}-113). Among the \mBushyLargeTopo{} large strictly bushy trees ($n \ge 36$) in \texttt{OOD-Topologies}, neither \dpccp{} nor \tdsum{} finishes a single instance within 500\,ms.
+\end{itemize}
+
+Our companion theoretical paper~\cite{companion2026theory} proved that exact bushy join ordering on floor-free multiplicative trees is $\mathrm{NP}$-complete and $\Wone$-hard in the cherry count $h$, settling Moerkotte's open question~\cite{moerkotte2026bqc}.
+Unless $\mathrm{P} = \mathrm{NP}$, no polynomial-time exact algorithm can cover all such trees.
+In practice, however, three concrete engineering constraints dictate how an exact solver must be structured:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Heterogeneous cardinality interfaces.} Real workloads do not share one algebra: \textsc{JOB} and \textsc{CEB} supply explicit \emph{non-monotone} subset tables where multiplicative identities fail, while PostgreSQL clamps products at a unit floor $F = 1$ that breaks floor-free \ikkbz{} collapse.
+  \item \textbf{Latency vs.\ tail-coverage tension.} Heavy dual quotient charts close hard $n = 50\text{--}100$ multi-cherry trees that stall branch-and-bound, yet running heavy seeding or dual charts eagerly slows down the vast majority of trees that certify in under a millisecond.
+  \item \textbf{Extreme dynamic range.} Selectivities spanning tens of orders of magnitude break floating-point pruning, so every certification and reduction precondition must be verified in exact scaled integers or reduced rationals.
+\end{enumerate}
+
+These three constraints lead directly to \sys{}'s central design: start from a feasible incumbent of cost $U$ and drive search through strict-cap probing $\textsc{Probe}(S, U)$ (\Cref{sec:found:primitives}), which asks whether any plan on $S$ costs strictly less than $U$.
+As \Cref{fig:conceptual_arch} illustrates, every component serves one role in closing the gap between upper and lower bounds:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Exact search-space reductions (\Cref{sec:reductions})} remove redundant freedom via weighted-twin symmetry quotients (with $O(n^2)$ uniform cliques as $r=1$), pendant leaf inventories, single-cherry linearity collapse, active-core bushy ASI, and partitioned cyclic-wing prefix DAGs.
+  \item \textbf{Lower bounds and optimality certificates (\Cref{sec:certificates})} raise lower bounds to refute suboptimal plan classes via edge-bijection cherry budgets, regional local shapes, telescoping signed-potential quotient charts with forced-cut peeling, and floor-excess opening-prefix certificates for $F = 1$.
+  \item \textbf{Residual exact search engines (\Cref{sec:engines})} resolve what remains via strict-cap \texttt{SupportBnB} with demand-driven \lindp{} primal seeding, \bfdense{} best-first bitmap enumeration, and compact quotient/prefix-DAG DP.
+  \item \textbf{Adaptive structural dispatch (\Cref{sec:architecture})} inspects only observable graph and oracle features (\Cref{tab:route_overview}) with zero workload flags, escalating to heavy dual charts only after a fast warmup leaves the root open.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  box/.style={draw=oiGray,rounded corners=2pt,align=center,inner sep=3pt,minimum height=1.48cm,line width=.7pt},
+  arr/.style={-{Latex[length=2mm,width=1.45mm]},line width=.75pt,draw=black!75},
+  feedback/.style={arr,dashed},
+  tag/.style={font=\scriptsize,inner sep=2pt}]
+\node[box,fill=oiGray!7,text width=1.75cm] (in) at (1,0)
+  {\textbf{Query}\\Graph $G$\\Oracle $C$};
+\node[box,draw=oiBlue,fill=oiBlue!6,text width=3.85cm] (ub) at (5,1.65)
+  {\textbf{Upper bound $U$}\\Greedy witness\\\lindp{} on demand};
+\node[box,draw=oiOrange!85!black,fill=oiOrange!8,text width=3.85cm] (lb) at (5,-1.65)
+  {\textbf{Lower bound $\mathrm{LB}$}\\Edge and cherry bounds\\Charts and floor excess};
+\node[box,draw=oiBlue,fill=oiBlue!6,text width=3.6cm] (red) at (9.85,0)
+  {\textbf{Exact reductions}\\Symmetry and $h_D\le1$\\ASI and wing DAGs};
+\node[box,draw=oiGreen!75!black,fill=oiGreen!7,text width=3.25cm] (eng) at (14.15,0)
+  {\textbf{Residual search}\\\textsc{Probe}$(S,U)$\\or \bfdense{}};
+\draw[thick,black!75] (in.east) -- (2.47,0);
+\foreach \side in {ub,lb} \draw[arr] (2.47,0) |- (\side.west);
+\draw[arr] (ub.east) -| node[tag,above,pos=.25] {strict cap} (red.north);
+\draw[arr] (lb.east) -| node[tag,below,pos=.25] {pruning} (red.south);
+\draw[arr] (red.east) -- (eng.west);
+\draw[feedback] (eng.north) -- (14.15,3.05) -- node[tag,above] {Better feasible plan lowers $U$} (5,3.05) -- (ub.north);
+\draw[feedback] (eng.south) -- (14.15,-3.05) -- node[tag,below] {Certified bounds raise $\mathrm{LB}$} (5,-3.05) -- (lb.south);
+\end{tikzpicture}
+\caption{Certification loop in \sys{}. Solid arrows show how the current bounds guide search; dashed arrows return improvements. Lowering $U$ reduces the slack $D=U-C(S)$ and can shrink $h_D$. Raising $\mathrm{LB}$ rules out candidates. At the root, $\mathrm{LB}\ge U$ certifies the incumbent.}
+\label{fig:conceptual_arch}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{High-level routing overview in \sys{} (exact thresholds and stage budgets appear in \Cref{sec:architecture,fig:arch}). Each route matches an observable structural property of the input $(G, C)$.}
+\label{tab:route_overview}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.65cm} >{\raggedright\arraybackslash}p{4.75cm} X @{}}
+\toprule
+\textbf{Observable input feature} & \textbf{First action} & \textbf{If not immediately certified} \\
+\midrule
+Explicit cardinality table & Run \bfdense{} directly (\Cref{sec:eng:bf}) & Nonnegative cumulative costs guarantee exactness on non-monotone tables. \\
+\addlinespace[2pt]
+Factorized graph with compact twin symmetry & Run count-vector DP over weighted-twin classes (\Cref{sec:red:sym}) & Fall through to the tree or cyclic route below. \\
+\addlinespace[2pt]
+Factorized tree ($m = n - 1$) & Star exit, $F>0$ floor-excess cert, and budget-driven \texttt{SupportBnB} & Escalate to bounded cherry-quotient charts, late MT fallback, and informed BnB. \\
+\addlinespace[2pt]
+Cyclic graph with wings or pure cyclic core & Fold bridge-attached wings into a prefix DAG when preconditions hold & Route residual cores to dyadic-capped \bfdense{} ($n \le 20$) or cyclic \texttt{SupportBnB}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Running a single zero-flag compiled binary across 1,244 fresh-seed blind out-of-distribution (OOD) queries ($n = 12\text{--}100$) and 162 real-SQL queries (\textsc{JOB}-113 and \textsc{CEB}-49), \sys{} certifies \mTotalCovered{}/1,406 (\mTotalCoveredPct{}\%) within 500\,ms.
+On a representative $n = 100$ unfloored tree (\texttt{ood-nr-n100-000}, 2\,s cap, \Cref{tab:peak_rss}), \sys{} certifies optimality in \mRssHundredEjMs{}\,ms using \mRssHundredEjMib{}\,MiB of peak RSS, whereas \dpccp{} and \tdsum{} grow to \mRssHundredDpMib{}\,MiB and \mRssHundredTdMib{}\,MiB before timing out.
+
+\paragraph{Artifact availability.}
+The Rust solver, PostgreSQL~17 extension, frozen and OOD benchmark suites, reproduction scripts, and full Lean~4 formalization (zero \texttt{sorry}, standard axioms only) of the companion theoretical foundations~\cite{companion2026theory} are publicly available at \url{https://github.com/juliandzzz/exactjoin}.

@@ -1,0 +1,77 @@
+\section{Introduction and a Four-Relation Motivating Counterexample}
+\label{sec:intro}
+
+Classical join-ordering theory separates cleanly into two questions: what is the complexity of optimizing a fixed logical objective such as the intermediate-cardinality sum $\Cout$, and when does a more realistic physical join cost $c(x, y, z)$---depending symmetrically on the two child cardinalities $x, y$ and the output cardinality $z$---behave identically to $\Cout$?
+In a companion manuscript~\cite{deng2026exactjoin_theory}, we resolved the forty-year open problem for bushy $\Cout$ without cross products on trees around the cherry count $h$, showing that left-deep ($h = 1$) optimization is solvable in $O(n^2)$ time by \textsc{IKKBZ}~\cite{ibaraki1984,ikkbz1986} when the cardinality floor is $F = 0$, whereas bushy ($h \ge 2$) optimization and unit-floor ($F = 1, h = 1$) optimization are strongly $\mathrm{NP}$-complete.
+
+Here we invert the lens and study the \emph{space of local cost functions} $c(x, y, z)$ itself.
+Two natural questions frame this space:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Gauge Equivalence ($\SigmaIR$):} Which symmetric local charges $c(x, y, z)$ preserve the set of optimal join plans of $\Cout$, and how small a query size $n_0$ suffices to detect every genuine deviation?
+  \item \textbf{The $h = 1$ Tractability Boundary:} Once $c(x, y, z)$ leaves the equivalence class of $\Cout$, when does one-cherry (left-deep) optimization on floor-free trees retain a polynomial-time \textsc{IKKBZ}-style rank algebra, and what exact mathematical feature triggers $\mathrm{NP}$-hardness?
+\end{enumerate}
+
+\subsection{A Four-Relation Counterexample to Sort--Merge \texorpdfstring{$\SigmaIR$}{Sigma-IR}-Equivalence}
+\label{sec:csm-counterexample}
+
+The practical stakes of both questions are illustrated by a thirty-year-old claim in the database theory literature.
+Cluet and Moerkotte~\cite[\S\S2.2, 2.4]{cluet1995} define two cost functions to be equivalent if they have the same set of minimizing join trees, call a cost function $\SigmaIR$ when it is equivalent to $\Cout$, and infer that the local sort--merge cost $\Csm$---which charges $F(x) + F(y)$ at each join for $F(t) = t(1 + \log t)$---belongs to $\SigmaIR$, concluding that optimal left-deep sort--merge trees on acyclic queries can be found in polynomial time.
+The same inference is repeated in Moerkotte's \emph{Building Query Compilers}~\cite[\S3.1.3, pp.~39--40]{moerkotte2026bqc} (with $F(t) = t\log t$).
+
+\begin{example}[Strict Four-Relation Reversal Between $\Cout$ and $\Csm$]
+\label{ex:csm-reversal}
+Consider the four-relation path $a - b - c - d$ with positive integer base cardinalities $(48, 48, 192, 48)$ and edge selectivities $(1/72, 1/192, 5/768)$.
+Every connected support has an \emph{integer} cardinality: pairs $(ab, bc, cd) = (32, 48, 60)$, triples $(abc, bcd) = (32, 15)$, and root $abcd = 10$.
+Across all five valid join plans (\cref{tab:csm-reversal}), every nonroot support appears as a child exactly once, so the total sort--merge charge is the plan-invariant leaf sum $\sum_{v} F(b_v)$ plus the sum of $F(P(S))$ over the two proper internal supports.
+Comparing the two contenders $(((b \bowtie c) \bowtie d) \bowtie a)$ with proper cardinalities $(48, 15)$ and $(((a \bowtie b) \bowtie c) \bowtie d)$ with proper cardinalities $(32, 32)$:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item Under $\Cout$, $(48, 15)$ uniquely minimizes proper cost ($63 < 64$, total $73 < 74$).
+  \item Under $\Csm$ with $F(t) = t(1 + \log t)$, the cost difference (third row minus first row) is
+  \begin{equation*}
+    \bigl[F(48) + F(15)\bigr] - \bigl[F(32) + F(32)\bigr] = -1 + \log\frac{48^{48} \cdot 15^{15}}{32^{64}} > 0,
+  \end{equation*}
+  because $48^{48} \cdot 15^{15} > 102 \cdot 32^{64}$. Thus $(32, 32)$ uniquely minimizes $\Csm$ (for log bases $2, e, 10$, and even more strongly for $F(t) = t\log t$, where the $-1$ vanishes).
+\end{itemize}
+Both plans can begin at the same smallest base relation $b$, and even if Cartesian products are permitted, every disconnected pair has cardinality at least $48 \cdot 48 = 2304$ and every disconnected triple at least $32 \cdot 48 = 1536$, so neither can win.
+Hence $\Csm \notin \SigmaIR$.
+\end{example}
+
+\begin{table}[t]
+\centering
+\caption{Proper intermediate cardinalities on the four-relation path $a - b - c - d$ of \cref{ex:csm-reversal} (root cardinality~$10$). $\Cout$ uniquely selects $(48, 15)$ while $\Csm$ uniquely selects $(32, 32)$.}
+\label{tab:csm-reversal}
+\small
+\begin{tabular}{@{} l c r r @{}}
+\toprule
+\textbf{Join plan} & \textbf{Proper supports} & \textbf{Proper $\Cout$} & \textbf{Proper $t(1 + \ln t)$} \\
+\midrule
+$(((a \bowtie b) \bowtie c) \bowtie d)$ & $(32, 32)$ & $64$ & $\mathbf{285.81}$ \\
+$(((b \bowtie c) \bowtie a) \bowtie d)$ & $(48, 32)$ & $80$ & $376.78$ \\
+$(((b \bowtie c) \bowtie d) \bowtie a)$ & $(48, 15)$ & $\mathbf{63}$ & $289.44$ \\
+$(((c \bowtie d) \bowtie b) \bowtie a)$ & $(60, 15)$ & $75$ & $361.28$ \\
+$(a \bowtie b) \bowtie (c \bowtie d)$ (bushy) & $(32, 60)$ & $92$ & $448.55$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The underlying logical slip in~\cite{cluet1995,moerkotte2026bqc} is replacing minimization of a \emph{sum} by minimization after applying a strictly increasing nonlinear map $F$ to \emph{each summand}.
+Our gauge theorem (\cref{thm:gauge-classification}) pins down the exact class $\SigmaIR$---showing that only affine maps of $z$ modulo node and (on trees) edge potentials preserve optima---while \cref{thm:smooth-cliffs} proves that optimizing $\Csm$ is not merely outside $\SigmaIR$, but \emph{strongly $\mathrm{NP}$-hard} already on floor-free diameter-$4$ left-deep trees.
+
+\subsection{Overview of Results and Verification Scope}
+
+Our investigation maps four distinct aspects of local cost models:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Exact Gauge Equivalence and Finite Determinacy (\cref{sec:gauge}).} Over positive rational multiplicative queries (separately for $f_e \in (0, 1]$ and unrestricted $f_e > 0$), symmetric real local charges $c(x, y, z)$ preserve the optimal plan set of $\Cout$ on all queries of size $\le 4$ iff they preserve the entire weak plan ranking at all sizes, iff $c(x, y, z) = \lambda z + \Phi(x) + \Phi(y) - \Phi(z)$ ($\lambda > 0$) on general graphs and with an arbitrary additional tree-edge term $+\Psi(z/(xy))$ on trees and Berge-acyclic hypergraphs (\cref{thm:gauge-classification,thm:topology-hierarchy}).
+  Any single cycle $C_N$ ($N \ge 4$ rational, $N \ge 5$ integer) or $\alpha$-acyclic hypergraph with two-vertex overlap collapses $\Psi$ into $\Phi$ via a multiplicative homomorphism, yielding exact girth cutoffs $n_0^{\Q}(g) = \max\{4, g\}$ and $n_0^{\Z}(g) = \max\{5, g\}$ (\cref{thm:single-cycle}).
+  In contrast, stars $K_{1,k}$ admit genuine off-diagonal swap-margin freedom ($k_0 = 2$), and a monotone four-tier output cost has infinite determinacy ($n_0 = \infty$).
+  \item \textbf{All-Words Exact-Sign \textsc{ASI} Rigidity and Static Kinks (\cref{sec:rigidity}).} For connected smooth commuting $C^2$ one-dimensional state transformers, requiring state-independent swap signs on all nonempty words (without postulating a rank or separable form) forces linear or exponential cost representatives modulo a shared potential and constants, plus a fixed-difference-orbit lattice branch (\cref{thm:asi-rigidity}).
+  Homogeneous static-parameter costs $c(x, y, z) = xy\,G(z/(xy))$---even with non-gaugeable kinks such as $G(f) = \max(f, f/2 + 1/4)$---remain inside the affine spine monoid $T_{p,q,0}$ and stay polynomial at $h = 1$ (\cref{prop:static-kink}).
+  \item \textbf{Complexity Cliffs at $h = 1$: Dynamic Kinks and Smooth Curvature (\cref{sec:cliffs}).} Symmetric linear physical proxies $\alpha(x + y) + \gamma z$ are globally order-identical to $\Cout$ by child-counting, despite fitting PostgreSQL~17 local costs $3$--$6\times$ more closely.
+  Allowing the optimizer to build on the smaller input ($\alpha\min(x, y) + \beta\max(x, y) + \gamma z$ for any fixed rational $\alpha > \beta \ge 0, \gamma \ge 0$) makes even one-cherry optimization on floor-free diameter-$4$ spiders $\mathrm{NP}$-complete (\cref{thm:build-probe-hard}).
+  No kink is required: $C^\infty$-smooth two-mode output costs $z + z^2$ ($\mathrm{NP}$-complete) and exact sort--merge entropy $z\ln z + gz$ (strongly $\mathrm{NP}$-hard on the increasing branch, and $\mathrm{NP}$-hard on stars across the turning point) already collapse $h = 1$ on diameter-$4$ spiders (\cref{thm:smooth-cliffs}).
+  \item \textbf{Separating Algebra from Tractability (\cref{sec:beyond}).} Summarizing our Lean-verified cross-anchor rewiring theorem~\cite{deng2026exactjoin_theory}, non-\textsc{ASI} objectives such as quadratic $C(S) = w(S)^2$ still admit exact $\FPT(h_D + \mu)$ via topology-changing LCA replay, underscoring that gauge equivalence, \textsc{ASI} rankability, and algorithmic tractability are three logically distinct layers (\cref{tab:layers}).
+\end{enumerate}
+
+\paragraph{Formal Verification and Audit Scope.}
+The gauge classification theorems (\cref{thm:gauge-classification}, the cycle homomorphism absorption in \cref{thm:single-cycle}, and the static-kink spine exchange in \cref{prop:static-kink}) are completely formalized in Lean~4 in \texttt{lean/JoinOrderNext/CostEquivalence.lean} ($13$ modules, $78$ exported theorems, zero \texttt{sorry}, standard axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} only; cross-anchor rewiring in \texttt{lean/JoinOrderNext/CrossAnchorPrefix.lean}, $50$ theorems).
+The remaining theorems (single-cycle path expansion, star/hypergraph extensions, smooth all-word rigidity, and the build--probe and smooth-entropy hardness reductions) are presented as self-contained mathematical proofs cross-checked by exact rational and interval-certified Python oracles archived in \texttt{docs/tracks/}.

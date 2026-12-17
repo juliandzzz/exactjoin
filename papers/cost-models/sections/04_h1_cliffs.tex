@@ -1,0 +1,85 @@
+\section{Complexity Cliffs at \texorpdfstring{$h = 1$}{h = 1}: Dynamic Orientation Kinks and Smooth Curvature}
+\label{sec:cliffs}
+
+We now show that leaving one-dimensional affine state dynamics triggers immediate $\mathrm{NP}$-hardness on floor-free diameter-$4$ spiders even at $h = 1$---both via a dynamic build--probe orientation kink and, without any kink at all, via $C^\infty$-smooth two-mode output costs including the sort--merge model $\Csm$ of \cref{ex:csm-reversal}.
+
+\subsection{Physical Hash Join Costs: Fixed Orientation vs.\ Choosing the Smaller Build Side}
+
+Consider the physical hash-join proxy family parameterized by fixed rational coefficients $\alpha > \beta \ge 0$ and $\gamma \ge 0$:
+\begin{equation*}
+  c_b(x, y, z) := \alpha\min(x, y) + \beta\max(x, y) + \gamma z.
+\end{equation*}
+Equivalently, $c_b$ equals the freely oriented directed hash proxy $\min(\alpha x + \beta y, \beta x + \alpha y) + \gamma z$.
+By the child-counting identity (\cref{lem:gauge-sufficiency}), writing $A := \beta + \gamma$ and $B := \alpha - \beta > 0$,
+\begin{equation}
+  J_{c_b}(T) = \beta\Bigl(\sum_{v \in V} b_v - P(V)\Bigr) + \sum_{u = (L, R)} \bigl(A\, P(L \cup R) + B\min(P(L), P(R))\bigr).
+  \label{eq:build-probe-norm}
+\end{equation}
+If the build/probe role of every spine attachment is fixed in advance, each step is affine in the running cardinality $x$ and one-cherry optimization stays polynomial via $T_{p, q, r}$ (the constant offset $r$ cancels in adjacent swaps, though it can still shift the optimal seed).
+Allowing the optimizer to dynamically build on the smaller input crosses the complexity cliff.
+
+\begin{theorem}[Dynamic Build--Probe Orientation Cliff at $h = 1$]
+\label{thm:build-probe-hard}
+Fix any rational coefficients $\alpha > \beta \ge 0$ and $\gamma \ge 0$.
+Deciding whether a valid join tree has cost $J_{c_b}(T) < U$ is $\mathrm{NP}$-complete on floor-free multiplicative trees of diameter at most~$4$ with positive integer bases $b_v \in \Z_{\ge 1}$ and selectivities $f_e \in (0, 1]$, both for unrestricted bushy plans and for plans explicitly restricted to left-deep caterpillars starting at a specified seed cherry.
+Whenever $\beta + \gamma > 0$, every improving plan has that unique seed cherry and the affordable matching budget equals $h_D = 1$ after the exact invariant shift \eqref{eq:build-probe-norm}.
+Conversely, for fixed seed cherry, if at most $k$ attachments have reachable incoming cardinality ranges strictly straddling their sibling size, exact one-cherry optimization runs in $2^k \mathrm{poly}(n)$ time.
+\end{theorem}
+\begin{proof}[Proof sketch]
+Reduce from \textsc{Subset Sum} on positive integers $a_1, \dots, a_m$ with sum $N$ and target $1 \le t \le N$.
+Put $J_0 := 16 N^3$, $\delta := 1 / J_0$, $H := 64 N J_0^2 \lceil (A + B) / B \rceil$, $G := B H \delta^2$, and $M := 100 H^2 \lceil (A + B) / A \rceil$ (or $100 H^2$ when $A = 0$).
+For each item $i$, define $p_i := 1 + \delta a_i + (\delta a_i)^2 / 2$, $u_i := H(p_i - 1)$, $y_i := H\delta(1 + t\delta)a_i \in \Z_{\ge 1}$, and $P := \prod_i p_i$.
+Attach a seed leaf (base~$1$, edge factor $1/M$) to a center of base $M$ (seed output~$1$), and for each item attach a length-$2$ arm with top base $M$, tip base $y_i$, and edge factors $u_i/M, p_i/(u_i y_i) \in (0, 1]$.
+Take normalized cap $U := C_* + G/4$ where $C_* := (A + B) + AH(P - 1) + B\sum_i y_i - Gt^2/2$.
+When $A > 0$, every non-seed edge costs $> AM/H \ge 100(A+B)H > U$, enforcing the unique seed cherry ($h_D = 1$); at the pure-minimum endpoint $A = 0$, non-seed cherries can be cheap ($h_D = m$), so we instead flatten off-spine merges along the center-to-root path without increasing cost.
+Because $p_i / u_i < 1$, tip contraction serializes optimal schedules into whole arms.
+At running spine cardinality $x \in [1, P]$, opening arm $i$ multiplies by $u_i$ and pays $\min(u_i x, y_i)$ at the tip: early arms ($x < 1 + t\delta$) pay $u_i x$, whereas late arms pay the fixed tip base $y_i$.
+Telescoping the selected early-arm slopes over subset $S$ yields normalized cost $C_* + \tfrac{1}{2} G\bigl(\sum_{i \in S} a_i - t\bigr)^2 + R$ with $|R| < G/8$, cleanly separating $\sum_{i \in S} a_i = t$ ($< C_* + G/4$) from $\sum_{i \in S} a_i \neq t$ ($> C_* + 3G/8$).
+The $2^k\mathrm{poly}(n)$ bound follows from $\min_{\text{orders}}\min_{\text{orientations}} = \min_{\text{orientations}}\min_{\text{orders}}$: fixing non-straddling orientations and enumerating all $2^k$ choices on straddling attachments reduces each assignment to fixed-role $T_{p, q, r}$ scheduling.
+\end{proof}
+
+\paragraph{PostgreSQL~17 Cost-Model Alignment Diagnostic.}
+To ground the distinction between symmetric proxy $c_a$ (globally order-identical to $\Cout$) and build--probe proxy $c_b$ (\cref{thm:build-probe-hard}), we fit nonnegative least-squares local proxies to $144$ controlled single-join \texttt{EXPLAIN (FORMAT JSON)} plans on a fresh local PostgreSQL~17.12 cluster (30 training + 18 held-out plans per forced join operator, subtracting base scan costs; details in \texttt{docs/tracks/next-physical-cost-monoid.md}).
+As shown in \cref{tab:pg17-fit}, adding the symmetric input sum $x + y$ drops held-out hash WAPE by $3.3\times$ and merge WAPE by $6.6\times$ despite changing \emph{zero} optimal join orders within any query by \cref{lem:gauge-sufficiency}.
+Capturing the actual build--probe asymmetry drops hash WAPE a further $7.2\times$ to $0.0718\%$---precisely at the threshold where $h = 1$ turns $\mathrm{NP}$-complete.
+
+\begin{table}[t]
+\centering
+\caption{Held-out WAPE (\%) of local join cost proxies against PostgreSQL~17.12 \texttt{EXPLAIN} estimates across forced operators (18 held-out equijoins per method).}
+\label{tab:pg17-fit}
+\small
+\begin{tabular}{@{} l r r r r r @{}}
+\toprule
+\textbf{Forced PG~17 operator} & \textbf{$\Cout$ ($z$)} & \textbf{Sym.\ ($c_a$)} & \textbf{Min/max ($c_b$)} & \textbf{Directed ($c_c$)} & \textbf{Bilinear ($xy, z$)} \\
+\midrule
+Hash Join & $1.6963$ & $0.5198$ & $\mathbf{0.0718}$ & $\mathbf{0.0718}$ & $1.2762$ \\
+Merge Join & $9.6088$ & $\mathbf{1.4547}$ & $1.5081$ & $1.5081$ & $7.3053$ \\
+Nested Loop (unindexed) & $65.5191$ & $102.4682$ & $127.2783$ & $127.2783$ & $\mathbf{0.0115}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Smooth Two-Mode Cliffs Without Any Kink: \texorpdfstring{$z + z^2$}{z + z^2} and Sort--Merge \texorpdfstring{$\Csm$}{Csm}}
+
+Whereas a single power $c(x, y, z) = z^\alpha$ ($\alpha > 0$) trivially conjugates back to $\Cout$ via $(b_v, f_e) \mapsto (b_v^\alpha, f_e^\alpha)$ and remains polynomial at $h = 1$, combining two distinct modes---even with a $C^\infty$-smooth, strictly convex, strictly increasing output cost---already destroys one-cherry tractability.
+Notice first that by \cref{lem:gauge-sufficiency}, the symmetric sort--merge cost $\sum (F(x) + F(y))$ with $F(t) = t\ln t + g t$ equals $\sum_v F(b_v) - F(P(V)) + \sum_{S \text{ internal}} F(P(S))$, so optimizing $\Csm$ is globally equivalent to minimizing the pure output entropy cost $H_g(z) := z\ln z + g z$ (and changing to any fixed log base $B > 1$ simply rescales by $1/\ln B$ and shifts $g$).
+
+\begin{theorem}[Smooth Two-Mode Complexity Cliffs at $h = 1$]
+\label{thm:smooth-cliffs}
+On floor-free multiplicative trees with integer bases $b_v \in \Z_{\ge 1}$ and selectivities $f_e \in (0, 1]$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Two-power smooth convex cost ($z + z^2$):} Minimizing $\sum_{S \text{ internal}} (P(S) + P(S)^2)$ below a strict rational cap is $\mathrm{NP}$-complete on diameter-$4$ spiders, both for specified-seed caterpillars ($h = 1$) and for unrestricted bushy plans ($h_D = 1$). On stars and monotone double-stars, exact optimization remains in $\mathrm{P}$.
+  \item \textbf{Sort--merge / entropy cost ($H_g(z) = z\ln z + g z$, $g \in \{0, 1\}$):} Minimizing $\sum_{S \text{ internal}} H_g(P(S))$ (equivalently $\Csm$) is \emph{strongly $\mathrm{NP}$-hard} (with rational separated caps, hence $\mathrm{NP}$-complete for the corresponding gap-promise problem) already on the strictly increasing branch ($P(S) \ge e^{-1-g}$ for every connected $S$) of diameter-$4$ spiders, both for specified-seed $h = 1$ and unrestricted $h_D = 1$. It remains $\mathrm{NP}$-hard even when every connected support satisfies $P(S) \ge 1$, and becomes $\mathrm{NP}$-hard already on \emph{stars} $K_{1,m}$ when supports may cross the minimizer $e^{-1-g}$ (whereas monotone stars are solved by sorting).
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof outline]
+For $z + z^2$, two length-$2$ arms with prefix multipliers $(3, 2)$ and $(20, 11)$ already exhibit a state-dependent swap reversal $\Delta(x) = -19x + 3x^2$ ($-16$ at $x = 1$, $+464$ at $x = 16$).
+In the reduction from binary \textsc{Subset Sum}, a single marker arm whose quadratic mode crosses the linear mode near $X = Y$ turns the schedule cost---after subtracting a telescoping linear charge $K(p - 1)X$---into a centered square $B_0(X - Y)^2$ plus controlled item error, within $\delta^2/100$ of the baseline plus $\delta^2(s - t)^2$ (verified on $370$ exact bushy and seeded DP instances).
+
+For $H_g(z) = z\ln z + gz$, strong $\mathrm{NP}$-hardness reduces from unary \textsc{3-Partition} using repeated singleton marker targets placed along the strictly increasing branch just above the minimizer $c = e^{-1-g}$: subtracting the tangent at each marker yields a strictly convex quadratic entropy bowl $(X - Y_j)^2 / (2Y_j)$ with certified rational-cap separation (verified via certified interval arithmetic across $263$ \textsc{3-Partition} tuples for both $g = 0$ and $g = 1$).
+A separate tangent-subtraction construction lifts all connected cardinalities to $\ge 1$ (preserving $\mathrm{NP}$-hardness for all-integral-scale regimes, as well as the free smaller-input sort proxy $\min(F(x), F(y)) + gz$), while a paired signed \textsc{Partition} construction straddling $c = e^{-1-g}$ proves star $\mathrm{NP}$-hardness.
+\end{proof}
+
+\begin{remark}[Exact-Logarithm Membership Scope]
+In \cref{thm:smooth-cliffs}(2), every reduction outputs rational thresholds separated by an explicit inverse-polynomial rational gap, avoiding floating-point comparisons and establishing strong $\mathrm{NP}$-hardness (and $\mathrm{NP}$-completeness of the gapped promise problem). Deciding exact sums of arbitrary rational logarithms without a gap reduces to the sum-of-logarithms comparison problem, whose unconditional $\mathrm{NP}$ membership is not assumed here.
+\end{remark}

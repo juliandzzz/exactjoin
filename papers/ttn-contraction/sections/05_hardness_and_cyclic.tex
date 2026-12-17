@@ -1,0 +1,125 @@
+\section{Sharp \texorpdfstring{$\NP$}{NP}-Completeness Thresholds and the Cyclic Barrier}
+\label{sec:hardness}
+
+We now prove that arbitrary heterogeneous integer bond dimensions $d_e \ge 2$ make unrestricted open TTN contraction $\NP$-complete at the exact structural thresholds of diameter~$4$ and maximum degree~$3$, while a single cycle breaks even uniform-bond tractability.
+
+\subsection{Tractable Low-Diameter and Low-Degree Trees}
+
+\begin{proposition}[Easy Shapes: Diameter $\le 3$ and Degree $\le 2$]
+\label{prop:easy-shapes}
+Unrestricted bushy OMS contraction without outer products with arbitrary binary integer bond dimensions $d_e \ge 1$ and open products $o_v \ge 1$ is solvable in polynomial time on:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item paths (maximum degree $\Delta \le 2$), in $O(n^3)$ operations via interval DP over final cuts;
+  \item stars (diameter $\le 2$), in $O(n \log n)$ operations by sorting leaves in ascending rank $\rho_v$;
+  \item double-stars (diameter $\le 3$), in polynomial time by sorting each center's leaves by rank $\rho$, guessing the two prefix lengths absorbed before the center bond closes, and merging the remaining suffixes by rank.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Paths have $O(n^2)$ connected subintervals, and every star plan follows the center spine and obeys \cref{thm:bushy-asi}.
+On a double-star with centers $u, v$, consider any two leaves $a, b$ of $u$ appearing out of rank order on $u$'s plan path, separated by an intervening block $M$ (which may contain the opposite center $v$).
+Because neither $a$ nor $b$ is a prerequisite for $M$, moving $a$ past $M$ if $\rho(M) \le \rho(a)$ and otherwise moving $b$ ahead of $M$ is legal and non-increasing by \cref{thm:bushy-asi}, making $a, b$ adjacent so they can be swapped.
+Hence some optimum consumes a rank-sorted prefix of each center's leaves before closing $uv$, and merges the two remaining suffixes by rank; enumerating both prefix lengths is polynomial.
+\end{proof}
+
+\subsection{Diameter-\texorpdfstring{$4$}{4} Spiders: Three-Rank-Group \texorpdfstring{$\NP$}{NP}-Completeness}
+
+\begin{theorem}[Heterogeneous Open Spider $\NP$-Completeness]
+\label{thm:spider-np}
+Deciding unrestricted bushy OMS contraction without outer products on open integer TTNs with arbitrary binary bond dimensions $d_e \ge 2$ is $\NP$-complete even on pure length-$2$ spiders (diameter~$4$) in which every oriented singleton attachment strictly expands.
+\end{theorem}
+\begin{proof}
+Membership in $\NP$ is immediate: a binary plan has $n - 1$ contractions, and all support products, work sums, and threshold comparisons run in polynomial bit time.
+We reduce from positive \textsc{Subset Sum}: given positive integers $w_1, \dots, w_m$ ($m \ge 2$), $W = \sum_{i=1}^m w_i$, and $1 \le T \le W$, decide whether some $A \subseteq \{1, \dots, m\}$ satisfies $\sum_{i \in A} w_i = T$.
+
+\emph{Construction.} Set
+\[
+  k_i = 2(W - T) + w_i, \quad M = 1000(W + 1)^3 \prod_{i=1}^m k_i, \quad \varepsilon = \frac{2}{M}, \quad u_i = \varepsilon w_i, \quad c_i = \frac{M}{k_i}.
+\]
+Put $t = \sum_i u_i = \varepsilon W \le 10^{-3}$; then $c_i \in \Z_{> 2}$ and $1/c_i = \varepsilon(W - T + w_i/2) \le 3t/2$.
+Build a pure length-$2$ spider with $m$ arms around a hub.
+Give arm $i$ a middle vertex of open product $c_i$, a tip of open product $b_i$, hub bond $D_i$, and tip bond $d_i$ defined by
+\[
+  D_i = L \frac{u_i}{1 + u_i}, \qquad d_i = L \frac{u_i}{c_i}, \qquad b_i = L \frac{u_i}{c_i(1 - u_i)},
+\]
+where $L = M^3 \prod_{i=1}^m (M + 2w_i) \prod_{i=1}^m (M - 2w_i)$ (a common multiple clearing all $3m$ denominators and rendering the threshold $U$ integral; one may equivalently use the reduced $\operatorname{lcm}$).
+Since $b_i - d_i = d_i u_i / (1 - u_i) \in \Z_{\ge 1}$, we have $d_i \ge (1 - t)/t > 2$, $D_i > d_i$, and $L = c_i d_i / u_i \ge 1/(2t^3)$.
+Define $B_i = D_i c_i d_i b_i$ (the exact work of contracting arm $i$'s off-hub cherry), set the hub open product to $H = \sum_{i=1}^m B_i$, and put $Z = H L \prod_{i=1}^m D_i = L S(\{\mathrm{hub}\})$.
+Direct bit-length accounting yields an explicit polynomial bound $60 m^4 + 314 m^3 + 798 m^2 + 814 m + 140$ (in input bits) on all dimensions and $U$ (formalized in \texttt{JoinOrderNext/TTNSpiderBits.lean}).
+
+\emph{Exact cost for each split set $A$.} Trace the hub's path to the root of any valid plan.
+Every sibling attached to the hub lies within a single arm and is either its middle alone, its tip after its middle, or the preassembled pair (paying $B_i$ off-hub).
+Let $A \subseteq \{1, \dots, m\}$ be the set of \emph{split} arms.
+Direct substitution yields three strictly separated rank groups:
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Hub move on arm $i$ & Multiplier $p$ & Scaled $q/L$ & Scaled rank $L\rho$ \\
+\midrule
+Split middle ($i \in A$) & $1 + u_i$ & $u_i$ & $1$ \\
+Bundled pair ($i \notin A$) & $(1 + u_i)/(1 - u_i)$ & $u_i/(1 - u_i)$ & $2$ \\
+Split tip ($i \in A$) & $1/(1 - u_i)$ & $u_i / [c_i(1 - u_i)]$ & $c_i > 2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Moreover, $c_i D_i / d_i > 1$ and $H \prod_{j \neq i} D_j / D_i > 1$, so every oriented singleton attachment strictly expands.
+For any fixed split set $A$, sorting all moves in ascending rank respects every middle-before-tip prerequisite, so by \cref{thm:bushy-asi} it achieves the exact minimum work for $A$ (including the root contraction).
+Writing $X = \prod_{i \in A}(1 + u_i)$, $R = \prod_{i \in A}(1 - u_i)$, $P = \prod_{i=1}^m (1 + u_i)/(1 - u_i)$, and $R_{>i} = \prod_{j \in A,\, j \text{ after } i}(1 - u_j)$, normalizing sizes by $S(\{\mathrm{hub}\})$ and work by $Z$ gives the exact minimum normalized work at fixed $A$:
+\begin{equation}
+\label{eq:spider-FA}
+  F(A) = (X - 1) + \frac{PR - X}{2} + P \sum_{i \in A} \frac{u_i}{c_i} R_{>i} + \frac{\sum_{i \notin A} B_i}{Z}.
+\end{equation}
+
+\emph{Quadratic cancellation and gap.} Let $a = \sum_{i \in A} w_i$, $s = \varepsilon a$, and $F_0 = (P - 1)/2$.
+Expanding the first two terms of \eqref{eq:spider-FA} minus $F_0$ yields
+\[
+  \frac{X + R - 2}{2} + \frac{(P - 1)(R - 1)}{2} = \frac{s^2 - \sum_{i \in A} u_i^2}{2} - t s + E, \qquad |E| \le 5t^3,
+\]
+using $|R - 1 + s| \le 2t^2$, $|1 - R| \le t$, and $1 + 2t \le P \le (1 - t)^{-2} \le 1 + 2t + 4t^2$.
+Because $1 - t \le P R_{>i} \le 1 + 3t$, the tip sum differs from $\sum_{i \in A} u_i / c_i$ by at most $3t \cdot (3t^2/2) = \frac{9}{2}t^3$, while its leading term telescopes exactly to
+\[
+  \sum_{i \in A} \frac{u_i}{c_i} = t s - \varepsilon T s + \frac{1}{2} \sum_{i \in A} u_i^2,
+\]
+cancelling both $-ts$ and $-\frac{1}{2}\sum_{i \in A} u_i^2$.
+Finally, the off-hub term is at most $H/Z = 1/L \le 2t^3$.
+Combining errors gives
+\[
+  \Bigl| F(A) - F_0 - \frac{1}{2}\varepsilon^2\bigl((a - T)^2 - T^2\bigr) \Bigr| < 12t^3 < \frac{\varepsilon^2}{16}
+\]
+since $12 \varepsilon W^3 \le 24/1000 < 1/16$.
+Setting $U = Z\bigl[F_0 + \varepsilon^2(1/4 - T^2/2)\bigr] > 0$, a subset with $a = T$ satisfies $Z F(A) < U$, whereas every subset with $a \neq T$ satisfies $(a - T)^2 \ge 1$ and $Z F(A) > U$.
+\end{proof}
+
+\subsection{Subcubic Trees (\texorpdfstring{$\Delta \le 3$}{Delta <= 3}) and the Cyclic Uniform-\texorpdfstring{$d$}{d} Barrier}
+
+\begin{theorem}[Subcubic Open TTN $\NP$-Completeness]
+\label{thm:subcubic-np}
+Unrestricted bushy OMS contraction without outer products is $\NP$-complete on subcubic open integer TTNs ($\Delta \le 3$, lobsters within distance~$2$ of a path).
+\end{theorem}
+\begin{proof}
+Start from the spider of \cref{thm:spider-np} with threshold $U$, and replace its hub by a path of $m$ port vertices having open products $(H, 1, \dots, 1)$, attaching arm $i$ to port $i$.
+Give every port--port edge the large dimension $J = M(1 + \lfloor U \rfloor)$, compute the isolated port-path optimum $C$ (treating each dangling $D_i$ as an open factor) by interval DP, and set the new threshold to $C + U$.
+Projecting any valid plan onto the port path (suppressing unary steps) multiplies each port join's projected work by the product of arm multipliers present across that join (all $\ge 1$), so port joins alone cost at least $C$.
+If any arm meets a port before all $m$ ports are connected, the last port join incurs multiplier at least $1 + \min_i u_i \ge 1 + 2/M$ on projected work $J H \prod_i D_i$, adding excess strictly greater than $U$.
+Thus every passing plan contracts the entire port path first (recreating the original hub tensor), establishing exact equivalence.
+\end{proof}
+
+Finally, on cyclic graphs, uniform bond dimension no longer saves tractability.
+
+\begin{theorem}[Cyclic Two-Hub Uniform-$d$ Barrier]
+\label{thm:k2m-np}
+Unrestricted bushy OMS contraction without outer products is $\NP$-complete on $K_{2, 2m}$ (planar, treewidth~$2$, feedback vertex number~$1$) with a single uniform input bond dimension $d \ge 2$ and affordable cherry matching number $h_D = 2$.
+\end{theorem}
+\begin{proof}
+Reduce from equal-cardinality \textsc{Product Partition} (itself $\NP$-complete from X3C via distinct prime encodings, product-balancing with a fresh prime $z$, and padding with ones): given positive integers $x_1, \dots, x_{2m}$ with $\prod_{i=1}^{2m} x_i = s^2$, decide whether an $m$-subset has product $s$.
+Take $K_{2, 2m}$ with two hubs of open product $A = 2d$, item opens $b_i = Q x_i$ where $Q = 16m s^2$ and $d = 2 \max_i b_i$, uniform bond $d$ on all $4m$ edges, and
+\[
+  Z = A^2 d^{2m} \prod_{i=1}^{2m} b_i, \qquad B = A d^{2m+1} Q^m, \qquad U = Z + B\Bigl(2s + \frac{1}{2}\Bigr).
+\]
+Before the two hubs merge, every nonsingleton is a hub-star (items are independent), so attaching item $i$ multiplies star size by $b_i$ and costs the new star size times $d$.
+If the hubs merge while an item set $J \neq \varnothing$ remains unattached, that junction costs $Z \prod_{j \in J} (d / b_j) \ge 2Z$, and since $Z/B = 2 Q^m s^2 > 2s + 1/2$, the cap $U$ is violated immediately.
+Hence the hubs merge last, paying $Z$.
+If either hub absorbs more than $m$ items, its final star charge divided by $B$ is at least $Q > 2s + 1/2$.
+With $m$ items per hub, the two final star charges divided by $B$ are two positive integers multiplying to $s^2$, hence summing to $2s$ (on YES) or $\ge 2s + 1$ (on NO), while all earlier prefix charges contribute at most $2(m - 1) s^2 / Q < 1/2$.
+Every passing plan has $2$ cherries, and any two disjoint cherries cost together at most $2 B \max_i x_i / Q^{m-1} < B$, giving $h_D = 2$ even on NO instances.
+\end{proof}

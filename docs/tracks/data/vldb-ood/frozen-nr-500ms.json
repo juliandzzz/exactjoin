@@ -1,0 +1,97 @@
+[
+  {
+    "suite": "nr20-60",
+    "total": 500,
+    "timeout_ms": 500,
+    "algorithms": {
+      "exact-auto": {
+        "solved_on_time": 465,
+        "solved_any": 465,
+        "solve_rate": 0.93,
+        "sgm_all_ms": 9.650749478974356,
+        "p50_solved_ms": 3.762708,
+        "p90_solved_ms": 153.381958,
+        "p99_solved_ms": 409.216792,
+        "sum_solved_ms": 16119.113941999998,
+        "dispatch_engines": {
+          "tree-bnb-quotient": 500
+        }
+      },
+      "bushy-ikkbz": {
+        "solved_on_time": 452,
+        "solved_any": 452,
+        "solve_rate": 0.904,
+        "sgm_all_ms": 10.384476360216569,
+        "p50_solved_ms": 3.720875,
+        "p90_solved_ms": 87.855375,
+        "p99_solved_ms": 435.882792,
+        "sum_solved_ms": 15077.686246,
+        "dispatch_engines": {
+          "bushy-ikkbz": 500
+        }
+      }
+    },
+    "vs_exact_auto": {
+      "bushy-ikkbz": {
+        "gained": 16,
+        "lost": 3,
+        "shared": 449,
+        "gmean_speedup_on_shared": 1.0451062609532182,
+        "lost_cases": [
+          "nr-tree-n040-072",
+          "nr-tree-n050-079",
+          "nr-tree-n060-075"
+        ]
+      }
+    }
+  },
+  {
+    "suite": "nr70-100",
+    "total": 400,
+    "timeout_ms": 500,
+    "algorithms": {
+      "exact-auto": {
+        "solved_on_time": 247,
+        "solved_any": 248,
+        "solve_rate": 0.6175,
+        "sgm_all_ms": 81.75760227458974,
+        "p50_solved_ms": 21.148458,
+        "p90_solved_ms": 239.605542,
+        "p99_solved_ms": 420.159292,
+        "sum_solved_ms": 18403.118444,
+        "dispatch_engines": {
+          "tree-bnb-quotient": 400
+        }
+      },
+      "bushy-ikkbz": {
+        "solved_on_time": 229,
+        "solved_any": 229,
+        "solve_rate": 0.5725,
+        "sgm_all_ms": 85.01424266530985,
+        "p50_solved_ms": 18.205916,
+        "p90_solved_ms": 240.046583,
+        "p99_solved_ms": 432.904875,
+        "sum_solved_ms": 14056.808796999996,
+        "dispatch_engines": {
+          "bushy-ikkbz": 400
+        }
+      }
+    },
+    "vs_exact_auto": {
+      "bushy-ikkbz": {
+        "gained": 24,
+        "lost": 6,
+        "shared": 223,
+        "gmean_speedup_on_shared": 0.9846735174947668,
+        "lost_cases": [
+          "nr-tree-n070-009",
+          "nr-tree-n070-048",
+          "nr-tree-n070-090",
+          "nr-tree-n080-012",
+          "nr-tree-n080-098",
+          "nr-tree-n090-019"
+        ]
+      }
+    }
+  }
+]

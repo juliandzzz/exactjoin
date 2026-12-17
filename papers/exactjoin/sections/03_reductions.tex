@@ -1,0 +1,127 @@
+\section{Exact Search-Space Reductions}
+\label{sec:reductions}
+
+Subset DP treats every connected subset $S \subseteq V$ as a fresh subproblem, even when symmetry, expanding edges, or graph bridges force whole families of plans to share the same structure.
+Our first layer strips out that redundant freedom before or during search, keeping only choices that can actually change $\opt(V)$.
+
+\subsection{Structural Symmetry Quotients}
+\label{sec:red:sym}
+
+When two relations have the same base cardinality and identical selectivities on every incident edge, subset DP wastes an exponential factor on their permutations.
+\sys{} compresses exact symmetry at two levels.
+
+\paragraph{Weighted-twin quotient DP (with $O(n^2)$ uniform cliques as $r = 1$).}
+Two vertices $u, v \in V$ are \emph{weighted twins} if swapping them leaves both base cardinalities ($b_u = b_v$) and every incident edge label unchanged.
+We check equality on raw reduced rationals before flooring, so an absent edge never collides with a unit-selectivity edge.
+Equivalence classes $A_1, \dots, A_r$ partition $V$ into independent sets or uniform cliques with constant edge factors between any two classes.
+When the class-multiplicity product fits within our caps ($\prod_i (|A_i| + 1) \le 8{,}192$ states and $\le 250{,}000$ transitions), \sys{} replaces bitmasks with count vectors $(c_1, \dots, c_r) \in \prod_i \{0, \dots, |A_i|\}$, solves bottom-up DP on the count lattice, lifts the winning plan back to concrete vertices, and re-evaluates its exact $\Cout$.
+On a uniform clique $K_n$ ($b_v = b$, $f_e = f$), all $n$ vertices fall into one class ($r = 1$), shrinking the lattice to $n + 1$ states and $\lfloor n^2/4 \rfloor$ splits:
+\begin{equation}
+  \opt_k \;=\; C_k \;+\; \min_{1 \le j \le \lfloor k/2 \rfloor} \bigl(\opt_j + \opt_{k-j}\bigr), \qquad \opt_1 = 0.
+  \label{eq:uniform_clique_dp}
+\end{equation}
+That single-class specialization bypasses the uniform-tie clique barrier (\Cref{sec:found:primitives,sec:eng:bf:ties}) in microseconds without a separate clique engine.
+
+\paragraph{Pendant leaf-inventory compression.}
+Many snowflake and spider trees have no global twin symmetry, yet they still attach $m$ identical pendant leaves to one or more anchor vertices.
+Inside the quotient-chart stage (\Cref{sec:cert:quotient,sec:eng:quotient}), \sys{} maps those equivalent leaves to integer counts, shrinking $2^m$ subsets to $m + 1$ inventory states.
+This compression is exact for homogeneous leaf classes and gives a sound lower bound when relaxed across heterogeneous classes~\cite{companion2026theory}.
+
+\subsection{Local Order Normalization: Single-Cherry Collapse and Bushy ASI}
+\label{sec:red:asi}
+
+On factorized trees without global symmetry, the primary source of exponential blowup is the combinatorial interleaving of pendant leaves and branch segments with the rest of the tree.
+Under floor-free (or explicitly floor-guarded) multiplicative cardinalities, three algebraic reductions eliminate most of this ordering freedom:
+
+\begin{description}[leftmargin=1.0em,style=nextline,itemsep=3pt]
+  \item[\textbf{Exact $O(n \log n)$ star exit and single-cherry linearity collapse (\texttt{M2}).}]
+  At the root, if $G$ is a floor-free star, sorting pendant leaves by their multiplicative ASI rank yields the exact globally optimal join plan directly in $O(n \log n)$ time without invoking search.
+  More generally, inside any subproblem $S \subseteq V$ with strict ceiling $U$, whenever the affordable cherry budget satisfies $h_D(S, U) = 1$ (\Cref{sec:cert:edge}), no improving plan on $G[S]$ can contain a bushy junction ($\mathrm{cherries} = \mathrm{junctions} + 1$).
+  If $G[S]$ is a floor-free tree, \sys{} collapses the entire subtree directly into exact $O(|S|^2)$ \ikkbz{}~\cite{ikkbz1986} left-deep evaluation, terminating recursion in polynomial time.
+
+  \item[\textbf{Expanding-kernel detection (\texttt{M3}) and active-core bushy ASI collapse (\texttt{M4}).}]
+  Under Equation~\eqref{eq:factorized} with $F = 0$, an edge $(u, v)$ is \emph{expanding} in direction $u \to v$ if attaching $v$ multiplies intermediate cardinality by $> 1$.
+  When heavy leaf forests attach to an anchor vertex $a \in S$ without active floor clamping, the Bushy ASI Exchange Theorem~\cite{companion2026theory} proves that their internal ordering obeys a canonical rank-block spine that survives arbitrary interleaved bushy joins elsewhere in the tree.
+  Mechanisms \texttt{M3} and \texttt{M4} identify the maximal budget-active core $K \subseteq S$ of vertices that can participate in affordable cherries or non-trivial cuts, and collapse the surrounding heavy leaf forests into canonical per-anchor prefixes.
+  This reduction shrinks the effective branching graph---frequently from $n = 60\text{--}100$ relations down to a handful of active core vertices---while strictly respecting the seven-vertex release obstruction (\Cref{sec:found:primitives}) by keeping rank spines localized per anchor rather than merging across bushy cuts.
+\end{description}
+
+\subsection{Wing Contraction and Partitioned Cyclic-Wing Prefix DAGs}
+\label{sec:red:wings}
+
+Real-world relational queries frequently attach acyclic trees of dimension tables (\emph{wings}) across single bridge edges to a central tree or cyclic 2-core (as in \textsc{LFD} schemas and snowflake-with-cycle workloads).
+\sys{} handles bridge-separated wings in two ways.
+
+\paragraph{Pure-wing Steiner contraction (trees).}
+On a floor-free tree subproblem with fixed cherry seeds ($h \ge 2$), a bridge can isolate a wing whose only cherry lies inside that wing.
+Inside the bounded multi-cherry search (\Cref{sec:eng:quotient}), \sys{} enumerates candidate single-cherry wing prefixes, solves each prefix optimally via linear single-cherry evaluation, and contracts it into one synthetic vertex carrying its exact internal cost and multiplicative weight---subject to the restriction that the contracted vertex cannot participate in a new cherry---reducing the remaining search from $h$ cherries to $h - 1$~\cite{companion2026theory}.
+
+\paragraph{Partitioned cyclic-wing prefix DAG (cyclic graphs).}
+On a floor-free cyclic query with $C(V) > 0$ and at least one degree-1 vertex, \sys{} peels degree-1 vertices repeatedly to split the cyclic 2-core $K$ from a forest of wing trees rooted at core anchors $a_1, \dots, a_r \in K$ (\Cref{fig:cyclic-wing-dag}(a)).
+A fast greedy witness (\Cref{sec:eng:bf:dyadic}) supplies an upper bound $U_{\mathrm{greedy}}$ and an off-core slack budget $\Delta = U_{\mathrm{greedy}} - C(V)$.
+Any valid bushy plan splits each anchor's wing forest into connected off-core \emph{atoms}---preassembled wing subtrees that enter the core sequence as single operands---plus their optimal internal costs.
+If no multi-vertex off-core atom fits inside $\Delta$, every wing vertex enters alone, and anchor-wise ASI collapses each anchor's forest into one ordered prefix chain $p_i \in \{0, \dots, |W_i|\}$.
+With $c_{\min}^{\mathrm{wing}} = \min_{(u,w) \notin E(K)} C(\{u, w\})$, the single-prefix core DP optimum $\tilde{c}^*$ certifies global optimality whenever
+\begin{equation}
+  \tilde{c}^* \;\le\; C(V) + c_{\min}^{\mathrm{wing}}.
+  \label{eq:cwing_cert}
+\end{equation}
+Large cyclic wings ($n = 35\text{--}50$), however, often have cheap off-core cherries that break Equation~\eqref{eq:cwing_cert}.
+To cover those plans without dropping exactness, \sys{} builds a \emph{partitioned prefix DAG} (\Cref{fig:cyclic-wing-dag}(b)) in three steps:
+\begin{enumerate}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
+  \item \emph{Affordable atoms:} Enumerate every connected off-core subset $A$ whose internal tree optimum $\opt(A)$ fits inside $\Delta$, caching its exact multiplicative factor and internal cost.
+  \item \emph{Partition-conditioned ASI:} Enumerate affordable disjoint partitions of off-core vertices into atoms (leaving the rest as singletons). Fixing the partition turns each atom into a fixed-side-cost operand, so anchor-wise ASI (pooling descendant rank inversions with their parent and merging sibling chains by rank) yields one canonical prefix chain per partition~\cite{companion2026theory}.
+  \item \emph{Prefix-DAG union:} Union all canonical transitions across affordable partitions, merging states that reach the same wing bitmask at an anchor into one prefix DAG.
+\end{enumerate}
+Running core DP over $(C_{\mathrm{core}}, \text{prefix-DAG state})$ (\Cref{sec:eng:quotient}) then certifies optimality across all unrestricted bushy plans, including arbitrary affordable off-core cherries, without needing Equation~\eqref{eq:cwing_cert}.
+If a floor $F > 0$, a zero factor, or a state/transition cap triggers, the solver skips partitioned wings and hands off to direct-leaf / single-prefix ASI or the residual engines (\Cref{sec:architecture}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  xscale=.94,yscale=1.02, every node/.style={font=\footnotesize},
+  core/.style={circle, draw=oiVermilion, thick, fill=oiVermilion!12, inner sep=1.4pt, minimum size=16pt},
+  wing/.style={circle, draw=oiGray, fill=white, inner sep=1.3pt, minimum size=15pt},
+  st/.style={rectangle, draw=oiBlue, thick, fill=oiBlue!10, rounded corners=2.5pt, inner sep=2.8pt, font=\scriptsize},
+  stM/.style={rectangle, draw=oiGreen!80!black, very thick, fill=oiGreen!12, rounded corners=2.5pt, inner sep=2.8pt, font=\scriptsize}
+]
+  % --- Panel (a): Cyclic 2-core + wing forest ---
+  \node[font=\footnotesize\bfseries] at (2.55, 3.05) {(a) Cyclic $2$-core $K$ and wing $W_{a_1}$};
+  \draw[oiVermilion!70, dashed, rounded corners=5pt, fill=oiVermilion!4] (-0.30, 0.35) rectangle (2.15, 2.50);
+  \node[font=\scriptsize\bfseries, text=oiVermilion] at (0.78, 2.24) {core $K$};
+  \node[core] (k1) at (0.35, 1.70) {$a_2$};
+  \node[core] (k2) at (0.35, 0.78) {$a_3$};
+  \node[core] (a1) at (1.60, 1.24) {$a_1$};
+  \draw[oiVermilion, thick] (k1) -- (k2) -- (a1) -- (k1);
+  \node[wing] (w1) at (2.95, 1.24) {$w_1$};
+  \node[wing, draw=oiBlue, thick, fill=oiBlue!12] (w2) at (4.15, 1.80) {$w_2$};
+  \node[wing, draw=oiBlue, thick, fill=oiBlue!12] (w3) at (4.15, 0.68) {$w_3$};
+  \draw[oiGreen!75!black, very thick] (a1) -- (w1);
+  \draw[thick] (w1) -- (w2);
+  \draw[oiBlue, very thick] (w2) -- (w3);
+  \draw[oiBlue, dashed, rounded corners=4pt] (3.72, 0.30) rectangle (4.58, 2.18);
+  \node[font=\scriptsize, text=oiBlue, right=7pt of w2] {atom $A$};
+  \node[font=\scriptsize, text=black!75, align=center] at (2.55, -0.55) {Partitions: singletons $\{w_1\},\{w_2\},\{w_3\}$\\or preassembled atom $A = \{w_2, w_3\}$};
+
+  \draw[dashed, oiGray!55] (6.15, -0.96) -- (6.15, 3.15);
+
+  % --- Panel (b): Merged prefix DAG ---
+  \begin{scope}[shift={(6.75, 0)}]
+    \node[font=\footnotesize\bfseries] at (4.05, 3.05) {(b) Merged prefix DAG at anchor $a_1$};
+    \node[stM] (s0) at (0.45, 1.30) {$\emptyset$};
+    \node[stM] (s1) at (2.30, 1.30) {$\{w_1\}$};
+    \node[st] (s2) at (4.55, 2.05) {$\{w_1, w_2\}$};
+    \node[stM] (s3) at (7.20, 1.30) {$\{w_1, w_2, w_3\}$};
+    \draw[-{Latex[length=1.9mm]}, thick, oiGreen!75!black] (s0) -- node[above, font=\scriptsize] {$+w_1$} (s1);
+    \draw[-{Latex[length=1.9mm]}, thick, oiOrange!85!black] (s1) to[bend left=14] node[above left, font=\scriptsize, text=oiOrange!85!black] {$+w_2$} (s2);
+    \draw[-{Latex[length=1.9mm]}, thick, oiOrange!85!black] (s2) to[bend left=14] node[above right, font=\scriptsize, text=oiOrange!85!black] {$+w_3$} (s3);
+    \draw[-{Latex[length=1.9mm]}, very thick, oiBlue] (s1) to[bend right=24] node[below, font=\scriptsize, text=oiBlue] {$+\text{atom } A$ (adds $\opt(A)$)} (s3);
+    \node[font=\scriptsize, text=oiGreen!75!black, align=center] at (4.05, -0.55) {Equal reached masks merge across partitions\\$\Longrightarrow$ core DP runs over $(C_{\mathrm{core}}, \text{DAG state})$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Partitioned cyclic-wing prefix DAG (\Cref{sec:red:wings}). (a)~Peeling degree-$1$ vertices separates the cyclic $2$-core $K$ from bridge-attached wing forests; cheap off-core cherries form preassembled atoms $A$ with internal cost $\opt(A) < \Delta$. (b)~Anchor-wise ASI yields one canonical chain per affordable partition, and unioning transitions over equal reached wing bitmasks collapses all partitions into a compact prefix DAG while preserving exact optimality.}
+\label{fig:cyclic-wing-dag}
+\end{figure}
+
+\paragraph{From reductions to certificates.}
+Notice the conceptual boundary between this section and \Cref{sec:certificates}: swapping two weighted twins leaves every plan's cost unchanged, so their states can be merged unconditionally; by contrast, an expensive opening edge remains legally valid, and can only be excluded once a lower bound proves that the live budget $U$ can no longer afford it.

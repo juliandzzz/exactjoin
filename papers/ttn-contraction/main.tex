@@ -1,0 +1,93 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\linespread{1.05}
+\emergencystretch=1.5em
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiGray}{HTML}{555555}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Exact Contraction of Tree Tensor Networks}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Cout}{C_{\mathrm{out}}}
+\newcommand{\Wcal}{\mathcal{W}}
+\newcommand{\Pclass}{\mathrm{P}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\XP}{\mathrm{XP}}
+\newcommand{\FPT}{\mathrm{FPT}}
+\newcommand{\opt}{\mathrm{opt}}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  \rule{\linewidth}{1.2pt}\\[0.9em]
+  {\LARGE\bfseries Exact Contraction of Tree Tensor Networks:\\[0.25em]
+  A Complexity Dichotomy and Structural Reductions}\\[0.7em]
+  \rule{\linewidth}{0.5pt}\\[0.9em]
+  {\small Prototype, Formalization \& Verification: \url{https://github.com/juliandzzz/exactjoin}}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+\noindent
+We establish the computational complexity and structural theory of exact operation-number-minimum (OMS) binary contraction for dense tree tensor networks (TTNs) without outer products.
+Each contraction of adjacent connected supports $L, R$ across a tree bond $e$ of dimension $d_e$ charges $W(L, R) = S(L)S(R)/d_e = d_e S(L \cup R)$, summed over all $n - 1$ binary contractions with zero leaf cost.
+Unlike database join ordering under $\Cout$, the extra closing-bond factor $d_e$ creates an ordinal obstruction already on a five-tensor path: no additive support-only objective can preserve the contraction-work ordering of all plans.
+Conversely, existing $\NP$-hardness proofs for tree tensor contraction (such as Xu et al.'s star reduction) rely critically on outer products.
+
+Without outer products and without any cherry cap, we classify unrestricted bushy TTN contraction across closedness, bond heterogeneity, and graph structure.
+First, on \emph{closed} integer TTNs (no open legs, arbitrary binary bond dimensions $d_e \ge 1$), unrestricted bushy contraction is solvable exactly in $O(n \log n)$ arithmetic operations: splitting unit bonds leaves $d_e \ge 2$ components in which a strict $-1/2$ rank gap forces every optimal plan to eliminate a current leaf at every step.
+On \emph{open} non-unit TTNs ($d_e \ge 2$), the same gap trims every closed limb unconditionally, reducing unrestricted bushy optimization exactly to the minimal Steiner subtree spanning the open vertices $\{v : o_v > 1\}$.
+Second, on open TTNs with a \emph{uniform} bond dimension $d_e \equiv d \ge 2$ (including input-encoded $d$), we give an exact polynomial-time algorithm via log-mass centroid projection and branch peeling, and extend tractability to the \emph{binary heterogeneous alphabet} $d_e \in \{2, 3\}$ through two-round centroid peeling and a bounded-limb count DP.
+Third, with \emph{arbitrary} binary bond dimensions $d_e \ge 2$, unrestricted open TTN contraction becomes $\NP$-complete on pure length-$2$ spiders (diameter~$4$, where every singleton attachment strictly expands) and separately on subcubic trees ($\Delta \le 3$); both thresholds are sharp because diameter-$\le 3$ trees and degree-$\le 2$ paths lie in $\Pclass$.
+Finally, adding cycles breaks uniform-bond tractability immediately: uniform-$d$ contraction on $K_{2, 2m}$ (planar, treewidth~$2$, feedback vertex number~$1$) is $\NP$-complete at affordable matching number $h_D = 2$.
+Every core structural theorem, projection bound, finite counterexample, and hardness reduction (closed-tree normal form, Steiner trimming, uniform and $\{2,3\}$ projection bounds, five-tensor ordinal and four-vertex centroid counterexamples, diameter-$4$ spider $\NP$-completeness, and uniform-$d$ cyclic $K_{2,2m}$ at $h_D = 2$) is machine-checked in Lean~4 (\texttt{lean/JoinOrderNext/TensorContraction.lean}, $22$ modules, $270$ public theorems, zero \texttt{sorry}, standard axioms only).
+Empirical evaluation across $38$ synthetic and Zenodo Einsum Benchmark instances further shows that while structural trimming and cost capping prune effectively, cherry-count exclusion on top of cost capping yields zero additional split savings.
+\end{abstract}
+
+\input{sections/01_intro}
+\input{sections/02_model_and_obstructions}
+\input{sections/03_closed_and_steiner}
+\input{sections/04_uniform_and_binary_alphabet}
+\input{sections/05_hardness_and_cyclic}
+\input{sections/06_empirical_and_open}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

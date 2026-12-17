@@ -1,0 +1,138 @@
+\section{Model and the Cherry-Count Parameter}
+\label{sec:model}
+
+This section fixes the mathematical model and establishes four elementary structural facts that organize the rest of the paper:
+(1)~a valid join plan is a recursive binary bracketing of a connected graph $G = (V, E)$ in which every merge joins two adjacent connected subsets;
+(2)~in any binary join tree, the number of leaf--leaf merges (\emph{cherries}) equals one plus the number of non-leaf--non-leaf merges (\emph{bushy junctions}), so single-cherry plans are precisely linear chains;
+(3)~the cherries of every valid plan form a \emph{matching} in $G$, yielding a graph-agnostic lower bound and budget cutoff on bushy branching; and
+(4)~when $G$ is a tree, every internal merge crosses a unique edge of $G$, placing the $n - 1$ internal nodes of any valid plan in bijection with the $n - 1$ edges of $G$.
+
+\subsection{Problem Formulation and Cost Regimes}
+
+Let $G = (V, E)$ be a finite simple undirected \emph{query graph} on $n = |V| \ge 1$ relations, equipped with an exact rational cardinality function $C : 2^V \to \Q$.
+We write $E(S) := \{e \in E : e \subseteq S\}$ for the edges induced by $S \subseteq V$.
+Two disjoint subsets $L, R \subseteq V$ are \emph{adjacent} if some edge $e \in E$ has one endpoint in $L$ and the other in $R$.
+
+\begin{definition}[Join Trees and Valid Plans]
+\label{def:model}
+A \emph{binary join tree} $T$ over $V$ is a rooted full binary tree whose leaves are labeled by elements of $V$; write $\leaves(T)$ for its left-to-right list of leaves and $\supp(T) \subseteq V$ for the underlying leaf set (its \emph{support}).
+A join tree $T$ is \emph{cross-product-free} if at every internal node $\mathrm{join}(L, R)$, the supports $\supp(L)$ and $\supp(R)$ are adjacent in $G$.
+For a subset $S \subseteq V$, we say that $T$ is a \emph{valid plan on $S$} if $\supp(T) = S$, $\leaves(T)$ has no repeated vertices, and $T$ is cross-product-free.
+A \emph{valid full plan} is a valid plan on $V$.
+\end{definition}
+
+By induction on $T$, every valid plan on $S$ induces a connected subgraph $G[S]$; conversely, a valid full plan exists if and only if $G$ is connected.
+A partition $(L, R)$ of $S$ is a \emph{legal cut} if $L$ and $R$ are nonempty, disjoint, adjacent in $G$, and each induces a connected subgraph.
+
+\begin{definition}[Output-Cardinality Objective $\Cout$]
+The \emph{root-inclusive output-cardinality cost} $\Cout(T) \in \Q$ of a join tree $T$ charges $C(\supp(u))$ at every internal node $u$ and zero at every leaf:
+\begin{align*}
+  \Cout(\mathrm{leaf}(v)) &= 0, \\
+  \Cout(\mathrm{join}(L, R)) &= C\bigl(\supp(L) \cup \supp(R)\bigr) + \Cout(L) + \Cout(R).
+\end{align*}
+Writing $r(S) := C(S)$ for $|S| \ge 2$ and $r(S) := 0$ for $|S| = 1$, the \emph{proper (root-excluding) cost} is $\Cprop(T) := \Cout(T) - r(\supp(T))$.
+A valid full plan $T$ is \emph{optimal} if it minimizes $\Cout(T)$ over all valid full plans; for any connected $S \subseteq V$, we write $\opt(S)$ for the minimum of $\Cout(T)$ over all valid plans $T$ on $S$.
+\end{definition}
+
+Working in $\Q$ makes every comparison exact.
+Because the root term $r(V)$ is identical for all full plans, minimizing $\Cout$ and minimizing $\Cprop$ select the exact same optimal plans (matching the standard $\Cout$ model of Moerkotte~\cite[Sec.~3.1]{moerkotte2026bqc}).
+Likewise, multiplying $C$ by any positive rational $\kappa > 0$ multiplies every plan cost by $\kappa$ and leaves optimal plans unchanged.
+
+Every theorem in this paper operates in one of two cardinality regimes (a complete theorem-by-theorem assumption table is collected in \cref{tab:assumptions} in \cref{app:model}):
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+  \item \textbf{General Nonnegative Tables:} $C(S) \ge 0$ for all $S \subseteq V$ on an arbitrary connected (possibly cyclic) graph $G$, with no monotonicity, positivity, or product structure assumed.
+  (Several algebraic identities in \cref{sec:algebra,sec:charts}---telescoping reweighting, quotient-chart soundness, subplan contraction, and pure-wing contraction---do not even require nonnegativity.)
+  \item \textbf{Factorized Instances with Floor:} Given base cardinalities $b_v \in \Q_{\ge 0}$, edge selectivities $f_e \in \Q_{\ge 0}$, and a floor $F \in \Q_{\ge 0}$,
+    \begin{equation}
+      P(S) := \prod_{v \in S} b_v \prod_{e \in E(S)} f_e, \qquad C(S) = \max\bigl(F,\; P(S)\bigr).
+      \label{eq:factorized}
+    \end{equation}
+    We allow zeros, expanding edges ($f_e > 1$), and arbitrary $F \ge 0$; subsequent multipliers always act on the unclamped product $P(S)$ before flooring (so two prefixes both currently paying $F$ can still diverge at later joins).
+    An instance (or subinstance) is \emph{floor-free} when $F = 0$, or when every connected support under consideration satisfies $\prod_{v \in S} b_v \prod_{e \in E(S)} f_e \ge F$.
+\end{itemize}
+
+\begin{remark}[Lean~4 Correspondence]
+In the Lean~4 formalization (\texttt{lean/JoinOrder/Model.lean}), a problem instance is packaged as $p = (V, \mathrm{Adj}, C)$ with query graph $G_p = (V, E_p)$ obtained by symmetrizing $\mathrm{Adj}$; validity of $T$ on $S$ is written $\mathrm{On}(p, S, T)$, and validity on $V$ is written $\mathrm{IsValidPlan}(p, T)$.
+\end{remark}
+
+\subsection{Cherries, Bushy Junctions, and the Matching Lower Bound}
+
+To measure how far a join tree departs from a linear (left-deep) order, consider the skeleton obtained by deleting all original leaves from a binary join tree $T$ with at least two vertices.
+Every leaf of this skeleton corresponds to a \emph{cherry}---an internal node $\mathrm{join}(\mathrm{leaf}(a), \mathrm{leaf}(b))$ combining two original relations---while every binary branching node of the skeleton corresponds to a \emph{bushy junction} combining two non-leaf subtrees.
+Let $\cherries(T)$ denote the list of unordered leaf pairs $\{a, b\}$ occurring at cherries of $T$, and let $\junc(T)$ denote the number of bushy junctions.
+In any rooted tree whose internal nodes have out-degree $1$ or $2$, the number of leaves equals one plus the number of degree-$2$ branch points, giving an exact topological bridge between cherries and bushiness:
+
+\begin{proposition}[Join-Tree Euler Identity]
+\label{prop:euler}
+For every binary join tree $T$,
+\begin{equation*}
+  |\cherries(T)| = \junc(T) + \begin{cases} 0 & \text{if } T \text{ is a single leaf,} \\ 1 & \text{otherwise.} \end{cases}
+\end{equation*}
+In particular, $T$ is bushy ($\junc(T) \ge 1$) if and only if $|\cherries(T)| \ge 2$; conversely, every valid plan with $|\cherries(T)| = 1$ can be reoriented (without changing supports or cost) into a left-deep linear chain seeded by its unique cherry.
+\end{proposition}
+\begin{proof}[Proof idea]
+When two non-leaf subtrees merge, their cherry counts add and one new bushy junction is created, preserving $|\cherries| = \junc + 1$; attaching a single leaf changes neither. If only one cherry exists, every ancestor merge attaches a single leaf. Full induction in \cref{app:model}.
+\end{proof}
+
+Now combine this tree identity with the graph constraints of \cref{def:model}.
+Because leaves never repeat, the cherries of $T$ are pairwise vertex-disjoint; because $T$ is cross-product-free, every cherry $\{a, b\}$ must be an edge of $G$.
+Therefore $\cherries(T)$ is always a \emph{matching} in $G[S]$.
+Dropping every non-root, non-cherry term from $\Cout(T)$ immediately yields a universal lower bound:
+
+\begin{theorem}[Cherry-Matching Lower Bound]
+\label{thm:cherry-matching}
+Assume $C(X) \ge 0$ for all $X \subseteq V$, and let $T$ be any valid plan on $S \subseteq V$ (on an arbitrary, possibly cyclic, query graph $G$).
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item The cherries of $T$ form a matching in $G[S]$, and $\sum_{e \in \cherries(T)} C(e) \le \Cout(T)$.
+  \item Whenever $|S| \ge 3$, the root of $T$ is distinct from every cherry, so
+    \begin{equation}
+      C(S) + \sum_{e \in \cherries(T)} C(e) \le \Cout(T).
+      \label{eq:root-cherry}
+    \end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof idea]
+Structural induction tracks disjointness and membership in $E(S)$ for cherries, while $C \ge 0$ retains their charges (and separates the root charge $C(S)$ whenever $|S| \ge 3$); full proof in \cref{app:model}.
+\end{proof}
+
+Inequality~\eqref{eq:root-cherry} turns any known upper bound $U$ (for instance, from a fast linear or heuristic plan) into an immediate structural cap on how bushy an optimal plan can be.
+Given a support $S$ with $|S| \ge 3$ and strict cost cap $U$, let $D := U - C(S)$ be the \emph{residual budget}.
+Call an edge $e \in E(S)$ \emph{active} if $C(e) < D$, and call a matching $M \subseteq E(S)$ \emph{strictly affordable} if $\sum_{e \in M} C(e) < D$.
+Define the \emph{affordable cherry budget} $h_D(S, U)$ to be the maximum size of a strictly affordable matching in $G[S]$ ($0$ if none exists).
+
+\begin{corollary}[Strict-Cap Cherry Trichotomy \& Cutoff]
+\label{cor:cherry-trichotomy}
+Under $C \ge 0$ and $|S| \ge 3$, every valid plan $T$ on $S$ with $\Cout(T) < U$ uses only active cherries and satisfies $|\cherries(T)| \le h_D(S, U)$. In particular:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Prune ($h_D = 0$):} if no edge has $C(e) < D$, then $\opt(S) \ge U$.
+  \item \textbf{Linear collapse ($h_D = 1$):} if no two disjoint edges sum to $< D$, then every strictly improving plan has a unique cherry and is therefore a left-deep linear chain.
+  \item \textbf{Bounded bushiness ($h_D = k$):} in general, no strictly improving plan can have more than $k$ cherries (hence at most $k - 1$ bushy junctions).
+\end{itemize}
+\end{corollary}
+
+Return to \cref{ex:bushy-gap} (\cref{fig:toy-join}) to see the difference between the plan parameter $h(T)$ and the budget parameter $h_D(V, U)$.
+With the best left-deep plan as incumbent, $U = M + 2$ and the residual budget is $D = U - C(V) = M + 1$.
+The two disjoint end edges together cost $1 + 1 = 2 < D$, so $h_D(V, U) = 2$: genuinely bushy improvements remain admissible.
+Once the optimizer finds the bushy plan of cost $U = 3$, the residual budget drops to $D = 2$.
+The same disjoint pair now costs $2 \not< D$, so $h_D(V, U) = 1$: even though the incumbent itself has two cherries, every strictly improving competitor would have to be left-deep, and we already know the best left-deep cost.
+
+\subsection{Acyclic Edge-Split Bijection}
+
+Finally, when the query graph $G$ is a tree, the structure of legal cuts simplifies sharply.
+At any internal merge $\mathrm{join}(L, R)$, the connected disjoint subtrees $L$ and $R$ must share at least one crossing edge (by cross-product-freedom), and they can share \emph{at most} one crossing edge (since two distinct crossing edges between connected disjoint subsets would close a cycle in $G$).
+Consequently, each internal join absorbs a \emph{unique} bridge edge $e \in E$ satisfying $E(L \cup R) = \{e\} \sqcup E(L) \sqcup E(R)$.
+We say a plan $T$ has the \emph{unique-bridge property} for an edge set $E$ (written $\mathrm{TreeEdgeSplit}_E(T)$ in \cref{sec:charts}) when every internal join admits such a unique bridge edge.
+
+\begin{proposition}[Acyclic Edge-Split Bijection]
+\label{prop:tree-split}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item If $G$ is acyclic, then every valid plan $T$ on any connected $S \subseteq V$ satisfies the unique-bridge property $\mathrm{TreeEdgeSplit}_{E}(T)$.
+  \item More generally, if $E$ is any set of $n - 1$ pairs covering all adjacencies of $G$, then every valid full plan $T$ satisfies $\mathrm{TreeEdgeSplit}_E(T)$, and mapping each internal node to its unique bridge edge gives a bijection between the $n - 1$ internal nodes of $T$ and the $n - 1$ edges of $E$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}[Proof idea]
+For~(1), two distinct crossing edges between connected disjoint subtrees close a cycle.
+For~(2), induction gives $|\supp(T)| \le |E(\supp(T))| + 1$; at the full set $V$ with $|E| = n - 1$, equality holds globally and therefore at every internal merge, making the bridge map a bijection. Full proof in \cref{app:model}.
+\end{proof}
+
+This one-to-one correspondence between internal joins and tree edges underpins the algebraic reductions of \cref{sec:algebra}, the telescoping edge-repricing duals of \cref{sec:charts}, and the $\XP$ matching-number algorithms of \cref{sec:complexity}.

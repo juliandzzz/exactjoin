@@ -1,0 +1,43 @@
+\section{Empirical Verification, Related Work, and Open Boundaries}
+\label{sec:empirical}
+
+\subsection{Budget Phase Transition vs.\ Solver Runtime}
+
+To test \cref{thm:phase-window} on finite-size queries, \cref{tab:sweep} reports the exact structural statistics on the archived $n = 40$ expanding-edge recursive-tree sweep ($20$ independent instances per $p$, all $100/100$ certified within $500\,\mathrm{ms}$ by \texttt{exact-auto}~\cite{deng2026exactjoin_systems}).
+Define the topology-invariant realized drift $\widehat{\mu} = (\log P(V) - n^{-1} \sum_v \log b_v)/(n - 1)$.
+
+\begin{table}[t]
+\centering
+\caption{Exact structural diagnostics on the $n = 40$ expanding-edge recursive-tree sweep ($20$ queries per row; $I1$: count with $h_{D_I} = 1$, split as tail $D_I \le 2c_*$ vs.\ gap $2c_* < D_I \le L_2$; medians across row).}
+\label{tab:sweep}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$p$ & Med.\ $\widehat{\mu}$ & $I1$ (tail/gap) & $h_{D_I} = \nu$ & Med.\ $h_{D_I}$ & Med.\ $|K_I|/n$ & Med.\ $|K_{\exp}|/n$ & Med.\ ms \\
+\midrule
+$0.00$ & $-1.995$ & $20\;(20/0)$ & $0$ & $1.0$ & $0.100$ & $1.000$ & $2.398$ \\
+$0.25$ & $-1.163$ & $19\;(18/1)$ & $0$ & $1.0$ & $0.162$ & $0.887$ & $2.190$ \\
+$0.50$ & $-0.306$ & $15\;(11/4)$ & $3$ & $1.0$ & $0.188$ & $0.688$ & $1.721$ \\
+$0.75$ & $+0.882$ & $0\;(0/0)$ & $19$ & $16.5$ & $1.000$ & $0.450$ & $1.779$ \\
+$1.00$ & $+1.833$ & $0\;(0/0)$ & $20$ & $16.0$ & $1.000$ & $0.050$ & $0.913$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two empirical lessons stand out sharply:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Realized drift sign predicts $99/100$ cases.} Simply testing $\widehat{\mu} < 0$ vs.\ $\widehat{\mu} > 0$ correctly classifies $54/55$ negative-drift rows and $45/45$ positive-drift rows for the event $h_{D_I} = 1$, with $42/45$ positive-drift rows saturating $h_{D_I} = \nu$ completely.
+  \item \textbf{Budget transition $\neq$ runtime transition.} Although $p = 1.00$ saturates $h_{D_I} = \nu$ and $|K_I|/n = 1.000$ on $20/20$ instances, it has the \emph{fastest} median solve time ($0.913\,\mathrm{ms}$ vs.\ $2.398\,\mathrm{ms}$ at $p = 0.00$) because expanding-leaf peeling shrinks the expanding kernel $|K_{\exp}|/n$ to $0.050$ (just two vertices). Likewise, across the $369$-query \texttt{OOD-Topologies} archive ($354/369$ solved at $500\,\mathrm{ms}$, $365/369$ at $5\,\mathrm{s}$), mixed-drift Pr\"ufer trees ($173.1\,\mathrm{ms}$ median) are far harder than either purely contracting or purely expanding regimes.
+\end{enumerate}
+
+\subsection{Related Work and Open Questions}
+
+Smoothed analysis was introduced by Spielman and Teng~\cite{spielman2004smoothed} to explain the empirical speed of the simplex algorithm and developed systematically for binary and multiobjective combinatorial optimization by Beier and V\"ocking~\cite{beier2006typical}, R\"oglin and Teng~\cite{roglin2009smoothed}, and Manthey and R\"oglin~\cite{manthey2011smoothed} (see also~\cite{roughgarden2020beyond}).
+For linear binary objectives, Beier and V\"ocking proved that a problem lies in smoothed polynomial time if and only if it admits a pseudopolynomial algorithm.
+Our \cref{thm:smooth-clique,thm:smooth-tree,thm:smooth-bounded} illustrate why \emph{multiplicative} tree-structured objectives behave qualitatively differently: exponentiating a strongly $\NP$-hard bottleneck problem---and even realizing large credits via unary bounded-weight paths---allows $\Cout$ to preserve an exact $\NP$-hard decision gap even under unit-scale Gaussian log-noise.
+
+Two sharp questions remain open:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Bounded-radius trees with polynomial-range centers.} \Cref{thm:smooth-tree} achieves radius~$3$ with exponential centers, while \cref{thm:smooth-bounded} achieves polynomial-range centers $[N^{-c}, N^c]$ with growing arm length $R = \mathrm{poly}(m)$. Can fixed-scale ($\sigma = 1$) smoothed hardness hold \emph{simultaneously} at bounded tree radius and polynomial center range?
+  \item \textbf{Smoothed runtime under expanding-kernel compression.} Our negative smoothed theorems rule out worst-case-center polynomiality, whereas \cref{tab:sweep} shows that high-budget ($h_D = \nu$) random expanding trees still solve rapidly via expanding-leaf peeling. Characterizing the exact average-case runtime across the mixed-drift transition remains open.
+\end{enumerate}

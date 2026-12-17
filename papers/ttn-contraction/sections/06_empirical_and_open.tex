@@ -1,0 +1,28 @@
+\section{Empirical Reality Check, Related Work, and Open Problems}
+\label{sec:empirical}
+
+\subsection{Why Structural Trimming Beats Cherry-Budget Filtering}
+
+In exact database join ordering under $\Cout$, bounding the affordable cherry matching number $h_D$ from an incumbent $U$ often collapses practical queries to $h_D = 1$ (linear IKKBZ) or shrinks the active core dramatically~\cite{deng2026exactjoin_theory}.
+To test whether this mechanism transfers to tensor contraction, we built an exact prototype (\texttt{tensor\_exactjoin/}) comparing exhaustive connected-split DP, cost-capped DP (using exact connected product min-cut root bounds $r(X)$), and cost-capped DP augmented with exact cherry-count exclusion and active-core trimming across $38$ instances ($n = 8$--$20$ across $2\times 4$ to $2\times 10$ grids, cubic graphs, closed/open random trees, and four sliced networks from the Zenodo Einsum Benchmark~\cite{einsum_benchmark_zenodo}, plus the intact $32$-tensor network \texttt{str\_nw\_ftps\_open\_32}).
+
+The findings are unambiguous:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Matching-budget saturation.} Across the $38$ runs at $n = 8$--$20$, $32/38$ saturate $h_D = \nu$ (the full matching number), all $38$ retain the entire active core, and none triggers the $h_D = 1$ linear shortcut. The intact $32$-tensor benchmark likewise saturates $h_D = 16/16$ with full active core $32/32$.
+  \item \textbf{Zero additional cherry-pruning savings.} Cost capping itself prunes substantial work (for example, on the $32$-tensor benchmark, $868$ supports / $20{,}632$ splits vs.\ $5{,}423$ supports / $84{,}304$ splits uncapped, $58.3\,\mathrm{ms}$ vs.\ $245.6\,\mathrm{ms}$), echoing Pfeifer et al.~\cite{pfeifer2014faster}. Enabling cherry-count exclusion on top of cost capping saved \emph{zero} additional split evaluations on every single one of the $38 + 1$ instances.
+  \item \textbf{Small tree prototype vs.\ linear baselines.} On $12$ exact tree comparisons ($n = 16$--$27$ across spiders, binary trees, and Pr\"ufer trees, \texttt{tensor\_exactjoin/BENCHMARK.md}), \textsc{TensorIKKBZ} missed the bushy optimum on all $12/12$ trees and interval-parenthesized \textsc{LinDP} missed on $5/12$ (gap $417{,}118$ on an optimum of $1{,}455{,}235$ on the $20$-tensor spider). Structural trimming (\cref{thm:closed-ttn,thm:steiner-trim}) and low-bond peeling (\cref{thm:uniform-d,thm:binary-alphabet}), rather than cherry-cap filtering, are the genuine sources of exact compression on TTNs.
+\end{itemize}
+
+\subsection{Related Work and Open Problems}
+
+Classical complexity results established $\NP$-completeness of optimal tensor contraction on general graphs~\cite{chi1997optimizing} and connected contraction complexity to line-graph treewidth for maximum intermediate tensor size~\cite{markov2008simulating}.
+Practical exact and heuristic optimizers include branch-and-bound with cost capping~\cite{pfeifer2014faster}, exact tree-search and dynamic programming~\cite{schindler2020algorithms}, hypergraph partitioning~\cite{gray2021hyper}, and linear ASI scheduling via \textsc{TensorIKKBZ}~\cite{stoian2022tensorikkbz}.
+Most closely related to our work, Xu et al.~\cite{xu2023hardness} separated contraction-memory-sum (CMS) from operation-number-sum (OMS) and proved $\NP$-hardness of star OMS; as noted in \cref{sec:intro}, their star construction contracts leaves among themselves first via outer products, whereas every no-outer-product star plan lies in $\Pclass$ (\cref{prop:easy-shapes}).
+Earlier notes in \texttt{tensor\_exactjoin/THEORY.md} also proved $\mathrm{W}[1]$-hardness under an \emph{explicit} output-cherry cap on subcubic TTNs; \cref{thm:spider-np,thm:subcubic-np} remove that cap completely.
+
+Three crisp structural questions remain open:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Fixed heterogeneous alphabets $|D| \ge 3$.} \Cref{thm:uniform-d,thm:binary-alphabet} place $d_e \equiv d$ and $d_e \in \{2, 3\}$ in $\Pclass$, while \cref{thm:spider-np} requires unbounded binary-encoded bond dimensions. What is the complexity on a fixed three-element alphabet such as $d_e \in \{2, 3, 5\}$ (where the $5/2 < 3$ growth margin of two-round peeling breaks)?
+  \item \textbf{Heterogeneous-bond caterpillars.} \Cref{thm:subcubic-np} establishes $\NP$-completeness on lobsters (distance~$2$ from a spine), while paths and double-stars are in $\Pclass$. Are general caterpillars with arbitrary bond dimensions in $\Pclass$ or $\NP$-complete?
+  \item \textbf{Strong $\NP$-hardness and unit bonds with outputs.} Our spider reduction (\cref{thm:spider-np}) is binary-encoded, and \cref{rem:trim-sharp}(1) shows that $d_e = 1$ bonds interact non-trivially with open legs. Does strong $\NP$-hardness hold for open TTNs, and what is the full classification when $d_e = 1$ bonds coexist with open legs?
+\end{enumerate}

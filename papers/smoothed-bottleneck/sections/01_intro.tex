@@ -1,0 +1,50 @@
+\section{Introduction}
+\label{sec:intro}
+
+In relational query optimization, exact binary bushy join ordering without Cartesian products under the root-inclusive intermediate-cardinality objective $\Cout$ is strongly $\NP$-complete already on diameter-$4$ trees~\cite{deng2026exactjoin_theory}.
+At the same time, practical exact solvers routinely certify realistic and out-of-distribution queries up to $n = 100$ relations within milliseconds~\cite{deng2026exactjoin_systems}.
+Understanding this gap requires moving beyond worst-case analysis~\cite{spielman2004smoothed,roughgarden2020beyond} along two axes: \emph{smoothed complexity} (does realistic noise on cardinality estimates destroy worst-case hardness?) and \emph{average-case structural phase transitions} (when do random query ensembles collapse to small cherry budgets $h_D = 1$?).
+
+Earlier beyond-worst-case analysis in~\cite{deng2026exactjoin_theory} established an \emph{inverse-polynomial} smoothed barrier: because the unary strong $\NP$-hardness margins shrink as $1/\mathrm{poly}(n)$, relative perturbations of radius $1/\mathrm{poly}(n)$ cannot collapse exact join ordering to smoothed polynomial time unless $\NP \subseteq \RP$.
+However, real database cardinality estimates suffer \emph{constant-factor} (or even larger) multiplicative errors---corresponding to $\sigma = 1$ or $\Theta(\sqrt{\log n})$ additive noise in log-space.
+A natural expectation from classical smoothed analysis of integer programs and binary optimization~\cite{beier2006typical,roglin2009smoothed} is that once multiplicative noise reaches constant scale $\sigma = 1$, brittle combinatorial balances should wash out and exact optimization should become smoothed polynomial-time.
+
+We prove that this intuition fails sharply for multiplicative join ordering, even on trees and even when all unperturbed center parameters are polynomially bounded.
+The mechanism is a bridge through \emph{bottleneck join ordering} ($\min_T \max_{S \in T} P(S)$): any unit additive log-gap in the bottleneck problem amplifies exponentially under $P(S) \mapsto P(S)^L$, overwhelming $\sigma = 1$ and $\Theta(\sqrt{\log n})$ Gaussian log-noise simultaneously across every connected support.
+
+\paragraph{Summary of contributions.}
+\Cref{tab:overview} contrasts the smoothed hardness hierarchy established here with the prior inverse-polynomial barrier.
+
+\begin{table}[t]
+\centering
+\caption{Smoothed hardness barriers for exact floor-free ($F = 0$) join ordering under $\Cout$ (all implying $\NP \subseteq \RP$ for uniform expected polynomial-bit-time exact plan optimizers).}
+\label{tab:overview}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+Graph / Center Family & Log-Noise Scale $\sigma$ & Center Magnitude & Reduction Source \\
+\midrule
+Diam.-$4$ spiders~\cite{deng2026exactjoin_theory} & $1/\mathrm{poly}(n)$ & $\mathrm{poly}(n)$ & Unary 3-Partition margin \\
+Cliques $K_{3r}$ (\cref{thm:smooth-clique}) & $1$ or $\Theta(\sqrt{\log n})$ & $2^{\mathrm{poly}(n)}$ & Min Bisection cut bottleneck \\
+Radius-$3$ trees / arm-$\le 13$ spiders (\cref{thm:smooth-tree}) & $1$ or $\Theta(\sqrt{\log n})$ & $2^{\mathrm{poly}(n)}$ & X3C tree bottleneck (\cref{thm:bottleneck-x3c}) \\
+Bounded-range spiders (\cref{thm:smooth-bounded}) & $1$ (fixed) & $[N^{-c}, N^c]$, $\forall c > 0$ & Unary $|\alpha|, |\beta| \le 3$ bottleneck (\cref{thm:bottleneck-bounded}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Exact tree dichotomy for bottleneck join ordering (\cref{sec:bottleneck}).}
+  Minimizing $\max_{S \in T} P(S)$ is solvable in polynomial time on every tree of radius $\le 2$ (stars and length-$2$ spiders, \cref{prop:radius2}), but becomes strongly $\NP$-complete in additive log weights on radius-$3$ trees and on spiders of arm length $\le 13$ with a strict unit gap (\cref{thm:bottleneck-x3c}).
+  Replacing large signed credits by paired positive/negative unary runs preserves $\NP$-completeness even when every vertex and edge log weight satisfies $|\alpha_v|, |\beta_e| \le 3$ (\cref{thm:bottleneck-bounded}).
+
+  \item \textbf{Fixed-scale smoothed hardness across cliques, radius-$3$ trees, and polynomial-range centers (\cref{sec:smoothing}).}
+  In a polynomially simulable lazy random-bit model (avoiding unit-cost real RAM assumptions), exponentiating the unit-gap bottleneck constructions yields $\NP \subseteq \RP$ under $\sigma = 1$ or $\Theta(\sqrt{\log n})$ Gaussian log-noise on cliques (\cref{thm:smooth-clique}) and on radius-$3$ trees (\cref{thm:smooth-tree}).
+  For every fixed $c > 0$, amplifying the $|\alpha|, |\beta| \le 3$ construction with unary repetition parameter $R$ and logarithmic scale $\ell = \lfloor (\log_2 N)/a \rfloor$ keeps all centers strictly inside $[N^{-c}, N^c]$ while separating individual cherry noise ($\le \ell/10$) from simultaneous macroscopic support noise ($\le \ell R / 64$), proving fixed-scale $\sigma = 1$ smoothed hardness without exponential centers (\cref{thm:smooth-bounded}).
+
+  \item \textbf{Sharp $n^{-1/2}$ budget phase transition, dispersion limits, and active-core geometry (\cref{sec:phase,sec:empirical}).}
+  On the random recursive-tree expanding-edge sweep, the linear cherry-matching budget $h_{D_I}$ undergoes a sharp Gaussian phase transition at $p_* \approx 0.525615$ of width $n^{-1/2}$: $\Prb(h_{D_I} = 1) \to \Phi(-t\Delta/s)$ and its complement jumps directly to full saturation $h_{D_I} = \nu = \Theta(n)$, while the raw active core $|K|$ remains linear on both sides (\cref{thm:phase-window}).
+  We refute the heuristic belief that high dispersion at zero drift forces $h_D \to 1$ (balanced spiders converge to $15/32$ or $1/3$, \cref{thm:balanced-spider}), derive Cayley-tree active-core span laws ($\E|K| \sim \sqrt{2nk}$, \cref{prop:cayley-span}), and show on frozen sweeps that budget collapse and solver runtime decouple cleanly.
+\end{enumerate}
+
+\paragraph{Lean~4 formalization.}
+All deterministic mathematical results---executable radius-$\le 2$ threshold algorithms, both radius-$3$ and arm-length-$13$ X3C bottleneck reductions on unrestricted \texttt{JoinTree} plans, the $|\alpha|, |\beta| \le 3$ unary-arm spider reduction for arbitrary repetition $R \ge 1$, the fixed-scale noise-margin survival theorems (including strict $[N^{-c}, N^c]$ polynomial-range centers under individual and simultaneous log envelopes), and the exact $h_D$ phase and $P_4$ equality-boundary witnesses---are mechanized in Lean~4 under \texttt{lean/JoinOrderNext/BottleneckSmoothed.lean} ($30$ modules, $280$ public theorems, zero \texttt{sorry}, strictly within \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
