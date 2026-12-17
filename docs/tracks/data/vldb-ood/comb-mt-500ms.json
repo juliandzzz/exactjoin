@@ -1,0 +1,421 @@
+{
+  "seed": 20261216,
+  "timeout_ms": 500,
+  "per_size": 5,
+  "pendants_first_d1": [
+    {
+      "m": 10,
+      "n": 20,
+      "count": 5,
+      "engines": {
+        "mt-exact": {
+          "solved": 5,
+          "sgm_ms": 0.82,
+          "mean_states": 795.2
+        },
+        "exact-auto": {
+          "solved": 5,
+          "sgm_ms": 0.11,
+          "mean_states": null
+        },
+        "bushy-ikkbz": {
+          "solved": 5,
+          "sgm_ms": 0.11,
+          "mean_states": null
+        },
+        "dpccp": {
+          "solved": 5,
+          "sgm_ms": 7.65,
+          "mean_states": null
+        },
+        "partition-tdsum": {
+          "solved": 5,
+          "sgm_ms": 0.08,
+          "mean_states": null
+        }
+      }
+    },
+    {
+      "m": 14,
+      "n": 28,
+      "count": 5,
+      "engines": {
+        "mt-exact": {
+          "solved": 5,
+          "sgm_ms": 3.31,
+          "mean_states": 2696.0
+        },
+        "exact-auto": {
+          "solved": 5,
+          "sgm_ms": 0.17,
+          "mean_states": null
+        },
+        "bushy-ikkbz": {
+          "solved": 5,
+          "sgm_ms": 0.17,
+          "mean_states": null
+        },
+        "dpccp": {
+          "solved": 5,
+          "sgm_ms": 298.52,
+          "mean_states": null
+        },
+        "partition-tdsum": {
+          "solved": 5,
+          "sgm_ms": 0.18,
+          "mean_states": null
+        }
+      }
+    },
+    {
+      "m": 18,
+      "n": 36,
+      "count": 5,
+      "engines": {
+        "mt-exact": {
+          "solved": 5,
+          "sgm_ms": 9.26,
+          "mean_states": 6108.0
+        },
+        "exact-auto": {
+          "solved": 5,
+          "sgm_ms": 0.32,
+          "mean_states": null
+        },
+        "bushy-ikkbz": {
+          "solved": 5,
+          "sgm_ms": 0.26,
+          "mean_states": null
+        },
+        "dpccp": {
+          "solved": 0,
+          "sgm_ms": null,
+          "mean_states": null
+        },
+        "partition-tdsum": {
+          "solved": 5,
+          "sgm_ms": 0.58,
+          "mean_states": null
+        }
+      }
+    },
+    {
+      "m": 22,
+      "n": 44,
+      "count": 5,
+      "engines": {
+        "mt-exact": {
+          "solved": 5,
+          "sgm_ms": 21.75,
+          "mean_states": 12101.0
+        },
+        "exact-auto": {
+          "solved": 5,
+          "sgm_ms": 0.37,
+          "mean_states": null
+        },
+        "bushy-ikkbz": {
+          "solved": 5,
+          "sgm_ms": 0.38,
+          "mean_states": null
+        },
+        "dpccp": {
+          "solved": 0,
+          "sgm_ms": null,
+          "mean_states": null
+        },
+        "partition-tdsum": {
+          "solved": 5,
+          "sgm_ms": 2.61,
+          "mean_states": null
+        }
+      }
+    },
+    {
+      "m": 26,
+      "n": 52,
+      "count": 5,
+      "engines": {
+        "mt-exact": {
+          "solved": 5,
+          "sgm_ms": 51.65,
+          "mean_states": 25795.4
+        },
+        "exact-auto": {
+          "solved": 5,
+          "sgm_ms": 0.54,
+          "mean_states": null
+        },
+        "bushy-ikkbz": {
+          "solved": 5,
+          "sgm_ms": 0.48,
+          "mean_states": null
+        },
+        "dpccp": {
+          "solved": 0,
+          "sgm_ms": null,
+          "mean_states": null
+        },
+        "partition-tdsum": {
+          "solved": 5,
+          "sgm_ms": 4.52,
+          "mean_states": null
+        }
+      }
+    }
+  ],
+  "balanced_spine_d1": [
+    {
+      "m": 10,
+      "n": 20,
+      "count": 5,
+      "engines": {
+        "mt-exact": {
+          "solved": 5,
+          "sgm_ms": 17.45,
+          "mean_states": 3863.0
+        },
+        "exact-auto": {
+          "solved": 5,
+          "sgm_ms": 0.9,
+          "mean_states": null
+        },
+        "bushy-ikkbz": {
+          "solved": 5,
+          "sgm_ms": 2.53,
+          "mean_states": null
+        },
+        "dpccp": {
+          "solved": 5,
+          "sgm_ms": 8.07,
+          "mean_states": null
+        },
+        "partition-tdsum": {
+          "solved": 5,
+          "sgm_ms": 86.05,
+          "mean_states": null
+        }
+      }
+    },
+    {
+      "m": 12,
+      "n": 24,
+      "count": 5,
+      "engines": {
+        "mt-exact": {
+          "solved": 5,
+          "sgm_ms": 56.82,
+          "mean_states": 8704.4
+        },
+        "exact-auto": {
+          "solved": 5,
+          "sgm_ms": 1.79,
+          "mean_states": null
+        },
+        "bushy-ikkbz": {
+          "solved": 5,
+          "sgm_ms": 9.52,
+          "mean_states": null
+        },
+        "dpccp": {
+          "solved": 5,
+          "sgm_ms": 44.95,
+          "mean_states": null
+        },
+        "partition-tdsum": {
+          "solved": 4,
+          "sgm_ms": 80.97,
+          "mean_states": null
+        }
+      }
+    },
+    {
+      "m": 14,
+      "n": 28,
+      "count": 5,
+      "engines": {
+        "mt-exact": {
+          "solved": 5,
+          "sgm_ms": 166.19,
+          "mean_states": 15938.2
+        },
+        "exact-auto": {
+          "solved": 5,
+          "sgm_ms": 12.23,
+          "mean_states": null
+        },
+        "bushy-ikkbz": {
+          "solved": 5,
+          "sgm_ms": 59.77,
+          "mean_states": null
+        },
+        "dpccp": {
+          "solved": 5,
+          "sgm_ms": 268.48,
+          "mean_states": null
+        },
+        "partition-tdsum": {
+          "solved": 0,
+          "sgm_ms": null,
+          "mean_states": null
+        }
+      }
+    },
+    {
+      "m": 16,
+      "n": 32,
+      "count": 5,
+      "engines": {
+        "mt-exact": {
+          "solved": 5,
+          "sgm_ms": 395.29,
+          "mean_states": 28077.0
+        },
+        "exact-auto": {
+          "solved": 5,
+          "sgm_ms": 35.43,
+          "mean_states": null
+        },
+        "bushy-ikkbz": {
+          "solved": 2,
+          "sgm_ms": 241.05,
+          "mean_states": null
+        },
+        "dpccp": {
+          "solved": 0,
+          "sgm_ms": null,
+          "mean_states": null
+        },
+        "partition-tdsum": {
+          "solved": 0,
+          "sgm_ms": null,
+          "mean_states": null
+        }
+      }
+    },
+    {
+      "m": 20,
+      "n": 40,
+      "count": 5,
+      "engines": {
+        "mt-exact": {
+          "solved": 0,
+          "sgm_ms": null,
+          "mean_states": null
+        },
+        "exact-auto": {
+          "solved": 5,
+          "sgm_ms": 103.95,
+          "mean_states": null
+        },
+        "bushy-ikkbz": {
+          "solved": 1,
+          "sgm_ms": 195.39,
+          "mean_states": null
+        },
+        "dpccp": {
+          "solved": 0,
+          "sgm_ms": null,
+          "mean_states": null
+        },
+        "partition-tdsum": {
+          "solved": 0,
+          "sgm_ms": null,
+          "mean_states": null
+        }
+      }
+    },
+    {
+      "m": 24,
+      "n": 48,
+      "count": 5,
+      "engines": {
+        "mt-exact": {
+          "solved": 0,
+          "sgm_ms": null,
+          "mean_states": null
+        },
+        "exact-auto": {
+          "solved": 5,
+          "sgm_ms": 188.49,
+          "mean_states": null
+        },
+        "bushy-ikkbz": {
+          "solved": 0,
+          "sgm_ms": null,
+          "mean_states": null
+        },
+        "dpccp": {
+          "solved": 0,
+          "sgm_ms": null,
+          "mean_states": null
+        },
+        "partition-tdsum": {
+          "solved": 0,
+          "sgm_ms": null,
+          "mean_states": null
+        }
+      }
+    }
+  ],
+  "unrestricted_rank_fptas": [
+    {
+      "m": 8,
+      "n": 16,
+      "count": 5,
+      "engines": {
+        "mt-fptas-0.5": {
+          "solved": 5,
+          "sgm_ms": 53.43,
+          "max_ratio": 1.00343,
+          "mean_ratio": 1.001923,
+          "exact_certified": 0
+        },
+        "mt-fptas-0.2": {
+          "solved": 5,
+          "sgm_ms": 54.32,
+          "max_ratio": 1.001308,
+          "mean_ratio": 1.000901,
+          "exact_certified": 0
+        },
+        "mt-exact": {
+          "solved": 5,
+          "sgm_ms": 34.93
+        },
+        "dpccp": {
+          "solved": 5,
+          "sgm_ms": 1.17
+        }
+      }
+    },
+    {
+      "m": 10,
+      "n": 20,
+      "count": 5,
+      "engines": {
+        "mt-fptas-0.5": {
+          "solved": 5,
+          "sgm_ms": 294.38,
+          "max_ratio": 1.002963,
+          "mean_ratio": 1.001274,
+          "exact_certified": 0
+        },
+        "mt-fptas-0.2": {
+          "solved": 5,
+          "sgm_ms": 363.31,
+          "max_ratio": 1.00102,
+          "mean_ratio": 1.00055,
+          "exact_certified": 0
+        },
+        "mt-exact": {
+          "solved": 5,
+          "sgm_ms": 180.56
+        },
+        "dpccp": {
+          "solved": 5,
+          "sgm_ms": 6.93
+        }
+      }
+    }
+  ]
+}

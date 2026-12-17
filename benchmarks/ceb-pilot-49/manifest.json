@@ -1,0 +1,5018 @@
+{
+  "candidate_eligibility": {
+    "audit_source": "Existing R164 readiness manifest and summary; no full support-set recomputation was performed beyond selected-input validation.",
+    "candidate_count": 13646,
+    "eligible_count": 13646,
+    "ineligible_count": 0,
+    "ineligible_queries": [],
+    "ineligible_reason_counts": {}
+  },
+  "cardinality_provenance_limit": "DPconv describes the supplied values as true cardinalities; they were not independently re-executed against the database.",
+  "corpus": {
+    "classification": "DPconv CEB-IMDb-full reference; not the official CEB archive",
+    "directory": "queries/ceb-imdb-full/",
+    "repository": "https://github.com/utndatasystems/DPconv",
+    "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757"
+  },
+  "frozen_at_utc": "2026-11-07T13:16:24.152677Z",
+  "frozen_before_performance_measurement": true,
+  "native_inputs": {
+    "count": 49,
+    "encoding": "deterministic gzip of canonical one-query-per-line JSON records",
+    "path": "inputs/native-inputs.jsonl.gz",
+    "sha256": "b85a200d43e6074d7a56b9c796bcf5310020c6411f7362b5181ee7cf423159bb"
+  },
+  "pilot_id": "qj-r166-ceb-pilot-v1",
+  "population_count": 49,
+  "protocol_sha256": "5cb05f723612941f2a48dad8570ac9445ee62931afd7d024a73be8e857041a2d",
+  "queries": [
+    {
+      "connected_support_count": 48,
+      "density": {
+        "bin": "dense",
+        "denominator": 21,
+        "numerator": 7
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "m": 7,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "36244344",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "217466064"
+      },
+      "n": 7,
+      "native_input_ready": true,
+      "native_input_sha256": "433349cde0ec47a8c54f10fb74311337111c6ec7c94d41c572dd9857095283e9",
+      "query_id": "10a_199175175b5c971182f0063194383f828e4dc6f3",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/10a_199175175b5c971182f0063194383f828e4dc6f3.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "64b3124ec2c88754b140cd411486fb28d29de6642bc29f60e1f028973fb4e527"
+      },
+      "strata": [
+        "graph_density_dense"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 3,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 7,
+        "n": 7,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 48,
+      "density": {
+        "bin": "dense",
+        "denominator": 21,
+        "numerator": 7
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "m": 7,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "36244344",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "217466064"
+      },
+      "n": 7,
+      "native_input_ready": true,
+      "native_input_sha256": "7ac7bc54c7503214827e8f4ad5a24dc704834036743275582598de18ecfeaa2d",
+      "query_id": "10a_1af37a20a5bd50336d08e904e4a9b8889841614f",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/10a_1af37a20a5bd50336d08e904e4a9b8889841614f.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "d8cfaac7ec0e315888523abed4bbf073d95e06c197d800585bc313df29b4b8cf"
+      },
+      "strata": [
+        "graph_density_dense"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 3,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 7,
+        "n": 7,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 48,
+      "density": {
+        "bin": "dense",
+        "denominator": 21,
+        "numerator": 7
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "m": 7,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "36244344",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "217466064"
+      },
+      "n": 7,
+      "native_input_ready": true,
+      "native_input_sha256": "c453c3d8a86e088a33d002abb1e6ea38a013b3a279dec5f0028669dfec80ff0b",
+      "query_id": "10a_681fcea217cf27bc3e8537cb5d20350d149ee3c3",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/10a_681fcea217cf27bc3e8537cb5d20350d149ee3c3.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "c2d4958bf41aff26bfd57d1c75eac3b59c9b298e52a8675d828c25d584830b22"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 3,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 7,
+        "n": 7,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 48,
+      "density": {
+        "bin": "dense",
+        "denominator": 21,
+        "numerator": 7
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "m": 7,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "36244344",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "217466064"
+      },
+      "n": 7,
+      "native_input_ready": true,
+      "native_input_sha256": "cb2cf7dae451f1a5531a44074eef1905cf65d749b1011b51737687c87498145b",
+      "query_id": "10a_ace381ff6e5eed48bcffa002e9da25e3162e7dc7",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/10a_ace381ff6e5eed48bcffa002e9da25e3162e7dc7.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "3e94af32e87d305de82714fbf4000ad58ac97e167229f75f68832059252945f5"
+      },
+      "strata": [
+        "graph_density_dense"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 3,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 7,
+        "n": 7,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 48,
+      "density": {
+        "bin": "dense",
+        "denominator": 21,
+        "numerator": 7
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "m": 7,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "36244344",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "217466064"
+      },
+      "n": 7,
+      "native_input_ready": true,
+      "native_input_sha256": "ee579c2976d598b610ec7343de469cb244bd54f12fbd389436a4b0edc2e5ecd6",
+      "query_id": "10a_f33c42be8454d0e1823e578572022699fb67185d",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/10a_f33c42be8454d0e1823e578572022699fb67185d.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "f3cdc24000a30a765040fb6888e7ee55b4a858129c8300e8f3e00f1e38994dde"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 3,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 7,
+        "n": 7,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 48,
+      "density": {
+        "bin": "dense",
+        "denominator": 21,
+        "numerator": 7
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "m": 7,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "36244344",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "217466064"
+      },
+      "n": 7,
+      "native_input_ready": true,
+      "native_input_sha256": "5e226540b3fcf012a4984a0b936e23c65bee3e627ec6c77fe1a89eb156cde457",
+      "query_id": "10a_fe466f77ec0cd3dca2c428d45227925db297555a",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/10a_fe466f77ec0cd3dca2c428d45227925db297555a.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "387734fe72fa9182bb4fe040f13dfb706feb4ffeda0cd03a2ed166280655a0bd"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 3,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 7,
+        "n": 7,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 222,
+      "density": {
+        "bin": "sparse",
+        "denominator": 45,
+        "numerator": 11
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          3,
+          9
+        ]
+      ],
+      "m": 11,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "80274241",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "722468169"
+      },
+      "n": 10,
+      "native_input_ready": true,
+      "native_input_sha256": "dfc887023f5dfb4b3e10e535f9b6f022e437997cdf30773792a48638752bc359",
+      "query_id": "11a_3926dbe8e4f85e3058785cb3446db5cbec995eff",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/11a_3926dbe8e4f85e3058785cb3446db5cbec995eff.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "002a0fcc3d40f5e588f7bb299c303a74c8bab3289f8d5f5a90bcb156980148b6"
+      },
+      "strata": [
+        "graph_density_sparse"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          4,
+          4,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 11,
+        "n": 10,
+        "triangle_count": 2
+      }
+    },
+    {
+      "connected_support_count": 107,
+      "density": {
+        "bin": "moderate",
+        "denominator": 36,
+        "numerator": 9
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "m": 9,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "36244344",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "289954752"
+      },
+      "n": 9,
+      "native_input_ready": true,
+      "native_input_sha256": "37a8693255596e548d59ac6548d824a9f2aa399a1f4d949f0400ef9f92dbe19a",
+      "query_id": "1a_1a1447",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/1a_1a1447.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "5d043fd21899234cf9612c375e93ecc325dd151064e805b024b23338a1a1f220"
+      },
+      "strata": [
+        "graph_density_moderate"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 9,
+        "n": 9,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 107,
+      "density": {
+        "bin": "moderate",
+        "denominator": 36,
+        "numerator": 9
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "m": 9,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "36244344",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "289954752"
+      },
+      "n": 9,
+      "native_input_ready": true,
+      "native_input_sha256": "d8d4ad86c8e2b9e545bef9ef92c672a11255eab177ba3fa653b173ffbd837ede",
+      "query_id": "1a_1a1776",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/1a_1a1776.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "9fb0ff283833112b03a9f85ec31f86731cb2967b4d6afaea1d9dc9cbf3fe6863"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 9,
+        "n": 9,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 107,
+      "density": {
+        "bin": "moderate",
+        "denominator": 36,
+        "numerator": 9
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "m": 9,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "36244344",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "289954752"
+      },
+      "n": 9,
+      "native_input_ready": true,
+      "native_input_sha256": "429888d40dfc24cfd0ce21a7406bbb08f45d742f390b512f02b5359c48595af6",
+      "query_id": "1a_1a1994",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/1a_1a1994.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "7b36c9ecdb553372534f31b01194782b50c98e464e7e70f8a87c7879584c2b7c"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 9,
+        "n": 9,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 107,
+      "density": {
+        "bin": "moderate",
+        "denominator": 36,
+        "numerator": 9
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "m": 9,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "36244344",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "289954752"
+      },
+      "n": 9,
+      "native_input_ready": true,
+      "native_input_sha256": "1166c6c4187f03a00f0cf3eaeb8a3206772585b9ee9853790b8dc97e7b6499a5",
+      "query_id": "1a_1a2914",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/1a_1a2914.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "e947c84d258711ecf96b37e173a935718ea88f8824e7fdb94707818dcf3524ec"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 9,
+        "n": 9,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 290,
+      "density": {
+        "bin": "sparse",
+        "denominator": 55,
+        "numerator": 11
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          7
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "m": 11,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "48481612",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "484816120"
+      },
+      "n": 11,
+      "native_input_ready": true,
+      "native_input_sha256": "b788a90d190b2220b24da0c6a0bcab62212739350707753e9a9dbe7149664ca3",
+      "query_id": "2a_2a232",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/2a_2a232.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "7f87ff0215a0d416ccc005ecf65de90830e9cc1a4cba82a3e25fe0df57dc20ae"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          5,
+          3,
+          3,
+          3,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 11,
+        "n": 11,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 290,
+      "density": {
+        "bin": "sparse",
+        "denominator": 55,
+        "numerator": 11
+      },
+      "edges": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          8,
+          10
+        ]
+      ],
+      "m": 11,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "40985841",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "409858410"
+      },
+      "n": 11,
+      "native_input_ready": true,
+      "native_input_sha256": "48f4b062ba4201bf64b7ff1a5fc9cc0da25a79d74691042751a5402233a1f966",
+      "query_id": "2a_2a676",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/2a_2a676.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "da713402ee7fdf132e740bc7a4b14ff2762ef4b530e85217a4349a1baa186762"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          5,
+          3,
+          3,
+          3,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 11,
+        "n": 11,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 290,
+      "density": {
+        "bin": "sparse",
+        "denominator": 55,
+        "numerator": 11
+      },
+      "edges": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          8,
+          10
+        ]
+      ],
+      "m": 11,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "45439274",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "454392740"
+      },
+      "n": 11,
+      "native_input_ready": true,
+      "native_input_sha256": "9a8f1d703476e319143946dd063293edfb8a7298289a0d15ffe997767bb5edaa",
+      "query_id": "2a_2a841",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/2a_2a841.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "e039e695de8c49ba860c6bcef633065b5a34c67581519241ddb2c8d8687c13b3"
+      },
+      "strata": [
+        "graph_density_sparse"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          5,
+          3,
+          3,
+          3,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 11,
+        "n": 11,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density": {
+        "bin": "moderate",
+        "denominator": 45,
+        "numerator": 12
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          8,
+          9
+        ]
+      ],
+      "m": 12,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "3101350543",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "27912154887"
+      },
+      "n": 10,
+      "native_input_ready": true,
+      "native_input_sha256": "06b4cd5ac22215fbf39423edb14a5bd0c4ba46309e56e6d3317df9cc25c4bd85",
+      "query_id": "3a_3a14",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a14.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "0aadff2fd0aadb5370ab5045ed4313d3a9ca543f04a2cc08a4f19f948dfcd99d"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density": {
+        "bin": "moderate",
+        "denominator": 45,
+        "numerator": 12
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          9
+        ]
+      ],
+      "m": 12,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "3101350543",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "27912154887"
+      },
+      "n": 10,
+      "native_input_ready": true,
+      "native_input_sha256": "79c5efd1ef2058301961a9d0bd9d3534da48c2c09c7a3892491d55dcaf1d2210",
+      "query_id": "3a_3a176",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a176.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "238e15a645dee1475cfeb1d7f3e2ca6ef2e79a1b2fe0505eba5eb467b306ef94"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density": {
+        "bin": "moderate",
+        "denominator": 45,
+        "numerator": 12
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          9
+        ]
+      ],
+      "m": 12,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "3101350543",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "27912154887"
+      },
+      "n": 10,
+      "native_input_ready": true,
+      "native_input_sha256": "c782374efcbbb654c195fd682fc1bdeb4c0b74d41ae5ffb2460936108aa5003d",
+      "query_id": "3a_3a340",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a340.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "6da5ec97ce7dac08b1baeab5d9cd51abce4564be33a6b45a9bd5f3e16d17a7b5"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density": {
+        "bin": "moderate",
+        "denominator": 45,
+        "numerator": 12
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          9
+        ]
+      ],
+      "m": 12,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "3101350543",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "27912154887"
+      },
+      "n": 10,
+      "native_input_ready": true,
+      "native_input_sha256": "20e26f4b8f0024d30d0d3f3792b89e6a09c30c1ddc86a857061bd5a4382fc01c",
+      "query_id": "3a_3a442",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a442.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "bd57b27e63f9e598e42335b0999a74f962437ed175d9065196e625596bd8c960"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density": {
+        "bin": "moderate",
+        "denominator": 45,
+        "numerator": 12
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          8,
+          9
+        ]
+      ],
+      "m": 12,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "3101350543",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "27912154887"
+      },
+      "n": 10,
+      "native_input_ready": true,
+      "native_input_sha256": "9e1a0a378a0513b313a5064d6030af14d9a00655ebc4287689151fda73e5e02a",
+      "query_id": "3a_3a668",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a668.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "7a1ee9df139784b8cef95488f955228c95c25918f007e4a44bea6a7b3bdbf5e2"
+      },
+      "strata": [
+        "graph_density_moderate"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density": {
+        "bin": "moderate",
+        "denominator": 45,
+        "numerator": 12
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          8,
+          9
+        ]
+      ],
+      "m": 12,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "3101350543",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "27912154887"
+      },
+      "n": 10,
+      "native_input_ready": true,
+      "native_input_sha256": "195368dfa7e7a1d82f07cf7218f67bdf894b48485b1215fe7bc5445100d2b34b",
+      "query_id": "3a_3a685",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a685.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "a671f77babde9753f8663695de3bbc7766bc909aa573463585ec3147904a5fc6"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density": {
+        "bin": "moderate",
+        "denominator": 45,
+        "numerator": 12
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          3,
+          9
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          8,
+          9
+        ]
+      ],
+      "m": 12,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "3101350543",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "27912154887"
+      },
+      "n": 10,
+      "native_input_ready": true,
+      "native_input_sha256": "094b186b5987c934e6078b4aa92e09d54142e83a963d1cf5536827cd80795348",
+      "query_id": "3a_3a721",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a721.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "b1a38b97aae0f299b949d573257b89829e74eb0a9448e13acc4243c1bb52020a"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density": {
+        "bin": "moderate",
+        "denominator": 45,
+        "numerator": 12
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          3,
+          9
+        ]
+      ],
+      "m": 12,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "3101350543",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "27912154887"
+      },
+      "n": 10,
+      "native_input_ready": true,
+      "native_input_sha256": "9e729f78784de917a0ed8eb2c7f73e50dedf83f725fa1a25a26cfa4300be6e5e",
+      "query_id": "3a_3a933",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a933.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "a52cc8b2e94225d3aabb7cce5a1eb20e74fb381b9e891a821f2121158a891406"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 37,
+      "density": {
+        "bin": "dense",
+        "denominator": 15,
+        "numerator": 8
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "m": 8,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "501996959",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "2509984795"
+      },
+      "n": 6,
+      "native_input_ready": true,
+      "native_input_sha256": "79cd7f5ba6c70707d8642eace40c68be1d75b027cbbcde01c8745bb903a78b71",
+      "query_id": "4a_4a1",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/4a_4a1.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "719b0403d74812b8978ff53bd1fb4df8b011e942f958232aa46e771723fc8bb4"
+      },
+      "strata": [
+        "minimum_complexity_real_query_control"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 2,
+        "degree_sequence_desc": [
+          4,
+          4,
+          3,
+          3,
+          1,
+          1
+        ],
+        "m": 8,
+        "n": 6,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 37,
+      "density": {
+        "bin": "dense",
+        "denominator": 15,
+        "numerator": 8
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "m": 8,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "557545712",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "2787728560"
+      },
+      "n": 6,
+      "native_input_ready": true,
+      "native_input_sha256": "e027518bcab7630746b27b569421d587cbb4869d63ff6204cca36b8272a6e9d3",
+      "query_id": "4a_4a161",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/4a_4a161.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "0b52919a35fd4539ea63d8e8ce6f3677fa792c3a60c141876e5d0f09ca32e698"
+      },
+      "strata": [
+        "graph_density_dense"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 2,
+        "degree_sequence_desc": [
+          4,
+          4,
+          3,
+          3,
+          1,
+          1
+        ],
+        "m": 8,
+        "n": 6,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 219,
+      "density": {
+        "bin": "moderate",
+        "denominator": 45,
+        "numerator": 12
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "m": 12,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "4523930",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "40715370"
+      },
+      "n": 10,
+      "native_input_ready": true,
+      "native_input_sha256": "2bc5ddf46278006b3c4f049b2c5768c05c3fac7427853f0ed5db880cf3f2b6df",
+      "query_id": "5a_5a146",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/5a_5a146.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "47b4bb2a7b38257628b5bf9f3488fbda25aa59fa9ea124e003acb91c8b8b2321"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          5,
+          4,
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 3
+      }
+    },
+    {
+      "connected_support_count": 219,
+      "density": {
+        "bin": "moderate",
+        "denominator": 45,
+        "numerator": 12
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "m": 12,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "4523930",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "40715370"
+      },
+      "n": 10,
+      "native_input_ready": true,
+      "native_input_sha256": "1483a0eee510cec4a675dffdca4e51f8606c753fcaf8b3f5d2dbf0ce780cbebf",
+      "query_id": "5a_5a546",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/5a_5a546.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "3e781105c748711ef9a319687198e2d13d124389d45f7c69f9a54d6d144744a4"
+      },
+      "strata": [
+        "graph_density_moderate"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          5,
+          4,
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 3
+      }
+    },
+    {
+      "connected_support_count": 1413,
+      "density": {
+        "bin": "sparse",
+        "denominator": 91,
+        "numerator": 18
+      },
+      "edges": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          12
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          8,
+          10
+        ]
+      ],
+      "m": 18,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "501996959",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "6525960467"
+      },
+      "n": 14,
+      "native_input_ready": true,
+      "native_input_sha256": "4cfdafc32591e714bb62ca659644217fc31e21b112ab78f2888e7f3476458d25",
+      "query_id": "6a_6a181",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/6a_6a181.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "8350b7946b050411d99ac27f6f3c1bbe8d3327bea44fac949ece196916f0c715"
+      },
+      "strata": [
+        "high_relation_count_n=14"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 6,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 18,
+        "n": 14,
+        "triangle_count": 6
+      }
+    },
+    {
+      "connected_support_count": 1413,
+      "density": {
+        "bin": "sparse",
+        "denominator": 91,
+        "numerator": 18
+      },
+      "edges": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          12
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          8,
+          10
+        ]
+      ],
+      "m": 18,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "517900830",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "6732710790"
+      },
+      "n": 14,
+      "native_input_ready": true,
+      "native_input_sha256": "5998c33ca36c322587b37be736f180be1a4b333927c4473a8c33fee0730c7376",
+      "query_id": "6a_6a297",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/6a_6a297.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "05f6d38320cc4f870792d4ef45137cc0d86c1f4776c88a2d1154a194c11726ec"
+      },
+      "strata": [
+        "high_relation_count_n=14"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 6,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 18,
+        "n": 14,
+        "triangle_count": 6
+      }
+    },
+    {
+      "connected_support_count": 1413,
+      "density": {
+        "bin": "sparse",
+        "denominator": 91,
+        "numerator": 18
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          9
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          13
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          12
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          10,
+          12
+        ]
+      ],
+      "m": 18,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "517900830",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "6732710790"
+      },
+      "n": 14,
+      "native_input_ready": true,
+      "native_input_sha256": "d085fadec59b1c1cbdaeee0e8d055c24db75885dc7fce9436cc40eb2794b3868",
+      "query_id": "6a_6a304",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/6a_6a304.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "2548d5b439466200854d1b4181aad4b38f7d5e5f612e2708ab3d78b72cf5ad55"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 6,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 18,
+        "n": 14,
+        "triangle_count": 6
+      }
+    },
+    {
+      "connected_support_count": 1413,
+      "density": {
+        "bin": "sparse",
+        "denominator": 91,
+        "numerator": 18
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          9
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          13
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          12
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          10,
+          12
+        ]
+      ],
+      "m": 18,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "551615711",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "7171004243"
+      },
+      "n": 14,
+      "native_input_ready": true,
+      "native_input_sha256": "bb415400d0932202fc05808461aa23054de2e362c86b1bc929dc0cbfbaed74bf",
+      "query_id": "6a_6a337",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/6a_6a337.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "ccbc27d15d18f8a6be95c1b21161d10af01cae492eb370ce4bd1f2548a020d0c"
+      },
+      "strata": [
+        "high_relation_count_n=14"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 6,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 18,
+        "n": 14,
+        "triangle_count": 6
+      }
+    },
+    {
+      "connected_support_count": 1413,
+      "density": {
+        "bin": "sparse",
+        "denominator": 91,
+        "numerator": 18
+      },
+      "edges": [
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          12
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          3,
+          13
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          4,
+          10
+        ],
+        [
+          5,
+          12
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          6,
+          12
+        ],
+        [
+          8,
+          10
+        ]
+      ],
+      "m": 18,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "501996959",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "6525960467"
+      },
+      "n": 14,
+      "native_input_ready": true,
+      "native_input_sha256": "d397f719c75a15cbb369ed33945e91c490a4acb593427cf96fc35a010f4f08db",
+      "query_id": "6a_6a340",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/6a_6a340.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "8e9361edbc67d026d6f7a7a27969e10087f6a8fbfcdf962e0b8a0a1f0ec9c9cd"
+      },
+      "strata": [
+        "graph_density_sparse"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 6,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 18,
+        "n": 14,
+        "triangle_count": 6
+      }
+    },
+    {
+      "connected_support_count": 1413,
+      "density": {
+        "bin": "sparse",
+        "denominator": 91,
+        "numerator": 18
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          8
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          2,
+          9
+        ],
+        [
+          2,
+          10
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          13
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          6
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          9,
+          12
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          10,
+          12
+        ]
+      ],
+      "m": 18,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "517900830",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "6732710790"
+      },
+      "n": 14,
+      "native_input_ready": true,
+      "native_input_sha256": "24cfc10f9af14a314ae6b06c3e528adc485706c5077c432419f5590cc75f173f",
+      "query_id": "6a_6a387",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/6a_6a387.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "503db93058cada02e00ec03f2eaf9a37cbf77c9c5b7050bb2e92e1b0df5d225c"
+      },
+      "strata": [
+        "high_relation_count_n=14"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 6,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 18,
+        "n": 14,
+        "triangle_count": 6
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density": {
+        "bin": "sparse",
+        "denominator": 120,
+        "numerator": 16
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "m": 16,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "1284344799",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "19265171985"
+      },
+      "n": 16,
+      "native_input_ready": true,
+      "native_input_sha256": "f56a2782e65ccfb72dd02cc606682ca896004390614825b2da3e3d54343c7c51",
+      "query_id": "7a_7a102",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a102.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "4e186a84dc387c901e2cdf601bd9e7e2653e12e117419a6ac0f80555c76ad2b3"
+      },
+      "strata": [
+        "high_relation_count_n=16"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density": {
+        "bin": "sparse",
+        "denominator": 120,
+        "numerator": 16
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "m": 16,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "2562296860",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "38434452900"
+      },
+      "n": 16,
+      "native_input_ready": true,
+      "native_input_sha256": "936b74189d06e4433f264278cedc27e7f002fe371bdfac6344386f53301f6725",
+      "query_id": "7a_7a12",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a12.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "bb96de236a1d634b2faed1af30b28cee82b54c2aaf105a8ac20321ecb99cf495"
+      },
+      "strata": [
+        "high_relation_count_n=16"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density": {
+        "bin": "sparse",
+        "denominator": 120,
+        "numerator": 16
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "m": 16,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "1996638742",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "29949581130"
+      },
+      "n": 16,
+      "native_input_ready": true,
+      "native_input_sha256": "507f841533100d2ab05fe37a445442ef8080f5cbc9a47c5efe75b3e52335117a",
+      "query_id": "7a_7a120",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a120.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "8a8eb8b813b4131e6f04eb0c2702adc442512ba5f7db0bb3694717ab636a699a"
+      },
+      "strata": [
+        "high_relation_count_n=16"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density": {
+        "bin": "sparse",
+        "denominator": 120,
+        "numerator": 16
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "m": 16,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "4839100032",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "72586500480"
+      },
+      "n": 16,
+      "native_input_ready": true,
+      "native_input_sha256": "d7ceb5befee21cc76c9c280b4aa8698a8baf578aea8620e55d939378fcf61145",
+      "query_id": "7a_7a128",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a128.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "703d53ea52d3ebaba172d436f107ccf55ad9efd1c37a1b443cc960bb53c9d04c"
+      },
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density": {
+        "bin": "sparse",
+        "denominator": 120,
+        "numerator": 16
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "m": 16,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "1163111736",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "17446676040"
+      },
+      "n": 16,
+      "native_input_ready": true,
+      "native_input_sha256": "b00ad363f75959488467c3dbc80527cf58d568ae14bd1074ebb55fdb01e4d4df",
+      "query_id": "7a_7a139",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a139.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "5a1d8ad8c0f8f37b81ea049cfbe58c45d7015d6dfce14a705541d8582a70e9f6"
+      },
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density": {
+        "bin": "sparse",
+        "denominator": 120,
+        "numerator": 16
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "m": 16,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "4862121644",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "72931824660"
+      },
+      "n": 16,
+      "native_input_ready": true,
+      "native_input_sha256": "450bbac5c44b037206e9ce5bd3843b6e66242f5aede459154a3b9310657ee6d2",
+      "query_id": "7a_7a143",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a143.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "19f396aab9b8e73bb98bbe6d62bd8ccba8b34d22820c5c321a37bad4d685a039"
+      },
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density": {
+        "bin": "sparse",
+        "denominator": 120,
+        "numerator": 16
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "m": 16,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "2247556527",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "33713347905"
+      },
+      "n": 16,
+      "native_input_ready": true,
+      "native_input_sha256": "504f6cdd244f4dc983c99a15fe97eba81e7260cd865929448751d54f5027bce3",
+      "query_id": "7a_7a161",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a161.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "0315252098127bc6d319ef0fed2f49a73742a7232781be8281a2ed5fa4ccc372"
+      },
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density": {
+        "bin": "sparse",
+        "denominator": 120,
+        "numerator": 16
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "m": 16,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "452903097",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "6793546455"
+      },
+      "n": 16,
+      "native_input_ready": true,
+      "native_input_sha256": "0508adac7a697052398b100797a32388e7b8d98aa3781a93109f5cc3ce8550f0",
+      "query_id": "7a_7a19",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a19.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "df2e92e7f003120d6c515e53b324b3d80d0eaab86a0448bc51edaac261f1ac27"
+      },
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density": {
+        "bin": "sparse",
+        "denominator": 120,
+        "numerator": 16
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "m": 16,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "452903097",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "6793546455"
+      },
+      "n": 16,
+      "native_input_ready": true,
+      "native_input_sha256": "af9016e6093b49db4317a1f6c398f4135e6391da98a0747978a1e9d85c695545",
+      "query_id": "7a_7a4",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a4.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "6044a66f83701eac2b813997583a57e2c0eddf1ac5772a170100e06569ec64df"
+      },
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density": {
+        "bin": "sparse",
+        "denominator": 120,
+        "numerator": 16
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "m": 16,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "533684560",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "8005268400"
+      },
+      "n": 16,
+      "native_input_ready": true,
+      "native_input_sha256": "8db4184440d94b32e33e31029823ae5eb403e8cb591843aed6830b6436925f5b",
+      "query_id": "7a_7a54",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a54.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "8bff88f307cfa613f4ae58c800f672ac681fea248e0f28ac8936c19ff6707be4"
+      },
+      "strata": [
+        "high_relation_count_n=16"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density": {
+        "bin": "sparse",
+        "denominator": 120,
+        "numerator": 16
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "m": 16,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "1962369057",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "29435535855"
+      },
+      "n": 16,
+      "native_input_ready": true,
+      "native_input_sha256": "f0e02d855746476a71d5f8d011786df9dbf49075c1c6d6475d69c629abeeb88f",
+      "query_id": "7a_7a56",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a56.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "f62707c9a73e8b1dba4a59d129daaa4e5f6e2c0be978bed0fbaf0e7908daaaff"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density": {
+        "bin": "sparse",
+        "denominator": 120,
+        "numerator": 16
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "m": 16,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "886757616",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "13301364240"
+      },
+      "n": 16,
+      "native_input_ready": true,
+      "native_input_sha256": "69f15f1e68087be7bb4dfac5ef26936897eeaa78f60558c60728a8cfa23fd820",
+      "query_id": "7a_7a76",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a76.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "186ccaa4defc578f9eb2f5e2160a7bd6aa900937f859928d9d0e46a073977b19"
+      },
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density": {
+        "bin": "sparse",
+        "denominator": 120,
+        "numerator": 16
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          10
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          12
+        ],
+        [
+          2,
+          15
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          9
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          12,
+          13
+        ]
+      ],
+      "m": 16,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "1151102203",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "17266533045"
+      },
+      "n": 16,
+      "native_input_ready": true,
+      "native_input_sha256": "fb65a77d004e08758171f7ce6f925aa0ba9fcbbca7bcfbbbe80fb799dce8257e",
+      "query_id": "7a_7a79",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a79.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "40ed6c85390a9d3bc3a61fca1c1a65ffd027dd0682f6cee2e24aa322771a5ff2"
+      },
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 469,
+      "density": {
+        "bin": "sparse",
+        "denominator": 66,
+        "numerator": 11
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          1,
+          10
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          3,
+          8
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "m": 11,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "675620272",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "7431822992"
+      },
+      "n": 12,
+      "native_input_ready": true,
+      "native_input_sha256": "423238c3ba36715de2efd0159a128bbacc36fb0707a395a32686701ab49a1926",
+      "query_id": "8a_8a379",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/8a_8a379.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "e85c41822bfb1fb3b36ed9beb572ef44640aa627be61cfd732d9b87c9e7560c5"
+      },
+      "strata": [
+        "graph_density_sparse"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          5,
+          3,
+          3,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 11,
+        "n": 12,
+        "triangle_count": 0
+      }
+    },
+    {
+      "connected_support_count": 89,
+      "density": {
+        "bin": "moderate",
+        "denominator": 36,
+        "numerator": 9
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "m": 9,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "36244344",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "289954752"
+      },
+      "n": 9,
+      "native_input_ready": true,
+      "native_input_sha256": "780589e361d3c99288e14408b2770d867531e8699005964ea73eae9212c266a9",
+      "query_id": "9a_0b15cf7e548dbbf36ef73638191354fbbf9477ed",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/9a_0b15cf7e548dbbf36ef73638191354fbbf9477ed.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "3e2b0d8191cec51239482a13a51d3732ee8a7f8f6371a3aa0e342ef1358c176f"
+      },
+      "strata": [
+        "graph_density_moderate"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 9,
+        "n": 9,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 89,
+      "density": {
+        "bin": "moderate",
+        "denominator": 36,
+        "numerator": 9
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "m": 9,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "106484122",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "851872976"
+      },
+      "n": 9,
+      "native_input_ready": true,
+      "native_input_sha256": "4bb3f471b24d50a50cbdbb482cc4ec6ecfe63d58db3595df73a60356333dfb38",
+      "query_id": "9a_9fb1f95d86b3b4ff22f8cbb4d02127750149ae3c",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/9a_9fb1f95d86b3b4ff22f8cbb4d02127750149ae3c.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "939473bb443005be3ab2d28bda88a16dea92aa67a61e661bb9d7958285204959"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 9,
+        "n": 9,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 89,
+      "density": {
+        "bin": "moderate",
+        "denominator": 36,
+        "numerator": 9
+      },
+      "edges": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          7,
+          8
+        ]
+      ],
+      "m": 9,
+      "mutable_numeric": {
+        "binary64_strict_limit": "9007199254740992",
+        "eligibility_rule": "(n-1)*max(C(S)) < 2^53 and all scaled support values fit size_t",
+        "eligible": true,
+        "max_scaled_support_cardinality": "36244344",
+        "native_size_t_bits": 64,
+        "native_size_t_representable": true,
+        "worst_case_root_inclusive_cost_bound": "289954752"
+      },
+      "n": 9,
+      "native_input_ready": true,
+      "native_input_sha256": "8251156ac2a9939d58e140e56feaa4d1f810a0ce1fc8ea71abdc8f123d85c863",
+      "query_id": "9b_971f248fb4cf0da2522a4c3827768b6cc8976fa0",
+      "source": {
+        "path": "dpconv-reference/upstream/queries/ceb-imdb-full/9b_971f248fb4cf0da2522a4c3827768b6cc8976fa0.csv",
+        "revision": "dc56bdc52c452bf86b3ac5c224b0176148c38757",
+        "sha256": "b714c66a16ee0928ccdf2855e6e393bf367827291b960b07a7107f4ef70b4264"
+      },
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 9,
+        "n": 9,
+        "triangle_count": 1
+      }
+    }
+  ],
+  "r164_readiness_sha256": "97699480a8b5962a657e2efaca3317dc5565d56e02326f367c968108958dae07",
+  "r164_summary_sha256": "40d9689c0bd0edb6be0a2a1a45f86a9c407252330140d467f18b4b8cca4b1495",
+  "schema_version": 1,
+  "selection": {
+    "path": "selection.json",
+    "query_count": 49
+  },
+  "selection_script_sha256": "3e4e37a37ea0d278566242f439e5b6b40492fb76cde44686d6acb60aeaf2a5ff",
+  "selection_sha256": "7d2b0084523c1aeb8db62476903b245a785cebf563c91c899259a06d0341b2b3",
+  "source_data_root": "/home/dzz/projects/join_order_benchmarks",
+  "task": "QJ-R166",
+  "validation_records": {
+    "count": 49,
+    "path": "validation.jsonl",
+    "sha256": "9e88fac3384ae00893ae0181d22b36bf4dfe0410176ae951342db2606491b96c"
+  }
+}

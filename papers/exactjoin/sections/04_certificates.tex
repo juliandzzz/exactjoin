@@ -1,0 +1,152 @@
+\section{Lower Bounds and Optimality Certificates}
+\label{sec:certificates}
+
+Search-space reductions eliminate redundant degrees of freedom, but once an instance retains multiple competing cherries, non-trivial cyclicity, or an active floor $F > 0$, distinct plan classes still remain.
+\sys{}'s second layer consists of sound lower bounds and optimality certificates that prove entire plan classes cannot beat the current ceiling $U$, pruning subproblems in $O(1)$ time or certifying global optimality directly at the root.
+
+\subsection{Edge-Bijection, Cherry-Budget, Cyclic, and Local-Shape Bounds}
+\label{sec:cert:edge}
+
+At every subproblem $S \subseteq V$, \sys{} computes fast structural lower bounds before generating any split:
+
+\begin{description}[leftmargin=1.0em,style=nextline,itemsep=3pt]
+  \item[\textbf{Edge-bijection lower bound and affordable cherry budget (\texttt{M1}).}]
+  Every connected binary plan on a tree $G[S]$ defines a bijection between its $|S| - 1$ internal merges and the $|S| - 1$ tree edges in $E(S)$~\cite{companion2026theory}.
+  Assigning each edge $e = (u, v) \in E(S)$ its admissible lower charge $\lambda_e$---the minimum cardinality attainable by any connected subtree containing $e$---immediately yields
+  \begin{equation}
+    \opt(S) \;\ge\; \sum_{e \in E(S)} \lambda_e.
+    \label{eq:edge_bijection}
+  \end{equation}
+Equation~\eqref{eq:edge_bijection} relies specifically on the tree assumption ($|E(S)| = |S| - 1$); cyclic graphs use the separate lower bound below.
+Moreover, once every tree edge $e \in E(S)$ has been charged $\lambda_e$, any edge $e$ chosen as a leaf--leaf cherry pays an \emph{additional} excess charge of $C(e) - \lambda_e \ge 0$ above its baseline (whereas the raw root-slack matching in Equation~\eqref{eq:cherry_budget} uses full $C(e)$ against $U - C(S)$).
+Testing the tightened edge-bijection residual budget narrows the affordable cherry count $h_D(S, U)$: whenever $h_D(S, U) = 1$ on a floor-free tree, this certificate triggers single-cherry linearity collapse (\Cref{sec:red:asi}); whenever $\sum_{e \in E(S)} \lambda_e \ge U$, the entire subproblem is refuted immediately.
+
+  \item[\textbf{Cyclic-graph lower bounds.}]
+  On cyclic supports $G[S]$ (such as large cyclic wings falling back to support BnB at $n > 20$), tree edge-bijection no longer holds directly because $|E(S)| \ge |S|$.
+  Instead, any spanning plan on $S$ must still execute $|S| - 1$ internal merges, including the root merge $C(S)$ and at least one leaf--leaf cherry merge on some edge $e \in E(S)$.
+  \sys{} therefore computes admissible cyclic lower bounds from minimum connected-subset charges and minimum cherry charges across $E(S)$, tightening strict-cap pruning on large cyclic cores and cyclic wings.
+
+  \item[\textbf{Regional local-shape bounds (\texttt{M6}).}]
+  On multi-cherry trees---both unfloored ($F = 0$) and unit-floor ($F = 1$)---edge-level bounds alone can leave a gap on small repeated subtrees where no single edge determines the minimum local merge sequence.
+  After a short probe warmup, \sys{} builds compact regional proper-cost lower-bound tables on small connected subtrees, amortizing tighter exact subtree lower bounds across repeated top-down probes.
+\end{description}
+
+\subsection{Signed Edge-Repriced Quotient Charts and Forced-Cut Peeling}
+\label{sec:cert:quotient}
+
+On hard $n = 50\text{--}100$ trees with several nearly tied cherries, local split bounds alone can thrash because no single top-level cut refutes a multi-cherry configuration globally.
+\sys{} certifies global cherry-class exclusions via \emph{signed edge-repriced quotient charts}~\cite{companion2026theory}:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Telescoping edge-potential repricing.}
+Every connected subset $Y \subseteq V$ is assigned a support potential vanishing on singletons ($\psi(\{v\}) = 0$) of the form
+\begin{equation}
+  \psi(Y) \;=\; -s(|Y|)\,C(Y) \;+\; \sum_{e \in E(Y)} \pi_e \qquad (|Y| \ge 2),\qquad \psi(\{v\}) = 0.
+  \label{eq:potential}
+\end{equation}
+Any singleton-zero potential telescopes across every full binary tree, shifting every plan's total cost by the same root constant $\psi(V)$.
+Because the colored cherry chart evaluates subsets bottom-up in ascending cardinality order (rather than via Dijkstra-style label setting), telescoping soundness does not require nonnegative local merge deltas $\Delta_\psi$; signed edge prices $\pi_e$ remain completely sound while tightening intermediate relaxations.
+  \item \textbf{Colored cherry charts and forced-cut peeling (\Cref{fig:cert-peel-excess}(a)).}
+  A bottom-up colored cherry chart tracks $O(h)$ cherry-count classes on the repriced instance, combining the pendant leaf-inventory quotient (\Cref{sec:red:sym}) with conservative downward dual quantization.
+  Whenever every top-level cut except one exceeds the ceiling $U$, the chart \emph{peels} that forced cut permanently from the active support and charges its exact cost.
+  Whenever the dual lower bound for an entire cherry-count class $k$ meets or exceeds $U$, that class is excluded globally.
+  \item \textbf{Reusable partial certificates.}
+  Even if the quotient pipeline exhausts its allocated time slice (\Cref{sec:arch:staging}) before certifying the full root, every completed cherry-class lower-bound table remains sound and is exported into a reusable dual table $\mathcal{D}$, allowing subsequent branch-and-bound probes to query global exclusions in $O(1)$ time.
+\end{itemize}
+
+\subsection{Floor-Excess Opening-Prefix Certificates (\texorpdfstring{$F > 0$}{F > 0})}
+\label{sec:cert:excess}
+
+Unit-floor ($F = 1$) trees---the regime produced by PostgreSQL's cardinality estimator---hit a different snag.
+Once a prefix product drops below $F$, clamping breaks floor-free \ikkbz{} collapse (\Cref{sec:found:primitives}) and forces standard branch-and-bound back into large low-cost subtrees.
+At the same time, clamping gives a sharp exact invariant~\cite{companion2026theory} (\Cref{fig:cert-peel-excess}(b)).
+
+Any valid binary join tree on $n \ge 4$ relations performs $n - 1$ internal merges.
+The root merge pays $C(V)$, and each of the $n - 2$ proper merges pays at least $F$.
+Set the \emph{floor baseline} to $B := C(V) + (n - 2)F$ and the nonnegative \emph{floor excess} of a proper subset $S \subsetneq V$ to $e(S) := C(S) - F \ge 0$.
+Then every valid plan $T$ satisfies
+\begin{equation}
+  \Cout(T) \;=\; B \;+\; \sum_{\substack{u \in \mathrm{int}(T) \\ \supp(u) \neq V}} e(\supp(u)).
+  \label{eq:floor_excess}
+\end{equation}
+Write $U_{\mathrm{ex}} := U - B$ for the remaining excess slack of the incumbent $U$; if $U \le B$, the incumbent is already optimal.
+Every plan has either $h \ge 2$ cherries or $h = 1$ cherry:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Multi-cherry plans ($h \ge 2$).}
+  Any plan with two or more cherries contains at least two vertex-disjoint edges $e_1, e_2 \in E$ joined as leaf--leaf pairs.
+  Its excess is therefore at least
+  \begin{equation}
+    \Delta_{\ge 2} \;=\; \min_{\substack{e_1, e_2 \in E \\ e_1 \cap e_2 = \emptyset}} \bigl(e(e_1) + e(e_2)\bigr).
+    \label{eq:excess_2cherry}
+  \end{equation}
+  \item \textbf{Single-cherry (left-deep) plans ($h = 1$).}
+  An $h = 1$ plan grows a connected chain $P_2 \subset P_3 \subset \dots \subset P_{n-1} \subset V$ one leaf at a time, paying prefix excess $\sum_{k=2}^{m} e(P_k)$.
+  Because later charges depend only on the mask $P$ (not on how $P$ was built), a best-first search capped at 4,096 expansions, prefix size 6, and 10\,ms pops minimum-excess prefixes first.
+  Any complete plan that beats $U$ lowers $U_{\mathrm{ex}}$; when the queue stops, the smallest unpaid excess on the open frontier (together with any finished plans) gives a sound lower bound $\Delta_{1}$ for all $h = 1$ plans without assuming floor absorption.
+\end{enumerate}
+
+Together, the two bounds prove $\opt(V) \ge B + \min(\Delta_{1}, \Delta_{\ge 2})$.
+Whenever $B + \min(\Delta_{1}, \Delta_{\ge 2}) \ge U$, the root is certified before \texttt{SupportBnB} runs a single probe.
+On floor-free ($F = 0$) queries, this opening-prefix pass is bypassed.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  xscale=.94,yscale=1.13, every node/.style={font=\footnotesize},
+  root/.style={rectangle, draw=oiGray, thick, fill=black!6, rounded corners=2.5pt, inner sep=3.2pt, font=\scriptsize\bfseries},
+  dead/.style={rectangle, draw=oiVermilion, thick, fill=oiVermilion!10, rounded corners=2.5pt, inner sep=2.8pt, font=\scriptsize, align=center},
+  live/.style={rectangle, draw=oiGreen!80!black, very thick, fill=oiGreen!14, rounded corners=2.5pt, inner sep=2.8pt, font=\scriptsize, align=center}
+]
+  % --- Panel (a): Forced-cut peeling ---
+  \node[font=\footnotesize\bfseries] at (2.85, 3.54) {(a) Forced-cut peeling};
+  \node[root] (rt) at (2.85, 2.48) {Active support $S$ (cap $U$)};
+  \node[dead] (c1) at (0.65, 1.18) {cut $c_1$\\$\mathrm{LB} \ge U$};
+  \node[live] (c2) at (2.85, 1.18) {cut $c^*$\\$\mathrm{LB} < U$};
+  \node[dead] (c3) at (5.05, 1.18) {cut $c_3$\\$\mathrm{LB} \ge U$};
+  \draw[-{Latex[length=1.8mm]}, thick, oiVermilion, dashed] (rt) -- (c1);
+  \draw[-{Latex[length=1.8mm]}, very thick, oiGreen!80!black] (rt) -- (c2);
+  \draw[-{Latex[length=1.8mm]}, thick, oiVermilion, dashed] (rt) -- (c3);
+  % Red X marks well below boxes
+  \draw[oiVermilion, very thick] (0.48, 0.25) -- (0.82, 0.55) (0.82, 0.25) -- (0.48, 0.55);
+  \draw[oiVermilion, very thick] (4.88, 0.25) -- (5.22, 0.55) (5.22, 0.25) -- (4.88, 0.55);
+  \node[font=\scriptsize\bfseries, text=oiGreen!75!black] at (2.85, 0.38) {keep $c^*$};
+  \node[font=\scriptsize, text=black!75, align=center] at (2.85, -0.40) {Unique surviving cut is locked\\before recursive search begins};
+
+  \draw[dashed, oiGray!55] (6.15, -0.80) -- (6.15, 3.35);
+
+  % --- Panel (b): Floor-excess opening-prefix certificate ---
+  \begin{scope}[shift={(7.45, 0.42)}]
+    \node[font=\footnotesize\bfseries] at (3.60, 3.12) {(b) Floor-excess opening certificate ($F > 0$)};
+    \draw[-{Latex[length=1.8mm]}, thick, oiGray] (0, 0) -- (7.25, 0) node[right, font=\scriptsize] {$|P_k|$};
+    \draw[-{Latex[length=1.8mm]}, thick, oiGray] (0, 0) -- (0, 2.38) node[above=1pt, font=\scriptsize] {$C(P_k)$};
+    % Floor band
+    \fill[oiBlue!10] (0.35, 0) rectangle (6.75, 0.68);
+    \draw[oiBlue, dashed, thick] (0, 0.68) -- (6.95, 0.68);
+    \node[left, font=\scriptsize\bfseries, text=oiBlue] at (0, 0.68) {$F$};
+    \node[font=\scriptsize, text=oiBlue] at (3.55,0.34) {baseline $B=C(V)+(n-2)F$};
+    % Excess bars
+    \foreach \x/\h/\lbl in {0.85/2.05/P_2, 1.85/1.52/P_3, 2.85/1.05/P_4, 3.85/0.80/P_5} {
+      \fill[oiOrange!32, draw=oiOrange!85!black, thick] (\x-0.32, 0.68) rectangle (\x+0.32, \h);
+      \node[below, font=\scriptsize] at (\x, -0.02) {$\lbl$};
+    }
+    \foreach \x/\lbl in {5.10/P_6, 6.25/P_{n-1}} {
+      \draw[oiBlue, thick] (\x-0.28, 0.68) -- (\x+0.28, 0.68);
+      \node[below, font=\scriptsize] at (\x, -0.02) {$\lbl$};
+    }
+    \node[font=\scriptsize, text=oiOrange!85!black] at (2.73, 2.16) {excess $e(P_k) \ge 0$};
+    % Frontier
+    \draw[oiVermilion, densely dashed, very thick] (4.42, 0.68) -- (4.42, 2.35);
+    \node[font=\scriptsize\bfseries, text=oiVermilion, above=1pt] at (4.42, 2.35) {frontier};
+    \node[rectangle, draw=oiGreen!75!black, fill=oiGreen!7, rounded corners=2.5pt, font=\scriptsize, align=left, inner sep=3pt] at (6.25, 1.64) {
+      $h=1$: $\Delta_1$\\
+      $h\ge2$: $\Delta_{\ge2}$
+    };
+    \node[font=\scriptsize] at (3.60,-.81) {Certify if $B+\min(\Delta_1,\Delta_{\ge2})\ge U$.};
+  \end{scope}
+\end{tikzpicture}
+\caption{Global root certificates in \sys{} (\Cref{sec:cert:quotient,sec:cert:excess}). (a)~Whenever signed edge-repriced quotient bounds refute all top-level cuts except $c^*$, \sys{} peels $c^*$ permanently from the active support. (b)~Under a unit floor $F > 0$, subtracting the unavoidable baseline $B = C(V) + (n - 2)F$ leaves nonnegative excesses $e(P_k) \ge 0$; combining the bounded left-deep frontier excess $\Delta_1$ with the disjoint-cherry bound $\Delta_{\ge 2}$ certifies optimality directly at the root whenever $B + \min(\Delta_1, \Delta_{\ge 2}) \ge U$.}
+\label{fig:cert-peel-excess}
+\end{figure}
+
+\paragraph{From certificates to residual search.}
+Each certificate feeds directly into the three-way semantics of $\textsc{Probe}(S, U)$ (Equation~\eqref{eq:probe_sem}): raising a lower bound to $\ge U$ yields an immediate $(\mathrm{Fail}, U)$ without branching, finding a strictly cheaper witness yields $(\mathrm{Opt}, \opt(S), T_S^*)$ and tightens sibling ceilings, and hitting a budget limit yields $\mathrm{Open}$ while keeping every already-completed memo and dual bound $\mathcal{D}$ sound for later stages.

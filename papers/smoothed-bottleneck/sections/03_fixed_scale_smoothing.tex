@@ -1,0 +1,79 @@
+\section{Fixed-Scale Smoothed Hardness of \texorpdfstring{$\Cout$}{C\_out}}
+\label{sec:smoothing}
+
+We now transfer the unit-gap bottleneck constructions to the standard root-inclusive sum objective $\Cout(T) = \sum_{S \text{ internal}} P(S)$ (at floor $F = 0$) under independent Gaussian perturbations of every log base and log selectivity:
+\[
+  \log b'_v = \log b_v + \sigma \xi_v, \qquad \log f'_e = \log f_e + \sigma \eta_e, \qquad \xi_v, \eta_e \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, 1).
+\]
+
+\paragraph{Computation model.}
+To avoid artifacts of unit-cost exact real-number RAMs, our smoothed-hardness implications assume a \emph{polynomially simulable lazy random-bit interface} (or dyadic-enclosure oracle charging requested output precision): Box--Muller sampling on uniform bits (rejecting the $2^{-N}$-tail event) yields valid dyadic enclosures of $\sigma \xi_v, \sigma \eta_e$ and $b'_v, f'_e$ in bit time polynomial in $N$ and requested precision for polynomial-time computable scales $\sigma \in \{1, \sqrt{\log N}\}$.
+Equivalently, every theorem below holds directly for efficiently sampled polynomial-bit rational multipliers obeying the stated high-probability log envelope.
+
+\subsection{Cliques and Radius-\texorpdfstring{$3$}{3} Trees at Scale \texorpdfstring{$\sigma = 1$}{sigma = 1} and \texorpdfstring{$\Theta(\sqrt{\log n})$}{Theta(sqrt(log n))}}
+
+\begin{theorem}[Fixed-Scale Smoothed Hardness on Cliques]
+\label{thm:smooth-clique}
+Suppose an exact plan-returning optimizer for floor-free $\Cout$ runs in expected bit time polynomial in $n$ and the binary center encoding length, uniformly over positive rational complete-graph centers under independent Gaussian log-noise of scale $\sigma = 1$ or $\sigma = \Theta(\sqrt{\log n})$.
+Then $\NP \subseteq \RP$.
+\end{theorem}
+\begin{proof}
+Reduce from unweighted \textsc{Min Bisection} on a $2r$-vertex graph $H$ with cut bound $b \in [0, |E(H)|]$ ($r \ge 2$).
+Add $r$ dummy vertices ($N = 3r$) on the complete join graph $K_N$, set $W = 1 + |E(H)| + \binom{r}{2}(b + 1) + b$, and assign pair weights $w_{uv} = W + \mathbf{1}_{uv \in E(H)} + (b + 1)\mathbf{1}_{u, v \text{ both dummy}}$.
+Put $d_v = \sum_{u \neq v} w_{uv}$, $T = 2r^2 W + b$, and $L = 16 N^4$, and define centers
+\[
+  b_v = 2^{L d_v}, \qquad f_{uv} = 2^{-2 L w_{uv}} \quad\Longrightarrow\quad \log_2 P(S) = L \sum_{u \in S,\, v \notin S} w_{uv}.
+\]
+All selectivities are $< 1$, $P(V) = 1$, and all binary lengths are polynomial in $N$.
+
+On a YES instance, joining the two bisection sides and the dummy block at a central internal node of an unrooted binary tree gives every central cut weight $\le T$ and every non-central cut smaller side $a \le r - 1$ (whose base cut $W a(N - a)$ falls below $2r^2 W$ by at least $W$, exceeding all non-uniform weight); rooting by subdividing any edge gives every proper support cut weight $\le T$.
+Conversely, suppressing the degree-$2$ root of any valid plan and picking a leaf-weight centroid yields an internal node with three incident components of sizes $\le N/2$.
+If any component has size $> r$, its base cut weight already exceeds $T$ (since $a(N - a) > 2r^2$ up to $N/2$ and $W > b$); hence all three sizes must equal $r$, and splitting the dummy set adds at least $b + 1$, forcing the other two components to be a valid bisection of cut $\le b$.
+Thus NO instances force at least one proper support of cut weight $\ge T + 1$.
+
+Under $\sigma = O(\sqrt{\log N})$ Gaussian log-noise, a union bound over the $\binom{N}{2} + N$ draws bounds every binary-log perturbation by $\le N$ with probability $1 - o(1)$, shifting every support's binary log by at most $2N^3$ simultaneously.
+On YES, the bisection plan has perturbed $\Cout \le (N - 1) 2^{LT + 2N^3}$, whereas every non-bisection plan has perturbed $\Cout \ge 2^{L(T + 1) - 2N^3}$, strictly larger since $L = 16N^4$.
+Simulating the optimizer for four times its expected polynomial bound, rejecting on timeout, and deterministically checking whether the returned tree encodes a valid bisection of $H$ never accepts a NO instance and accepts YES instances with probability $> 1/2$ by Markov's inequality, giving $\NP \subseteq \RP$.
+\end{proof}
+
+\begin{theorem}[Fixed-Scale Smoothed Hardness on Radius-$3$ Trees]
+\label{thm:smooth-tree}
+The conclusion $\NP \subseteq \RP$ of \cref{thm:smooth-clique} holds verbatim when the optimizer is restricted to radius-$3$ trees (or to spiders of arm length $\le 13$) with integer bases and subunit dyadic selectivities under $\sigma = 1$ or $\sigma = \Theta(\sqrt{\log n})$ Gaussian log-noise.
+\end{theorem}
+\begin{proof}
+Take the shifted X3C exponents $(\alpha_v + M,\, \beta_e - M)$ from \cref{thm:bottleneck-x3c} and set $L = 16n^2$, $b_v = 2^{L(\alpha_v + M)}$, $f_e = 2^{L(\beta_e - M)}$.
+With probability $1 - o(1)$, all $2n - 1$ binary-log perturbations have magnitude $\le n$, shifting every connected support simultaneously by at most $2n^2$ binary-log units.
+On YES, the covering plan costs at most $(n - 1) 2^{LM + 2n^2}$, whereas every non-covering plan hits an original log charge $\ge M + 1$ and costs at least $2^{L(M + 1) - 2n^2}$, strictly larger.
+Checking the returned plan against the original zero log cap gives the identical $\RP$ decision procedure.
+\end{proof}
+
+\subsection{Polynomial-Range Tree Centers Under Unit Gaussian Noise}
+
+Both \cref{thm:smooth-clique,thm:smooth-tree} use center parameters of exponential magnitude $2^{\mathrm{poly}(n)}$.
+Combining \cref{thm:bottleneck-bounded} with a two-scale noise envelope removes exponential centers completely.
+
+\begin{theorem}[Fixed-Scale Smoothed Hardness With Polynomial-Range Centers]
+\label{thm:smooth-bounded}
+Fix any constant $c > 0$.
+Suppose an exact plan-returning optimizer for floor-free $\Cout$ runs in expected bit time polynomial in $N$, uniformly over $N$-vertex tree centers satisfying $b_v, f_e \in [N^{-c}, N^c]$, under independent standard Gaussian log-noise ($\sigma = 1$).
+Then $\NP \subseteq \RP$.
+\end{theorem}
+\begin{proof}
+Fix an integer $a > 4/c$, take the buffered spider of \cref{thm:bottleneck-bounded} with repetition parameter $R = 8 m^{8a + 4}$ (so $N = \Theta(m^2 R) = \mathrm{poly}(m)$), and set $\ell = \lfloor (\log_2 N)/a \rfloor$.
+Define rational centers
+\[
+  b_v = 2^{\ell(\alpha_v + 1)}, \qquad f_e = 2^{\ell(\beta_e - 1)}.
+\]
+Since $\alpha_v \in \{0, 1, 2\}$ and $\beta_e \in \{-3, -2, -1, 0\}$, the exponents lie in $[\ell, 3\ell]$ and $[-4\ell, -\ell]$, so every $b_v, f_e \in [N^{-4/a}, N^{3/a}] \subseteq [N^{-c}, N^c]$ with $O(\log N)$ bits.
+Dividing all charges by the common shift $2^\ell$, every connected support $S$ has perturbed binary-log charge $\ell w(S) + Z(S)$, where $Z(S)$ is centered Gaussian of variance $(2|S| - 1)/(\ln 2)^2$.
+
+We separate local (constant-size) errors from macroscopic support sums:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Individual envelope:} By a union bound over $2N - 1$ draws, every individual binary-log error has magnitude $\le \ell / 10$ with failure probability $O(N) \exp(-\Omega(\ell^2)) = o(1)$.
+  \item \emph{Simultaneous support envelope:} On a spider with $m + 2$ arms, every connected support is either one of at most $N^2$ private arm intervals or one of at most $(N + 1)^{m + 2}$ hub prefix vectors. A Gaussian tail and union bound give $\max_S |Z(S)| \le \ell R / 64$ with failure probability $\exp\bigl(O(m \log N) - \Omega(\ell^2 R^2 / N)\bigr) = o(1)$, because $N = \Theta(m^2 R)$ and $R = 8 m^{8a+4} \gg m^3$.
+\end{enumerate}
+Under both events, every forbidden cherry (original weight $\ge 1$, size $2$, three noise terms) has normalized charge $\ge 2^{\ell - 3\ell/10} > 1$, and every hub support with $w(S) \ge R/2$ has normalized charge $\ge 2^{\ell R/2 - \ell R/64} > 1$.
+On a YES instance, the covering plan from \cref{thm:bottleneck-bounded} has bank-start and buffer charges bounded by $(m + 1) \sum_{t \ge 1} 2^{-0.7 t \ell} = o(1)$ via the individual envelope, while all remaining charges have $w(S) \le -R/8$ and sum to at most $N \cdot 2^{-7 \ell R / 64} = o(1)$ via the simultaneous envelope, so total normalized $\Cout < 1$ for all large $m$.
+Hence any exact optimizer on YES must return a plan avoiding all forbidden cherries and keeping all hub charges $< R/2$, which deterministically decodes to an exact cover by \cref{thm:bottleneck-bounded}.
+Running the standard Markov truncation yields $\NP \subseteq \RP$.
+\end{proof}

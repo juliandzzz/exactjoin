@@ -1,0 +1,9 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+A large query can admit a cheap left-deep optimum, yet proving that no bushy plan improves it remains a separate computational problem.
+\sys{} makes that distinction explicit: a feasible plan sets a strict cost ceiling $U$, structural lower bounds and certificates determine how many branches can still compete within $U$, exact reductions collapse redundant symmetry and local ordering, and residual search resolves only what survives.
+Across 1,406 fresh-seed blind OOD and real-SQL queries, this single zero-flag architecture certifies \mTotalCovered{}/1,406 (\mTotalCoveredPct{}\%) within 500\,ms---including all \mOodNrSolved{}/575 \texttt{OOD-NR} trees (\mOodNrSgm{}\,ms SGM), all \mOodSweepsSolved{}/300 structural sweeps, all 162 \textsc{JOB}/\textsc{CEB} queries, and \mBushyTotal{} strictly bushy-optimal trees up to $n = 70$---while holding peak RSS on the representative $n = 100$ tree to \mRssHundredEjMib{}\,MiB.
+
+The \mTotalRemaining{} queries still open at 500\,ms on the held-out suite---\mOodTopoTreesOpen{} large multi-cherry trees and \mOodTopoWingsOpen{} $n = 50$ cyclic wings---together with dense cyclic cores beyond twenty relations define the next algorithmic frontier.
+For database integration, our PostgreSQL~17 study frames the complementary systems question: knowing how much planning time an application can amortize across repeated or heavy executions, and extending exact structural reductions to multi-column correlations, outer-join constraints, equivalence-class hyperedges, and physical cost models with interesting sort orders.

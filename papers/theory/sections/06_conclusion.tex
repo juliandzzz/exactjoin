@@ -1,0 +1,23 @@
+\section{Concluding Remarks and Open Problems}
+\label{sec:conclusion}
+
+Stratifying cross-product-free bushy join trees by their cherry count $h$ resolves the forty-year open complexity question on tree queries and maps the full boundary between tractable structure and intrinsic hardness.
+Allowing multiple independent cherries makes exact optimization strongly $\mathrm{NP}$-complete and $\Wone$-hard in $(h, h_D)$ already on floor-free diameter-$4$ spiders and subcubic double-combs, while a unit cardinality floor ($F = 1$) makes even left-deep ($h = 1$) optimization strongly $\mathrm{NP}$-complete.
+Beyond left-deep plans, per-anchor rank exchange, pure-wing contraction, telescoping potential charts, symmetry/compatibility quotients, and the rank-free Maximum-Touch decomposition push tractability all the way to complete minor-closed dichotomies governed by core-leaf count $c(G)$, while active-core collapse and deterministic primal--dual certificates explain why practical queries certify rapidly.
+
+Two small examples mark the limits of our current understanding.
+On a plan with two cherries, a single junction already defeats a global ordering rule (\cref{prop:release-obstruction}).
+On a regular comb, a single pendant leaf per spine vertex already defeats per-anchor leaf counting (\cref{prop:leaf-quotient-poly}).
+In both cases we know why a natural algorithm fails; whether either obstruction is intrinsic to exact optimization leads directly to five sharp open problems:
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item \textbf{Exact Unrestricted-Rank Complexity on the Regular Comb $B_m$:} By \cref{thm:tree-class-dichotomy,prop:comb-frontier}, exact floor-free multiplicative optimization with contracting edges, unbounded $h$, and unbounded pendant valuation rank $d = \omega(1)$ remains open even on the regular comb $B_m$ (which already captures arbitrary caterpillars under binary encoding).
+    Does exact $B_m$ admit a polynomial-time algorithm (for instance via polynomial strict lower-envelope complexity), or is it weakly $\mathrm{NP}$-hard?
+  \item \textbf{Exact Complexity at Fixed $h = 2$:} \cref{thm:w1-hard} rules out $\FPT(h)$ and $\FPT(h_D)$ unless $\FPT = \Wone$, while \cref{thm:contraction-functor} solves $h = 2$ in polynomial time whenever at least one wing has a bounded number of release groups.
+    Is exact $2$-cherry optimization on floor-free factorized trees with unbounded release groups on \emph{both} wings solvable in polynomial time, or is it already $\mathrm{NP}$-hard?
+  \item \textbf{$\XP(h_D)$ Membership for General Floor-Free Contracting Trees:} \cref{thm:xp-expanding} places all factorized trees in $\XP(\nu)$ and all edge-dominating graphs in $\XP(h_D + \mu)$ under any floor $F \ge 0$, while \cref{thm:floor-phase} already proves $\mathrm{para\text{-}NP}$-hardness at $h_D = 1$ when $F = 1$.
+    At $F = 0$, when contracting edges are permitted on trees with unbounded matching number $\nu$, does exact bushy join ordering admit an $n^{f(h_D)}$ algorithm, or is it already $\mathrm{para\text{-}NP}$-hard for some constant $h_D$?
+  \item \textbf{Approximability Beyond FPTAS:} \cref{thm:strong-np,thm:floor-phase} rule out pseudo-polynomial algorithms and any FPTAS on trees unless $\mathrm{P} = \mathrm{NP}$.
+    Does exact bushy join ordering on trees without cross products admit a constant-factor approximation algorithm or a PTAS, or is it $\mathrm{APX}$-hard?
+  \item \textbf{Tight Cyclic Duals and Contractions:} While \cref{thm:cherry-matching,thm:contraction-functor,thm:telescoping,thm:chart-sound,thm:leaf-quotient,thm:weighted-twin,thm:twin-iff} hold on arbitrary cyclic graphs and \cref{prop:k2m-hard} rules out polynomial-time exactness from bounded treewidth or feedback vertex set alone (even at $f_e = 1, h = 2$), \cref{thm:pure-wing,thm:colored-chart} exploit acyclic edge-split bijections.
+    Designing tight polynomial-time dual potentials and cyclic wing contractions (for example via spanning-tree bond decompositions or bounded-treewidth bag relaxations) remains open.
+\end{enumerate}

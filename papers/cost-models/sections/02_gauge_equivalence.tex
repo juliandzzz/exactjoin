@@ -1,0 +1,164 @@
+\section{Gauge Equivalence of Local Join Cost Models}
+\label{sec:gauge}
+
+\subsection{Model, Child-Counting Identity, and the Gauge Group}
+
+Let $G = (V, E)$ be a finite connected simple undirected query graph on $n = |V|$ relations.
+A \emph{valid join tree} $T$ is a full binary tree with leaf set $V$ (unordered children) in which every internal join merges two disjoint connected supports $L, R$ joined by at least one edge in $E$.
+Under the multiplicative factorized model with positive rational base cardinalities $b_v \in \Q_{>0}$ and edge selectivities $f_e \in D$ (where we treat the two factor domains $D = \Q_{>0}$ and $D = \Q \cap (0, 1]$ \emph{separately}), every nonempty support $S \subseteq V$ has cardinality
+\begin{equation*}
+  P(S) := \prod_{v \in S} b_v \prod_{e \in E(G[S])} f_e,
+\end{equation*}
+with floor $F = 0$ unless explicitly stated.
+A \emph{local join cost} is a symmetric function $c: \Omega_D \to \R$ on the reachable triple domain $\Omega_D := \{(x, y, z) \in \Q_{>0}^3 : z / (xy) \in D\}$ (no continuity, monotonicity, or sign assumption).
+Leaves cost zero; the total cost of $T$ sums $c(P(L), P(R), P(L \cup R))$ over all $n - 1$ internal nodes, root included:
+\begin{equation*}
+  J_c(T) := \sum_{u = (L, R) \text{ internal in } T} c\bigl(P(L),\, P(R),\, P(L \cup R)\bigr).
+\end{equation*}
+The reference output cost $c_0(x, y, z) = z$ gives $J_{c_0}(T) = \Cout(T)$.
+We write $\Opt_c(G, b, f)$ for the set of valid plans minimizing $J_c$, and say $c$ is \emph{optimal-set equivalent} ($\SigmaIR$) to $c_0$ on a query class if $\Opt_c = \Opt_{c_0}$ on every instance in the class (preserving all ties).
+
+For any functions $\Phi: \Q_{>0} \to \R$ and $\Psi: D \to \R$, define the \emph{node coboundary} $B_\Phi(x, y, z) := \Phi(x) + \Phi(y) - \Phi(z)$ and the \emph{edge surcharge} $\Psi(z / (xy))$.
+
+\begin{lemma}[Exact Telescoping Sufficiency]
+\label{lem:gauge-sufficiency}
+For every valid plan $T$ on any finite problem (arbitrary support table, arbitrary graph, arbitrary floor),
+\begin{equation}
+  \sum_{u = (L, R)} B_\Phi\bigl(C(L), C(R), C(L \cup R)\bigr) = \sum_{v \in V} \Phi(C(\{v\})) - \Phi(C(V)).
+  \label{eq:node-telescope}
+\end{equation}
+In particular, for the symmetric linear physical cost $c_a(x, y, z) = \alpha(x + y) + \gamma z$ with $\alpha + \gamma > 0$, taking $\Phi(t) = \alpha t$ gives $J_{c_a}(T) = (\alpha + \gamma)\Cout(T) + \alpha\bigl(\sum_v C(\{v\}) - C(V)\bigr)$, which preserves every plan ranking and tie on arbitrary graphs, floors, and support tables.
+Furthermore, on any floor-free multiplicative \emph{tree} query $G = (V, E)$, every internal join crosses a unique tree edge $e \in E$ with $P(L \cup R) / (P(L)P(R)) = f_e$, and each edge is crossed exactly once across $T$, so
+\begin{equation}
+  \sum_{u = (L, R)} \Psi\!\left(\frac{P(L \cup R)}{P(L)P(R)}\right) = \sum_{e \in E} \Psi(f_e)
+  \label{eq:edge-telescope}
+\end{equation}
+is also plan-invariant across all valid plans on $G$.
+\end{lemma}
+\begin{proof}
+In any full binary tree, every leaf appears as a child once, the root appears as an output once and never as a child, and every proper internal node appears once as an output and once as a child; cancelling matched $\Phi$ terms yields \eqref{eq:node-telescope}.
+On a tree, two connected disjoint children $L, R$ share at most one crossing edge (otherwise $G$ has a cycle), and every edge $e = uv \in E$ is crossed uniquely at the lowest common ancestor of $u$ and $v$, yielding \eqref{eq:edge-telescope} (formalized in \texttt{JoinOrderNext/CostSufficiency.lean}).
+\end{proof}
+
+\subsection{Complete Gauge Classification on Graphs and Trees}
+
+The converse is sharp: no hidden invariant exists beyond \eqref{eq:node-telescope} and \eqref{eq:edge-telescope}, and testing queries of size at most~$4$ already forces full weak-order equivalence at every size $n$.
+
+\begin{theorem}[Gauge Classification of $\SigmaIR$ on Graphs and Trees]
+\label{thm:gauge-classification}
+Fix either factor domain $D = \Q_{>0}$ or $D = \Q \cap (0, 1]$, and let $c: \Omega_D \to \R$ be a symmetric local join cost.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{General graphs:} The following are equivalent:
+  \begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+    \item $\Opt_c = \Opt_{\Cout}$ on all $3$-vertex triangles and $4$-vertex paths over $D$;
+    \item there exist $\lambda > 0$ and $\Phi: \Q_{>0} \to \R$ such that $c(x, y, z) = \lambda z + \Phi(x) + \Phi(y) - \Phi(z)$ on all of $\Omega_D$;
+    \item $J_c$ induces the exact same complete weak plan order as $\Cout$ on every factorized query over $D$ of every size $n \ge 1$ (and on every support table whose join triples lie in $\Omega_D$).
+  \end{enumerate}
+  \item \textbf{Trees (paths alone suffice):} The following are equivalent:
+  \begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+    \item $\Opt_c = \Opt_{\Cout}$ on all $3$-vertex and $4$-vertex paths over $D$;
+    \item there exist $\lambda > 0$, $\Phi: \Q_{>0} \to \R$, and $\Psi: D \to \R$ such that
+    \begin{equation}
+      c(x, y, z) = \lambda z + \Phi(x) + \Phi(y) - \Phi(z) + \Psi\!\left(\frac{z}{xy}\right) \qquad \forall (x, y, z) \in \Omega_D;
+      \label{eq:tree-gauge}
+    \end{equation}
+    \item $J_c$ induces the exact same complete weak plan order as $\Cout$ on every tree query over $D$ of every size $n \ge 1$.
+  \end{enumerate}
+\end{enumerate}
+In both parts, the cutoff $n_0 = 4$ is sharp: $c(x, y, z) = z^2$ preserves $\Opt_{\Cout}$ on every $3$-relation query (every plan has a single proper internal node) but reverses a $4$-relation path.
+\end{theorem}
+\begin{proof}[Proof (Lean~4 verified in \texttt{JoinOrderNext/CostEquivalence.lean})]
+Implications (ii) $\implies$ (iii) $\implies$ (i) follow directly from \cref{lem:gauge-sufficiency}.
+
+\emph{Part~(1), (i) $\implies$ (ii):} Fix $x, x' \in \Q_{>0}$ and define $D_{x, x'}(y, u) := c(x, y, u) - c(x', y, u)$ for $(y, u)$ with $u / (y\min(x, x')) \in D$.
+On a triangle with bases $(a, y, M)$ ($a \in \{x, x'\}$) and edge factors $f_{ay} = u/(ay)$, $f_{yM} = u/(yM)$, $f_{aM} = vy/u^2$ (taking $v > 0$ with $vy/u^2 \in D$ and $v/(u\min(x,x')) \in D$, and one common $M$ large enough that $aMvy/u^2 > u$ and $u/(yM) \in D$), the two plans joining $(a, y)$ first or $(y, M)$ first tie uniquely under $\Cout$ with proper output $u$ and root $v$, while the third plan pays $aMvy/u^2 + v > u + v$.
+Equating their $c$-costs for $a = x$ and $a = x'$ and subtracting cancels $c(y, M, u) - c(u, M, v)$ and yields
+\begin{equation*}
+  D_{x, x'}(y, u) = D_{x, x'}(u, v).
+\end{equation*}
+Given any two valid pairs $(y_1, u_1), (y_2, u_2)$, choose a single sufficiently small $v > 0$ and then a single sufficiently small $w > 0$ so that applying the identity twice connects both pairs to $D_{x, x'}(v, w)$; hence $D_{x, x'}(y, u) = d(x, x')$ is independent of $(y, u)$.
+Setting $A(x) := d(x, 1)$ gives the cocycle identity $d(x, x') = A(x) - A(x')$.
+To stay strictly inside $\Omega_D$ when $D = \Q \cap (0, 1]$, bridge any two triples $(x, y, z), (x', y', z) \in \Omega_D$ sharing output $z$ via $X := \max(x, x', z/y, z/y')$ along $(x, y, z) \to (X, y, z) \to (X, y', z) \to (x', y', z)$ using symmetry of $c$; telescoping yields $c(x, y, z) = A(x) + A(y) + B(z)$ on all of $\Omega_D$.
+
+Writing $H(z) := A(z) + B(z)$, the plan cost is $\sum_v A(b_v) - A(P(V)) + \sum_{S \text{ internal}} H(P(S))$.
+For any $a > b > 0$ in $\Q_{>0}$, set $m := (a + b)/2$ and pick $Q > \max(1, a)$.
+On the four-vertex path with $\mathbf{b} = (1, aQ/b, Q, 1)$ and $\mathbf{f} = (b/Q, b/(aQ), m/Q) \in (0, 1)^3$, the five valid plans pay proper pairs $(a, b), (Q, b), (Q, m), (m, m), (a, m)$.
+Under $\Cout$, $(a, b)$ and $(m, m)$ tie uniquely for minimum ($a + b = 2m < a + m < Q + m$ and $a + b < Q + b$), forcing Jensen's midpoint equation
+\begin{equation*}
+  H(a) + H(b) = 2H\!\left(\frac{a + b}{2}\right) \qquad \forall a, b \in \Q_{>0}.
+\end{equation*}
+Over $\Q_{>0}$ no continuity is needed: on any finite uniform rational grid containing $1, 2, t$, equal consecutive differences yield $H(t) = \lambda t + \delta$ for all $t \in \Q_{>0}$, and strict suboptimality of $(a, m)$ forces $\lambda > 0$.
+Setting $\Phi(t) := A(t) + \delta$ absorbs $\delta$ via $\Phi(x) + \Phi(y) - \Phi(z) = A(x) + A(y) - A(z) + \delta$.
+
+\emph{Part~(2), (i) $\implies$ (ii):} On a $3$-path, $v = u^2/y$ fixes the factor ratio, so $3$-paths alone leave $\Psi(r)$ intact.
+Combining $3$-path ties with $4$-path rotation ties yields a constant-difference cocycle on the normalized residual $c(x, y, z) - c(1, 1, z/(xy))$, which splits via group completion of $\Q_{>0}^\times$ and divisibility of $\R$ over $\Z$ into $B_\Phi + \Psi(z/(xy))$ plus a pure-output function $H(z)$ on $\Q_{>0}$ (with the diagonal $z = xy$ closed by rational density and strict $3$-path comparisons); the same $4$-path midpoint equation then forces $H(z) = \lambda z + \delta$ with $\lambda > 0$ (full mechanized proof in \texttt{CostDelta}, \texttt{CostCocycle}, \texttt{CostNormalize}, \texttt{CostDiagonal}).
+\end{proof}
+
+\begin{remark}[Direct Left-Deep Converse for Pure Output Costs]
+\label{rem:left-deep-converse}
+Since Cluet and Moerkotte~\cite{cluet1995} restrict to left-deep trees, note that an even shorter proof rules out nonlinear output costs $H(z)$ on left-deep plans alone: for any $a, b, c, d \in \Q_{>0}$ with $a + b = c + d$, pick $u > \max(a, b, c, d)$ on a $4$-path realizing left-deep proper pairs $(a, b), (c, d)$ versus middle starts $(u, b), (u, d)$ (with $f_e \in (0, 1]$ and no bushy competitor). The tie forces $H(a) + H(b) = H(c) + H(d)$, hence $H(t) = \lambda t + \delta$ with $\lambda > 0$ from $3$-path monotonicity.
+\end{remark}
+
+\subsection{Single-Cycle Completeness, Girth Thresholds, and Topology Hierarchy}
+
+Does \cref{thm:gauge-classification}(1) truly need triangles, or does \emph{any} single cycle collapse the tree edge invariant $\Psi$?
+A clean vertex-expansion gadget shows that a single fixed cycle $C_N$ already enforces the full classification.
+
+\begin{lemma}[Forced-Assembly Path Expansion]
+\label{lem:path-expand}
+Given a multiplicative query $G$ ($f_e \in (0, 1]$) and a vertex $v$ of cardinality $m$, replace $v$ by a $k$-vertex path ($k \ge 2$) of base cardinalities $b_{\mathrm{new}} = m L^{k-1}$ and internal edge selectivities $f_{\mathrm{int}} = 1/(m L^k)$ (attaching external edges to endpoints). For sufficiently large integer $L$ (chosen as a multiple of the denominator of $m$ to keep integer bases), every $\Cout$-optimal plan on the expanded graph $G'$ contains the entire $k$-vertex path as a single subtree of cardinality~$m$, so optimal-set equivalence on $G'$ pulls back to $G$.
+\end{lemma}
+\begin{proof}
+Every proper $t$-vertex segment of the path ($1 \le t < k$) has cardinality $m L^{k-t} \ge m L$, while the whole path has cardinality $m$.
+In any plan lacking the full path subtree, a lowest mixed node merges a proper path segment $A$ with an exterior subset $Y$ at cost at least $\delta P(A)$ where $\delta := \prod_{w \notin \text{path}} \min(1, b_w) \prod_{e \in E(G)} f_e > 0$ is independent of $L$.
+Reassembling all maximal pure path segments starting from $A$ adds at most $P(A) \sum_{j \ge 1} L^{-j} = P(A)/(L - 1)$, followed by any valid original plan of cost $U$; taking $1/(L - 1) + U/(mL) < \delta$ strictly improves the plan.
+Fixing any $\Cout$-optimal internal path subplan $R$ gives $J_d(T[R]) = J_d(T) + J_d(R)$ for every local cost $d$, pulling back optimal-set equality from $G'$ to $G$.
+\end{proof}
+
+\begin{theorem}[Single-Cycle Completeness, Girth Cutoffs, and Homomorphism Collapse]
+\label{thm:single-cycle}
+Fix $D = \Q \cap (0, 1]$ and $F = 0$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Single-cycle sufficiency:} For any fixed $N \ge 4$ (with rational bases) or $N \ge 5$ (with integer bases), $\Opt_c = \Opt_{\Cout}$ on the single cycle topology $C_N$ already implies $c(x, y, z) = \lambda z + B_\Phi(x, y, z)$ ($\lambda > 0$) on all of $\Omega_D$.
+  \item \textbf{Exact girth cutoffs:} On the class $\mathcal{G}_g$ of connected simple graphs of girth at least $g$ ($g \ge 3$, containing all trees), the minimal determinacy cutoff is exactly
+  \begin{equation*}
+    n_0^{\Q}(g) = \max\{4, g\}, \qquad n_0^{\Z}(g) = \max\{5, g\}.
+  \end{equation*}
+  \item \textbf{Homomorphism collapse of $\Psi$ (Lean~4 verified in \texttt{CostCycle.lean}):} On a single cycle $C_g$ ($g \ge 3$), setting adjacent vertices $A, B$ to $b_A = 1/(at), b_B = 1/t$, $f_{AB} = t$, $f_{A, P} = a$ ($a, t \in (0, 1] \cap \Q$) and all other $b_v = f_e = 1$ makes appending $A, B$ or $B, A$ after the $(g - 2)$-path $P$ tie uniquely for optimal ($g - 3 + 2/t$) with closing factor ratios $(a, t)$ vs.\ $(1, at)$. Preserving these ties for $z + \Psi(z/(xy))$ forces $h(at) = h(a) + h(t)$ for $h(s) := \Psi(s) - \Psi(1)$, which extends to a multiplicative homomorphism on $\Q_{>0}^\times$ so $\Psi(z/(xy)) = \Psi(1) + h(z) - h(x) - h(y)$ absorbs completely into $B_\Phi$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof sketch]
+Expand a triangle's vertices into paths via \cref{lem:path-expand} (one vertex into length $N - 2$ for rational bases $N \ge 4$; two vertices into lengths $2$ and $N - 3$ for integer bases $N \ge 5$) to recover $c(x, y, z) = A(x) + A(y) + B(z)$.
+For the midpoint equation on $C_4$, set $\mathbf{b} = (R, aQ/b, Q, R)$ and $\mathbf{f} = (b/(RQ), b/(aQ), m/(RQ), 1)$ with integer $Q, aQ/b$ and large $R$; every proper support crossing the closing edge $41$ pays at least $\min(R^2, aR, mR) > a + b$, leaving the exact five-plan table of \cref{thm:gauge-classification} (expand one vertex to length $N - 3$ for $N > 4$).
+For the lower bounds in~(2): $z^2$ defeats $n \le 3$; $\Psi(r) = r$ defeats any graph of girth $\ge g$ on $< g$ vertices (all such graphs are trees); and for integer bases with $f_e \le 1$, the perturbation $c_*(x, y, z) = z + \tfrac{1}{10}\mathbf{1}[\{x, y\} = \{2/5, 3/5\} \land z = xy]$ can trigger on $n \le 4$ integer-base graphs only at a suboptimal $2 + 2$ balanced root, yet breaks the $5$-path tie $\mathbf{b} = (1, 1, 5, 5, 1), \mathbf{f} = (2/5, 1, 3/50, 2/5)$ (proving $n_0^{\Z} = 5$, whereas unrestricted $f_e > 0$ keeps $n_0^{\Z} = 4$).
+\end{proof}
+
+Finally, moving narrower to stars $K_{1,k}$ or wider to hypergraphs (where a hyperedge $e$ contributes $f_e$ only when $e \subseteq S$, and $L, R$ may join whenever some hyperedge meets both) reveals the exact topological hierarchy summarized in \cref{tab:topology-hierarchy}.
+
+\begin{theorem}[Stars, Hypergraphs, and Reference Generality]
+\label{thm:topology-hierarchy}
+Separately for $D = \Q_{>0}$ and $D = \Q \cap (0, 1]$ ($F = 0$, rational bases):
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Stars $K_{1,k}$ ($k_0 = 2$):} $\Opt_c = \Opt_{\Cout}$ on all stars holds iff $\sgn[c(a, s, ps) - c(a, qs, pqs) + c(b, ps, pqs) - c(b, s, qs)] = \sgn(ps - qs)$ for all hub sizes $s$, leaf bases $a, b$, and multipliers $p, q$. Although the additive invariants on stars are still exactly $B_\Phi + \Psi$, optimal-set equivalence is strictly larger than $\{H(z) + B_\Phi + \Psi : H \text{ strictly increasing}\}$: the off-diagonal charge $c(x, y, z) = z + 6\lfloor\log_2 z\rfloor - 3\mathbf{1}[z \in 2^{\Z}] + \mathbf{1}[z = xy,\, x, y \in 2^{\Z}]$ preserves $\Opt_{\Cout}$ on all stars yet cannot be written as $H(z) + B_\Phi + \Psi$.
+  \item \textbf{Berge-acyclic vs.\ $\alpha$-acyclic hypergraphs:} Every incidence-tree (Berge-acyclic) hypergraph---including a single $3$-hyperedge $\{1, 2, 3\}$ and hyperedges sharing at most one vertex---preserves $\Psi(z/(xy))$. Conversely, the $\alpha$-acyclic $4$-vertex hypertree $\{\{1,2,3\}, \{2,3,4\}\}$ with two-vertex overlap already forces $\Psi(f) + \Psi(g) = \Psi(1) + \Psi(fg)$ via bases $(1, 1, d/f, d)$ (plans $(((12)3)4)$ and $(((12)4)3)$ tie with ratios $(1, f, g)$ vs.\ $(1, 1, fg)$), collapsing all $\alpha$-acyclic hypergraphs (even $3$-uniform ones) to $\lambda z + B_\Phi$ with sharp cutoff $n_0 = 4$.
+  \item \textbf{Other references, floors, weak inclusion, and $n_0 = \infty$:} Replacing $c_0 = z$ by $z^2$ ($n_0 = 4$), tensor FLOPs $\sqrt{xyz}$ ($3 \le n_0 \le 5$), or build--probe hash $\min(x, y) + z$ ($3 \le n_0 \le 5$) yields the exact same gauge class $\lambda c_0 + B_\Phi$ ($+\Psi$ on trees). Fixing any rational floor $F > 0$ keeps $n_0 = 4$ on graphs over $z \le \max(F, xy)$. Testing weak inclusion $\Opt_c \subseteq \Opt_{\Cout}$ for symmetric $c$ still forces full ranking equivalence ($4 \le n_0 \le 5$). In contrast, a nondecreasing four-tier output cost taking values $(0, 1, \sqrt{2}, 4)$ has $n_0 = \infty$ even on paths (and an all-rational tier variant with levels $7/5$ vs.\ $17/12$ matches through $n = 4$ and first separates at $n = 13$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Exact topology-to-gauge correspondence for $\SigmaIR$-equivalence to $\Cout$ ($F = 0$, positive rational bases, $D \in \{\Q_{>0}, \Q \cap (0, 1]\}$).}
+\label{tab:topology-hierarchy}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.1cm} c >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Query class} & \textbf{Exact $\SigmaIR$ charges} & \textbf{Cutoff $n_0$} & \textbf{Decisive mechanism} \\
+\midrule
+Stars $K_{1,k}$ & Swap-sign class ($\supsetneq H + B_\Phi + \Psi$) & $3$ ($k_0 = 2$) & Strict swap-margin freedom ($2^{\Z}$ witness) \\
+Paths / trees / Berge-acyclic hypergraphs & $\lambda z + B_\Phi + \Psi(z/(xy))$ & $4$ (paths) & Edge bijection preserves $\Psi$ (Lean~4) \\
+$\alpha$-acyclic hypergraphs ($\ge 2$-overlap) & $\lambda z + B_\Phi$ & $4$ & $\{123, 234\}$ forces $\Psi(f)+\Psi(g)=\Psi(1)+\Psi(fg)$ \\
+Simple graphs of girth $\ge g$ (or single $C_g$) & $\lambda z + B_\Phi$ & $\max\{4, g\}$ ($\Q$) / $\max\{5, g\}$ ($\Z, f\le 1$) & Cycle homomorphism collapse + path expansion \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,44 @@
+{
+  "candidate_count": 13646,
+  "connected_support_total": 53934,
+  "density_bin_counts": {
+    "dense": 8,
+    "moderate": 17,
+    "sparse": 24
+  },
+  "eligible_count": 13646,
+  "fraction_oracle_count": 8,
+  "ineligible_count": 0,
+  "m_distribution": {
+    "11": 5,
+    "12": 10,
+    "16": 13,
+    "18": 6,
+    "7": 6,
+    "8": 2,
+    "9": 7
+  },
+  "manifest_sha256": "9d524e913ff8631081e5e1a66e8e2f13b9ea797ea50abb3cb0cafd6c793b96b1",
+  "n_distribution": {
+    "10": 11,
+    "11": 3,
+    "12": 1,
+    "14": 6,
+    "16": 13,
+    "6": 2,
+    "7": 6,
+    "9": 7
+  },
+  "native_inputs_sha256": "b85a200d43e6074d7a56b9c796bcf5310020c6411f7362b5181ee7cf423159bb",
+  "pilot_query_count": 49,
+  "protocol_id": "qj-r166-ceb-pilot-v1",
+  "schema_version": 1,
+  "selection_sha256": "7d2b0084523c1aeb8db62476903b245a785cebf563c91c899259a06d0341b2b3",
+  "task": "QJ-R166",
+  "validation_levels": {
+    "all_selected_n_le_16": "independent raw-source parser and exhaustive connected-support verification; exact graph, alias, and cardinality field equality",
+    "selected_n_gt_8": "no independent Fraction optimum; solver search semantics plus exact plan structure/cost are checked after execution",
+    "selected_n_le_8": "also independently checked by Fraction subset-DP"
+  },
+  "validation_sha256": "9e88fac3384ae00893ae0181d22b36bf4dfe0410176ae951342db2606491b96c"
+}

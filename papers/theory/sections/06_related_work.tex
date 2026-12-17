@@ -1,0 +1,29 @@
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Join-Ordering Complexity}
+Ibaraki and Kameda~\cite{ibaraki1984} initiated the complexity study of join ordering, proving $\mathrm{NP}$-hardness of left-deep optimization on cyclic graphs and giving an $O(n^2 \log n)$ algorithm for tree queries under ASI cost functions via Monma and Sidney's series-parallel sequencing theorem~\cite{monma1979sequencing}.
+Krishnamurthy, Boral, and Zaniolo~\cite{ikkbz1986} tightened that left-deep bound to $O(n^2)$ (\textsc{IKKBZ}).
+Cluet and Moerkotte~\cite{cluet1995} then proved $\mathrm{NP}$-hardness for $\Cout$ on cyclic graphs without cross products and on star queries when cross products are allowed, and Scheufele and Moerkotte~\cite{scheufele1997pods} showed that building optimal bushy trees \emph{with} cross products is $\mathrm{NP}$-hard even when every selectivity equals $1$.
+Moerkotte's monograph~\cite[Sec.~3.1.6]{moerkotte2026bqc} compiles these boundaries (\cref{tab:complexity-landscape}) and leaves optimal bushy trees \emph{without} cross products on tree queries open.
+(Although Neumann and Radke~\cite{neumann2018linearized} informally refer to bushy tree optimization as $\mathrm{NP}$-hard, no formal proof for cross-product-free tree queries under multiplicative $\Cout$ appears there; similarly, Xu et al.~\cite[Thm.~7]{xu2023tensor} prove $\mathrm{NP}$-hardness of minimizing total scalar multiplications (OMS) on a star tensor network when \emph{outer products} are allowed---first combining mutually nonadjacent leaves and charging each step by output size times the contracted bond dimensions---which does not imply hardness for cross-product-free $\Cout$ or its cherry-count parameterization.)
+Our results settle the cross-product-free tree gap across classical, parameterized, unit-floor, and topological-minor-closed regimes (\cref{sec:complexity,sec:tree-classification}), while bridging near-one $\Cout$ to average-case tree search~\cite{jacobs2010treesearch} and Kruskal--Nash-Williams tree orderings~\cite{kruskal1960,nashwilliams1963,nashwilliams1965}.
+
+\subsection{Exact Enumeration and Heuristic Search}
+Subset-indexed dynamic programming~\cite{selinger1979,ono1990,vance1996} reached the connected-subgraph frontier with \textsc{DPccp}~\cite{moerkotte2006dpccp} and \textsc{DPhyp}~\cite{moerkotte2008dphyp}, which enumerate connected subgraph--complement pairs without cross products.
+DeHaan and Tompa~\cite{dehaan2007} matched the Ono--Lohman minimal-cut bound top-down via graph separators, though their memo table still indexes full relation subsets rather than contracted wings or leaf inventories.
+More recently, Haffner and Dittrich~\cite{haffner2023tdsum} cast exact bushy optimization as A* search over partition graphs (\textsc{TDsum}) with cardinality-independent duplicate elimination, while Stoian and Kipf~\cite{stoian2025dpconv} accelerated dense-graph transitions via fast subset convolution (\textsc{DPconv}, exact in $O^*(2^n W)$ pseudo-polynomial time for $\Cout$).
+Stoian~\cite{stoian2026sub3n} broke the $3^n$ barrier for arbitrary bit-encoded $\Cout$ in $O^*(2.9987^n)$ randomized ($O^*(2.9997^n)$ deterministic) time via min-plus matrix multiplication.
+For structured trees, Taneja and Marcus~\cite{taneja2026doublestar} gave exact $O(a\log a + b\log b + ab)$ optimization on double-star queries ($F = 0$, where each hub has one release group and $h \le 2$) alongside connected-subset DP for helix graphs; our \cref{thm:leaf-quotient}(3) complements this with an $O(n^2)$ exact algorithm on all diameter-$\le 3$ trees under arbitrary floor $F \ge 0$.
+Our primal and dual results target the sparse-tree regime where connected subsets still number up to $\Theta(2^n)$.
+Specifically, \cref{thm:bushy-asi,thm:pure-wing,thm:leaf-quotient} compress per-anchor heavy subtrees into $|T_u|+1$ prefixes, contract pure wings into $(h-1)$-cherry tree minors, and collapse $2^m$ homogeneous leaf subsets to $m+1$ counts; in parallel, \cref{thm:colored-chart} certifies cherry-count exclusions via signed edge prices $\pi \in \Q^E$.
+
+\subsection{Heuristics and Restricted Plan Classes}
+Large-query optimizers often give up global optimality to stay in polynomial time: \textsc{LinearizedDP}~\cite{neumann2018linearized} runs $O(n^3)$ interval DP over an \textsc{IKKBZ} ordering, \textsc{UnionDP}~\cite{mancini2022uniondp} solves biconnected components separately and recombines them heuristically, and Sch{\"o}nberger, Trummer, and Mauerer~\cite{schonberger2025milp} combine log-cardinality threshold-discretized MILP with adaptive linearization heuristics to approximate bushy $\Cout$ on large trees.
+Jiang, Wang, and Koch~\cite{jiang2026meta} give a linear-size representation of all join trees of an $\alpha$-acyclic query and use it for cost-based search over width-1 binary plans.
+Their exact local DP is exponential in node fan-out; the local ordering problem is $\mathrm{NP}$-hard when children can share join keys.
+Even on a tree query graph, width~$1$ can exclude the unrestricted $\Cout$ optimum.
+Keep the four-vertex path and base cardinalities $b = (1, M, M, 1)$ of \cref{ex:bushy-gap} ($M > 1$, $F = 0$), assign distinct join keys to its edges, and move all selectivity to the middle edge by setting $f = (1, M^{-2}, 1)$.
+Now the cheapest plan starts in the middle edge, is itself left-deep, and costs~$3$; width~$1$ excludes that first join because neither endpoint covers both external keys, forcing a width-$1$ plan to start at an end and pay at least $M + 2$.
+For unrestricted bushy plans on trees, \cref{thm:w1-hard} rules out polynomial-time exact optimization unless $\mathrm{P} = \mathrm{NP}$.
+At the same time, \cref{prop:release-obstruction}, \cref{thm:contraction-functor}, and \cref{thm:pure-wing} pinpoint the release-timing barrier at $h = 2$ and contract pure wings down to $h - 1$ cherries while preserving exact $\Cout$.

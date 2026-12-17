@@ -1,0 +1,69 @@
+\section{All-Words Exact-Sign \texorpdfstring{\textsc{ASI}}{ASI} Rigidity and Static-Parameter Kinks}
+\label{sec:rigidity}
+
+Moving outside the gauge class $\SigmaIR$ of $\Cout$, we next ask which one-dimensional state-cost transformations preserve the algebraic mechanism behind \textsc{IKKBZ}: a state-independent adjacent sequence interchange (\textsc{ASI}) comparison on arbitrary blocks.
+
+\subsection{Connected Smooth Rigidity Without Assumed Separability}
+
+Consider unary state--cost operators $\Phi_a(x, c) = (f_a(x),\, c + g_a(x))$ acting on a one-dimensional state space $X \subseteq \R$ (an open real interval), where the state maps $f_a: X \to X$ commute ($f_a \circ f_b = f_b \circ f_a$).
+Write $T_a H := H \circ f_a$ and $d_a := T_a - I$.
+For any nonempty word $U = a_1 \cdots a_r$, composition gives $T_U = T_{a_1} \cdots T_{a_r}$ and accumulated cost $G_{UV} = G_U + T_U G_V$.
+Because $T$ commutes, the suffix cancels in any adjacent block swap, yielding the commutator
+\begin{equation}
+  \Delta_{U, V} := G_{UV} - G_{VU} = d_U G_V - d_V G_U, \qquad \Delta_{UV, W} = \Delta_{U, W} + T_U \Delta_{V, W}.
+  \label{eq:commutator}
+\end{equation}
+Say a family satisfies the \emph{exact sign condition} on nonempty words if $\sgn \Delta_{U, V}(x) \in \{-1, 0, +1\}$ is independent of $x \in X$ for all nonempty words $U, V$ (including zero ties; empty words are excluded since the identity ties every word).
+Adding a common potential difference $V(f_a(x)) - V(x)$ and per-letter constants $r_a$ leaves every commutator $\Delta_{U, V}$ unchanged.
+Unlike classical scheduling characterizations that postulate a priori a rank function, free job weights, or separable cost structure~\cite{monma1979sequencing,ibaraki1984,ikkbz1986,lawler1976sequencing}, the theorem below derives the common scaling ray and functional form from exact swap signs alone.
+
+\begin{theorem}[Connected-Family All-Words Exact-Sign Rigidity]
+\label{thm:asi-rigidity}
+Let $X \subseteq \R$ be an open real interval, and let the letter space $\mathcal{A}$ be a connected finite-dimensional smooth manifold without boundary, equipped with jointly $C^2$ commuting increasing onto diffeomorphisms $f_a: X \to X$ and jointly $C^2$ positive costs $g_a > 0$.
+Suppose the exact sign condition holds on all nonempty words $U, V$.
+Then either every swap vanishes identically ($\Delta_{U, V} \equiv 0$), or there exist a positive function $W: X \to \R_{>0}$ and positive constants $p_a > 0$ such that
+\begin{equation}
+  T_a W = p_a W, \qquad \Delta_{a, b}(x) = W(x)\, K(a, b) \qquad \forall a, b \in \mathcal{A},\; x \in X.
+  \label{eq:common-ray}
+\end{equation}
+Furthermore, exactly one of two branches occurs (up to subtracting a common potential difference $V(f_a(x)) - V(x)$ and per-letter constants $r_a$):
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Moving differences (affine / linear dichotomy):} If the difference group $\langle f_a f_b^{-1} : a, b \in \mathcal{A} \rangle$ has no common fixed point in $X$, there exists a common $C^2$ Abel coordinate $u: X \xrightarrow{\sim} \R$ linearizing every map to a translation $u(f_a(x)) = u(x) + t_a$ with nonconstant shifts $t_a$. Up to common potential and per-letter constants, the costs take exactly one of the two forms
+  \begin{align*}
+    G_a(u) &= q_a u &&(\text{Smith linear rule},\; W \equiv 1,\; p_a \equiv 1),\\
+    \text{or}\qquad G_a(u) &= q_a e^{\lambda u} &&(\lambda \neq 0,\; W = e^{\lambda u},\; p_a = e^{\lambda t_a}),
+  \end{align*}
+  where the exponential branch conjugates back to the affine spine monoid $T_{p, q, r}(y, c) = (py, c + qy + r)$ under $y = e^{\lambda u}$. Here $K(a, b) = s_a q_b - s_b q_a$ ($s_a = t_a$ or $p_a - 1$); exact \textsc{ASI} total preorder holds iff the vectors $(s_a, q_a)$ lie in a single open half-plane (or opposite rays with consistent orientation).
+  \item \textbf{Fixed difference orbit (lattice branch):} Otherwise there exists a common $\rho > 0$ with $p_a \equiv \rho$ and $K(a, b) = k_a - k_b$. Fixing any reference letter $o$ with $k_o = 0$, the costs are characterized by the linear difference equations
+  \begin{equation*}
+    d_o G_a = d_a G_o - k_a W, \qquad (T_a - T_o)(G_b - G_o) = (T_b - T_o)(G_a - G_o),
+  \end{equation*}
+  and the exact block rank of any word $U = a_0 \cdots a_{m-1}$ is the geometrically weighted mean $R(U) = \bigl(\sum_{i=0}^{m-1} \rho^i k_{a_i}\bigr) / \bigl(\sum_{i=0}^{m-1} \rho^i\bigr)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof outline]
+At any word tie $\Delta_{U, V} = 0$, independent smooth variation of repeated letter slots forces the slot differentials at any two states $x, x' \in X$ to lie on a single closed positive ray (otherwise a tangent perturbation produces opposite strict signs at $x$ and $x'$, violating state independence).
+In the moving-differences branch, the open orbit of $\langle f_a f_b^{-1}\rangle$ is all of $X$; integrating the reciprocal of an invariant nowhere-vanishing velocity field yields the global $C^2$ Abel coordinate $u: X \xrightarrow{\sim} \R$.
+Varying fixed-total-shift fillers in words of the form $AbAc$ shows that an open interval of translates preserves the line of $d_t D$, forcing a continuous positive character $e^{\lambda u}$ ($\lambda \in \R$); taking two nonperiods of irrational ratio separates the exponential ($\lambda \neq 0$) and linear ($\lambda = 0$) forms modulo a shared potential and per-letter constants.
+In the fixed-difference-orbit branch, every $f_a f_b^{-1}$ fixes a point $x_0 \in X$, so every $f_a$ acts identically on the lattice orbit $O = \{f_o^k(x_0)\}_{k \in \Z}$; calibrating geometric-weight means on $O$ and transferring proportionality off $O$ via tied permuted words yields \eqref{eq:common-ray} with $p_a \equiv \rho$ globally on $X$.
+\end{proof}
+
+Connectedness of the letter space in \cref{thm:asi-rigidity} is essential: on a disconnected two-letter alphabet with translations $t_a = 1, t_b = 2$ and costs $G_a(u) = 3^u + 4^u$, $G_b(u) = 4(3^u) + 5(4^u)$, the swap signs are state-independent on all tested word pairs (verified across $32{,}131$ pairs) even though the commutators do not collapse to a single positive ray.
+
+\subsection{Static-Parameter Kinks Preserve \texorpdfstring{$T_{p, q, 0}$}{T(p,q,0)} and \texorpdfstring{$h = 1$}{h = 1} Tractability}
+
+Because \cref{thm:asi-rigidity} acts on the \emph{running state} $x$, a local join cost $c(x, y, z)$ may contain genuine non-gaugeable kinks without breaking one-cherry tractability---provided the kink depends only on the static edge ratio $f = z / (xy)$ rather than on $x$ itself.
+
+\begin{proposition}[Homogeneous Static-Parameter Kinks Remain in $T_{p, q, 0}$]
+\label{prop:static-kink}
+Let $G: \Q_{>0} \to \Q_{\ge 0}$ be any function computable in polynomial time with polynomial output bit length, and define the symmetric homogeneous local cost
+\begin{equation*}
+  c_G(x, y, z) := x y\, G\!\left(\frac{z}{xy}\right).
+\end{equation*}
+On any floor-free multiplicative tree with fixed seed edge, attaching leaf $v$ (base $b_v$, parent edge selectivity $f_v$) onto a running spine of cardinality $x$ updates $(x, c) \mapsto (p_v x,\, c + q_v x)$ with $p_v = b_v f_v$ and $q_v = b_v G(f_v)$.
+Consequently, $c_G$ acts strictly inside the affine spine monoid $T_{p, q, 0}$, satisfies exact \textsc{ASI} with block rank $(p_U - 1)/q_U$ (whenever $G > 0$), and admits exact polynomial-time one-cherry ($h = 1$) optimization on trees via \textup{\textsc{IKKBZ}}~\cite{stoian2022tensorikkbz}.
+In particular, $G(f) = \max(f, f/2 + 1/4)$ gives $c_G(x, y, z) = \max\{z, z/2 + xy/4\}$: it is strictly outside the tree gauge class \eqref{eq:tree-gauge} (on the $3$-path $\mathbf{b} = (3, 1, 18), \mathbf{f} = (2/3, 1/6)$, $\Cout$ pays $8 < 9$ whereas $c_G$ pays $14 > 12$), yet stays polynomial at $h = 1$ (formalized in \texttt{JoinOrderNext/CostSpine.lean}).
+\end{proposition}
+
+Notice that tree tensor network FLOPs ($c(x, y, z) = \sqrt{xyz} = xy\sqrt{z/(xy)}$) is simply the smooth instance $G(f) = \sqrt{f}$ of \cref{prop:static-kink}.
+Thus the true $h = 1$ tractability boundary is not whether $c(x, y, z)$ is smooth in $(x, y, z)$, but whether the dependence on the \emph{running spine state $x$} remains one-dimensional affine.

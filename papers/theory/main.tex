@@ -1,0 +1,119 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\linespread{1.05}
+\emergencystretch=1.5em
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+% Verified Okabe-Ito CVD- and grayscale-safe palette
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiGray}{HTML}{555555}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% Clean preprint running headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Exact Join Ordering Without Cross Products: Complexity and Structure}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+% Math macros
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Cout}{C_{\mathrm{out}}}
+\newcommand{\Cprop}{C_{\mathrm{prop}}}
+\newcommand{\AffOp}{\mathrm{Aff}^+(\Q)}
+\newcommand{\SpineOp}{\mathcal{S}}
+\newcommand{\rank}{\mathrm{rank}}
+\newcommand{\leaves}{\mathrm{leaves}}
+\newcommand{\cherries}{\mathrm{cherries}}
+\newcommand{\junc}{\mathrm{junc}}
+\newcommand{\opt}{\mathrm{opt}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\Wone}{\mathrm{W}[1]}
+\newcommand{\FPT}{\mathrm{FPT}}
+\newcommand{\XP}{\mathrm{XP}}
+
+\begin{document}
+\thispagestyle{plain}
+
+% Title block
+\begin{center}
+  \rule{\linewidth}{1.2pt}\\[0.9em]
+  {\LARGE\bfseries Exact Join Ordering Without Cross Products:\\[0.25em]
+  Complexity and Structure}\\[0.7em]
+  \rule{\linewidth}{0.5pt}\\[1.0em]
+  {\small Code \& Lean~4 Formalization: \url{https://github.com/juliandzzz/exactjoin}}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+\noindent
+On tree queries without cross products, an optimal \emph{left-deep} join order under the classical multiplicative output-cardinality cost $\Cout$ can be found in $O(n^2)$ time (Ibaraki--Kameda 1984; \textsc{IKKBZ} 1986).
+We resolve the four-decade open question for unrestricted \emph{bushy} plans by proving that the decision problem is strongly $\mathrm{NP}$-complete.
+Hardness holds on floor-free trees of maximum degree three and, separately, on spiders whose legs all have length two.
+The latter family has diameter four, whereas all trees of diameter at most three admit an $O(n^2)$ algorithm under arbitrary floors.
+
+A left-deep plan begins with one join of two base relations, called a \emph{cherry}; a bushy plan can launch several branches independently.
+We prove $\Wone$-hardness even when jointly parameterized by the allowed number of cherries and the number affordable under a given cost threshold.
+Enabling a unit cardinality floor ($F = 1$) makes even left-deep optimization strongly $\mathrm{NP}$-complete.
+
+With just two cherries, the order in which relations become available can invalidate a global ranking rule.
+After extracting what survives of rank exchange and state-space compression, we classify tractable query families by deleting the original leaves of the query tree once and counting the leaves that remain.
+For classes closed under topological minors, the floor-free multiplicative model admits an FPTAS if and only if this count is bounded, assuming $\mathrm{P} \neq \mathrm{NP}$.
+The same condition characterizes exact polynomial-time optimization for signed-additive costs and, separately, for floor-free multiplicative costs at every fixed pendant valuation rank.
+Exact optimization with unrestricted rank remains open even on regular combs.
+
+Finally, we show why small perturbations can preserve hard instances and give distributional and deterministic conditions under which a feasible plan rules out every bushy improvement.
+Every theorem, reduction, algorithm, and counterexample is machine-checked in Lean~4 (zero \texttt{sorry}, standard axioms only) relative to standard complexity-theoretic results.
+\end{abstract}
+\vspace{0.5em}
+
+\input{sections/01_intro}
+\input{sections/02_model}
+\input{sections/05_complexity}
+\input{sections/03_algebraic_collapse}
+\input{sections/04_potential_charts}
+\input{sections/04b_symmetry_quotients}
+\input{sections/05c_tree_classification}
+\input{sections/05b_smoothed_certificates}
+\input{sections/06_related_work}
+\input{sections/06_conclusion}
+
+\AddToHook{env/thebibliography/begin}{\small}
+\bibliographystyle{plain}
+\bibliography{references}
+
+\clearpage
+\appendix
+\crefalias{section}{appendix}
+\input{sections/appendix_proofs}
+
+\end{document}

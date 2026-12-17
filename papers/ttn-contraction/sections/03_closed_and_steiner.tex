@@ -1,0 +1,82 @@
+\section{Closed Integer TTNs and Unconditional Steiner Trimming}
+\label{sec:closed}
+
+We now uncover an algebraic separation unique to integer tensor networks: because every non-trivial dimension is an integer $\ge 2$, closed pendant operands enjoy a strict rank gap below every non-closed block.
+
+\begin{lemma}[The $-1/2$ Rank Gap]
+\label{lem:rank-gap}
+Let $Y$ be a connected operand attached across a tree bond $d \ge 2$.
+If $Y$ is a closed complete subtree (no open legs, i.e., $o_v = 1$ for all $v \in Y$, and no boundary bond other than the attaching bond $d$), then $q_Y = 1$ and $\rho(Y) = 1/d - 1 \le -1/2$.
+Conversely, if $Y$ has either an open leg ($\prod_{v \in Y} o_v \ge 2$) or another exposed bond of dimension $\ge 2$, then $q_Y \ge 2$ and $\rho(Y) = 1/d - 1/q_Y > -1/2$.
+More generally, any nonempty block $B$ whose first move has $q_1 \ge 2$ satisfies $(p_B - 1)/q_B > -1/2$.
+\end{lemma}
+\begin{proof}
+For a closed complete subtree across $d$, $S(Y) = d$, so $q_Y = S(Y)/d = 1$ and $\rho(Y) = 1/d - 1 \le 1/2 - 1 = -1/2$.
+In the second case, integrality gives $q_Y = S(Y)/d \ge 2$, so $\rho(Y) = 1/d - 1/q_Y \ge 1/d - 1/2 > -1/2$.
+For a nonempty block $B$ starting with $(p_1, q_1)$ where $q_1 \ge 2$ and followed by $(P', Q')$ with $P' > 0, Q' \ge 0$, we have $p_B = p_1 P' > 0$ and $q_B = q_1 + p_1 Q' \ge q_1 \ge 2$, hence $(p_B - 1)/q_B > -1/q_B \ge -1/2$.
+\end{proof}
+
+\subsection{Closed Integer TTNs: Exact \texorpdfstring{$O(n \log n)$}{O(n log n)} Contraction}
+
+\begin{theorem}[Polynomiality of Closed Integer TTNs]
+\label{thm:closed-ttn}
+On any closed integer TTN ($o_v = 1$ for all $v \in V$, arbitrary binary-encoded bond dimensions $d_e \ge 1$), unrestricted bushy OMS contraction without outer products is solvable exactly in $O(n \log n)$ arithmetic operations (polynomial bit complexity).
+In particular, after splitting every unit bond ($d_e = 1$), \emph{every} optimal plan in each $d_e \ge 2$ connected component contracts at least one current leaf at every step.
+\end{theorem}
+\begin{proof}
+\emph{Step 1: Split unit bonds.} Delete all $d_e = 1$ edges, partitioning $G$ into connected components $C_1, \dots, C_r$ whose internal bonds all satisfy $d_e \ge 2$.
+Projecting any valid plan $P$ onto each $C_i$ (suppressing unary nodes) yields a valid plan on $C_i$: every contraction across an edge inside $C_i$ projects to the same edge with weakly smaller work (dropping external boundary factors), while each of the $r - 1$ unit edges is contracted once at work at least~$1$.
+Conversely, solving each $C_i$ independently yields scalars of size~$1$, which then merge along the tree of unit edges at cost $1$ per unit edge, attaining $\sum_{i=1}^r W^*(C_i) + (r - 1)$.
+
+\emph{Step 2: Last bad merge in a $d_e \ge 2$ component.} Consider any chronological execution of an optimal plan $P$ on a nontrivial component $C$ with all $d_e \ge 2$.
+After each contraction, the residual graph is a tree.
+Suppose for contradiction that some step merges two current non-leaves, and consider the \emph{last} such step, joining current nodes $u$ and $v$ across bond $d$.
+Their merged node $uv$ has degree $\deg(u) + \deg(v) - 2 \ge 2$ in the residual tree.
+Because no later step merges two non-leaves, the very next contraction touching $uv$ must absorb a current leaf $Y$ (intervening contractions elsewhere are disjoint and preserve $\deg(uv)$).
+By symmetry, assume $Y$ is adjacent to $u$ across bond $f$.
+Viewing $u$ as the spine, $v$ still has at least one bond other than $d$ of dimension $\ge 2$, so $q_v \ge 2$, whereas $Y$ is a closed complete leaf with $q_Y = 1$.
+By \cref{lem:rank-gap} and \cref{thm:bushy-asi}, $\rho(Y) \le -1/2 < \rho(v)$, so reordering $(uv)Y$ into $(uY)v$ strictly decreases total work while leaving all external builds and subsequent charges unchanged---contradicting optimality.
+
+\emph{Step 3: Exact $O(n \log n)$ rerooting algorithm.} Since every step eliminates a current leaf, some vertex $r \in C$ survives to the end as pivot.
+Orienting all edges toward $r$, every vertex $u$ must fold all its completed children before crossing its parent edge, in decreasing order of child bond dimension (since $\rho = 1/d - 1$ decreases with $d$).
+Writing $B_u = \prod_{e \ni u} d_e$ and sorting $u$'s child bond dimensions as $d_1 \ge \dots \ge d_j$, the local bill at $u$ is $\sum_{i=1}^j B_u / \prod_{k < i} d_k$.
+Sorting every vertex's incident bond list once takes $O(n \log n)$ comparisons; for any omitted parent edge at rank $s$, the local bill equals the prefix sum before $s$ plus $d_s$ times the suffix sum after $s$ of the all-incident charges, so rerooting across every edge updates only its two endpoints in $O(1)$ operations.
+All intermediate products and sums have polynomial bit length.
+\end{proof}
+
+For constant $d_e \equiv d \ge 2$ on a closed tree with $n \ge 2$, \cref{thm:closed-ttn} yields the pivot-independent closed form $W^*(G) = d + \sum_{u \in V} \sum_{j=2}^{\deg(u)} d^j$.
+Notice also why \cref{thm:closed-ttn} reconciles \cref{prop:release-obstruction}: current-leaf elimination allows multiple disjoint cherries (the optimum of \cref{prop:release-obstruction} has $h = 2$, eliminating leaves from both ends), so it is strictly broader than linear ($h = 1$) orders.
+
+\subsection{Open Non-Unit TTNs: Unconditional Steiner Trimming}
+
+\begin{theorem}[Steiner Trimming of Closed Limbs]
+\label{thm:steiner-trim}
+Let $G = (V, E)$ be an open TTN with all bond dimensions $d_e \ge 2$ and nonempty output set $O = \{v \in V : o_v > 1\}$.
+Let $K \subseteq G$ be the minimal connected Steiner subtree spanning $O$, and orient all off-core limbs toward $K$.
+In every optimal bushy plan, every off-core child is completely contracted before crossing its edge toward $K$, and every anchor $u \in K$ absorbs all its off-core closed children (in decreasing bond dimension) before participating in any core-edge contraction.
+Consequently, paying these fixed closed-limb bills reduces unrestricted bushy OMS exactly to optimizing the residual core $K$ with its original open products and internal bonds.
+\end{theorem}
+\begin{proof}
+Suppose some off-core child is incomplete when first crossing its parent edge toward $K$, and choose a deepest such edge.
+Let $Y$ be the incomplete child-side tensor and $A$ the parent-side operand at that crossing.
+Because $A$ lies on the $K$-side, $A$ either contains a vertex in $O$ or exposes a boundary bond of dimension $\ge 2$ leading toward $O$; hence $q_A \ge 2$.
+At the next interaction from the $Y$-side, the missing child branch $Z$ is a complete closed tensor by maximal depth, so $q_Z = 1$ and $\rho(Z) \le -1/2$.
+Viewing $Y$ as the spine, $A$ and all intervening parent-side attachments form a legal block starting with $q_A \ge 2$, whose block rank strictly exceeds $-1/2$ by \cref{lem:rank-gap}.
+Moving $Z$ ahead of this entire block is legal and strictly reduces work, a contradiction.
+Applying the same block exchange at any anchor $u \in K$---where the opposite side of every incident core edge again satisfies $q \ge 2$---forces all off-core closed children of $u$ to fold before any core-edge contraction.
+After these folds, each vertex of $K$ retains exactly its original open legs and incident core bonds.
+\end{proof}
+
+\begin{corollary}[$\XP(k)$ in Output Count]
+\label{cor:xp-outputs}
+On any non-unit TTN ($d_e \ge 2$) with $k = |\{v : o_v > 1\}|$ output vertices, the trimmed Steiner core $K$ has at most $k$ leaves, so connected-support DP solves unrestricted bushy OMS exactly in $n^{O(k+1)}$ operations (single pivot for $k = 1$, interval DP on a path for $k = 2$).
+\end{corollary}
+
+\begin{remark}[Sharpness of Both Hypotheses]
+\label{rem:trim-sharp}
+Neither $d_e \ge 2$ nor acyclicity of the core can be dropped from \cref{thm:steiner-trim}.
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item \emph{Unit-bond counterexample:} On the $3$-tensor path $0 \text{--}1\text{--} 1 \text{--}4\text{--} 2$ with opens $(1, 1, 2)$, trimming the closed leaf~$0$ first pays $4 + 8 = 12$, whereas contracting across the dimension-$4$ edge first pays $8 + 2 = 10$.
+  \item \emph{Cyclic-core counterexample:} On the triangle $012$ with pendant $03$, all bonds $2$, and opens $(2, 1, 1, 1)$, the closed opposite pair $12$ attaches across two bonds with rank $1/4 - 1 < 1/2 - 1 = \rho_3$, so contracting $12$, then $0$, then $3$ pays $28 < 32$ (forcing $3$ first). However, the proof of \cref{thm:steiner-trim} still extends to pendant trees on a non-unit simple core whenever every component of the core minus each anchor contains an output vertex.
+\end{enumerate}
+\end{remark}

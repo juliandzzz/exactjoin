@@ -1,0 +1,53 @@
+\section{PostgreSQL 17 Integration Details}
+\label{app:pg}
+
+This appendix documents our lightweight PostgreSQL~17 validation extension (\pgext{}, 329 lines of C in \texttt{pg\_exactjoin/pg\_exactjoin.c}) linked against \texttt{libexactjoin} via PostgreSQL's standard \texttt{join\_search\_hook} interface~\cite{postgresql17} without modifying core PostgreSQL code.
+
+\subsection{C-ABI Boundary and Runtime GUC Controls}
+
+\texttt{libexactjoin} exposes a single panic-isolated C-ABI entrypoint (\texttt{solver/src/ffi.rs}):
+{\small
+\begin{verbatim}
+int32_t exactjoin_solve_factorized(
+  uint32_t n, uint32_t m,
+  const uint32_t *edge_u, const uint32_t *edge_v,
+  const double *base_cards, const double *edge_sels,
+  double card_floor, uint64_t timeout_ms,
+  int32_t *out_left, int32_t *out_right,
+  double *out_solve_ms, int32_t *out_engine_id);
+\end{verbatim}
+}
+All Rust execution is wrapped in \texttt{std::panic::catch\_unwind} (with release builds compiled using Rust's default unwinding panic strategy rather than \texttt{panic = "abort"}) so no panic can cross the FFI boundary or terminate the PostgreSQL backend.
+Inside \texttt{ffi.rs}, each finite nonnegative IEEE-754 \texttt{double} is converted directly to its exact reduced dyadic \texttt{Rational} and dispatched into \texttt{native64} ($n \le 64$) or \texttt{native128} ($65 \le n \le 128$) without intermediate decimal stringification or JSON input serialization.
+On certification (\texttt{rc = 0}), the function writes the optimal binary join tree in flat postorder into \texttt{out\_left[0..n-2]} and \texttt{out\_right[0..n-2]}, where indices $0 \dots n-1$ identify base relations and index $n + k$ identifies the intermediate result of merge $k$.
+On timeout (\texttt{rc = 1}) or unsupported input (\texttt{rc = -1}), the caller invokes fallback search immediately.
+
+At load time (\texttt{\_PG\_init}), \pgext{} registers four user-settable GUC parameters:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=3pt]
+  \item \texttt{exactjoin.enabled} (default \texttt{on}): toggles hook interception;
+  \item \texttt{exactjoin.timeout\_ms} (default \texttt{500}): bounds per-query solver wall-clock time;
+  \item \texttt{exactjoin.min\_rels} (default \texttt{3}): minimum join size to intercept;
+  \item \texttt{exactjoin.log\_stats} (default \texttt{off}): emits solve latency and dispatched engine via \texttt{NOTICE}.
+\end{itemize}
+
+\subsection{Throwaway \texttt{MemoryContext} Probing}
+
+PostgreSQL stores join predicates inside \texttt{EquivalenceClass} and \texttt{RestrictInfo} lists and computes selectivity estimates using histogram MCVs, null fractions, and distinct-value statistics inside \texttt{make\_join\_rel}.
+To extract the exact native join graph without polluting \texttt{PlannerInfo}, \pgext{} mirrors PostgreSQL's \texttt{geqo\_eval.c}: it saves the four join-search fields of \texttt{PlannerInfo} (\texttt{join\_rel\_list}, \texttt{join\_rel\_hash}, \texttt{join\_rel\_level}, and \texttt{join\_cur\_level}), switches into a temporary \texttt{AllocSetContext} (\texttt{"ExactJoinProbe"}), and iterates over pairs $(i, j)$ satisfying \texttt{have\_relevant\_joinclause(root, rels[i], rels[j])}.
+Resetting \texttt{root->join\_rel\_list = NIL} before each probe keeps per-pair cost $O(1)$, extracting pairwise selectivity
+\[
+  f_{ij} \;=\; \frac{\max(1.0,\; \texttt{jrel->rows})}{\max(1.0,\; b_i)\,\cdot\,\max(1.0,\; b_j)}.
+\]
+After scanning all edges, \pgext{} restores the four \texttt{PlannerInfo} fields and deletes the probe context via \texttt{MemoryContextDelete}, leaving zero residual allocations.
+Connected graphs are passed to \texttt{exactjoin\_solve\_factorized} with \texttt{card\_floor = 1.0}.
+
+\subsection{Physical Plan Replay, Hook Fallback Pitfall, and Scope Boundaries}
+
+When \texttt{libexactjoin} returns a certified postorder tree, \pgext{} replays the $n - 1$ merges sequentially via \texttt{make\_join\_rel(root, nodes[l], nodes[r])}, \texttt{generate\_useful\_gather\_paths}, and \texttt{set\_cheapest}, delegating all physical operator selection (Hash, Merge, Nested Loop, and Index Scan; parallel Gather paths are also preserved when enabled, though disabled in our quiescent single-worker benchmark via \texttt{max\_parallel\_workers\_per\_gather = 0}) to PostgreSQL.
+
+One subtle PostgreSQL hook pitfall is worth noting: inside \texttt{make\_rel\_from\_joinlist}, registering \texttt{join\_search\_hook} bypasses PostgreSQL's built-in \texttt{if (enable\_geqo \&\& levels\_needed >= geqo\_threshold)} check.
+A naive fallback that calls \texttt{standard\_join\_search} directly would therefore silently disable \geqo{} whenever \texttt{exactjoin.enabled = off} or on solver timeout, triggering exponential \texttt{DPsize}.
+\pgext{}'s \texttt{fallback\_search} therefore chains to \texttt{prev\_join\_search\_hook} if present, calls \texttt{geqo()} whenever \texttt{enable\_geqo \&\& levels\_needed >= geqo\_threshold}, and calls \texttt{standard\_join\_search()} otherwise.
+Queries with outer-join constraints (\texttt{root->join\_info\_list != NIL}), disconnected components, or $n > 128$ delegate immediately to \texttt{fallback\_search}.
+
+Finally, two semantic boundaries apply: (i)~PostgreSQL's physical cost model weights CPU, I/O, sort orders (\texttt{PathKeys}), and startup costs in addition to intermediate rows $\Cout$; and (ii)~when multiple branches equate the same join column, PostgreSQL's \texttt{EquivalenceClass} closure synthesizes transitive clique edges whose pairwise selectivities would be double-counted without hyperedge deduplication. Even on multi-FK snowflake, tree, two-level 4-ary tree, and cyclic-wing schemas with distinct FK columns per branch, PostgreSQL's incremental multi-way row estimator applies per-step integer rounding, clamping, and FK/MCV heuristics during replay, so extracted pairwise factorized estimates closely track---rather than match identically to the last integer---PostgreSQL's internal \texttt{EXPLAIN} intermediate row counts (as observed on \texttt{tree-n22} and \texttt{tree-n26} in \Cref{tab:pg17}).

@@ -1,0 +1,151 @@
+\section{Introduction}
+\label{sec:intro}
+
+Cost-based join ordering is one of the foundational problems of database theory and query optimization~\cite{selinger1979}.
+Since the seminal work of Ibaraki and Kameda~\cite{ibaraki1984} and Krishnamurthy, Boral, and Zaniolo (\textsc{IKKBZ})~\cite{ikkbz1986}, computing an optimal \emph{left-deep} join tree without cross products on an acyclic (tree) query under the multiplicative intermediate-cardinality cost $\Cout$ has been known to run in $O(n^2)$ time via Monma and Sidney's Adjacent Sequence Interchange (ASI) property~\cite{monma1979sequencing}.
+Over the ensuing four decades, the complexity boundary of exact join ordering under $\Cout$ was mapped across almost every combination of query-graph class, plan shape, and cross-product policy (\cref{tab:complexity-landscape}): left-deep ordering becomes $\mathrm{NP}$-hard on cyclic graphs~\cite{ibaraki1984,cluet1995} or when cross products are allowed~\cite{cluet1995}; bushy ordering with cross products is $\mathrm{NP}$-hard even when all selectivities equal $1$~\cite{scheufele1997pods}; and bushy ordering without cross products lies in $\mathrm{P}$ on stars (where connectivity forces left-deep trees) and chains (via $O(n^3)$ interval dynamic programming~\cite{ono1990}).
+
+Yet the central remaining case---\emph{computing an optimal bushy join tree without cross products on a general tree query}---has remained open for forty years.
+On trees, exact bottom-up enumerators such as \textsc{DPccp}~\cite{moerkotte2006dpccp} and \textsc{DPhyp}~\cite{moerkotte2008dphyp} still materialize up to $\Theta(2^n)$ connected subtrees (for instance on stars and spiders~\cite{ono1990}), and Moerkotte's standard monograph \emph{Building Query Compilers}~\cite[Sec.~3.1.6, pp.~45--46]{moerkotte2026bqc} explicitly records the gap:
+\emph{``Open is also the case where we produce optimal bushy trees with no cross products for tree queries.''}
+
+\begin{table}[t]
+\centering
+\caption{Complexity landscape of exact join ordering under multiplicative $\Cout$ (following Moerkotte~\cite[Sec.~3.1.6]{moerkotte2026bqc}). \Cref{thm:w1-hard,cor:subcubic-w1,thm:strong-np,thm:floor-phase} resolve bushy trees without cross products and sharpen the degree, diameter, and floor thresholds (further cyclic, symmetric, and minor-closed boundaries appear in \cref{sec:complexity,sec:quotients,sec:tree-classification}).}
+\label{tab:complexity-landscape}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}p{4.75cm} >{\raggedright\arraybackslash}p{2.95cm} @{}}
+\toprule
+\textbf{Plan space / Query graph} & \textbf{Cross} & \textbf{Complexity} & \textbf{Reference} \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Left-deep plans ($h = 1$)}} \\
+\quad General & No & $\mathrm{NP}$-hard & \cite{ibaraki1984,cluet1995} \\
+\quad Tree / Star / Chain ($F = 0$) & No & $\mathrm{P}$ ($O(n^2)$, \textsc{IKKBZ}) & \cite{ibaraki1984,ikkbz1986} \\
+\quad \textbf{Length-$2$ spider ($F = 1$)} & \textbf{No} & \textbf{Strongly $\mathrm{NP}$-c; no FPTAS} & \textbf{Thm.~\ref{thm:floor-phase}} \\
+\quad General / Tree / Star & Yes & $\mathrm{NP}$-hard & \cite{cluet1995} \\
+\addlinespace[4pt]
+\multicolumn{4}{@{}l}{\textbf{Bushy plans (arbitrary $h \ge 1$)}} \\
+\quad General & No & $\mathrm{NP}$-hard & \cite{cluet1995,moerkotte2026bqc} \\
+\quad Star & No & $\mathrm{P}$ (connected $\Rightarrow$ left-deep) & \cite{ikkbz1986,moerkotte2026bqc} \\
+\quad Chain & No & $\mathrm{P}$ ($O(n^3)$ interval DP, any $C$) & \cite{ono1990} \\
+\quad \textbf{Diam.-$\le 3$ tree (any $F$)} & \textbf{No} & \textbf{$\mathrm{P}$ ($O(n^2)$ leaf-quotient DP)} & \textbf{Thms.~\ref{thm:strong-np}, \ref{thm:leaf-quotient}(3)} \\
+\quad All (incl.\ Tree / Chain) & Yes & $\mathrm{NP}$-hard & \cite{scheufele1997pods} \\
+\quad \textbf{Tree ($\Delta \le 3$, $F = 0$)} & \textbf{No} & \textbf{$\mathrm{NP}$-c \& $\Wone$-hard in $h$} & \textbf{Thm.~\ref{thm:w1-hard}, Cor.~\ref{cor:subcubic-w1}} \\
+\quad \textbf{Diam.-$4$ spider / Tree ($\Delta \le 3, F = 0$)} & \textbf{No} & \textbf{Strongly $\mathrm{NP}$-c; no FPTAS} & \textbf{Thm.~\ref{thm:strong-np}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Problem Statement and the Cherry-Count Parameter.}
+Given a connected undirected query graph $G = (V, E)$ on $n = |V|$ relations and a nonnegative rational cardinality function $C : 2^V \to \Q_{\ge 0}$, a \emph{valid join tree} is a rooted full binary tree $T$ whose leaves biject with $V$ such that every internal node merges two disjoint subsets $L, R \subseteq V$ joined by at least one edge of $G$.
+Its total intermediate-cardinality cost~\cite{cluet1995,moerkotte2006dpccp,moerkotte2026bqc} is
+\begin{equation}
+  \Cout(T) := \sum_{u \text{ internal in } T} C(\supp(u)),
+  \label{eq:cout-intro}
+\end{equation}
+where leaves incur cost $0$ and $\supp(u) \subseteq V$ denotes the relations below $u$.
+In the standard \emph{multiplicative (factorized) model} with optional cardinality floor $F \ge 0$ (where $F = 0$ is the classical analytical model and $F = 1$ models practical estimators such as PostgreSQL's that clamp intermediate estimates at one tuple), each relation $v \in V$ has base cardinality $b_v \ge 0$, each edge $e \in E$ has selectivity $f_e \ge 0$, and
+\begin{equation}
+  C(S) = \max\!\Bigl(F,\; \prod_{v \in S} b_v \prod_{e \in E(S)} f_e\Bigr).
+  \label{eq:factorized-intro}
+\end{equation}
+When $F = 0$, attaching a singleton $v$ across a tree edge $\{u, v\}$ multiplies the current intermediate size by $q_{v \to u} = b_v f_{\{u, v\}}$.
+As \cref{ex:bushy-gap} and \cref{fig:toy-join} recall, restricting a query optimizer to left-deep trees can inflate $\Cout$ by an arbitrarily large factor $M$ even on a four-relation path.
+
+\begin{example}[Why Bushy Beats Left-Deep]
+\label{ex:bushy-gap}
+Consider the four-vertex path $v_1 - v_2 - v_3 - v_4$ with base cardinalities $(1, M, M, 1)$, edge selectivities $(1/M, 1, 1/M)$ in path order, and floor $F = 0$, where $M > 1$ is an integer (\cref{fig:toy-join}).
+The pair cardinalities are $C(\{v_1, v_2\}) = C(\{v_3, v_4\}) = 1$ and $C(\{v_2, v_3\}) = M^2$; both connected triples have cardinality $M$, and $C(V) = 1$.
+Joining the two end pairs separately costs $1$ each, and joining their results costs $1$ more, for a bushy total of~$3$.
+Every left-deep plan must materialize a connected triple and therefore pays at least $M + 2$.
+\end{example}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  scale=0.83, every node/.style={font=\small},
+  vtx/.style={circle, draw=oiGray, fill=black!6, inner sep=1.6pt, minimum size=18pt},
+  jn/.style={circle, draw=oiGray, fill=white, inner sep=1.4pt, minimum size=16pt},
+  ch/.style={circle, draw=oiBlue, very thick, fill=oiBlue!14, inner sep=1.4pt, minimum size=16pt},
+  bj/.style={circle, draw=oiVermilion, thick, double, double distance=1.1pt, fill=oiVermilion!12, inner sep=1.2pt, minimum size=16pt}
+]
+  % Panel (a): Query graph
+  \node[font=\footnotesize\bfseries] at (-0.30, 2.20) {(a) Query graph $G$};
+  \node[vtx] (g1) at (-1.95, 0.95) {$v_1$};
+  \node[vtx] (g2) at (-0.85, 0.95) {$v_2$};
+  \node[vtx] (g3) at (0.25, 0.95) {$v_3$};
+  \node[vtx] (g4) at (1.35, 0.95) {$v_4$};
+  \draw[thick] (g1) -- node[above=1.5pt] {\scriptsize $1$} (g2) -- node[above=1.5pt] {\scriptsize $M^2$} (g3) -- node[above=1.5pt] {\scriptsize $1$} (g4);
+  \node[font=\scriptsize, text=black!75, align=center] at (-0.30, -0.15) {$b=(1,M,M,1)$\\$f=(1/M,1,1/M)$\\$C(S)=M\;(|S|=3),\; C(V)=1$};
+
+  % Panel (b): Left-deep (h=1)
+  \node[font=\footnotesize\bfseries] at (6.15, 2.20) {(b) Left-deep ($h = 1$, cost $M+2$)};
+  \node[jn] (lr) at (6.20, 1.50) {$\bowtie$};
+  \node[jn] (l2) at (5.50, 0.85) {$\bowtie$};
+  \node[ch] (l1) at (4.85, 0.20) {$\bowtie$};
+  \node[vtx] (lv1) at (4.30, -0.55) {$v_1$};
+  \node[vtx] (lv2) at (5.40, -0.55) {$v_2$};
+  \node[vtx] (lv3) at (6.25, 0.20) {$v_3$};
+  \node[vtx] (lv4) at (7.00, 0.85) {$v_4$};
+  \draw[thick] (lr) -- (l2) -- (l1) -- (lv1); \draw[thick] (l1) -- (lv2);
+  \draw[thick] (l2) -- (lv3); \draw[thick] (lr) -- (lv4);
+  \node[left=2pt of l1, font=\scriptsize, oiBlue] {cherry ($1$)};
+  \node[left=2pt of l2, font=\scriptsize] {$M$};
+  \node[right=2pt of lr, font=\scriptsize] {$1$};
+
+  % Panel (c): Bushy (h=2)
+  \node[font=\footnotesize\bfseries] at (12.10, 2.20) {(c) Bushy ($h = 2$, cost $3$)};
+  \node[bj] (br) at (12.10, 1.40) {$\bowtie$};
+  \node[ch] (bl) at (11.10, 0.55) {$\bowtie$};
+  \node[ch] (bR) at (13.10, 0.55) {$\bowtie$};
+  \node[vtx] (bv1) at (10.50, -0.45) {$v_1$};
+  \node[vtx] (bv2) at (11.65, -0.45) {$v_2$};
+  \node[vtx] (bv3) at (12.55, -0.45) {$v_3$};
+  \node[vtx] (bv4) at (13.70, -0.45) {$v_4$};
+  \draw[thick] (br) -- (bl) -- (bv1); \draw[thick] (bl) -- (bv2);
+  \draw[thick] (br) -- (bR) -- (bv3); \draw[thick] (bR) -- (bv4);
+  \node[right=3pt of br, font=\scriptsize, oiVermilion] {junction ($1$)};
+  \node[left=2pt of bl, font=\scriptsize, oiBlue] {$1$};
+  \node[right=2pt of bR, font=\scriptsize, oiBlue] {$1$};
+\end{tikzpicture}
+\caption{Illustration of \cref{ex:bushy-gap}. Leaf--leaf merges (blue, thick circle) are \emph{cherries}; internal merges of two non-leaves (vermilion, double circle) are \emph{bushy junctions}. Every non-leaf binary join tree satisfies $|\cherries(T)| = \junc(T) + 1$.}
+\label{fig:toy-join}
+\end{figure}
+
+Rather than treating left-deep and bushy plans as an undifferentiated binary split, we stratify bushy join trees by their \emph{cherry count} $h := |\cherries(T)|$---the number of leaf--leaf joins in $T$.
+Every non-leaf binary join tree obeys $|\cherries(T)| = \junc(T) + 1$, so $h = 1$ characterizes left-deep trees and $h \ge 2$ characterizes genuinely bushy trees.
+Moreover, on any graph and any $C \ge 0$, the cherries of a valid plan on $S$ ($|S| \ge 3$) form a vertex-disjoint matching distinct from the root merge, yielding $C(S) + \sum_{e \in \cherries(T)} C(e) \le \Cout(T)$.
+Under a strict cost cap $U$ with residual budget $D = U - C(S)$, every strict improver uses at most $h_D(S, U)$ cherries, the maximum size of a matching whose pair costs sum to $< D$.
+
+\paragraph{Main Results and Roadmap.}
+Rather than cataloging theorems by technique, the paper follows three successive questions that drive the theory from worst-case hardness to exact classification and practical certification.
+
+\medskip
+\noindent\textbf{1. Where does hardness enter? (\cref{sec:complexity}).}
+In a left-deep plan there is only one growing intermediate result.
+With several cherries, each branch can decide how much local work to do before meeting the others.
+Our first reduction encodes a choice inside each branch even when the merge order is controlled, proving $\mathrm{NP}$-completeness and $\Wone$-hardness in both $h$ and $h_D$ already on subcubic trees (\cref{thm:w1-hard,cor:subcubic-w1}).
+A second reduction needs only two edges per branch and polynomially bounded weights, establishing strong $\mathrm{NP}$-completeness and ruling out an FPTAS on diameter-$4$ spiders and subcubic trees---sharp against $O(n^2)$ optimization on diameter-$\le 3$ trees (\cref{thm:strong-np}).
+Enabling a unit cardinality floor ($F = 1$) introduces a separate source of strong $\mathrm{NP}$-hardness even when every qualifying plan must be left-deep (\cref{thm:floor-phase}), and among all upward-closed tree properties, ordinary cherries are uniquely tractable at seed count~$1$ (\cref{thm:cherry-uniqueness}).
+Subtree packing--hitting duality (\cref{prop:packing-hitting}) then bridges plan bushiness to query structure by identifying the worst-case cherry count $\max_T h(T)$ of a tree with its matching and vertex-cover numbers $\nu(G) = \tau(G)$, restoring arbitrary-floor $\XP(\nu)$ tractability on trees and, under edge-dominance or isotone ordered substitution, $\XP$ and $\FPT$ algorithms in $h_D + \mu$ (\cref{thm:xp-expanding,thm:cross-anchor-fpt}).
+
+\medskip
+\noindent\textbf{2. Which structure survives, and where is the irreducible hard core? (\cref{sec:algebra,sec:charts,sec:quotients,sec:tree-classification}).}
+At a common anchor, \textsc{IKKBZ}'s rank exchange still orders independent attachments across arbitrary interleaved bushy joins (\cref{thm:bushy-asi}), and pure wings contract cleanly down to $h - 1$ cherries (\cref{thm:pure-wing}).
+Across distinct anchors, however, a better-ranked attachment can become available too late, breaking global rank prefixes already at $h = 2$ on seven vertices (\cref{prop:release-obstruction}).
+We unify dual lower bounds and leaf-inventory compression via telescoping potentials (\cref{sec:charts}), then characterize exactly when compressed quotient states lift back to a single physical join tree via weight symmetry and incidence-matching compatibility (\cref{sec:quotients}).
+Even on a regular comb, keeping one counter per anchor still leaves exponentially many states; replacing anchor counting by a rank-free \emph{Maximum-Touch} decomposition yields complete complexity dichotomies across all topological-minor-closed tree classes governed solely by the number of leaves remaining after one round of leaf deletion (\cref{sec:tree-classification}).
+
+\medskip
+\noindent\textbf{3. When can a solver certify optimality in practice? (\cref{sec:smoothed}).}
+Small perturbations preserve the arithmetic separation in our hard instances, ruling out uniform $1/\mathrm{poly}(n)$ smoothed polynomial time unless $\mathrm{NP} \subseteq \mathrm{RP}$ (\cref{thm:smoothed-barrier}).
+On trees with contracting multipliers, however, a cheap initial plan often leaves too little residual budget for two disjoint cherries; we quantify this active-core collapse under a random tree model (\cref{thm:contracting-collapse}) and establish deterministic floor-excess, cyclic-wing, and Maximum-Touch primal--dual certificates that an optimizer can verify on an individual query (\cref{thm:excess-prefix,thm:partitioned-wings,cor:mt-primal-dual}).
+
+\paragraph{Companion Systems Work and Formal Verification.}
+Full technical proofs and parameter verifications appear in \cref{app:model,app:w1,app:xp,app:strong,app:floor,app:algebra,app:charts,app:quotients,app:classification}.
+A companion systems paper~\cite{deng2026exactjoin} builds these reductions and dual bounds into an exact Rust join-ordering solver and PostgreSQL~17 extension.
+
+All new mathematical results, including the complexity reductions, structural theorems, exact quotient algorithms, and counterexamples, are formalized in Lean~4 relative to standard complexity-theoretic results, with zero \texttt{sorry} and only standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+The complete Lean~4 development (\texttt{lean/JoinOrder/} and \texttt{lean/JoinOrderNext/}), theorem-to-declaration map (\texttt{docs/LEAN\_THEOREM\_MAP.md}), verification log, and exact rational test suites are publicly available at \url{https://github.com/juliandzzz/exactjoin}.

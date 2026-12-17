@@ -1,0 +1,116 @@
+\section{Problem Model, Certification Budget, and Structural Boundaries}
+\label{sec:foundations}
+
+We fix the exact join-ordering objective, introduce a four-relation running example that illustrates every main certification path, define the strict-cap query $\textsc{Probe}(S, U)$ and affordable cherry budget $h_D(S, U)$ that drive the solver, and record the three negative boundaries from our companion theory paper~\cite{companion2026theory}.
+All proofs and machine-checked Lean~4 formalizations (zero \texttt{sorry}, standard axioms only) reside in~\cite{companion2026theory}; here we state only the exact runtime preconditions enforced by the solver.
+
+\subsection{Exact Bushy Join Ordering and Cardinality Interfaces}
+\label{sec:found:model}
+
+Let $G = (V, E)$ be a connected simple undirected query graph on $n = |V|$ base relations, equipped with a nonnegative rational cardinality oracle $C : 2^V \to \Q_{\ge 0}$.
+A \emph{valid cross-product-free join plan} is a rooted full binary tree $T$ whose $n$ leaves biject with $V$ such that every internal merge combines two disjoint subsets $L, R \subset V$ joined by at least one edge $e \in E$.
+Writing $\supp(u) \subseteq V$ for the leaf set of node $u$, the root-inclusive intermediate-cardinality cost~\cite{moerkotte2006dpccp,moerkotte2026bqc} is
+\begin{equation}
+  \Cout(T) \;=\; \sum_{u \in \mathrm{int}(T)} C(\supp(u)),
+  \label{eq:cout}
+\end{equation}
+where base-relation leaves contribute zero and the root merge contributes $C(V)$ once.
+Write $\opt(S)$ for the minimum $\Cout$ over all valid connected plans on the induced subgraph $G[S]$ (with $\opt(\{v\}) = 0$).
+Real query optimizers present two distinct interfaces for $C$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Explicit non-monotone cardinality tables.} Empirical benchmarks such as \textsc{JOB}~\cite{leis2015job} and \textsc{CEB}~\cite{negi2021flowloss} supply $C(S)$ explicitly per connected subset $S \subseteq V$ from true execution counts or learned estimators. Such tables need not factor over edges and can violate monotonicity ($C(S) > C(S')$ for $S \subset S'$) under correlated filters.
+  \item \textbf{Factorized multiplicative models with floor $F \ge 0$.} Independence-based optimizers assign each relation $v \in V$ a base cardinality $b_v \in \Q_{\ge 0}$ and each edge $e \in E$ a selectivity $f_e \in \Q_{\ge 0}$, defining
+  \begin{equation}
+    C(S) \;=\; \max\!\Bigl(F,\; \prod_{v \in S} b_v \prod_{e \in E(S)} f_e\Bigr).
+    \label{eq:factorized}
+  \end{equation}
+\end{enumerate}
+
+When $F = 0$, the product factors cleanly across every cut.
+When $F > 0$, clamping breaks multiplicative identities once an intermediate product drops below $F$.
+PostgreSQL's native join estimator closely matches Equation~\eqref{eq:factorized} at $F = 1$ via pairwise selectivity probes, up to integer rounding and multi-way replay heuristics (\Cref{sec:eval:pg17}).
+
+\paragraph{Running example: one four-relation path in three regimes.}
+To see how a single budget principle separates easy certification from genuine bushy search and floor clamping, consider the four-vertex path $v_1 - v_2 - v_3 - v_4$ with base cardinalities $(1, 4, 4, 1)$ and edge selectivities $(1/4, t, 1/4)$ (consistent with the companion theory paper~\cite{companion2026theory}).
+Without a floor ($F = 0$), the two end-pairs cost $C(\{v_1, v_2\}) = C(\{v_3, v_4\}) = 1$, the middle pair costs $16t$, each connected triple costs $4t$, and the root costs $C(V) = t$.
+Let $U$ be the cost of the left-deep plan $((v_1 \bowtie v_2) \bowtie v_3) \bowtie v_4$ and $D = U - C(V)$ be the remaining budget for proper merges.
+\Cref{tab:path_example} changes only $(t, F)$ across three hand-verifiable regimes: (i)~at $t = 1/8, F = 0$, any two disjoint cherries already cost $1 + 1 = 2 > D = 3/2$, ruling out every bushy plan at once (\Cref{sec:red:asi}); (ii)~at $t = 1, F = 0$, the budget allows two branches and joining both ends first bypasses the cost-$4$ triple (\Cref{sec:eng:bnb}), while optimality of cost $3$ holds because every non-singleton subset has cardinality at least $1$; and (iii)~at $t = 1/8, F = 1$, all three internal merges pay at least $F = 1$, so the baseline $B = C(V) + (n-2)F = 3$ certifies immediately (\Cref{sec:cert:excess})---and both the left-deep and bushy plans tie at $3$, highlighting that \emph{admitting} an optimal left-deep plan differs from \emph{every} optimum being left-deep.
+
+\begin{table}[t]
+\centering
+\caption{Running four-vertex path $v_1{-}v_2{-}v_3{-}v_4$ with $b = (1,4,4,1)$ and $f = (1/4, t, 1/4)$. Changing only $(t, F)$ illustrates the three main certification mechanisms in \sys{} (actual solver runs may exit even earlier via another bound).}
+\label{tab:path_example}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\textwidth}{@{} l r r r X @{}}
+\toprule
+\textbf{Regime} & \textbf{LD $U$} & \textbf{Slack $D$} & \textbf{Bushy} & \textbf{Certification outcome} \\
+\midrule
+$t = 1/8,\; F = 0$ & $13/8$ & $3/2$ & $17/8$ & Two cherries cost $2 > D$; $h_D = 1$ collapses search to left-deep (\Cref{sec:red:asi}). \\
+$t = 1,\; F = 0$ & $6$ & $5$ & $3$ & Budget allows two branches; bushy plan avoids cost-$4$ triple (\Cref{sec:eng:bnb}). \\
+$t = 1/8,\; F = 1$ & $3$ & $2$ & $3$ & All $3$ merges pay $\ge 1$; baseline $B = 3$ certifies immediately (\Cref{sec:cert:excess}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Strict-Cap Probing, Cherry Budgets, and Negative Boundaries}
+\label{sec:found:primitives}
+
+A \emph{cherry} in a binary join tree $T$ joins two base-relation leaves, while a \emph{bushy junction} joins two non-leaf subtrees.
+Every full binary tree satisfies $\mathrm{cherries}(T) = \mathrm{junctions}(T) + 1$, so left-deep plans have $h = 1$ and genuinely bushy plans have $h \ge 2$.
+
+\paragraph{Strict-cap query and affordable cherry budget.}
+Throughout \sys{}, tree and large-cyclic search operates via the strict-cap recursive query
+\begin{equation}
+  \textsc{Probe}(S, U) \;\in\; \bigl\{(\mathrm{Opt},\, \opt(S),\, T_S^*),\; (\mathrm{Fail},\, U),\; \mathrm{Open}\bigr\},
+  \label{eq:probe_sem}
+\end{equation}
+which returns $(\mathrm{Opt}, \opt(S), T_S^*)$ when $\opt(S) < U$, returns $(\mathrm{Fail}, U)$ when it proves $\opt(S) \ge U$, or returns $\mathrm{Open}$ if the time or probe budget expires before deciding (publishing no unsound bound).
+For any connected subproblem $S$ with $|S| \ge 3$ and strict ceiling $U$, every valid plan pays $C(S)$ at the root, leaving slack $D = U - C(S)$ for proper merges.
+Because its cherries form a matching of vertex-disjoint edges in $G[S]$ and each cherry $e$ pays $C(e)$, every plan costing strictly less than $U$ uses at most
+\begin{equation}
+  h_D(S, U) \;=\; \max\!\Bigl(\{0\} \cup \Bigl\{|M| \;\Big|\; M \text{ is a matching in } G[S],\; \sum_{e \in M} C(e) < D\Bigr\}\Bigr)
+  \label{eq:cherry_budget}
+\end{equation}
+cherries.
+If $h_D(S, U) = 0$, no improving plan exists and $\textsc{Probe}$ returns $\mathrm{Fail}$ immediately.
+If $h_D(S, U) = 1$, only left-deep plans can beat $U$, and on a floor-free factorized tree \ikkbz{} resolves $G[S]$ in polynomial time.
+In practice, the solver tests $h_D \le 1$ cheaply without solving maximum matching: it checks whether the minimum sum of two vertex-disjoint edge costs reaches $D$ (and on trees, tightens the same test using edge-bijection excess $C(e) - \lambda_e$ in \Cref{sec:cert:edge}).
+
+\paragraph{Complexity and three negative boundaries.}
+In~\cite{companion2026theory}, we proved that exact bushy join ordering on floor-free multiplicative trees is $\mathrm{NP}$-complete and $\Wone$-hard in both $h$ and $h_D$; unless $\mathrm{FPT} = \Wone$, cherry-count parameterization alone cannot eliminate branching globally.
+Three concrete counterexamples set the exact soundness boundaries of our solver:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Cross-cut release obstruction ($h \ge 2$).} On a seven-vertex tree~\cite{companion2026theory}, side-wide ASI rank prefixes fail across a bushy cut at $h = 2$. Order normalization therefore stays local to per-anchor heavy leaf forests (\Cref{sec:red:asi}) or explicit wing partitions (\Cref{sec:red:wings}), never merged across separate cherries.
+  \item \textbf{Floor clamping ($F > 0$).} Once intermediate products hit $F > 0$, floor-free \ikkbz{} collapse and floor-free wing contraction become unsound. Floored queries enforce explicit floor guards and rely on floor-safe regional local shapes (\Cref{sec:cert:edge}) and floor-excess opening-prefix certificates (\Cref{sec:cert:excess}).
+  \item \textbf{Uniform-tie label-setting barrier.} On symmetric cliques where every $k$-subset shares the same cardinality, bottom-up label setting settles nearly all subsets of size $\le n - 2$ before breaking ties at $V$ (\Cref{sec:eng:bf:ties}). Symmetric instances must pass through symmetry quotients (\Cref{sec:red:sym}) before residual search.
+\end{enumerate}
+
+\Cref{tab:primitives} summarizes every positive primitive, its exact runtime precondition, and its operational role.
+
+\begin{table}[t]
+\centering
+\caption{Structural primitives from~\cite{companion2026theory} organized by their logical role in \sys{}. Every primitive enforces its exact precondition on scaled integers or reduced rationals before taking a shortcut.}
+\label{tab:primitives}
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.25cm} >{\raggedright\arraybackslash}p{3.25cm} >{\raggedright\arraybackslash}p{3.0cm} X @{}}
+\toprule
+\textbf{Layer} & \textbf{Primitive} & \textbf{Precondition} & \textbf{Operational role in ExactJoin} \\
+\midrule
+Reduction (\Cref{sec:reductions}) & Symmetry quotients \& leaf inventories & Equal rational base/edge classes & Collapses uniform cliques to $O(n^2)$ count DP, weighted twins to count vectors, and $m$ homogeneous leaves from $2^m$ to $m+1$ states. \\
+\addlinespace[3pt]
+Reduction (\Cref{sec:reductions}) & Single-cherry \& active-core bushy ASI & Floor-free ($F=0$) or floor-guarded subtree & Collapses $h_D=1$ subtrees to $O(|S|^2)$ \ikkbz{} and per-anchor heavy leaf forests into canonical spines across bushy interleavings. \\
+\addlinespace[3pt]
+Reduction (\Cref{sec:reductions}) & Pure-wing \& partitioned cyclic-wing DAG & Floor-free positive wings across bridges & Contracts enumerated single-cherry wing operands ($h \to h-1$) or unions ASI-normalized wing partitions into a compact core prefix DAG. \\
+\addlinespace[3pt]
+Certificate (\Cref{sec:certificates}) & Edge-bijection, cyclic \& local-shape LBs & Tree ($\sum \lambda_e$) or any connected $G$; floor-safe & Computes tree/cyclic lower bounds, tightened cherry budget $h_D$, and cached regional bounds for multi-cherry and $F>0$ subtrees. \\
+\addlinespace[3pt]
+Certificate (\Cref{sec:certificates}) & Signed edge-repriced quotient charts & Factorized tree (floor-safe; $\psi(\{v\})=0$) & Shifts costs by a telescoping potential in size-ordered DP to peel forced cuts and globally exclude suboptimal cherry classes. \\
+\addlinespace[3pt]
+Certificate (\Cref{sec:certificates}) & Floor-excess opening-prefix certificate & Factorized with $F>0$ ($n \ge 4$) & Subtracts unavoidable baseline $C(V)+(n-2)F$ and certifies global optimality from a bounded best-first prefix frontier. \\
+\addlinespace[3pt]
+Residual engine (\Cref{sec:engines}) & Support BnB \& \bfdense{} label setting & Arbitrary nonnegative $C$ (non-monotone ok) & Resolves compact residual cores via strict-cap memoized \texttt{Probe} or Knuth--Dijkstra bitmap enumeration with dyadic capping. \\
+\bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,92 @@
+\section{Bottleneck Join Ordering on Trees}
+\label{sec:bottleneck}
+
+Let $G = (V, E)$ be a connected simple graph with positive rational base cardinalities $b_v > 0$ and edge selectivities $f_e > 0$.
+For a connected support $S \subseteq V$, the factorized cardinality is $P(S) = \prod_{v \in S} b_v \prod_{e \in E[S]} f_e$.
+Taking binary logarithms $\alpha_v = \log_2 b_v$ and $\beta_e = \log_2 f_e$ gives the additive support weight
+\[
+  w(S) = \sum_{v \in S} \alpha_v + \sum_{e \in E[S]} \beta_e = \log_2 P(S).
+\]
+A valid join tree $T$ is a full binary tree on $V$ whose internal nodes merge adjacent disjoint connected supports (no Cartesian products).
+The \emph{bottleneck} join-ordering problem asks whether there exists a valid join tree $T$ such that $w(S) \le \tau$ for every nonsingleton support $S$ of $T$ (singletons are never tested; the \emph{proper} variant omits the root $V$, which on a tree reduces to testing each root cut independently).
+
+\subsection{Radius \texorpdfstring{$\le 2$}{<= 2} Trees Are Polynomial}
+
+\begin{proposition}[Polynomiality at Radius $\le 2$]
+\label{prop:radius2}
+On trees of radius at most~$2$ (stars and spiders with arms of length $\le 2$), both root-inclusive and proper bottleneck join ordering with arbitrary real/rational log weights are solvable in polynomial time.
+\end{proposition}
+\begin{proof}
+Fix a center hub $h$ and threshold $\tau$.
+Each neighbor $u$ of $h$ heads a branch with outer leaves $v$; write outward increments $p_u = \alpha_u + \beta_{hu}$ and $q_v = \alpha_v + \beta_{uv}$.
+Along $h$'s path to the root, every step either launches a branch (bringing $u$ with some subset of its leaves) or appends a remaining singleton leaf.
+Moving all nonnegative leaves ($q_v \ge 0$) to the very end of the plan can only lower earlier charges, and the final monotone suffix is bounded by its endpoint $w(V)$.
+For the negative leaves ($q_v < 0$) at $u$: if $\alpha_u + \min_v q_v \le \tau$, preassembling all negative leaves privately with $u$ (starting from the smallest $q_v$) is feasible and only lowers both the launch cost and all later charges.
+Otherwise no nontrivial private branch can start at $u$, so every negative leaf at $u$ is appended immediately after $u$ arrives at $h$.
+Thus each branch $u$ collapses to a single block with net change $s_u = p_u + \sum_{q_v < 0} q_v$ and non-empty peak $r_u = s_u$ (if privately assembled) or $r_u = p_u$ (otherwise).
+
+Comparing adjacent block orders $i, j$ against $j, i$ reduces to comparing $\max(r_i, s_i + r_j)$ with $\max(r_j, s_j + r_i)$.
+Direct case analysis shows that executing negative-net blocks ($s_u < 0$) first in increasing order of $r_u$, followed by nonnegative-net blocks ($s_u \ge 0$) in decreasing order of $r_u - s_u$, is optimal by adjacent swaps.
+Testing this sequence from $\alpha_h$ (and checking the nonnegative tail) decides any threshold $\tau$ using exact products/ratios without approximate logarithms; binary search over the $2^{O(L)}$-separated attainable products recovers the exact optimum in polynomial time.
+\end{proof}
+
+\subsection{Strong \texorpdfstring{$\NP$}{NP}-Completeness at Radius \texorpdfstring{$3$}{3} and Arm Length \texorpdfstring{$\le 13$}{<= 13}}
+
+\begin{theorem}[Radius-$3$ and Long-Arm Spider Bottleneck Hardness]
+\label{thm:bottleneck-x3c}
+Both root-inclusive and proper bottleneck join-ordering decision are $\NP$-complete on positive rational factorized trees, and strongly $\NP$-complete in integer additive log weights of magnitude $O(n)$, separately on:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item spiders of maximum arm length $13$, and
+  \item trees of radius~$3$ (matching the sharp radius-$2$ boundary of \cref{prop:radius2}),
+\end{enumerate}
+with an exact unit gap ($w \le 0$ on YES vs.\ some proper support $w \ge 1$ on NO).
+\end{theorem}
+\begin{proof}
+We reduce from \textsc{Exact Cover by $3$-Sets} (X3C)~\cite{garey1979computers}: given $m \ge r \ge 1$ triples over $\{0, \dots, 3r - 1\}$, decide whether $r$ triples partition the universe.
+Set $J = 6r$ and $D = 5(m - r)$, and root a spider at hub $h$ with $\alpha_h = 0$.
+Specify each child vertex by $(\alpha, q)$ (so its parent edge has $\beta = q - \alpha$ and outward singleton attachment adds $q$).
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Triple arms:} For each triple, build a path starting with $u = (-(5m + J + 7),\, -1)$. For its three elements $x$, form the six complementary labels $x$ and $J - 1 - x$, ordered strictly decreasingly, and append consecutive pairs $(v_i, z_i)$ where $d_i = D + i$ and $v_i = (d_i + 1,\, 1 + d_i)$, $z_i = (0,\, -d_i)$. Each pair nets $+1$ and requires $d_i$ units of slack at its peak; the full arm nets $-1 + 6 = 5$.
+  \item \emph{Gate arm:} Add one two-vertex arm $g = (r + 5m + 1,\, r)$ followed by $g' = (0,\, -r - 5m)$, netting $-5m$.
+\end{itemize}
+This spider has $n = 13m + 3$ vertices, maximum arm length~$13$, and total weight $w(V) = 0$.
+
+\emph{Normal form at cap $0$.} On every triple arm, every edge beyond $u$ has positive pair weight ($w(v_i z_i) = 1$, $w(z_i v_j) = 1 + d_j$), and $w(g g') = 1$.
+Because every nonsingleton subtree contains a cherry, no private off-hub operand can avoid $u$ (and the gate enters singly).
+Moreover, $u$'s negative base covers every private prefix peak.
+Advancing every refund $z_i$ immediately after $v_i$ and $g'$ after $g$ only lowers intervening peaks; thus each triple arm launches once with $k \in \{0, \dots, 6\}$ private pairs (net $k - 1$), followed by $6 - k$ public pairs.
+
+\emph{Two counting bounds and exact cover.} To survive the gate peak $r$, the accumulated hub weight just before $g$ must be $\le -r$; since only $k = 0$ launches contribute negative weight ($-1$), at least $r$ arms must launch empty ($k = 0$), so at least one public pair exists.
+Immediately after the last public pair (which requires slack $\ge D$ after it, while $w(V) = 0$), only unlaunched fully private arms (worth $+5$ each) and possibly the negative-net gate can remain; hence at least $D/5 = m - r$ arms are fully private ($k = 6$).
+Since there are $m$ arms in total, \emph{exactly} $r$ arms launch empty before the gate, \emph{exactly} $m - r$ arms launch fully private after all public pairs, and no partial launch exists.
+Reading the $J = 6r$ public pairs in reverse execution order ($j = 0, \dots, J - 1$), the remaining suffix weight after pair $j$ is $D + j$, forcing its label $i_j \le j$.
+Yet the $3r$ complementary pairs sum to $\sum_{j=0}^{J-1} i_j = 3r(J - 1) = \sum_{j=0}^{J-1} j$, forcing $i_j = j$ for all $j$.
+Therefore every element $0, \dots, 3r - 1$ appears exactly once among the $r$ empty-launched triples, yielding an exact cover.
+Conversely, launching the $r$ cover arms empty, executing the gate, executing the $J$ public pairs in decreasing label order (feasible along every arm), and finally launching the $m - r$ non-cover arms fully assembled attains peak $0$.
+
+\emph{Radius-$3$ variant and canonical products.} Attaching the six $2$-vertex paths $v_i \text{--} z_i$ directly to $u$ instead of chaining them yields a tree of radius~$3$ while keeping $w(v_i z_i) = 1$ forbidden as a cherry; the identical normal form and counting arguments apply verbatim.
+Finally, shifting every vertex weight up by $M = 5m + 6r + 8$ and every edge weight down by $M$ shifts every connected support weight by $+M$ (since $|V(S)| - |E[S]| = 1$), producing positive vertex exponents and strictly negative edge exponents, hence integer bases $2^{\alpha_v + M}$ and subunit dyadic selectivities $2^{\beta_e - M}$.
+\end{proof}
+
+\subsection{Bounded Signed Log Weights \texorpdfstring{$|\alpha_v|, |\beta_e| \le 3$}{|alpha|, |beta| <= 3}}
+
+The construction in \cref{thm:bottleneck-x3c} uses large negative vertex weights $\alpha_u = -\Theta(m)$.
+To eliminate exponential center ranges in \cref{sec:smoothing}, we replace each large credit by a unary barrier-and-bank path using only constant-magnitude weights.
+
+\begin{theorem}[Bounded-Weight Tree Bottleneck Hardness]
+\label{thm:bottleneck-bounded}
+Both inclusive and proper bottleneck decision remain $\NP$-complete on spiders whose additive log weights satisfy $|\alpha_v|, |\beta_e| \le 3$ for every vertex and edge.
+Moreover, for any repetition parameter $R \ge 1$ ($R$ a multiple of $8$ for smoothing), there is a polynomial-size spider on $N = \Theta(m^2 R)$ vertices such that every valid plan without a forbidden cherry and with every hub charge $< R/2$ decodes to an exact cover, whereas YES instances admit a plan with all hub and post-bank private charges $\le -R/8$ (with a buffer arm) or $\le 0$ (at $R = 1$, unbuffered).
+\end{theorem}
+\begin{proof}[Proof sketch]
+From the X3C instance ($m \ge r \ge 1$, $J = 6r$, $D = 5(m - r)$), set $H = (5m + J + 7)R$ and $\alpha_h = 0$.
+Encode each arm as a word in $\{+, -\}$ representing outward singleton increments $q_v = \alpha_v + \beta_e \in \{+1, -1\}$, with default vertex base $\alpha = 2$ (hence $\beta \in \{-1, -3\}$, so $|\alpha|, |\beta| \le 3$).
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item Each triple arm consists of a \emph{barrier} $+^H$ (first $H - 1$ vertices with $\alpha = 1$), a \emph{bank} $-^{H + R}$ (first bank vertex $u$ with $\alpha = 0$), and for each of the six complementary labels $i$ (in decreasing order) a \emph{payment} $+^{(D+i+1)R} -^{(D+i)R}$, netting $+5R$ overall.
+  \item The gate arm is $+^{rR} -^{(r + 5m)R}$ (net $-5mR$). For smoothed amplification, add a buffer arm $-^{R/4}$.
+\end{itemize}
+Every off-hub cherry not containing a triple's bank start $u$ has pair weight $\ge 1$ (forbidden); thus away from the hub, every nonsingleton private operand contains $u$, leaving at most one private operand per triple arm.
+On any hub schedule with all charges $< R/2$, deleting buffer steps leaves all charges $< 3R/4$; delaying barrier steps to their launch, advancing bank/refund negatives immediately after their positive runs, and postponing incomplete positive runs yields a relaxed schedule whose peaks are multiples of $R$ strictly below $R$, hence $\le 0$.
+Dividing by $R$ recovers the exact two counting inequalities and complementary-label sum equality of \cref{thm:bottleneck-x3c}, forcing an exact cover.
+Conversely, preassembling each triple privately from $u$ (taking the bank outward, $0$ payments on cover arms and all $6$ on non-cover arms, then growing backward through the barrier---leaving $5R$ or $5R + R/8$ barrier vertices outside on non-cover arms) and executing buffer, cover launches, gate, decreasing public payments, and non-cover launches attains all stated bounds.
+\end{proof}
