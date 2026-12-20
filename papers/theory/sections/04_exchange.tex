@@ -1,0 +1,273 @@
+\section{Exchange and Contraction on Bushy Trees}
+\label{sec:algebra}
+
+Throughout this section we work on floor-free factorized trees ($F = 0$) unless noted otherwise.
+A two-cherry plan has one bushy junction: two independent branches grow below it from their seed edges along mandatory paths to the junction bridge, while single relations attach one by one above it.
+Once the partition of optional side branches below the junction is fixed, the same rank rule that governs left-deep plans orders attachments within each branch. The genuine obstacle is deciding which optional attachments enter each branch before the merge.
+
+\subsection{Spine exchange and the bushy ASI theorem}
+
+To extend adjacent sequence interchange (ASI)~\cite{monma1979sequencing,ibaraki1984} to bushy plans, follow the path from a subtree to the root---its \emph{spine}. Attaching a fixed sibling $X$ across bridge edge $e$ multiplies the current spine raw product $P$ by $T_X := P(X) f_e$ (not the zero leaf charge of a singleton) and charges $P \cdot T_X$ at the merge, while $X$'s internal cost stays fixed. More generally, a sequence of attachments multiplies $P$ by $T_X$ and adds $P \cdot C_X$ along the spine, so the pair $(T_X, C_X)$ governs every exchange along that spine.
+
+\begin{definition}[Affine Spine Monoid $\AffOp$ and Proper Subsemigroup $\SpineOp$]
+Let $\AffOp := \Q_{\ge 0}^2$ with identity $(1, 0)$ and associative composition (where $a \circ b$ means executing $a$ first, so $b$ sees incoming product $P T_a$):
+\begin{equation}
+  (T_1, C_1) \circ (T_2, C_2) := (T_1 T_2,\; C_1 + T_1 C_2).
+  \label{eq:aff-comp}
+\end{equation}
+The \emph{proper spine subsemigroup} $\SpineOp := \{(T, C) \in \AffOp : T \le C\}$ excludes the identity $(1, 0)$, contains every single-step attachment $(q, q)$ ($q \ge 0$), and is closed under $\circ$ because $T_1 T_2 \le T_1 C_2 \le C_1 + T_1 C_2$.
+For $a = (T_a, C_a)$ and $b = (T_b, C_b)$ in $\SpineOp$, define the division-free \emph{rank preorder}
+\begin{equation*}
+  a \preceq_{\rank} b \iff (T_a - 1)\, C_b \le (T_b - 1)\, C_a.
+\end{equation*}
+\end{definition}
+
+When $C_a, C_b > 0$, this is simply $(T_a - 1)/C_a \le (T_b - 1)/C_b$.
+Restricting to $\SpineOp$ ensures $C = 0 \implies T = 0$ (giving all zero-charge blocks a common least rank), so $\preceq_{\rank}$ is a transitive \emph{total preorder} even when zero-selectivity attachments occur (empty interleaves use the adjacent inequality directly with the affine identity $(1,0) \in \AffOp$).
+Since $P(C_a + T_a C_b) - P(C_b + T_b C_a) = P\bigl((T_a - 1) C_b - (T_b - 1) C_a\bigr)$, placing $a$ immediately before $b$ costs no more than placing $b$ before $a$ whenever $a \preceq_{\rank} b$.
+The same comparison extends when an arbitrary bushy block $m$ sits \emph{between} $a$ and $b$: rather than swapping $a$ and $b$ blindly across $m$, we slide $m$ to whichever side of $a \circ b$ restores rank order.
+
+\begin{theorem}[Exchange along a bushy spine]
+\label{thm:bushy-asi}
+Let $P \ge 0$ and let $a, b, m \in \SpineOp$, where $m$ represents any interleaved sequence of linear or bushy joins.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Interleaved Block Merge:} If $b \preceq_{\rank} a$, then
+    \begin{equation*}
+      \min\bigl(C_{m \circ a \circ b},\; C_{a \circ b \circ m}\bigr) \le C_{a \circ m \circ b}.
+    \end{equation*}
+  \item \textbf{Same-Anchor Rank Order:} If $a \preceq_{\rank} b$, then
+    \begin{equation*}
+      \min\bigl(C_{a \circ b \circ m},\; C_{m \circ a \circ b}\bigr) \le C_{b \circ m \circ a}.
+    \end{equation*}
+  \item \textbf{Affine Context Exchange:} For any fixed additive cost $F_0 \in \Q$ and continuation slope $\sigma \in \Q$, if $a \preceq_{\rank} b$ then either $a \circ b \circ m$ or $m \circ a \circ b$ dominates $b \circ m \circ a$ under the affine objective $F_0 + P \cdot C_x + \sigma P \cdot T_x$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Since $\preceq_{\rank}$ is total on $\SpineOp$, in~(1) either $m \preceq_{\rank} a$ or $a \preceq_{\rank} m$.
+If $m \preceq_{\rank} a$, swapping adjacent $a$ and $m$ inside $a \circ m \circ b$ gives $C_{m \circ a \circ b} \le C_{a \circ m \circ b}$.
+If $a \preceq_{\rank} m$, transitivity with $b \preceq_{\rank} a$ gives $b \preceq_{\rank} m$, so swapping adjacent $m$ and $b$ gives $C_{a \circ b \circ m} \le C_{a \circ m \circ b}$.
+For~(2), apply~(1) with $a$ and $b$ interchanged to $b \circ m \circ a$ to obtain either $m \circ b \circ a$ or $b \circ a \circ m$, then swap the now-adjacent pair $(b, a)$ using $a \preceq_{\rank} b$.
+Part~(3) follows because all three orderings share the same total multiplier $T_a T_b T_m$, canceling the continuation term $\sigma P \cdot T_x$ (here $(T_x, C_x)$ are the coordinates of sequence $x$, $F_0$ is fixed cost outside the spine segment, and $\sigma$ is the continuation charge per unit product).
+Note that \cref{thm:bushy-asi} is a pure algebraic inequality with no anchor hypothesis; applying it as a legal plan rewrite (with $F = 0$ and unchanged fixed sibling preparations) requires that sliding $m$ past $a$ or $b$, and exchanging $a$ and $b$, preserve tree-connectivity prerequisites (as holds, for example, for co-released independent blocks).
+\end{proof}
+
+\begin{remark}[Why the Two-Way Disjunction and Single-Anchor Scope Matter]
+\label{rem:literal-swap}
+Two subtleties separate \cref{thm:bushy-asi} from naive swap rules (explicit witnesses in \cref{app:algebra}).
+First, literally swapping $a$ and $b$ across an intervening bushy block $m$ can strictly \emph{increase} $\Cout$: on a seven-vertex floor-free tree with $A \preceq_{\rank} B$, moving $A$ below a bushy merge raises $\Cout$ from $91/20$ to $17/2$, whereas moving both above the merge achieves~$3$.
+Second, distinct release anchors defeat any global rank-peeling rule: on the four-vertex path $B^* - X_1 - X_2 - v$ (with pair charges $2, 10, 1500$, triple charges $20, 15$, and root $30$), starting from $X_1$, leaf $B^*$ is initially available while $v$ waits for $X_2$ (whose multiplier~$10$ has higher rank than both); peeling $v$ last beats peeling the higher-rank $B^*$ last (proper cost $22$ vs.\ $25$, i.e., root-inclusive $52$ vs.\ $55$).
+\end{remark}
+
+\subsection{Release-order obstruction across anchors}
+
+Although \cref{thm:bushy-asi} orders attachments that share an anchor, no single global rank prefix determines which optional leaves enter below a bushy junction. Even with two leaves $A$ and $B$ at distinct anchors where $B$ has strictly better rank than $A$, if $B$ becomes available only after a mandatory step $m$ while $A$ shrinks $m$'s charge, an optimal plan can take $A$ below the junction and defer $B$ above it (\cref{fig:release-obstruction}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  xscale=.96,yscale=1.08, every node/.style={font=\footnotesize},
+  vtx/.style={circle, draw=oiGray, fill=black!6, inner sep=1.4pt, minimum size=16pt},
+  optv/.style={circle, draw=oiOrange!85!black, thick, fill=oiOrange!16, inner sep=1.4pt, minimum size=16pt},
+  jn/.style={circle, draw=oiGray, fill=white, inner sep=1.2pt, minimum size=15pt},
+  ch/.style={circle, draw=oiBlue, very thick, fill=oiBlue!14, inner sep=1.2pt, minimum size=15pt},
+  bj/.style={circle, draw=oiVermilion, thick, double, double distance=1pt, fill=oiVermilion!12, inner sep=1.1pt, minimum size=15pt}
+]
+  % --- Panel (a): 7-vertex tree ---
+  \node[font=\footnotesize\bfseries] at (1.95, 2.95) {(a) $7$-vertex tree};
+  \node[vtx] (ta) at (0.0, 1.55) {$a$};
+  \node[vtx] (tb) at (0.95, 1.55) {$b$};
+  \node[vtx] (tm) at (1.95, 1.55) {$m$};
+  \node[vtx] (tr) at (2.95, 1.55) {$r$};
+  \node[vtx] (ts) at (3.90, 1.55) {$s$};
+  \node[optv] (tA) at (0.95, 0.45) {$A$};
+  \node[optv] (tB) at (1.95, 0.45) {$B$};
+  \draw[oiBlue, very thick] (ta) -- node[above=4pt, font=\scriptsize, text=oiBlue] {$1$} (tb);
+  \draw[thick] (tb) -- node[above=4pt, font=\scriptsize] {$100$} (tm);
+  \draw[oiVermilion, dashed, thick] (tm) -- node[above=4pt, font=\scriptsize, text=oiVermilion] {cut} (tr);
+  \draw[oiBlue, very thick] (tr) -- node[above=4pt, font=\scriptsize, text=oiBlue] {$1$} (ts);
+  \draw[thick] (tb) -- node[left, font=\scriptsize] {$\tfrac{1}{2}$} (tA);
+  \draw[thick] (tm) -- node[right, font=\scriptsize] {$\tfrac{1}{4}$} (tB);
+  \node[font=\scriptsize, text=black!75, align=center] at (1.95, -0.38) {$\rank(B)=-3 < -1=\rank(A)$\\but $B$ is locked until $m$ arrives};
+
+  % --- Panel (b): Unique optimum 425/8 ---
+  \begin{scope}[shift={(5.70, 0)}]
+    \node[font=\footnotesize\bfseries, text=oiGreen!75!black] at (1.65, 2.95) {(b) Optimum: $\{A\}$ ($425/8$)};
+    \node[jn] (r5) at (2.10, 2.22) {$\bowtie$};
+    \node[bj] (r4) at (1.42, 1.58) {$\bowtie$};
+    \node[jn] (r3) at (0.82, 0.94) {$\bowtie$};
+    \node[jn] (r2) at (0.32, 0.30) {$\bowtie$};
+    \node[ch] (c1) at (-0.22, -0.35) {$ab$};
+    \node[optv] (nA) at (0.82, -0.35) {$A$};
+    \node[vtx] (nm) at (1.52, 0.30) {$m$};
+    \node[ch] (c2) at (2.28, 0.94) {$rs$};
+    \node[optv] (nB) at (2.92, 1.58) {$B$};
+    \draw[thick] (r5) -- (r4) -- (r3) -- (r2) -- (c1);
+    \draw[thick] (r2) -- (nA); \draw[thick] (r3) -- (nm);
+    \draw[thick] (r4) -- (c2); \draw[thick] (r5) -- (nB);
+    \node[left=1pt of r2, font=\scriptsize] {$\tfrac{1}{2}$};
+    \node[left=1pt of r3, font=\scriptsize, text=oiGreen!75!black] {$\mathbf{50}$};
+    \node[left=1pt of r4, font=\scriptsize] {$\tfrac{1}{2}$};
+    \node[right=1pt of r5, font=\scriptsize, text=oiGreen!75!black] {$\mathbf{\tfrac{1}{8}}$};
+  \end{scope}
+
+  % --- Panel (c): Global rank prefix 521/8 ---
+  \begin{scope}[shift={(11.15, 0)}]
+    \node[font=\footnotesize\bfseries, text=oiVermilion] at (1.65, 2.95) {(c) Global $\{B,A\}$ ($521/8$)};
+    \node[bj] (p5) at (2.10, 2.22) {$\bowtie$};
+    \node[jn] (p4) at (1.42, 1.58) {$\bowtie$};
+    \node[jn] (p3) at (0.82, 0.94) {$\bowtie$};
+    \node[jn] (p2) at (0.32, 0.30) {$\bowtie$};
+    \node[ch] (pc1) at (-0.22, -0.35) {$ab$};
+    \node[optv] (pA) at (0.82, -0.35) {$A$};
+    \node[vtx] (pm) at (1.52, 0.30) {$m$};
+    \node[optv] (pB) at (2.22, 0.94) {$B$};
+    \node[ch] (pc2) at (2.98, 1.58) {$rs$};
+    \draw[thick] (p5) -- (p4) -- (p3) -- (p2) -- (pc1);
+    \draw[thick] (p2) -- (pA); \draw[thick] (p3) -- (pm);
+    \draw[thick] (p4) -- (pB); \draw[thick] (p5) -- (pc2);
+    \node[left=1pt of p2, font=\scriptsize] {$\tfrac{1}{2}$};
+    \node[left=1pt of p3, font=\scriptsize] {$50$};
+    \node[left=1pt of p4, font=\scriptsize, text=oiVermilion] {$\mathbf{\tfrac{25}{2}}$};
+    \node[right=1pt of p5, font=\scriptsize] {$\tfrac{1}{8}$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The release obstruction at $h = 2$ (\cref{prop:release-obstruction}). (a)~Although $B$ has strictly better \textsc{IKKBZ} rank than $A$, $B$ cannot attach until mandatory vertex $m$ enters, whereas $A$ halves $m$'s charge from $100$ to~$50$. (b)~Taking only $A$ below the bushy cut $\{m, r\}$ (i.e., on the $m$-side at the LCA of $m$ and $r$) and deferring $B$ until after the contracting merge with $\{r, s\}$ attains the unique optimum $425/8$. (c)~Forcing a prefix of the global rank order $[B, A]$ below the cut must also include $B$ early whenever it includes $A$, paying $25/2$ instead of $1/8$ (total $521/8$; the empty prefix is permitted but costs $827/8$).}
+\label{fig:release-obstruction}
+\end{figure}
+
+\begin{proposition}[The Release Obstruction at $h = 2$]
+\label{prop:release-obstruction}
+Consider the seven-vertex floor-free factorized tree on $\{a, b, m, r, s, A, B\}$ consisting of the spine $a - b - m - r - s$ with pendant leaf $A$ attached to $b$ and pendant leaf $B$ attached to $m$.
+Set bases $b_b = b_m = b_r = 10000$, $b_a = b_s = b_A = b_B = 1$, and selectivities $f_{ab} = f_{rs} = 1/10000$, $f_{bm} = f_{mr} = 1/100$, $f_{bA} = 1/2$, $f_{mB} = 1/4$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item The unique optimal valid join tree (up to commuting children) has cherries $\{a, b\}$ and $\{r, s\}$, bushy cut $\{m, r\}$, and cost $\Cout = 425/8$: it joins $A$ \emph{below} the cut and $B$ \emph{above} the cut.
+  \item Although $B \prec_{\rank} A$ ($q_{B \to m} = 1/4$ has rank $-3 < -1 = \rank(q_{A \to b} = 1/2)$), restricting the optional subset below $\{m, r\}$ to prefixes of the global rank order $[B, A]$ raises the minimum cost from $425/8$ to $521/8$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Direct evaluation gives $C(\{a, b\}) = C(\{r, s\}) = 1$, while every other edge costs at least $2500$ ($C(\{m, B\}) = 2500$, $C(\{b, A\}) = 5000$, $C(\{b, m\}) = C(\{m, r\}) = 10^6$).
+The singleton multipliers are $q_{A \to b} = 1/2$, $q_{B \to m} = 1/4$, and $q_{m \to b} = 100$, while merging $\{r, s\}$ across $\{m, r\}$ multiplies incoming cardinality by $f_{mr} C(\{r, s\}) = 1/100$.
+The plan $(((\{a,b\} \bowtie A) \bowtie m) \bowtie \{r,s\}) \bowtie B$ incurs internal charges $1, 1/2, 50, 1, 1/2, 1/8$, totaling $425/8 < 54$.
+
+Conversely, let $T$ be any valid plan with $\Cout(T) < 54$.
+By \cref{thm:cherry-matching}, only $\{a, b\}$ and $\{r, s\}$ can be cherries.
+Appending $m$ to $\{r, s\}$ or to $\{a, b\}$ before $A$ costs $100 > 54$, so $\{a, b\}$ must first attach $A$ ($1/2$) and then $m$ ($50$), reaching $\{a, b, A, m\}$ at subtotal $103/2$.
+Next, attaching $B$ costs $25/2$ (subtotal $64 > 54$) and attaching $r$ costs $5000 > 54$, forcing an immediate merge with $\{r, s\}$ ($+1 + 1/2$) and finally $B$ at the root ($+1/8$).
+Across the four optional subsets below $\{m, r\}$ (i.e., already present on the $m$-side at the LCA of $m$ and $r$), the best costs are $\emptyset \mapsto 827/8$, $\{B\} \mapsto 1019/8$, $\{A\} \mapsto 425/8$, and $\{B, A\} \mapsto 521/8$.
+The same threshold check extends to the prefix bound: below $521/8 < 100$, only $\{a, b\}$ and $\{r, s\}$ can seed, $m$ cannot attach to $\{r, s\}$ or to $\{a, b\}$ alone (so $A$ must precede $m$), and $r$ cannot attach as a singleton ($5000$); any plan whose optional subset below $\{m, r\}$ is a prefix of $[B, A]$ must therefore include $B$ before the cut as well, paying at least $1 + 1/2 + 50 + 25/2 + 1 + 1/8 = 521/8$.
+Because $B$ is unavailable until $m$ arrives, only $A$ can shrink $m$'s charge from $100$ to $50$; hence the global prefix family $\{\emptyset, \{B\}, \{B, A\}\}$ misses the unique optimum $\{A\}$.
+\end{proof}
+
+Attachments co-released independently at the same anchor can still be sorted in rank order by gathering adjacent inversions of their projection via \cref{thm:bushy-asi} (preserving the relative order of all other jobs, though not their positions).
+What \cref{prop:release-obstruction} rules out on its $7$-vertex witness is a single global rank prefix across distinct release anchors, leaving open multi-prefix optimization over anchored groups.
+
+\subsection{Subplan contraction and expanding-leaf peeling}
+
+Fixing any valid subplan $T_i$ hides its internal join order from all later merges: pulling the cardinality table back by support union (leaving untouched vertices as singleton blocks) lets us treat each $T_i$ as a single leaf (and under floor-free factorization, simply substitute its raw branch product).
+
+\begin{lemma}[Subplan Contraction]
+\label{thm:contraction-functor}
+Let $G = (V, E)$ with arbitrary $C : 2^V \to \Q$, and let $\{T_i\}_{i \in I}$ be pairwise vertex-disjoint valid subplans whose supports partition $V$.
+Form the contracted instance on $I$ by placing an edge $\{i, j\}$ whenever $\supp(T_i)$ and $\supp(T_j)$ are adjacent in $G$, with cardinalities $C'(S) := C\bigl(\bigcup_{i \in S} \supp(T_i)\bigr)$.
+Replacing each leaf $i$ of a join tree $t$ over $I$ by $T_i$ defines a bijection between valid full plans of the contracted instance and valid full plans of the original instance containing every $T_i$ as a subtree, with exact cost
+\begin{equation}
+  \Cout(\mathrm{expand}(t)) = \Cout'(t) + \sum_{i \in I} \Cout(T_i).
+  \label{eq:expand-cost}
+\end{equation}
+\end{lemma}
+\begin{proof}[Proof idea]
+By structural induction on $t$, supports expand by union, adjacencies match crossing edges between expanded supports, and every internal node of $t$ keeps its exact cardinality while the internal costs of each $T_i$ add once; full proof in \cref{app:algebra}.
+\end{proof}
+
+For $h = 2$ on a floor-free tree, fix the two seed edges and the junction bridge, choose a feasible entire wing $L$ containing its bridge endpoint, and contract $L$ and the opposite seed (on the other side of the junction edge) into single leaves via \cref{thm:contraction-functor}: tree separation prevents the synthetic leaf $L$ from first attaching across any other edge, so optimizing the remaining joins rooted at the opposite seed is a single rooted \textsc{IKKBZ} problem solvable in $O(n \log n)$ time.
+More generally, when the optional attachments of $L$ decompose uniformly into at most $g$ independently reorderable co-released anchor groups (with a stable within-group tie order and no unmodeled cross-group dependencies), \cref{thm:bushy-asi} restricts each group to a rank prefix, so enumerating all $\prod_{r=1}^g (s_r + 1)$ prefix combinations gives an $n^{O(g+1)}$ algorithm whose exponent still grows with $g$.
+
+A second local reduction applies when a pendant leaf can only expand the product: deleting it provides a lower-bound kernel that remains valid even under an active floor $F > 0$.
+
+\begin{theorem}[Expanding-Leaf Deletion \& Kernel Monotonicity]
+\label{thm:expanding-kernel}
+Let $G[S]$ be a tree with factorized cardinalities~\eqref{eq:factorized} and arbitrary floor $F \ge 0$.
+If $v \in S$ is a leaf in $G[S]$ with unique neighbor $u \in S$ and multiplier $q_{v \to u} \ge 1$, then deleting $v$ from any valid tree $T$ on $S$ yields a valid tree $T'$ on $S \setminus \{v\}$ satisfying
+\begin{equation*}
+  \Cout(T) - r(S) \ge \Cout(T') - r(S \setminus \{v\}) \qquad\text{and}\qquad
+  \Cout(T) \ge \Cout(T') + \lambda_V(\{u, v\}),
+\end{equation*}
+where $r(X)$ is the root charge ($C(X)$ if $|X| \ge 2$, $0$ if $|X| = 1$) and $\lambda_V(e) := \min_{e \subseteq U \subseteq V} C(U)$.
+Iteratively peeling expanding leaves reaches an \emph{expanding-free kernel} $K_{\mathrm{exp}}(S) \subseteq S$ whose lower bound lifts to every connected intermediate support $K_{\mathrm{exp}}(S) \subseteq R \subseteq S$ via $\opt(R) \ge \opt(K_{\mathrm{exp}}(S)) + \sum_{e \in E(R) \setminus E(K_{\mathrm{exp}}(S))} \lambda_V(e)$. Whenever $|K_{\mathrm{exp}}(S)| \ge 2$, the kernel is unique and order-independent. If peeling reaches a singleton, every peeling order reaches a singleton with the identical bound $\sum_{e \in E(S)} \lambda_V(e)$.
+\end{theorem}
+\begin{proof}[Proof idea]
+Deleting leaf $v$ removes only the single join attaching $v$ to $u$ (costing at least $\lambda_V(\{u,v\})$), keeps every other crossing edge intact because $v$ has degree~$1$ in $G[S]$, and divides the raw product $P$ of every surviving support containing $v$ by $q_{v \to u} \ge 1$, weakly lowering $\max(F, \cdot)$ (at $|S|=2$, both proper costs vanish). For any connected $K_{\mathrm{exp}}(S) \subseteq R \subseteq S$, restricting a peeling sequence $S \to K_{\mathrm{exp}}(S)$ to vertices in $R$ preserves each deleted vertex's unique surviving neighbor on its path to $K_{\mathrm{exp}}(S)$ inside $R$, so the same $q \ge 1$ bound applies at each step; summing the $\lambda_V$ bounds and minimizing gives the lift (full proof in \cref{app:algebra}).
+\end{proof}
+
+\subsection{Pure maximal wings and cherry reduction}
+
+To reduce an arbitrary $h$-cherry tree plan ($h \ge 2$) recursively to $h - 1$ cherries, the contracted $1$-cherry subtree $L$ needs two distinct properties. \emph{Maximality} ensures that $L$'s sibling is a non-leaf, so contracting $L$ into a leaf $\star$ cannot create a new cherry. \emph{Purity} ensures that $L$ sits behind a single cut edge separating it from every other cherry of $T$, though $L$ need not fill its entire side of the cut.
+Viewing the maximal $1$-cherry subtrees (\emph{maximal wings}) as disjoint connected blobs inside the query tree $G$ and picking one maximizing minimum tree distance from an arbitrary root (then rerooting inside it) guarantees \emph{at least two} pure maximal wings (\cref{fig:pure-wing}).
+
+\begin{definition}[Maximal Wing and Pure Operand]
+Let $T$ be a valid full plan on a tree $G = (V, E)$ with $|\cherries(T)| \ge 2$.
+For each cherry $e \in \cherries(T)$, its \emph{maximal wing} $W_e$ is the highest subtree of $T$ containing $e$ as its only cherry. Its parent in $T$ is a bushy junction $\mathrm{join}(W_e, R_e)$ across a unique tree edge $\{a_e, b_e\} \in E$ with $a_e \in \supp(W_e)$ and $b_e \in \supp(R_e)$.
+Deleting $\{a_e, b_e\}$ splits $G$ into two components $G_{a_e \mid b_e}$ and $G_{b_e \mid a_e}$.
+We call $W_e$ \emph{pure} if $e$ is the only cherry of $T$ contained in $G_{a_e \mid b_e}$.
+More generally, for a cherry matching $M \subseteq E$, a valid $1$-cherry subplan $L$ with cherry $e \in M$ is a \emph{pure operand} for $M$ if some boundary edge $\{a, b\} \in E$ ($a \in \supp(L)$, $b \notin \supp(L)$) has $\supp(L) \subseteq G_{a \mid b}$ and separates $e$ from all other $f \in M \setminus \{e\}$.
+\end{definition}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  scale=0.95, every node/.style={font=\small},
+  wing/.style={draw=oiGray, rounded corners=4pt, fill=black!5, inner sep=4.5pt, minimum width=1.4cm, minimum height=0.65cm},
+  pure/.style={draw=oiBlue, very thick, rounded corners=4pt, fill=oiBlue!14, inner sep=4.5pt, minimum width=1.9cm, minimum height=0.65cm},
+  cut/.style={draw=oiVermilion, very thick, dashed}
+]
+  \node[pure] (w1) at (0, 1.15) {$W_{e_1}$ (pure)};
+  \node[circle, draw=oiGray, fill=white, inner sep=1.7pt] (b1) at (2.55, 1.15) {};
+  \node[wing] (w2) at (4.10, 1.15) {$W_{e_2}$};
+  \node[circle, draw=oiGray, fill=white, inner sep=1.7pt] (b2) at (5.65, 1.15) {};
+  \node[pure] (w3) at (8.20, 1.15) {$W_{e_3}$ (pure)};
+  \draw[thick] (w1.east) -- (b1);
+  \draw[thick] (b1) -- (w2.west);
+  \draw[thick] (w2.east) -- (b2);
+  \draw[thick] (b2) -- (w3.west);
+  \draw[cut] (1.85, 0.55) -- (1.85, 1.75);
+  \draw[cut] (6.35, 0.55) -- (6.35, 1.75);
+  \node[font=\footnotesize] at (1.50, 1.42) {$a_1$};
+  \node[font=\footnotesize] at (2.18, 1.42) {$b_1$};
+  \node[font=\footnotesize] at (6.00, 1.42) {$b_3$};
+  \node[font=\footnotesize] at (6.70, 1.42) {$a_3$};
+  \node[oiVermilion] at (1.85, 2.02) {\footnotesize isolates $e_1$};
+  \node[oiVermilion] at (6.35, 2.02) {\footnotesize isolates $e_3$};
+  \draw[-{Stealth[length=2.4mm]}, thick, oiGray] (4.10, 0.52) -- node[right, xshift=4pt] {\footnotesize contract $W_{e_1} \mapsto \star$} (4.10, -0.45);
+  \node[circle, draw=oiBlue, very thick, fill=oiBlue!18, inner sep=2.2pt] (star) at (1.10, -1.05) {$\star$};
+  \node[circle, draw=oiGray, fill=white, inner sep=1.7pt] (mb1) at (2.55, -1.05) {};
+  \node[wing] (mw2) at (4.10, -1.05) {$W_{e_2}$};
+  \node[circle, draw=oiGray, fill=white, inner sep=1.7pt] (mb2) at (5.65, -1.05) {};
+  \node[pure] (mw3) at (8.20, -1.05) {$W_{e_3}$ (pure)};
+  \draw[thick] (star) -- (mb1) -- (mw2.west);
+  \draw[thick] (mw2.east) -- (mb2) -- (mw3.west);
+  \node[below, font=\footnotesize, text=black!75] at (4.10, -1.55) {Minor $G / W_{e_1}$ remains a tree; forbidding $\star$ in cherries gives $h \mapsto h - 1$ exactly.};
+\end{tikzpicture}
+\caption{Pure-Wing Contraction (\cref{thm:pure-wing}). Furthest maximal wings (blue, thick frame) isolate a single seed across a vermilion dashed bridge; contracting $W_{e_1}$ to $\star$ yields a tree minor whose clean plans have $h - 1$ cherries.}
+\label{fig:pure-wing}
+\end{figure}
+
+\begin{theorem}[Pure-Wing Contraction]
+\label{thm:pure-wing}
+Let $G$ be a tree with arbitrary $C : 2^V \to \Q$, and let $T$ be any valid full plan with $k = |\cherries(T)| \ge 2$ cherries.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Two Pure Wings:} The maximal wings $\{W_e\}_{e \in \cherries(T)}$ are connected and pairwise vertex-disjoint, and \emph{at least two} distinct cherries $e_1 \neq e_2$ have pure maximal wings.
+  \item \textbf{Tree-Preserving Contraction:} Contracting any connected valid subplan $L$ to a synthetic leaf $\star$ produces a minor $G / L$ that is again a tree.
+  \item \textbf{Exact Cherry-Count Reduction:} Call a valid plan $m$ of $G / L$ \emph{clean} if $\star$ does not appear in any cherry of $m$.
+    For every $k \ge 2$ and every constraint $\mathcal{K}$ on cherry matchings (e.g., fixing $M$ or unconstrained $\mathcal{K}$), the set of costs of valid $k$-cherry plans $T$ with $\cherries(T) \in \mathcal{K}$ equals the union, over all valid $1$-cherry subplans $L$ (cherry $e$) and clean $(k - 1)$-cherry plans $m$ of $G / L$ such that $M := \{e\} \cup \cherries(m) \in \mathcal{K}$ and $L$ is a pure operand for $M$, of
+    \begin{equation*}
+      \Cout'(m) + \Cout(L).
+    \end{equation*}
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof idea]
+For~(1), pick a maximal wing $W_i$ maximizing tree distance from an arbitrary root $r$; the simple path from $r$ to the nearest vertex of any other wing cannot visit any vertex of $W_i$ (otherwise $W_i$ would be strictly nearer) and hence cannot cross its bridge in either direction, so all other wings lie on the opposite side of that bridge and $W_i$ is pure. Rerooting at $a_i \in W_i$ gives a second pure wing $W_j \neq W_i$.
+For~(2), any cycle through $\star$ in $G/L$ expands through the connected subtree $\supp(L)$ into a cycle of $G$.
+For~(3), replacing a pure maximal wing $L$ by $\mathrm{leaf}(\star)$ via \cref{thm:contraction-functor} leaves $L$'s non-leaf sibling intact, so $\star$ cannot form a cherry and the cherry count drops from $k$ to $k - 1$ with exact additive cost; full proof in \cref{app:algebra}.
+\end{proof}
+
+Pure-wing contraction drops the cherry count from $h$ to $h-1$ while keeping the query tree acyclic, yet selecting which wing $L$ to contract can still face up to $2^m$ candidate wing supports from $m$ optional attachments even when $h = 2$---the exact bottleneck addressed in \cref{sec:fixed-h-approx}.

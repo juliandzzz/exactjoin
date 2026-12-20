@@ -1,0 +1,304 @@
+\section{Residual Exact Search Engines}
+\label{sec:engines}
+
+Once exact reductions (\Cref{sec:reductions}) have stripped away symmetry, local leaf ordering, and wing degrees of freedom, and optimality certificates (\Cref{sec:certificates}) have excluded affordable-cherry and floor-excess classes, the solver is left with a compact residual problem.
+\sys{} resolves this residual problem with three complementary exact engines: strict-cap support branch-and-bound for factorized trees and large cyclic graphs (\Cref{sec:eng:bnb}), \bfdense{} best-first bitmap enumeration for non-monotone cardinality tables and dense cyclic cores at $n \le 20$ (\Cref{sec:eng:bf}), and compact quotient-chart / prefix-DAG dynamic programming (\Cref{sec:eng:quotient}).
+
+\subsection{Strict-Cap Support Branch-and-Bound and Primal Seeding}
+\label{sec:eng:bnb}
+
+Rather than materializing an exponential bottom-up DP table over all connected subsets, \sys{}'s factorized tree and large-cyclic engine searches top-down under a strict budget ceiling $U \in \mathbb{Z}_{\ge 0}$ (after exact rational-to-integer scaling; \Cref{sec:arch:arith}).
+Its fundamental recursive query is $\textsc{Probe}(S, U)$ from Equation~\eqref{eq:probe_sem}, returning $(\mathrm{Opt}, \opt(S), T_S^*)$, $(\mathrm{Fail}, U)$, or $\mathrm{Open}$ on budget expiry.
+Because the root merge of $S$ always pays $C(S)$ once, any improving connected split $S = L \sqcup R$ (with $G[L]$, $G[R]$ connected and $E(L, R) \neq \emptyset$) must satisfy
+\[
+  \opt(L) + \opt(R) \;<\; U_{\mathrm{sub}} \;:=\; U - C(S).
+\]
+If $C(S) \ge U$, the probe fails immediately.
+Otherwise, \textsc{Probe} checks a bitmask-keyed memoization table $\mathcal{M}$ (using a single-word multiplicative hash mixer) storing either an exact certified optimum $\opt(S)$ (reusable for every future ceiling) or a \emph{certified failure cap} $F_{\mathrm{cap}}(S)$ proving $\opt(S) \ge F_{\mathrm{cap}}(S)$ (refuting any call with $U \le F_{\mathrm{cap}}(S)$).
+Whenever any lower bound $\mathrm{LB}(S) \ge U$ (\Cref{sec:certificates}), the probe raises $F_{\mathrm{cap}}(S) \leftarrow \max(F_{\mathrm{cap}}(S), \mathrm{LB}(S))$ and returns $(\mathrm{Fail}, U)$ without generating a single split.
+
+When expanding a reduced cut space $\mathcal{C}(S)$ (\Cref{sec:red:asi}), \textsc{Probe} orders candidate cuts $(L, R)$ by ascending $\mathrm{LB}(L) + \mathrm{LB}(R)$, tests $\mathrm{LB}(L) + \mathrm{LB}(R) \ge U_{\mathrm{sub}}$ in $O(1)$, probes the tighter side $L$ under $U_L = U_{\mathrm{sub}} - \mathrm{LB}(R)$, and only on success probes $R$ under $U_R = U_{\mathrm{sub}} - \opt(L)$.
+Any complete witness immediately tightens $U_{\mathrm{sub}} \leftarrow \opt(L) + \opt(R)$, monotonically narrowing the cap for all remaining siblings.
+Because strict-cap probing only needs to disprove $\opt(S) < U$, tied plans at cost $U$ are pruned the instant an optimal witness is known.
+
+\paragraph{Demand-driven primal incumbent seeding (\texttt{M5}).}
+Strict-cap pruning depends directly on the starting ceiling $U$, yet running an $O(n^3)$ primal seeder eagerly on every query penalizes the large majority of trees that certify immediately under a cheap greedy witness.
+\sys{} therefore runs a fast greedy incumbent first, checks the $F > 0$ floor-excess certificate when enabled, and tests up to eight root probes before invoking \lindp{}~\cite{neumann2018linearized} (\texttt{M5}).
+When the root remains open after those quick probes, \lindp{} runs its $O(n^3)$ interval DP over the top IKKBZ linearizations and root bushy cuts using scale-invariant log-normalized \texttt{f64} arithmetic (skipping disconnected intervals in $O(1)$ via tree edge counts), then evaluates only the winning candidate trees under exact \texttt{BigUint} arithmetic via \texttt{record\_incumbent\_tree}.
+Because primal seeding only supplies valid feasible plans, floating-point interval DP incurs zero loss of exactness while reducing seeding latency by over an order of magnitude on $n = 50\text{--}100$ trees.
+We also tested an $O(n \log n)$ two-pass width-1 bushy seeder at Stage~B entry and removed it after it lowered $U$ on 0/61 unresolved trees (\Cref{sec:eval:ablation}).
+
+\paragraph{A six-relation probe.}
+In \Cref{fig:probe-run}, bases along the path are $(8,1,6,1,4,6)$ and edge factors are $(1/8,1/3,1,1/2,1/6)$. Greedy joins from the left (ties by lowest slot), paying $1+2+2+4+4=13$. Pair charges are $(1,2,6,2,4)$: two disjoint cherries fit below $D=9$, but the only perfect matching costs $1+6+4=11$. The edge minima $(1,2,2,2,2)$ sum to 9. Recomputing them on each side makes cut 3 a cheapest split. Both children have one affordable cherry; the left result sets the right cap. The resulting plan $(((1,2),3),((4,5),6))$ rules out all remaining cuts without another call.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+ call/.style={draw=oiBlue,fill=oiBlue!5,thick,rounded corners,align=center,inner sep=5pt},
+ solved/.style={call,draw=oiGreen!75!black,fill=oiGreen!6},
+ stop/.style={call,draw=oiVermilion,fill=oiVermilion!6},
+ arr/.style={-{Latex[length=1.8mm]},thick,oiGray}]
+\node[call] (root) at (7.5,0) {\textbf{Probe $[1,6]$} \quad $(13,9,2)$\\$C(V)=4$, slack $13-4=9$};
+\node[call] (cut) at (4.7,-1.48) {\textbf{Cut 3}\quad $3+4=7<9$};
+\node[solved] (left) at (2.1,-3.55) {$[1,3]:\ (5,3,1)$\\\ikkbz{}: $1+2=3$};
+\node[solved] (right) at (7.3,-3.55) {$[4,6]:\ (6,4,1)$\\\ikkbz{}: $2+2=4$};
+\node[solved] (win) at (4.7,-5) {\textbf{Tighten}\quad $U:13\to11$, slack $9\to7$};
+\node[stop] (prune) at (12.65,-3.3) {\textbf{Prune remaining cuts}\\[3pt]\begin{tabular}{@{}cr@{}}cut&split LB\\5&$7\ge7$\\1&$8\ge7$\\4&$9\ge7$\\2&$11\ge7$\end{tabular}};
+\node[solved] (done) at (12.65,-5.95) {\textbf{Certified} $4+3+4=11$};
+\draw[arr] (root.south) -- (cut.north);
+\draw[arr] (cut.south) -- ++(0,-.38) -| node[pos=.25,below] {$9-4=5$} (left.north);
+\draw[arr] (cut.south) -- ++(0,-.38) -| node[pos=.25,below] {$9-3=6$} (right.north);
+\draw[arr] (left.south) -- ([xshift=-2cm]win.north);
+\draw[arr] (right.south) -- ([xshift=2cm]win.north);
+\draw[arr] (win.east) -- (9.5,-5) |- (prune.west);
+\draw[arr] (root.east) -| node[pos=.43,above] {other cuts} (prune.north);
+\draw[arr] (prune.south) -- (done.north);
+\end{tikzpicture}
+\caption{A complete strict-cap trace on the path $1$--$6$ with $F=0$. Boxes for recursive calls give $(U,\mathrm{LB},h_D)$. Cut $r$ removes edge $(r,r+1)$; the right box shows split bounds, not calls. The new strict cap rejects even the tied cut at 5. This example uses only the edge bound and all path cuts, with ties broken by cut index.}
+\label{fig:probe-run}
+\end{figure}
+
+Algorithm~1 combines the reductions of \Cref{sec:reductions} with the bounds of \Cref{sec:certificates}.
+
+\begin{figure}[!htbp]
+\centering
+\fbox{\begin{minipage}{0.96\textwidth}
+\small
+\textbf{Algorithm 1: \texttt{SupportBnB} (Strict-Cap Factorized Tree Search Engine)}\\[2pt]
+\textbf{Input:} Connected factorized tree $G=(V,E)$ with base cardinalities $b$, selectivities $f$, floor $F \ge 0$, budget $R$.\\
+\textbf{Output:} Globally optimal cross-product-free join plan $T^*$ and exact cost $\Cout(T^*)$ (or timeout).
+\begin{enumerate}[leftmargin=1.6em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Fast exact exit (\Cref{sec:red:asi}):} If $G$ is a floor-free star, return exact $O(n \log n)$ star plan directly.
+  \item \textbf{Greedy witness \& $F>0$ floor-excess certificate (\Cref{sec:cert:excess}):} Compute fast greedy incumbent $(U, T^*)$; initialize memo $\mathcal{M}$ and optional dual table $\mathcal{D} \leftarrow \emptyset$. If $F > 0$ and $n \ge 4$, run bounded opening-prefix excess search; update $(U, T^*)$ on improvement and return immediately if $B + \min(\Delta_1, \Delta_{\ge 2}) \ge U$.
+  \item \textbf{Demand-driven primal seeding (\texttt{M5}):} Run up to 8 root probes under $U$; return immediately if certified. Otherwise run log-normalized \texttt{f64} \lindp{} over top linearizations and root cuts, re-costing winning trees exactly in \texttt{BigUint} to tighten $(U, T^*)$ (and re-checking the $F>0$ floor-excess certificate if $U$ strictly improved).
+  \item \textbf{Recursive \texttt{Probe}$(S, U)$:}
+  \begin{enumerate}[label=\alph*.,leftmargin=1.4em,itemsep=1pt,topsep=1pt]
+    \item \emph{Memo \& trivial cutoff:} If $|S|=1$, return $(0, \text{Leaf})$; if $C(S) \ge U$ or $\mathcal{M}[S].F_{\mathrm{cap}} \ge U$, return \textsc{Fail}; if $\mathcal{M}[S].\opt$ is cached, return it if $< U$ else \textsc{Fail}.
+    \item \emph{Structural LBs (\Cref{sec:cert:edge,sec:cert:quotient}; \texttt{M1}, \texttt{M6}, $\mathcal{D}$):} Let $\mathrm{LB}(S)$ be the maximum of $\sum_{e \in E(S)} \lambda_e$, $\mathrm{LocalShapeLB}(S)$, and $\mathcal{D}(S)$, and compute affordable cherry budget $h_D(S, U)$. If $\mathrm{LB}(S) \ge U$, raise $\mathcal{M}[S].F_{\mathrm{cap}} \leftarrow \mathrm{LB}(S)$ and return \textsc{Fail}.
+    \item \emph{Single-cherry collapse (\Cref{sec:red:asi}; \texttt{M2}):} If $h_D(S, U) = 1$ and $G[S]$ is floor-free, return exact $O(|S|^2)$ \ikkbz{} solution if $< U$ else \textsc{Fail}.
+    \item \emph{Active-core ASI reduction (\Cref{sec:red:asi}; \texttt{M3}, \texttt{M4}):} Identify expanding edges and budget-active core $K \subseteq S$; collapse heavy per-anchor leaf forests into canonical ASI spines to form reduced cut space $\mathcal{C}(S)$.
+    \item \emph{Strict-cap split loop:} Order cuts $(L, R) \in \mathcal{C}(S)$ by ascending $\mathrm{LB}(L) + \mathrm{LB}(R)$ with slack $U_{\mathrm{sub}} \leftarrow U - C(S)$ and $\mathrm{best} \leftarrow \bot$. For each cut with $\mathrm{LB}(L) + \mathrm{LB}(R) < U_{\mathrm{sub}}$, probe $L$ under $U_{\mathrm{sub}} - \mathrm{LB}(R)$; on $\mathrm{Opt}(c_L, T_L)$, probe $R$ under $U_{\mathrm{sub}} - c_L$; on $\mathrm{Opt}(c_R, T_R)$, tighten $U_{\mathrm{sub}} \leftarrow c_L + c_R$ and set $\mathrm{best} \leftarrow (C(S) + U_{\mathrm{sub}},\, \mathrm{join}(T_L, T_R))$. On timeout mid-loop, return $\mathrm{Open}$ without raising $F_{\mathrm{cap}}$.
+    \item \emph{Memo commit \& sound return:} If $\mathrm{best} = (c^*, T_S^*)$, commit $\mathcal{M}[S].\opt \leftarrow (c^*, T_S^*)$ and return $\mathrm{Opt}(c^*, T_S^*)$. Otherwise, all cuts are exhausted without improvement: commit $\mathcal{M}[S].F_{\mathrm{cap}} \leftarrow \max(\mathcal{M}[S].F_{\mathrm{cap}}, U)$ and return $\mathrm{Fail}(U)$.
+  \end{enumerate}
+  \item \textbf{Staged dual escalation (\Cref{sec:arch:staging}):} Run \texttt{Probe}$(V,U)$; return $(c^*, T^*)$ on $\mathrm{Opt}$ or certify the incumbent on $\mathrm{Fail}(U)$. For $n\ge16$, if warmup ends with the root still open, invoke Quotient DP (\Cref{sec:eng:quotient}) within its bounded slice, retain any improved incumbent and surviving \texttt{FallbackBounds} $\mathcal{D}$, and resume \texttt{Probe}$(V,U)$ with $\mathcal{D}$ until certification or timeout.
+\end{enumerate}
+\end{minipage}}
+\end{figure}
+
+\subsection{Best-First Join Enumeration (\bfdense{})}
+\label{sec:eng:bf}
+
+Multiplicative reductions require edge factorization; they cannot apply to explicit non-monotone cardinality tables (\textsc{JOB}, \textsc{CEB}) or pure dense cyclic cores (grids and heterogeneous cliques) without pendant leaves.
+In those regimes, classical bottom-up DP (\dpccp{}~\cite{moerkotte2006dpccp}) enumerates \emph{every} connected subgraph--complement pair regardless of cost, wasting work on high-cost subtrees that can never appear in an optimal plan.
+\sys{} addresses this regime with \bfdense{}, a label-setting best-first enumeration engine that guarantees exact optimality for arbitrary nonnegative non-monotone cardinalities while pruning all subsets costlier than $\opt(V)$.
+
+\subsubsection{Label-Setting Soundness on Non-Monotone Tables}
+\label{sec:eng:bf:soundness}
+
+Adding a relation may shrink the output cardinality, but it cannot refund the cost of a join already performed; this cumulative nonnegativity is the monotonicity that best-first label setting needs.
+Unlike A* top-down search, which requires an admissible heuristic, \bfdense{} performs bottom-up label setting over connected subsets $S \subseteq V$---specializing Knuth's generalization of Dijkstra's algorithm to grammar derivations~\cite{knuth1977}.
+Its algorithmic contributions for join enumeration are: (i)~implicit on-the-fly split generation avoiding materialization of the transition hypergraph, (ii)~word-parallel inverted-bitmap partner filtering, (iii)~admission-controlled dense flat-array state indexing at $n \le 20$, (iv)~descending-size tie-breaking (\texttt{CostDescSize}), and (v)~greedy-capped dyadic rejection with lazy exact charge caching on factorized dense cores.
+
+Each base relation $\{v\}$ starts with tentative cost $0$ and is pushed onto a min-heap ordered by
+\[
+  \mathrm{key}(S) \;=\; \bigl(\mathrm{tentative}[S],\; -|S|,\; S\bigr).
+\]
+For scheduling, define the root-excluded charge $C'(V) := 0$ and $C'(S) := C(S)$ for every proper subset $S \subsetneq V$ (adding $C(V)$ back once upon halting, so every plan's cost is preserved identically).
+Popping the minimum-key unsettled subset $S$ permanently \emph{settles} $S$ with $\mathrm{settled}[S] \leftarrow \mathrm{tentative}[S]$, inserts $S$ into the settled partner index, and relaxes every legal merge $P = S \cup S'$ against all previously settled subsets $S'$ disjoint from $S$ and sharing at least one query edge with $S$:
+\[
+  \mathrm{cand}(P) \;=\; \mathrm{settled}[S] + \mathrm{settled}[S'] + C'(P).
+\]
+Whenever $\mathrm{cand}(P) < \mathrm{tentative}[P]$ (and $< U$ when capped), \bfdense{} updates $\mathrm{tentative}[P]$, records the split $(S, S')$, increments a per-subset version counter (lazily invalidating stale heap entries), and pushes $P$ onto the heap.
+Search halts when $V$ is settled, when the minimum heap key reaches an admissible strict cap $U$, or when the queue empties under a strict cap (certifying the greedy witness optimal; Algorithm~2).
+
+\begin{figure}[!htbp]
+\centering
+\fbox{\begin{minipage}{0.96\textwidth}
+\small
+\textbf{Algorithm 2: \bfdense{} (Best-First Bitmap Join Enumeration)}\\[2pt]
+\textbf{Input:} Connected graph $G=(V,E)$ with adjacency masks $N(v)$; exact nonnegative oracle $C: 2^V \to \mathbb{Z}_{\ge 0}$.\\
+\textbf{Output:} Globally optimal cross-product-free join plan $T^*$ and exact cost $\Cout(T^*)$.
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+  \item Initialize state storage $\mathcal{M}$ (a direct-mapped flat array if $n \le 20$ and Eq.~\eqref{eq:dense_guard} holds, else a hash table), an empty inverted bitmap index $\mathcal{B}$, and min-heap $Q$ ordered by $(\mathrm{cost}, -|S|, S)$.
+  \item \textbf{Optional dense-core cap (\Cref{sec:eng:bf:dyadic}):} On $n \le 20$ factorized cyclic cores without pendant leaves, compute greedy root-excluded witness $(U_0, T_0)$ and precompute dyadic log-keys; set strict improvement cap $U \leftarrow U_0$.
+  \item \textbf{for each} $v \in V$: seed $\mathcal{M}[\{v\}].\mathrm{tentative} \leftarrow 0$; push $(0, -1, \{v\}, \mathrm{ver}=0)$ into $Q$.
+  \item \textbf{while} $Q$ is non-empty:
+  \begin{enumerate}[label=\alph*.,leftmargin=1.4em,itemsep=1pt,topsep=1pt]
+    \item Pop $(c, -|S|, S, \mathrm{ver})$ from $Q$. If $\mathcal{M}[S]$ is already settled or $\mathcal{M}[S].\mathrm{ver} \neq \mathrm{ver}$, \textbf{continue}.
+    \item If capped and $c \ge U$, \textbf{return} $(T_0,\, U_0 + C(V))$ (greedy witness certified optimal).
+    \item Settle $\mathcal{M}[S].\mathrm{settled} \leftarrow c$. \textbf{if} $S = V$: \textbf{return} $(\mathrm{Reconstruct}(\mathcal{M}, V),\, c + C(V))$.
+    \item Compute external frontier $F(S) \leftarrow \bigl(\bigvee_{u \in S} N(u)\bigr) \setminus S$ and query $\mathcal{P} \leftarrow \mathcal{B}.\textsc{Partners}(F(S), S)$ via Eq.~\eqref{eq:bitmap_partners}.
+    \item \textbf{for each} settled partner $S' \in \mathcal{P}$:
+      \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=0pt]
+        \item $P \leftarrow S \cup S'$; \textbf{if} $\mathcal{M}[P]$ is settled or previously charge-blocked, \textbf{continue}.
+        \item \textbf{if} capped: let $\mathrm{base} = c + \mathcal{M}[S'].\mathrm{settled}$; skip if $\mathrm{base} \ge U$, or on first touch of $P \neq V$ reject without exact oracle evaluation if the dyadic lower bound on $C(P)$ reaches $U$.
+        \item Evaluate (or fetch cached) $C'(P)$ (with $C'(V) := 0$) and set $\mathrm{cand} \leftarrow c + \mathcal{M}[S'].\mathrm{settled} + C'(P)$.
+        \item \textbf{if} $\mathrm{cand} < \mathcal{M}[P].\mathrm{tentative}$ (and $< U$ when capped): update $\mathcal{M}[P].(\mathrm{tentative}, \mathrm{split}, \mathrm{ver}++)$ and push $(\mathrm{cand}, -|P|, P, \mathrm{ver})$ into $Q$.
+      \end{itemize}
+    \item Insert $S$ into $\mathcal{B}$ (setting its bit in $B_u$ for each $u \in S$).
+  \end{enumerate}
+  \item \textbf{If $Q$ empties without timeout (under cap $U = U_0$):} \textbf{return} $(T_0,\, U_0 + C(V))$ (all improving candidates were pruned; greedy witness certified optimal).
+\end{enumerate}
+\end{minipage}}
+\end{figure}
+
+\begin{proposition}[Label-Setting Soundness for Arbitrary Non-Monotone $C$]
+\label{prop:bf_sound}
+For any connected graph $G = (V, E)$ and any nonnegative cardinality function $C : 2^V \to \Q_{\ge 0}$---even if $C$ is non-monotone and non-factorized---when Algorithm~2 settles any connected subset $S \subseteq V$ (with $C'(V) := 0$ for scheduling), its settled label equals $\opt(S)$ for $S \subsetneq V$ and $\opt(V) - C(V)$ for $S = V$.
+In particular, halting when $V$ is settled (or when the minimum heap key reaches an admissible strict cap $U$) certifies $\Cout(T^*) = \opt(V)$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+We argue by induction on settlement order.
+Singletons enter the queue with their optimal label $0$, though a larger zero-cost subset may settle before some singletons.
+Suppose $S$ is the next subset popped with tentative cost $c$, and every previously settled subset $X$ already satisfies $\mathrm{settled}[X] = \opt(X)$.
+Consider any optimal binary plan $T_S^*$ for $S$ with root split $S = L \sqcup R$.
+If both $L$ and $R$ were already settled before $S$, the pair $(L, R)$ was relaxed when the later of the two was settled, so $c \le \opt(L) + \opt(R) + C'(S) = \opt'(S)$.
+Otherwise, choose an unsettled proper descendant $W$ of $S$ in $T_S^*$ of maximum depth.
+If $W$ is a leaf it was seeded at cost zero; otherwise both children are settled and their split has been relaxed. In either case $W$ is in $Q$ with $\mathrm{tentative}[W] \le \opt(W)$.
+Because $C'(X) \ge 0$ for every $X \subseteq V$, every internal merge strictly above $W$ in $T_S^*$ adds a nonnegative term, yielding
+\[
+  \opt'(S) \;\ge\; \opt(W) \;\ge\; \mathrm{tentative}[W] \;\ge\; c,
+\]
+where the final inequality holds because $Q$ pops minimum tentative cost first.
+Hence $c \le \opt'(S)$, and since $c$ is realized by a valid plan, $c = \opt'(S)$.
+Under a strict cap $U$ realized by a valid witness $(U_0, T_0)$, any plan strictly beating $U_0$ has every intermediate subset $P \subsetneq V$ satisfying $C(P) < U_0$ and $\opt(P) < U_0$, so skipping transitions with $\mathrm{cand} \ge U_0$ or $C(P) \ge U_0$ never discards an improving plan; once the minimum heap key reaches $U_0$, no unsettled subset can improve $U_0$.
+\end{proof}
+
+Proposition~\ref{prop:bf_sound} specializes Knuth's superiority condition~\cite{knuth1977} to $\Cout$: because every merge adds $C'(S) \ge 0$, the combination rule $(x, y) \mapsto x + y + C'(S)$ is superior even when $C$ itself is non-monotone across subsets.
+Setting $C'(V) = 0$ during scheduling and adding $C(V)$ back at reconstruction guarantees that no proper subset with $\opt(S) > \opt(V) - C(V)$ ever settles before $V$.
+
+\subsubsection{Word-Parallel Inverted-Bitmap Partner Filtering}
+\label{sec:eng:bf:bitmap}
+
+The inner bottleneck of best-first join enumeration is partner discovery: scanning all $|\mathcal{B}|$ settled subsets to test disjointness ($S \cap S' = \emptyset$) and edge crossing ($F(S) \cap S' \neq \emptyset$) costs $O(|\mathcal{B}|^2)$.
+\bfdense{} eliminates wasted partner checks via a word-parallel inverted bitmap index (\Cref{fig:inverted-bitmap}).
+Each settled subset receives a sequential ID $\mathrm{id} \in \{0, \dots, |\mathcal{B}| - 1\}$ packed 64 IDs per \texttt{u64} word regardless of whether $n \le 64$ or $n \le 128$.
+Each relation $v \in V$ maintains a bitvector $B_v$ whose bit $\mathrm{id}$ is $1$ iff $v \in S_{\mathrm{id}}$.
+When settling $S$ with external neighbor frontier $F(S) = \bigl(\bigcup_{u \in S} N(u)\bigr) \setminus S$, \bfdense{} extracts all valid settled partners in word $w$ via
+\begin{equation}
+  \mathrm{eligible}[w] \;=\;
+  \Bigl(\bigvee_{v \in F(S)} B_v[w]\Bigr)
+  \;\land\;
+  \neg\Bigl(\bigvee_{u \in S} B_u[w]\Bigr)
+  \;\land\;
+  \mathrm{active}[w].
+  \label{eq:bitmap_partners}
+\end{equation}
+Iterating over set bits of $\mathrm{eligible}[w]$ via hardware \texttt{trailing\_zeros} visits \emph{only} valid cross-product-free join partners---screening 64 candidates per word operation with zero rejected checks.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[xscale=.99,yscale=1.06, every node/.style={font=\footnotesize}]
+  % Left mini-graph showing S = {v1, v2} and F(S) = {v3, v4}
+  \node[font=\footnotesize\bfseries] at (1.55, 3.46) {(a) Settled $S = \{v_1, v_2\}$};
+  \node[circle, draw=oiVermilion, very thick, fill=oiVermilion!14, inner sep=1.4pt, minimum size=16pt] (g1) at (0.55, 2.10) {$v_1$};
+  \node[circle, draw=oiVermilion, very thick, fill=oiVermilion!14, inner sep=1.4pt, minimum size=16pt] (g2) at (0.55, 0.90) {$v_2$};
+  \node[circle, draw=oiBlue, very thick, fill=oiBlue!14, inner sep=1.4pt, minimum size=16pt] (g3) at (1.95, 2.10) {$v_3$};
+  \node[circle, draw=oiBlue, very thick, fill=oiBlue!14, inner sep=1.4pt, minimum size=16pt] (g4) at (1.95, 0.90) {$v_4$};
+  \node[circle, draw=oiGray, fill=white, inner sep=1.4pt, minimum size=16pt] (g5) at (2.95, 1.50) {$v_5$};
+  \draw[oiVermilion, very thick] (g1) -- (g2);
+  \draw[thick] (g1) -- (g3) (g2) -- (g4) (g3) -- (g4) (g3) -- (g5) (g4) -- (g5);
+  \draw[oiVermilion, dashed, rounded corners=4pt] (0.05, 0.45) rectangle (1.05, 2.55);
+  \draw[oiBlue, dashed, rounded corners=4pt] (1.45, 0.45) rectangle (2.45, 2.55);
+  \node[font=\scriptsize\bfseries, text=oiVermilion] at (0.55, 0.12) {$S$};
+  \node[font=\scriptsize\bfseries, text=oiBlue] at (1.95, 0.12) {$F(S)$};
+  \node[font=\scriptsize,align=center] at (1.45,-.66) {$S^{\prime}\cap F(S)\ne\emptyset$\\$S^{\prime}\cap S=\emptyset$};
+
+  \draw[dashed, oiGray!55] (3.65, -1.00) -- (3.65, 3.35);
+
+  % Right panel: 64-bit word inverted bitmap (showing 6 settled IDs)
+  \begin{scope}[shift={(4.15, 0)}]
+    \node[font=\footnotesize\bfseries] at (5.20, 3.46) {(b) Word-parallel bitmap screen (word $w$)};
+    % Column headers: IDs 0..5 shifted right for generous label room
+    \node[font=\scriptsize\bfseries, text=oiGray, anchor=west] at (0.20, 2.75) {row / bitmask};
+    \node[font=\scriptsize\bfseries] at (4.15, 2.93) {\texttt{id=0}}; \node[font=\scriptsize, text=oiGray] at (4.15, 2.57) {$\{1\}$};
+    \node[font=\scriptsize\bfseries] at (5.20, 2.93) {\texttt{id=1}}; \node[font=\scriptsize, text=oiGray] at (5.20, 2.57) {$\{3\}$};
+    \node[font=\scriptsize\bfseries] at (6.25, 2.93) {\texttt{id=2}}; \node[font=\scriptsize, text=oiGray] at (6.25, 2.57) {$\{5\}$};
+    \node[font=\scriptsize\bfseries] at (7.30, 2.93) {\texttt{id=3}}; \node[font=\scriptsize, text=oiGray] at (7.30, 2.57) {$\{2,4\}$};
+    \node[font=\scriptsize\bfseries] at (8.35, 2.93) {\texttt{id=4}}; \node[font=\scriptsize, text=oiGray] at (8.35, 2.57) {$\{4,5\}$};
+    \node[font=\scriptsize\bfseries] at (9.40, 2.93) {\texttt{id=5}}; \node[font=\scriptsize, text=oiGray] at (9.40, 2.57) {$\{1,3\}$};
+    % Row highlights
+    \fill[oiVermilion!10] (0.15, 1.56) rectangle (10.05, 2.38);
+    \fill[oiBlue!10] (0.15, 0.74) rectangle (10.05, 1.56);
+    % Rows
+    \node[font=\scriptsize, text=oiVermilion, anchor=west] at (0.20, 2.16) {$B_{v_1}[w]\;(v_1 \in S)$};
+    \foreach \x/\b in {4.15/1, 5.20/0, 6.25/0, 7.30/0, 8.35/0, 9.40/1} { \node[font=\scriptsize\ttfamily, text=oiVermilion] at (\x, 2.16) {\b}; }
+    \node[font=\scriptsize, text=oiVermilion, anchor=west] at (0.20, 1.76) {$B_{v_2}[w]\;(v_2 \in S)$};
+    \foreach \x/\b in {4.15/0, 5.20/0, 6.25/0, 7.30/1, 8.35/0, 9.40/0} { \node[font=\scriptsize\ttfamily, text=oiVermilion] at (\x, 1.76) {\b}; }
+    \node[font=\scriptsize, text=oiBlue, anchor=west] at (0.20, 1.34) {$B_{v_3}[w]\;(v_3 \in F(S))$};
+    \foreach \x/\b in {4.15/0, 5.20/1, 6.25/0, 7.30/0, 8.35/0, 9.40/1} { \node[font=\scriptsize\ttfamily, text=oiBlue] at (\x, 1.34) {\b}; }
+    \node[font=\scriptsize, text=oiBlue, anchor=west] at (0.20, 0.94) {$B_{v_4}[w]\;(v_4 \in F(S))$};
+    \foreach \x/\b in {4.15/0, 5.20/0, 6.25/0, 7.30/1, 8.35/1, 9.40/0} { \node[font=\scriptsize\ttfamily, text=oiBlue] at (\x, 0.94) {\b}; }
+    \node[font=\scriptsize, text=oiGray, anchor=west] at (0.20, 0.52) {$B_{v_5}[w]$};
+    \foreach \x/\b in {4.15/0, 5.20/0, 6.25/1, 7.30/0, 8.35/1, 9.40/0} { \node[font=\scriptsize\ttfamily, text=oiGray] at (\x, 0.52) {\b}; }
+    \draw[thick, oiGray] (0.15, 0.25) -- (10.05, 0.25);
+    % Derived bitwise rows
+    \node[font=\scriptsize, text=oiBlue, anchor=west] at (0.20, -0.02) {$\mathrm{adj} = B_{v_3} \lor B_{v_4}$};
+    \foreach \x/\b in {4.15/0, 5.20/1, 6.25/0, 7.30/1, 8.35/1, 9.40/1} { \node[font=\scriptsize\ttfamily, text=oiBlue] at (\x, -0.02) {\b}; }
+    \node[font=\scriptsize, text=oiVermilion, anchor=west] at (0.20, -0.40) {$\mathrm{used} = B_{v_1} \lor B_{v_2}$};
+    \foreach \x/\b in {4.15/1, 5.20/0, 6.25/0, 7.30/1, 8.35/0, 9.40/1} { \node[font=\scriptsize\ttfamily, text=oiVermilion] at (\x, -0.40) {\b}; }
+    \fill[oiGreen!14] (0.15, -1.07) rectangle (10.05, -0.55);
+    \draw[oiGreen!80!black, thick] (0.15, -1.07) rectangle (10.05, -0.55);
+    \node[font=\scriptsize\bfseries, text=oiGreen!75!black, anchor=west] at (0.20, -0.79) {$\mathrm{eligible} = \mathrm{adj} \land \neg\mathrm{used}$};
+    \foreach \x/\b in {4.15/0, 5.20/1, 6.25/0, 7.30/0, 8.35/1, 9.40/0} {
+      \ifnum\b=1
+        \node[font=\scriptsize\ttfamily\bfseries, text=oiGreen!75!black] at (\x, -0.79) {\b};
+      \else
+        \node[font=\scriptsize\ttfamily, text=oiGray!65] at (\x, -0.79) {\b};
+      \fi
+    }
+    \node[font=\scriptsize, text=oiGreen!75!black] at (5.15, -1.45) {\texttt{trailing\_zeros} visits \emph{only} valid partners $\{\texttt{id=1}, \texttt{id=4}\}$ (64 IDs/word, zero rejections)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Word-parallel inverted bitmap partner discovery in \bfdense{} (Eq.~\eqref{eq:bitmap_partners}). (a)~When subset $S = \{v_1, v_2\}$ settles, valid join partners must touch its external frontier $F(S) = \{v_3, v_4\}$ while remaining disjoint from $S$. (b)~Column headers abbreviate $v_i$ as $i$. OR-ing frontier rows $B_v[w]$ ($v \in F(S)$) and masking out OR-ed support rows $B_u[w]$ ($u \in S$) screens 64 settled subsets per CPU word instruction and extracts only legal cross-product-free partners via hardware bit scanning.}
+\label{fig:inverted-bitmap}
+\end{figure}
+
+\subsubsection{Admission-Controlled Dense Flat-Array State Storage}
+\label{sec:eng:bf:dense}
+
+At $n \le 20$, hash-table probing dominates relaxation latency.
+\bfdense{} replaces hash maps with a two-level flat array: a direct-mapped $32$-bit index of length $2^n$ (at most 4\,MiB at $n = 20$) pointing into a tightly packed state vector holding all fields of each visited subset in one cache-contiguous record.
+To avoid over-allocating 4\,MiB on sparse $n = 18\text{--}20$ trees with only a few hundred connected subsets, dense indexing activates only when $n \le 20$ and
+\begin{equation}
+  4 \cdot 2^n \;\le\; 64 \cdot \hat{c} \;+\; 64\,\mathrm{KiB},
+  \label{eq:dense_guard}
+\end{equation}
+where $\hat{c}$ is the expected connected-subset count; otherwise \bfdense{} falls back seamlessly to hash-table storage.
+On \textsc{JOB}-113 and \textsc{CEB}-49 (where explicit tables supply exact $\hat{c}$), dense indexing cuts median latency to 11--18\,$\mu$s.
+
+\subsubsection{Factorized Dense Cores: Greedy-Capped Dyadic Rejection and Charge Caching}
+\label{sec:eng:bf:dyadic}
+
+On explicit tables (\textsc{JOB}, \textsc{CEB}), evaluating $C(P)$ is a single array lookup.
+On $n \le 20$ factorized dense cyclic cores (such as heterogeneous cliques and grids), however, each relaxed candidate $P = S \cup S'$ evaluates a multiprecision rational product in \texttt{BigUint}, which quickly dominates runtime when tens of thousands of high-cost subsets are relaxed.
+\sys{} eliminates most of these exact oracle calls without compromising exactness:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Greedy root-excluded incumbent cap.} Before label setting begins, a fast heap-maintained greedy merger constructs a valid bushy plan $T_0$ with root-excluded cost $U_0$, establishing an immediate strict improvement cap $U = U_0$.
+  \item \textbf{Dyadic first-touch rejection.} For positive factorized products, \sys{} precomputes conservative integer dyadic lower keys $k(x) \le 64 \log_2 x$ for every base cardinality $b_v$ and edge selectivity $f_e$, together with the conservative integer threshold $\tau = 64\bigl(\mathrm{bits}(U_0) - \mathrm{bits}(\mathrm{scale}) + 1\bigr)$.
+  When a proper subset $P \subsetneq V$ is touched for the first time, summing its vertex and edge dyadic keys gives a fast integer lower bound on $64 \log_2(C(P)/\mathrm{scale})$; if that sum reaches $\tau$, then $C(P) \ge U_0$ is guaranteed \emph{even before flooring}, so $P$ is permanently marked charge-blocked in a flat \texttt{slots} array without ever invoking \texttt{BigUint} arithmetic.
+  \item \textbf{Exact charge caching.} Subsets passing the dyadic filter evaluate $C(P)$ exactly once and cache the exact \texttt{BigUint} charge in \texttt{slots} (marking $P$ blocked if $C(P) \ge U_0$), preventing repeated multiprecision multiplication across alternative splits of the same $P$.
+\end{enumerate}
+Notably, we also tested pairing this cap with an admissible A* remaining-cost heuristic $H(|P|)$ derived from a size-envelope lower bound; controlled ablation showed that $H$ left all 17,248 settled states unchanged while adding 4.7\% runtime overhead, and was therefore omitted. The entire speedup on heterogeneous dense cliques comes from cutting exact multiprecision oracle calls by 89.0\%.
+
+\subsubsection{Algorithmic Boundary: Uniform-Tie Cliques}
+\label{sec:eng:bf:ties}
+
+Consider a uniform-tie clique with $b_v = b = 10^5$ and $f_e = 1/b$ on every edge.
+Each $k$-vertex join has the same cardinality $C_k = b^{k - \binom{k}{2}}$, which drops strictly for $k \ge 2$, so every left-deep plan ties at the minimum root-excluded cost $\sum_{k=2}^{n-1} C_k$.
+Plain label setting must therefore pop every nonempty subset of size $\le n - 2$ before any $(n-1)$-vertex subset exposes $V$: $2^n - n$ states in all ($16{,}370$ at $n = 14$).
+That is why \sys{} routes uniform cliques to weighted-twin DP (\Cref{sec:red:sym}) in $O(n^2)$ time before \bfdense{} ever runs.
+
+\subsection{Quotient-Chart and Prefix-DAG Dynamic Programming}
+\label{sec:eng:quotient}
+
+Three compact DP engines operate directly on the reduced quotient and decomposition lattices of Sections~\ref{sec:reductions} and~\ref{sec:certificates} and~\cite{companion2026theory}:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Tree quotient pipeline.} If a large tree is still open after Stage~A warmup (\Cref{sec:arch:staging}), \sys{} runs three exact steps in sequence: a work-capped two-cherry scout ($\le 4{,}096$ steps when the affordable leaf-pair domain is small) to tighten $U$, signed edge-repriced forced-cut peeling (\Cref{sec:cert:quotient}), and colored cherry-chart DP combining leaf inventories (\Cref{sec:red:sym}) with pure-wing Steiner contraction (\Cref{sec:red:wings}).
+  Every improving candidate is lifted to a concrete binary tree and re-costed under exact unquantized $\Cout$; if the time slice expires, all finished cherry-class tables are exported into the dual table $\mathcal{D}$.
+  \item \textbf{Unified cyclic-wing DP.} Over the merged prefix DAG from \Cref{sec:red:wings} (or direct-leaf / single-prefix ASI when partitioned preconditions fail), \sys{} runs bottom-up DP on pairs $(C_{\mathrm{core}}, \mathbf{p})$ of a connected 2-core subset $C_{\mathrm{core}} \subseteq K$ and reachable anchor prefixes, subject to explicit state and transition caps.
+  Each cell records exact cardinality, exact cost, and its split witness (leaf, atomic wing append, or core cut), then rebuilds and re-verifies the physical join tree on completion.
+  \item \textbf{Maximum-Touch Acyclic Decomposition (\texttt{mt-exact} / \texttt{mt-fptas}).} On positive floor-free factorized trees, peeling the original degree-1 leaves \emph{once} yields a \emph{one-round leaf-pruned tree} (distinct from the iterated cyclic 2-core of \Cref{sec:red:wings}, which is empty on every tree). Rooting this pruned core at a core leaf bounds the number of active exterior dummy subtrees by $p_{\max} = \max(c - 1, 0)$, where $c$ is the core-leaf count ($p_{\max} = 1$ on regular combs; \cite{companion2026theory}).
+  Exact mode (\texttt{mt-exact}) interns exact rational scale factors into integer IDs, collapses the no-tail pendants-first regime, and replays the certified physical join tree from a compact transition arena; FPTAS mode (\texttt{mt-fptas} with $\varepsilon \in (0, 1]$) geometrically down-rounds dummy scales on the integer grid $K_0 = \lceil 4(p_{\max} + 1)n / \varepsilon \rceil$, returning both an exact rational lower bound $\mathrm{LB}$ and a verified binary plan satisfying $\Cout \le (1 + \varepsilon)\,\mathrm{LB}$.
+\end{itemize}

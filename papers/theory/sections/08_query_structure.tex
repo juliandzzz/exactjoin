@@ -1,0 +1,257 @@
+\section{From plan restrictions to query structure}
+\label{sec:cherry-uniqueness}
+
+In \cref{thm:fixed-h-cliff}, the cap $U$ restricts only plans that beat $U$, while other plans on the same query tree may still have many cherries.
+When \emph{every} valid plan on $G$ has at most $k$ cherries, the disjoint-edge matching bound constrains the query graph $G$ itself and bounds the number of leaf counters needed in \cref{thm:leaf-quotient}.
+We first check whether pairs can be replaced by larger starting pieces, then maximize the cherry count over all valid plans to obtain a graph parameter.
+
+\subsection{Uniqueness of the cherry parameter}
+
+Replacing base pairs with larger starting subtrees does not preserve left-deep tractability. Formally, let $\mathcal{P}$ be a graph-isomorphism-invariant property of finite trees such that $\mathcal{P}(K_1)$ is false, some finite tree satisfies $\mathcal{P}$, and $\mathcal{P}$ is upward closed under connected-subtree inclusion ($A \subseteq B$ and $\mathcal{P}(A) \implies \mathcal{P}(B)$). In a valid join tree $T$ on a query tree $G$, call an internal node $u$ a \emph{$\mathcal{P}$-seed} if $G[\supp(u)]$ satisfies $\mathcal{P}$ while neither child support satisfies $\mathcal{P}$, and write $h_{\mathcal{P}}(T)$ for the number of $\mathcal{P}$-seeds in $T$.
+
+\begin{theorem}[Uniqueness of the Cherry Parameter]
+\label{thm:cherry-uniqueness}
+For every upward-closed, isomorphism-invariant tree property $\mathcal{P}$ with $\mathcal{P}(K_1) = \mathrm{false}$ and at least one finite witness tree, exactly one of the following holds:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{$\mathcal{P}(K_2) = \mathrm{true}$:} on every tree $G$ and connected support $S$, $\mathcal{P}(G[S]) \iff |S| \ge 2$, so $\mathcal{P}$-seeds are precisely ordinary cherries ($h_{\mathcal{P}}(T) = h(T)$). Restricting to $h_{\mathcal{P}}(T) = 1$ forces left-deep plans (up to child swaps), solvable in $O(n^2)$ time under floor-free multiplicative $\Cout$ via \textup{\textsc{IKKBZ}}.
+  \item \textbf{$\mathcal{P}(K_2) = \mathrm{false}$:} let $W$ be any minimum-vertex witness tree of $\mathcal{P}$ ($k := |W| \ge 3$, e.g., any $3$-vertex path when $\mathcal{P}$ requires $|S| \ge 3$) and fix $o \in W$. Identify $o$ with the hub of the pure length-$2$ spider $G$ from \cref{thm:strong-np} (having $p^2$ disjoint two-vertex legs and hub base $M$), setting $b_w := M$ for all $w \in W$ and $f_e := 1/M$ for all $e \in E(W)$. The resulting floor-free multiplicative tree $G'$ (\cref{fig:uniqueness-k2m}(a)) satisfies $h_{\mathcal{P}}(T') = 1$ on \emph{every} valid plan (while $\max_{T'} h(T') \ge p^2$), with exact optimum shift
+  \begin{equation*}
+    \opt(G') = \opt(G) + (k - 1)M,
+  \end{equation*}
+  and strict penalty at least $1$ for any plan not assembling $W$ intact (since any vertex of $W$ entering after a spider vertex contributes at least $M$ plus a positive leg increment). Consequently, deciding $\Cout < U'$ on these trees remains \emph{strongly} $\mathrm{NP}$-complete with no FPTAS---even though every valid plan has $h_{\mathcal{P}} = 1$ and every passing (or optimal) plan has $W$ as its unique $\mathcal{P}$-seed.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Part~(1) is immediate because every connected tree on $\ge 2$ vertices contains $K_2$ as a subtree.
+For~(2), deleting $o$ from $G'$ leaves strict subtrees of $W$ (each with $< k$ vertices, hence failing $\mathcal{P}$ by minimality of $W$) together with $K_2$ legs (failing $\mathcal{P}$ since $\mathcal{P}(K_2) = \mathrm{false}$).
+Thus every connected support satisfying $\mathcal{P}$ contains $o$; in any valid join tree $T'$, all nodes containing $o$ form a single leaf-to-root chain whose root contains $W$, so $h_{\mathcal{P}}(T') = 1$ unconditionally.
+Meanwhile, pre-joining all $p^2$ legs individually yields valid plans with at least $p^2$ ordinary cherries.
+
+For the cost offset, note that every nonempty connected pure-$W$ support on $t$ vertices has cardinality $M^t (1/M)^{t-1} = M$, and in \cref{thm:strong-np} every leg vertex $v$ satisfies $q_v = 1 + w_v/M \ge 1 + 1/M$, so any connected support intersecting both $W$ and the exterior contains $o$ and has cardinality at least $M(1 + 1/M) = M + 1$.
+Deleting the leaves $W \setminus \{o\}$ from any valid plan $T'$ and contracting unary nodes yields a valid plan $\pi(T')$ on $G$. Its surviving merges keep identical cardinalities (every connected core portion containing $o$ contributes $M = b_o$), while exactly $k - 1$ merges vanish, each intersecting $W$ and thus paying at least $M$.
+Suppose $W$ never appears intact as a subtree support. Then some vertex of $W \setminus \{o\}$ enters after an exterior vertex has already joined $o$. Since $W \setminus \{o\}$ connects to the exterior only through $W$, that merge vanishes under $\pi$ and pays at least $M + 1$, giving $\Cout(T') \ge \Cout(\pi(T')) + (k - 1)M + \mathbf{1}[W \text{ missing}]$.
+Conversely, grafting any valid internal plan on $W$ at leaf $o$ of any plan $T$ on $G$ adds exactly $(k - 1)M$ and makes $W$ the unique $\mathcal{P}$-seed.
+Because the unary separation of \cref{thm:strong-np} has margin $1/4$ around $B_0$ (YES $< B_0 + 1/4$, NO $> B_0 + 3/4$, every plan $> B_0 - 1/4$), the shifted threshold $U' := B_0 + (k - 1)M + 1/2$ forces every passing plan to contain $W$ intact and preserves strong $\mathrm{NP}$-completeness and non-existence of an FPTAS.
+\end{proof}
+
+\subsection{Subtree packing--hitting duality}
+
+Maximizing the seed count over all valid plans on $G$ yields two dual quantities: the largest packing of vertex-disjoint $\mathcal{P}$-subtrees and the smallest vertex set hitting every $\mathcal{P}$-subtree.
+On any finite tree $G$, these two numbers coincide with $\max_T h_{\mathcal{P}}(T)$.
+
+\begin{proposition}[Subtree Packing--Hitting Duality]
+\label{prop:packing-hitting}
+For every finite query tree $G = (V, E)$ and upward-closed tree property $\mathcal{P}$ with $\mathcal{P}(K_1) = \mathrm{false}$,
+\begin{equation*}
+  \max_{T} h_{\mathcal{P}}(T) = \nu_{\mathcal{P}}(G) = \tau_{\mathcal{P}}(G),
+\end{equation*}
+where $\nu_{\mathcal{P}}(G)$ is the maximum size of a pairwise vertex-disjoint family of connected $\mathcal{P}$-subtrees and $\tau_{\mathcal{P}}(G)$ is the minimum size of a vertex set intersecting every connected $\mathcal{P}$-subtree.
+In particular, for $r$-seeds ($\mathcal{P}_r(S) \iff |S| \ge r$, $r \ge 2$), $\max_T h_r(T) = \min\{|X| : \text{every component of } G \setminus X \text{ has size } < r\}$.
+\end{proposition}
+\begin{proof}
+Disjointness of $\mathcal{P}$-seeds yields $h_{\mathcal{P}}(T) \le \nu_{\mathcal{P}}(G)$, while contracting each member of a maximum packing into a single vertex and joining arbitrarily attains $\nu_{\mathcal{P}}(G)$.
+For $\nu_{\mathcal{P}}(G) = \tau_{\mathcal{P}}(G)$, root $G$ arbitrarily and greedily pick a connected $\mathcal{P}$-subtree $S$ whose highest vertex $r(S)$ has maximum depth. Placing $r(S)$ in the hitting set hits every $\mathcal{P}$-subtree intersecting $S$, because any such subtree has its highest vertex on the root-to-$r(S)$ path at no greater depth, so induction yields equal packing and hitting sizes.
+\end{proof}
+
+Specializing \cref{prop:packing-hitting} to ordinary cherries ($\mathcal{P}_2(S) \iff |S| \ge 2$, the unique tractable branch of \cref{thm:cherry-uniqueness}) gives, on every finite query tree $G$,
+\begin{equation*}
+  \max_{T \text{ valid}} h(T) = \nu(G) = \tau(G),
+\end{equation*}
+where $\nu(G)$ is the matching number and $\tau(G)$ is the minimum vertex-cover number of $G$.
+
+In particular, a tree admitting no plan with more than three cherries has a vertex cover of size at most three.
+
+\subsection{Bounding the non-leaf core}
+
+Given a minimum vertex cover $A$ of a tree $G$, the complement $V \setminus A$ is an independent set, so acyclicity bounds how many vertices outside $A$ can have degree at least~$2$ and therefore bounds the non-leaf anchor count in \cref{thm:leaf-quotient}(3). On cyclic graphs, a matching bound extends whenever every connected support dominates the cost of every edge it contains.
+
+\begin{theorem}[Arbitrary-Floor $\XP(\nu)$ on Trees and $\XP(h_D + \mu)$ under Edge Dominance]
+\label{thm:xp-expanding}
+Let $G = (V, E)$ be a connected graph with cyclomatic number $\mu := |E| - n + 1$ and nonnegative factorized cardinalities~\eqref{eq:factorized} under \emph{any} floor $F \ge 0$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{General Factorized Trees:} If $G$ is a tree ($\mu = 0$), exact optimal bushy join ordering (even with contracting and zero factors) is solvable in $n^{O(\nu(G) + 1)} \cdot \mathrm{poly}(\mathrm{bitlen})$ time.
+  \item \textbf{Edge-Dominating Connected Graphs:} Suppose $C(S) \ge C(e)$ for every connected support $S \supseteq e \in E$ (which holds for every uniformly expanding tree $q_{v \to u} \ge 1$ under any floor $F \ge 0$, and for any cyclic graph with $b_v \prod_{e \ni v} \min(1, f_e) \ge 1$). Given a strict cap $U$ (with $n \ge 3$ and affordable cherry budget $h_D = h_D(V, U)$; $n \le 2$ is trivial), deciding and computing an exact optimum below $U$ is solvable in $n^{O(h_D + \mu + 1)} \cdot \mathrm{poly}(\mathrm{bitlen})$ time.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof idea]
+For any tree ($n \ge 3$) with matching number $\nu$, \cref{prop:packing-hitting} at $r = 2$ gives a minimum vertex cover $A$ of size $\tau(G) = \nu$. Summing degrees over $V \setminus A$ shows that at most $|A| - 1 = \nu - 1$ vertices outside $A$ have degree $\ge 2$, bounding the non-leaf set $K$ by $|K| \le 2\nu - 1$.
+Writing $m_u$ for the number of degree-$1$ pendants at anchor $u \in K$, applying \cref{thm:leaf-quotient}(3) with core $K$ and leaves $H = V \setminus K$ (dropping the cherry-profile coordinate for unrestricted optimization) gives at most $2^{|K|} \prod_{u \in K} (m_u + 1) = n^{O(\nu + 1)}$ states and exact optimality for arbitrary factorized weights and floors.
+For~(2), this bound on $|K|$ is conditional on the existence of a strict improver $T$ below $U$, so the algorithm rejects immediately if the observed non-leaf count of $G$ exceeds $2h_D + 2\mu$. When a strict improver $T$ exists, picking one crossing edge per internal join recursively builds a spanning tree $W$ whose edges charge distinct joins under edge dominance. Deleting the root bridge splits $W$ into two child trees whose maximum matchings charge distinct non-root joins and therefore satisfy $\nu(W_1) + \nu(W_2) \le h_D(V, U)$.
+Restoring the root bridge can promote at most one leaf per nonsingleton side to degree~$\ge 2$ (absorbed by the $-1$ in $2\nu - 1$), so $W$ has at most $2h_D$ non-leaves. Restoring the $\mu$ non-tree edges adds at most $2\mu$ non-leaves, leaving $|K| \le 2h_D + 2\mu$. Applying \cref{thm:leaf-quotient}(3) then runs in $n^{O(h_D + \mu + 1)}$ time (full proof in \cref{app:xp}).
+\end{proof}
+
+\begin{remark}[Plan and query restrictions]
+\label{rem:seed-dichotomy}
+The unit-floor spiders of \cref{thm:floor-phase} have $h_D=1$ but unbounded matching number.
+A bound on $\max_T h(T)$ controls exact optimization even with a floor.
+For a property rejecting $K_2$, \cref{thm:cherry-uniqueness} gives strong hardness even with $\max_T h_{\mathcal P}(T)=1$ and $F=0$.
+\end{remark}
+
+\subsection{The cyclomatic-number barrier}
+
+Parameterizing \cref{thm:xp-expanding}(2) by the cyclomatic number $\mu$ rather than treewidth, feedback vertex set, or matching number is unavoidable. The complete bipartite graph $K_{2, 2m}$ has treewidth~$2$, feedback vertex number~$1$, and matching number $\nu = 2$, yet $\mu = 2m - 1$; because every non-hub vertex has degree~$2$ (leaving no pendant leaves), an equal-cardinality \textsc{Partition} instance embeds inside a $2$-cherry split separating the two hubs (\cref{fig:uniqueness-k2m}(b)):
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  xscale=1.02,yscale=1.28, every node/.style={font=\footnotesize},
+  vtx/.style={circle, draw=oiGray, fill=white, inner sep=1.2pt, minimum size=12pt},
+  hub/.style={circle, draw=oiVermilion, very thick, fill=oiVermilion!14, inner sep=1.4pt, minimum size=16pt},
+  wnode/.style={circle, draw=oiGreen!80!black, thick, fill=oiGreen!15, inner sep=1.2pt, minimum size=13pt},
+  item/.style={circle, draw=oiBlue, thick, fill=oiBlue!12, inner sep=1.2pt, minimum size=12pt}
+]
+  % --- Panel (a): Cherry uniqueness grafting ---
+  \node[font=\footnotesize\bfseries] at (2.45, 3.20) {(a) Grafting witness $W$};
+  % Witness W box on left
+  \draw[oiGreen!75!black, thick, dashed, rounded corners=4pt, fill=oiGreen!6] (-0.42, 0.35) rectangle (2.68, 2.50);
+  \node[font=\scriptsize\bfseries, text=oiGreen!75!black] at (1.13, 2.25) {$|W| \ge 3$};
+  \node[wnode] (w1) at (0.35, 1.40) {};
+  \node[wnode] (w2) at (1.25, 1.40) {};
+  \node[wnode] (w3) at (1.25, 0.72) {};
+  \node[hub] (o) at (2.25, 1.40) {$o$};
+  \draw[oiGreen!80!black, thick] (w1) -- (w2) -- (o) (w2) -- (w3);
+  % Compact spider legs on right of o
+  \foreach \ang/\id in {45/1, 15/2, -15/3, -45/4} {
+    \node[vtx] (m\id) at ($(o)+(\ang:1.14)$) {};
+    \node[vtx] (t\id) at ($(o)+(\ang:1.84)$) {};
+    \draw[thick] (o) -- (m\id) -- (t\id);
+  }
+  \node[font=\scriptsize, text=oiGray, align=center] at (4.92, 1.40) {$K_2$ legs\\fail $\mathcal{P}$};
+  \node[font=\scriptsize, text=black!80, align=center] at (2.55, -0.59) {Deleting $o$ breaks every $\mathcal{P}$-subtree\\$\Longrightarrow h_{\mathcal{P}}(T) \equiv 1$ unconditionally};
+
+  \draw[dashed, oiGray!55] (5.80, -0.95) -- (5.80, 3.05);
+
+  % --- Panel (b): K_{2,2m} root split ---
+  \begin{scope}[shift={(6.45, 0)}]
+    \node[font=\footnotesize\bfseries] at (3.60, 3.20) {(b) $K_{2,2m}$ root split};
+    \node[hub] (u1) at (0.65, 1.45) {$u_1$};
+    \node[hub] (u2) at (6.55, 1.45) {$u_2$};
+    \node[below=2pt of u1, font=\scriptsize, text=oiVermilion] {base $M$};
+    \node[below=2pt of u2, font=\scriptsize, text=oiVermilion] {base $M$};
+    % 2m items in two groups separated by dashed root cut
+    \foreach \y/\id in {2.15/1, 1.68/2, 1.22/3, 0.75/4} {
+      \ifnum\id<3
+        \node[item] (it\id) at (2.55, \y) {};
+        \draw[oiBlue, very thick] (u1) -- (it\id);
+        \draw[oiGray!35, thin] (u2) -- (it\id);
+      \else
+        \node[item, draw=oiOrange!85!black, fill=oiOrange!16] (it\id) at (4.65, \y) {};
+        \draw[oiOrange!85!black, very thick] (u2) -- (it\id);
+        \draw[oiGray!35, thin] (u1) -- (it\id);
+      \fi
+    }
+    % Root cut separator
+    \draw[oiVermilion, densely dashed, very thick] (3.60, 0.25) -- (3.60, 2.55);
+    \node[font=\scriptsize\bfseries, text=oiVermilion, fill=white, inner sep=1pt] at (3.60, 2.55) {root cut};
+    \node[font=\scriptsize, text=oiBlue] at (2.14, 0.38) {$m$ items ($A$)};
+    \node[font=\scriptsize, text=oiOrange!85!black] at (5.30, 2.38) {$m$ items ($T{-}A$)};
+    \node[font=\scriptsize, text=black!80, align=center] at (3.60, -0.59) {Merging $u_1, u_2$ early costs $\ge M^2 \Rightarrow$ root splits\\into two $m$-stars ($h=2$, well $(A - T/2)^2$)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometric proof mechanisms for \cref{thm:cherry-uniqueness,prop:k2m-hard}. (a)~Identifying a root vertex $o$ of a minimum $\mathcal{P}$-witness $W$ ($|W| \ge 3$) with the hub of the hard length-$2$ spider leaves no $\mathcal{P}$-subtree outside $o$, forcing $h_{\mathcal{P}}(T') = 1$ for every valid plan while preserving strong $\mathrm{NP}$-hardness. (b)~On $K_{2,2m}$ (treewidth~$2$, $\nu = 2$, $f_e = 1$), two huge hub bases $M$ forbid merging $u_1$ and $u_2$ before the root, forcing a $2$-cherry split into two $m$-item stars whose second-order product expansion isolates $(A - T/2)^2$.}
+\label{fig:uniqueness-k2m}
+\end{figure}
+
+\begin{proposition}[$\mathrm{NP}$-Completeness on $K_{2, 2m}$ at $h = h_D = 2$ and $f_e = 1$]
+\label{prop:k2m-hard}
+Deciding exact cross-product-free bushy join ordering is $\mathrm{NP}$-complete even on complete bipartite graphs $K_{2, 2m}$ (planar cographs with treewidth~$2$, feedback vertex number~$1$, and matching number $\nu = 2$) with positive integer base cardinalities $b_v \in \mathbb{Z}_{\ge 1}$, all selectivities $f_e = 1$, floor $F = 0$ (hence uniformly expanding), and exact cherry budget $h_D = 2$ (with every qualifying plan of the constructed instance having $h = 2$).
+\end{proposition}
+\begin{proof}[Proof idea]
+Reduce from equal-cardinality \textsc{Partition} on $2m$ items $p_i$ with even sum $T$: set item bases $b_i = Q(1 + \varepsilon p_i)$ (scaled to integers by clearing denominators) and both hub bases to $M$, using three separated scales $M \gg Q \gg 1/\varepsilon$ (full parameters in \cref{app:xp}).
+Large $M$ bars merging both hubs before the root; large $Q$ penalizes any unbalanced root split (since $Q^{m+1} + Q^{m-1} \gg 2Q^m$) and suppresses all earlier star prefix charges; small $\varepsilon$ then resolves the subset sum $A$ of one $m$-item side.
+Normalizing the two root star products by $M Q^m$ expands their sum to $2 + \varepsilon T + \varepsilon^2\bigl[(T^2/4 - \tfrac{1}{2}\sum p_i^2) + (A - T/2)^2\bigr] + O((\varepsilon T)^3)$ (using $\sum_{i<j} p_i p_j = \tfrac{1}{2}(A^2 - \sum p_i^2)$), whose quadratic term is minimized uniquely at $A = T/2$ with tail and prefix errors kept below the integer gap while two disjoint edges still fit within $D = U - C(V)$.
+\end{proof}
+
+\subsection{Cross-anchor one-prefix rewiring}
+\label{sec:cross-anchor-fpt}
+
+Whereas \cref{thm:xp-expanding} tracks one counter per anchor to avoid the release obstruction of \cref{prop:release-obstruction}, imposing two stronger sufficient conditions---isotonicity ($C$ nondecreasing under support inclusion) and a common substitution order $\prec$ on pendant leaves---collapses all anchors into a single global prefix cutoff (eliminating the $|K|$ exponent in $n^{O(|K|)}$).
+
+The mechanism is an \emph{LCA replay}: whenever an optimal plan violates the eligible-prefix invariant (including a heavier pendant $A$ and the anchor $a(B)$ of a lighter pendant $B \prec A$ before $B$ enters), splitting the plan at the lowest common ancestor $X \bowtie Y$ of $A$ and $a(B)$, pairing $Y$ with $B$ first, and replaying the intervening joins $Z_1, \dots, Z_m$ on the two sides never increases any intermediate charge while strictly lowering a secondary tie-break score (\cref{fig:lca-rewiring}):
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  xscale=.90,yscale=1.10, every node/.style={font=\footnotesize},
+  jn/.style={circle, draw=oiGray, fill=white, inner sep=1.2pt, minimum size=15pt},
+  box/.style={rectangle, draw=oiGray, fill=black!5, rounded corners=2pt, inner sep=2.5pt, minimum height=16pt},
+  boxX/.style={rectangle, draw=oiVermilion, thick, fill=oiVermilion!12, rounded corners=2pt, inner sep=2.5pt, minimum height=16pt},
+  boxY/.style={rectangle, draw=oiBlue, thick, fill=oiBlue!12, rounded corners=2pt, inner sep=2.5pt, minimum height=16pt},
+  leafB/.style={circle, draw=oiGreen!80!black, very thick, fill=oiGreen!15, inner sep=1.4pt, minimum size=16pt}
+]
+  % --- Left: Violating tree ---
+  \node[font=\footnotesize\bfseries] at (1.35, 3.55) {(a) Original fragment ($B \prec A$ enters late)};
+  \node[jn] (o3) at (2.25, 2.75) {$\bowtie$};
+  \node[jn] (o2) at (1.50, 1.95) {$\bowtie$};
+  \node[jn] (o1) at (0.85, 1.15) {$\bowtie$};
+  \node[boxX] (oX) at (-0.25, 0.25) {$X\,(\ni A)$};
+  \node[boxY] (oY) at (1.95, 0.25) {$Y\,(\ni a(B))$};
+  \node[box] (oZ1) at (2.65, 1.18) {$Z_1, \dots, Z_m$};
+  \node[leafB] (oB) at (3.25, 1.98) {$B$};
+  \draw[thick] (o3) -- (o2) -- (o1) -- (oX);
+  \draw[thick] (o1) -- (oY);
+  \draw[thick, dashed] (o2) -- (oZ1);
+  \draw[thick] (o3) -- (oB);
+  \node[left=3pt of o1, font=\scriptsize, text=oiVermilion] {LCA $S_0$};
+  \node[font=\scriptsize, text=black!70] at (1.35, -0.45) {step charges: $C(S_0),\; C(S_1),\; \dots,\; C(S_m)$};
+
+  % --- Middle transformation arrow ---
+  \draw[-{Latex[length=2.4mm]}, very thick, oiBlue] (4.45, 1.70) -- (6.35, 1.70);
+  \node[font=\scriptsize\bfseries, text=oiBlue, align=center] at (5.40, 2.26) {Split at LCA\\insert $B$ early};
+  \node[font=\scriptsize, text=black!75, align=center] at (5.40, 1.14) {replay each $Z_i$\\on adjacent side};
+
+  % --- Right: Rewired tree ---
+  \node[font=\footnotesize\bfseries] at (10.55, 3.55) {(b) Rewired plan (same root, lower cost)};
+  \node[jn, draw=oiGreen!80!black, thick] (nR) at (10.35, 2.75) {$\bowtie$};
+  \node[jn] (nL) at (8.55, 1.85) {$\bowtie$};
+  \node[jn] (nR1) at (12.00, 1.85) {$\bowtie$};
+  \node[jn, draw=oiGreen!80!black, thick] (nYB) at (11.20, 1.00) {$\bowtie$};
+  \node[boxX] (nX) at (7.65, 0.22) {$X\,(\ni A)$};
+  \node[box] (nZX) at (9.40, 0.98) {$Z_i$ on $X$};
+  \node[boxY] (nY) at (10.45, 0.22) {$Y\,(\ni a(B))$};
+  \node[leafB] (nB) at (12.15, 0.22) {$B$};
+  \node[box] (nZY) at (13.15, 0.98) {$Z_j$ on $Y$};
+  \draw[thick] (nR) -- (nL) -- (nX);
+  \draw[thick, dashed] (nL) -- (nZX);
+  \draw[thick] (nR) -- (nR1) -- (nYB) -- (nY);
+  \draw[thick] (nYB) -- (nB);
+  \draw[thick, dashed] (nR1) -- (nZY);
+  \node[right=3pt of nR, font=\scriptsize, text=oiGreen!75!black] {original $X$--$Y$ edge};
+  \node[font=\scriptsize, text=oiGreen!75!black] at (10.55, -0.45) {$C(Y\cup\{B\}) \le C((S_0\setminus\{A\})\cup\{B\}) \le C(S_0)$};
+\end{tikzpicture}
+\caption{Cross-anchor LCA replay (\cref{thm:cross-anchor-fpt}). Splitting the violating fragment at the lowest common ancestor $X \bowtie Y$ of $A \in X$ and $a(B) \in Y$, attaching $B \prec A$ directly to $Y$, and replaying each $Z_i$ onto its adjacent side keeps every intermediate support inside $S_i$ or $(S_i \setminus \{A\}) \cup \{B\}$. Isotonicity and ordered substitution guarantee no step increases cost, collapsing all $|K|$ anchor counters into one global prefix order.}
+\label{fig:lca-rewiring}
+\end{figure}
+
+Let $G = (V, E)$ be connected with $|V| \ge 3$, let $H \subseteq V$ be the set of degree-$1$ pendant vertices (with unique neighbor $a(v) \in K := V \setminus H$), and consider arbitrary nonnegative support charges $C(S)$ on connected nonsingletons.
+Say $C$ is \emph{isotone} if $C(S) \le C(T)$ for all connected nonsingletons $S \subseteq T$, and satisfies \emph{ordered pendant substitution} along a strict linear order $\prec$ on $H$ if $C((S \setminus \{A\}) \cup \{B\}) \le C(S)$ whenever $A, B \in H$ satisfy $B \prec A$, $A, a(B) \in S$, and $B \notin S$.
+
+\begin{theorem}[Cross-Anchor One-Prefix Rewiring and $\FPT(h_D + \mu)$]
+\label{thm:cross-anchor-fpt}
+Suppose $G$ is connected ($n \ge 3$) and $C$ is isotone with ordered pendant substitution along a supplied (or polynomial-time computable) strict order $\prec$ on $H$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Global cross-anchor prefix:} There exists an unrestricted optimal valid plan $T^*$ such that every nonsingleton subtree support $S$ of $T^*$ is globally prefix-closed across anchors: if $A \in H \cap S$ and $B \in H$ satisfies $B \prec A$ and $a(B) \in S$, then $B \in S$.
+  \item \textbf{Exact $\FPT(h_D + \mu)$:} Restricting support DP to core subsets $U \subseteq K$ paired with one global prefix of $\prec$-eligible pendants solves exact optimization in $3^{|K|}\mathrm{poly}(n, L)$ time (input bit length $L$). Combined with the core bound $|K| \le 2h_D + 2\mu$ of \cref{thm:xp-expanding}(2), strict-cap optimization runs in $\FPT(h_D + \mu)$ time with at most $3^{2h_D + 2\mu}(2n + 1)^2$ chart transitions.
+  \item \textbf{Exact coverage:} The hypotheses hold with $O(n \log n)$-computable $\prec$ for: (a)~nonnegative additive support charges $C(S) = \sum_{v \in S} w_v$ (average-case tree search~\cite{jacobs2010treesearch}), (b)~uniformly expanding factorized graphs ($b_v \prod_{e \ni v} \min(1, f_e) \ge 1$) under \emph{any} floor $F \ge 0$, and (c)~factorized trees with every oriented multiplier $q_{v \to u} \ge 1$ under any $F \ge 0$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Choose an optimal valid plan $T$ minimizing the secondary tie-break $\sum_{S \text{ internal}} (|S| + \sum_{v \in H \cap S} \mathrm{pos}_{\prec}(v))$.
+Suppose a violation occurs: some nonsingleton support contains $A \in H$ and $a(B)$ while $B \prec A$ enters strictly later.
+Take the lowest join appending a subtree containing $B$ (which must be the leaf $B$ itself, since $a(B)$ is already in the sibling), and locate inside that sibling the lowest common ancestor $X \bowtie Y$ of $A \in X$ and $a(B) \in Y$, so the fragment has the form $(((X \bowtie Y) \bowtie Z_1) \cdots \bowtie Z_m) \bowtie B$.
+Keep $X$ separate, replace the first merge by $Y \bowtie B$, replay $Z_1, \dots, Z_m$ in order (attaching each $Z_i$ onto whichever of the two sides carries an original crossing edge to it), and finally merge the two sides via the original $X$--$Y$ edge.
+Validity is preserved at every step. Write $S_0 := X \cup Y$ and $S_i := S_{i-1} \cup Z_i$. By isotonicity and ordered substitution, the first new charge satisfies $C(Y \cup \{B\}) \le C((S_0 \setminus \{A\}) \cup \{B\}) \le C(S_0)$ with strictly smaller secondary score. Each replayed step $i$ creates a support contained either in $S_i$ (on the $X$ side) or in $(S_i \setminus \{A\}) \cup \{B\}$ (on the $Y \cup \{B\}$ side), so it pays at most $C(S_i)$, while the final support and all ancestor supports remain unchanged.
+This contradicts minimality of $T$ and proves~(1). For~(2), index DP states by a core subset $U \subseteq K$ and one global prefix cutoff among eligible leaves. Splitting $U$ via ternary labels (outside, left, right) with two child cutoffs and checking singleton appends gives $3^{|K|}(2n+1)^2$ transitions under oracle evaluation of $C$. For~(3), isotonicity implies edge dominance, so we reuse the conditional $|K| \le 2h_D + 2\mu$ rejection test from \cref{thm:xp-expanding}(2) and order leaves by $w_v$ (additive) or $q_v = b_v f_{\{v, a(v)\}}$ (uniformly expanding multiplicative).
+\end{proof}
+
+Unlike per-anchor leaf quotients (\cref{thm:leaf-quotient}(3)), global cross-anchor rewiring requires isotonicity rather than mere edge dominance:
+
+\begin{proposition}[Failure Without Isotonicity ($n = 4$)]
+\label{prop:floored-ed-boundary}
+On the $4$-vertex floor-free factorized path $A - u - v - B$ with base cardinalities $(b_A, b_u, b_v, b_B) = (1, 2, 20, 1)$ and edge selectivities $(f_{Au}, f_{uv}, f_{vB}) = (1/2, 1/10, 1/4)$ (giving pair charges $C(\{A,u\}) = 1$, $C(\{u,v\}) = 4$, $C(\{v,B\}) = 5$, triple charges $C(\{A,u,v\}) = 2$, $C(\{u,v,B\}) = 1$, and root $C(V) = 1/2$), the charges are non-isotone yet satisfy ordered pendant substitution under $B \prec A$ (since $C(\{u,v,B\}) = 1 \le 2 = C(\{u,v,A\})$). Nevertheless, the unconstrained optimum ($\{A, u\} \to \{A, u, v\} \to V$, cost $1 + 2 + 1/2 = 7/2$) strictly beats every cross-anchor prefix plan (whose minimum is $4 + 1 + 1/2 = 11/2$, via $\{u, v\} \to \{u, v, B\} \to V$).
+\end{proposition}
+
+\begin{remark}[Floored Edge-Dominance Boundary at $n = 8$]
+\label{rem:floored-ed-n8}
+In the factorized unit-floor regime ($F = 1$), weakening isotonicity in \cref{thm:cross-anchor-fpt} to mere edge dominance fails strictly by $n = 8$ on a $3$-core path with $2$ and $3$ strictly ranked pendants ($\opt = 9003/82$ versus best cross-anchor prefix $4503/41$, gap $3/82$); exact rational enumeration over all $1{,}404$ plans on that instance confirms that an above-floor contracting pair breaks prefix monotonicity (full witness in the companion repository).
+\end{remark}

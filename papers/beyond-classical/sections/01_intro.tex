@@ -1,0 +1,48 @@
+\section{Introduction: What Must a Join Optimizer Remember?}
+\label{sec:intro}
+
+Classical join-ordering theory rests on four intertwined idealizations: (i)~a single static query graph, (ii)~inner equijoins with no aggregation, inequality predicates, or early termination, (iii)~factorized multiplicative cardinality estimates charged by the intermediate-size sum $\Cout$, and (iv)~sequential, memory-unbounded full enumeration.
+In our companion monograph~\cite{deng2026exactjoin_theory}, we resolved the exact complexity and structural theory of bushy join ordering under those classical premises---establishing the cherry-count cliff ($h \le 2$ in $\Pclass$ vs.\ $h = h_D = 3$ $\NP$-complete), diameter-$4$ and subcubic strong $\NP$-completeness, directional approximability trichotomy, fixed-scale smoothed hardness, and the transfer of minimax splitting to post-reduction acyclic databases.
+
+This monograph systematically removes every one of those four idealizations.
+Rather than treating local cost models, real SQL operators, memory spills, incremental maintenance, multi-query sharing, distributed shuffles, and online feedback as disconnected puzzles, we organize them around a single unifying question:
+\begin{quote}
+\emph{Beyond the subset of relations already joined, what physical or semantic state variable must an optimizer track---and exactly when does tracking that variable preserve polynomial sorting, require dynamic programming, or trigger $\NP$-hardness?}
+\end{quote}
+
+\paragraph{Unified architecture.}
+\Cref{sec:prelim} establishes our shared notation and opens with a star-level meta-theory that separates two questions often conflated in optimizer theory: \emph{when two-step local exchanges determine a global order} (\cref{thm:u1a,thm:u1b}, yielding an exact dichotomy via pointwise ordering of log-scale second derivatives $D^2 F_a$), and \emph{when explicit finite tables already pay for enumerating product-chart subsets} (\cref{thm:u2a,thm:u2b,thm:u2c}, showing why filtering, eager aggregation, and memory spill all flip from $\Pclass$ on explicit strict products to $\NP$-complete in compact encodings and strongly $\NP$-complete under weak correlations).
+The monograph then proceeds in three cohesive parts:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Part~I: Local Cost Models and Execution Resources (\cref{sec:cost-models,sec:exec}).} \Cref{sec:cost-models} characterizes the space of symmetric local join cost functions $c(x, y, z)$, refuting thirty-year-old sort--merge $\SigmaIR$-equivalence on four relations and proving ASI rigidity and $h = 1$ complexity cliffs. \Cref{sec:exec} incorporates fractional \texttt{LIMIT} pipelining, parallel work/span and peak-memory scheduling, and spill-aware hash-join ordering (where charging even a fixed probe fraction makes all-spilling stars $\NP$-complete with no FPTAS, whereas build-only excess remains quadratic).
+  \item \textbf{Part~II: Real SQL Operators and Exact Finite Databases (\cref{sec:reduction,sec:groupby,sec:ivm,sec:nonequi-sampling}).} Dropping multiplicative estimates altogether, \cref{sec:reduction} studies post-reduction acyclic joins and semijoin information passing (expanding on the tight $<4$-approximation introduced in our companion monograph~\cite{deng2026exactjoin_theory} with unconditional approaching-$4$ sharpness, filter-aware boundaries, and frozen workload diagnostics). \Cref{sec:groupby} characterizes eager \texttt{GROUP BY} pushdown; \cref{sec:ivm} resolves static multi-delta IVM, weighted IVM stars (FPTAS and pseudopolynomial DP), and semi-naive recursive plan portfolios; and \cref{sec:nonequi-sampling} maps non-equi band joins and online sampling mixtures.
+  \item \textbf{Part~III: Beyond Single-Query Static Planning (\cref{sec:shared,sec:physical,sec:online}).} \Cref{sec:shared} analyzes shared-subplan multi-query DAGs (tracking consumer audiences); \cref{sec:physical} analyzes distributed shuffle and broadcast-hybrid execution (tracking retained partition keys); and \cref{sec:online} analyzes adaptive ordering with revealed cardinalities, mid-query cache restarts, and single-pivot competitive bounds.
+\end{itemize}
+Finally, \cref{sec:discussion} synthesizes physical surrogate gaps, open boundaries, and verification provenance. \Cref{tab:bc-roadmap} maps every chapter, its extra state variable, its main sharp threshold, and its formalization status.
+
+\begin{table}[!tbp]
+\centering
+\caption{Roadmap of Part~I--III results, irreducible state variables, and verification scope.$^\dagger$}
+\label{tab:bc-roadmap}
+\scriptsize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.25cm} >{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.35cm} @{}}
+\toprule
+\textbf{Section} & \textbf{Extra state / axis} & \textbf{Headline boundary or guarantee} & \textbf{Verification} \\
+\midrule
+\cref{sec:prelim} (Meta) & Star local exchange \& row budget & Exact exchange iff (Future, Sign, Order); $D^2 F_a$ chain dichotomy; finite-row denominator budget; arity-$2$ reduced-star hardness & \textbf{P+F}: exact rational Python suites \\
+\cref{sec:cost-models} (Part~I) & Local cost $c(x, y, z)$ & $4$-relation sort--merge $\SigmaIR$ refutation; affine gauge classification; ASI rigidity; $h=1$ smooth/concave cliffs & \textbf{L} / \textbf{L-core}: gauge, ASI, witnesses \\
+\cref{sec:exec} (Part~I) & Demand $f$, memory $M$, cores $P$ & Fractional \texttt{LIMIT} piecewise-linear DP; parallel/memory bicriteria; spill interpolation: build-only $O(n^2)$ $\Pclass$ vs.\ hybrid all-spilling $\NP$-c (no FPTAS) & \textbf{L-core} (LIMIT/parallel); \textbf{P+F} (spill + PG17.12) \\
+\cref{sec:reduction} (Part~II) & Dangling tuples / SIP filters & Reduced monotonicity \& overlap-supermodularity; tight $\lfloor n/2\rfloor$ LD loss; $<4$-approx matching $(4-\varepsilon)$-hardness; unconditional approaching-$4$ star family & \textbf{L}: overlap, LD, $<4$; \textbf{P+F}: MSSC, RPT/SIP \\
+\cref{sec:groupby} (Part~II) & Group keys / aggregate pushdown & Finite-database eager \texttt{GROUP BY} pushdown exact DP vs.\ $\NP$-hardness boundaries & \textbf{L-core}: structural \& witnesses \\
+\cref{sec:ivm} (Part~II) & Multi-delta rates / recursive cuts & Static IVM contracting gap; weighted-star FPTAS \& pseudopoly DP; recursive portfolio $W[2]$-c floor, $\NP$-c sum, exact static/menu ratio & \textbf{L-core} (static IVM); \textbf{P+F} (weighted/recursive) \\
+\cref{sec:nonequi-sampling} (Part~II) & Band widths / sampling mixtures & Non-equi band-join complexity \& correlation collapse; mixture-aware sampling bounds & \textbf{P+F}: exact audits \& witnesses \\
+\cref{sec:shared} (Part~III) & Consumer audiences (DAGs) & Two-target contracting trees strongly $\NP$-c; contracting path overlap in $\Pclass$; fixed-audience star sorting & \textbf{L-core}: witnesses \& core identities \\
+\cref{sec:physical} (Part~III) & Retained partition key & Shuffle Model~A in $\Pclass$; broadcast-hybrid Model~B $\NP$-c on stars (PTAS), strong hardness on diameter-$4$ spiders & \textbf{L-core}: reductions \& witnesses \\
+\cref{sec:online} (Part~III) & Revealed cardinalities / cache & Exchangeability \& likelihood tilt; deterministic vs.\ adaptive $D \le 190 A$ single-pivot bound; paid partial-cache restart & \textbf{L-core} (tilt/cache); \textbf{P+F} (76-box pivot) \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+\parbox{\textwidth}{\scriptsize $^\dagger$\textbf{L} / \textbf{L-core}: Lean~4 machine-checked theorems or core reductions/witnesses in \texttt{JoinOrderNext} (zero \texttt{sorry}, standard axioms only). \textbf{P}: mathematical paper proof. \textbf{F}: independent exact-rational Python or system verification.}
+\end{table}

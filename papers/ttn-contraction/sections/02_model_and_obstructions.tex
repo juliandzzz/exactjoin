@@ -1,0 +1,103 @@
+\section{Model, Ordinal Obstruction, and Bushy Exchange}
+\label{sec:model}
+
+\subsection{Tree Tensor Network Contraction Model}
+
+Let $G = (V, E)$ be a nonempty simple tree on $n = |V|$ tensors.
+Each tensor $v \in V$ has an integer \emph{open-leg product} $o_v \ge 1$ (empty product $o_v = 1$ for a closed tensor), and each tree bond $e \in E$ carries an integer \emph{bond dimension} $d_e \ge 1$, all encoded in binary.
+A bond of dimension $1$ still represents graph adjacency.
+A \emph{valid contraction plan} $P$ is a rooted full binary tree whose leaves are in bijection with $V$ such that every internal node merges two disjoint connected child supports $L, R \subseteq V$ joined by an edge $e \in E$ (no outer products).
+Because $G$ is a tree, the crossing bond $e$ between adjacent disjoint connected sets $L, R$ is unique, and every support $X = L \cup R$ is connected.
+
+For a connected support $X \subseteq V$, let $E(X)$ be its internal bonds and $\partial X$ its boundary bonds.
+The tensor size (entry count) of $X$ is
+\begin{equation}
+\label{eq:ttn-size}
+  S(X) = \prod_{v \in X} o_v \prod_{e \in \partial X} d_e = \prod_{v \in X} b_v \prod_{e \in E(X)} d_e^{-2}, \qquad b_v := o_v \prod_{e \ni v} d_e.
+\end{equation}
+When $L$ and $R$ contract across bond $e$, the summed index has $d_e$ values per entry of the output $X = L \cup R$, so the scalar multiplication count and output size satisfy
+\begin{equation}
+\label{eq:ttn-step}
+  W(L, R) = d_e S(X) = \frac{S(L)S(R)}{d_e}, \qquad S(X) = \frac{S(L)S(R)}{d_e^2}.
+\end{equation}
+The total contraction work $\Wcal(P)$ is the sum of $W(L, R)$ over all $n - 1$ internal nodes of $P$ (root included, zero leaf cost).
+The decision problem asks whether there exists a valid contraction plan $P$ with $\Wcal(P) < U$ (or $\le U$) for a given binary-encoded threshold $U$.
+
+\begin{lemma}[Edge-Trace Recurrence]
+\label{lem:edge-trace}
+In every valid contraction plan $P$ on a connected subtree $X \subseteq V$, the internal nodes biject with $E(X)$ via their crossing bonds. Hence the minimum contraction work $W^*(X)$ obeys
+\[
+  W^*(\{v\}) = 0, \qquad W^*(X) = \min_{e \in E(X)} \bigl[ W^*(L_e) + W^*(R_e) + d_e S(X) \bigr],
+\]
+where $L_e, R_e$ are the two connected components of $G[X] - e$ and external bonds of $X$ remain boundary legs in both subproblems.
+\end{lemma}
+\begin{proof}
+The crossing bond $e$ of the root split partitions $E(X)$ into $E(L_e) \sqcup E(R_e) \sqcup \{e\}$.
+Every step cost inside $L_e$ or $R_e$ depends only on its own internal and boundary bonds, which are unchanged by treating $e$ as an open boundary leg of $L_e$ and $R_e$; induction on $|X|$ yields the bijection and recurrence.
+\end{proof}
+
+On general (possibly cyclic or hypergraph) networks with non-private index sets $I_e$, merging disjoint adjacent supports $L, R$ into $X = L \cup R$ multiplies $S(L)S(R)$ by $H^{-1}$ where $H = \prod_{e : I_e \cap L \neq \varnothing,\, I_e \cap R \neq \varnothing} d_e$ and closes $F = \prod_{e \text{ shared} : I_e \subseteq X} d_e$, giving $W(L, R) = S(L)S(R)/H = S(X)F$ and $S(X) = S(L)S(R)/(HF)$.
+On a simple tree, $H = F = d_e$, recovering \eqref{eq:ttn-step}.
+
+\subsection{A Five-Tensor Ordinal Obstruction Against Support-Only Objectives}
+
+Because $W(L, R) = d_e S(L \cup R)$ depends on the crossing bond $e$ as well as the resulting support $X = L \cup R$, TTN contraction work cannot be faithfully rewritten as any additive function of intermediate supports---not even ordinally on a single fixed path.
+
+\begin{theorem}[Five-Tensor Ordinal No-Go]
+\label{thm:ordinal-nogo}
+There exists a five-tensor path TTN for which no real-valued support table $C : 2^V \to \R$---even chosen specifically for that instance---satisfies that $\sum_{u \text{ internal}} C(X_u)$ preserves all strict OMS preferences between valid contraction plans.
+\end{theorem}
+\begin{proof}
+Consider the path $A \text{--}2\text{--} B \text{--}2\text{--} C \text{--}3\text{--} D \text{--}2\text{--} E$ with open products $(o_A, o_B, o_C, o_D, o_E) = (2, 2, 1, 2, 5)$.
+Compare three pairs of valid plans; in each row, all common intermediate supports cancel from any additive support score $\sum C(X_u)$:
+\begin{center}
+\small
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Plan $P$ & Plan $Q$ & $\Wcal(P), \Wcal(Q)$ & $\Wcal(P) - \Wcal(Q)$ & Additive difference \\
+\midrule
+$A((B(CD))E)$ & $A(B((CD)E))$ & $216, 224$ & $-8$ & $C(BCD) - C(CDE)$ \\
+$((A(BC))D)E$ & $(A((BC)D))E$ & $176, 184$ & $-8$ & $C(ABC) - C(BCD)$ \\
+$((AB)C)(DE)$ & $(AB)(C(DE))$ & $220, 216$ & $+4$ & $C(ABC) - C(CDE)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Preserving strict OMS preferences requires $C(BCD) < C(CDE)$ and $C(ABC) < C(BCD)$, which forces $C(ABC) < C(CDE)$, contradicting the third row ($220 > 216$).
+\end{proof}
+
+\subsection{Two-Coordinate Bushy ASI, Release Obstruction, and Pure Wings}
+
+Despite \cref{thm:ordinal-nogo}, attaching a fixed connected sibling operand $Y$ across a tree bond $d$ to a running spine of size $x$ acts affinely via a two-coordinate operator~\cite{stoian2022tensorikkbz,deng2026exactjoin_theory}.
+
+\begin{theorem}[TTN Bushy ASI Exchange]
+\label{thm:bushy-asi}
+Along a path toward the root of a valid TTN plan, attaching a connected sibling subtree $Y$ across bond dimension $d$ updates $(x, w) \mapsto (px, w + qx + w_Y)$, where $w_Y$ is the fixed internal work of $Y$ and
+\[
+  q = \frac{S(Y)}{d}, \qquad p = \frac{q}{d} = \frac{S(Y)}{d^2}, \qquad \rho(Y) := \frac{p - 1}{q} = \frac{1}{d} - \frac{1}{q}.
+\]
+Sequential composition of blocks $A, B$ gives $(p_A p_B,\; q_A + p_A q_B)$ and adds fixed internal bills; its rank is a positive convex combination of $\rho_A$ and $\rho_B$.
+Whenever two nonempty blocks $A, B$ can legally occur in either adjacent order with unchanged attachment bonds, ordering $A$ before $B$ changes total work by $x q_A q_B (\rho_A - \rho_B)$, so ascending rank $\rho$ is optimal.
+\end{theorem}
+\begin{proof}
+Executing $A$ then $B$ leaves outgoing size $p_A p_B x$ and variable cost $(q_A + p_A q_B) x$; reversing leaves the same outgoing size and variable cost $(q_B + p_B q_A) x$.
+All fixed internal bills and later ancestor costs cancel identically, leaving $x(q_A(1 - p_B) - q_B(1 - p_A)) = x q_A q_B(\rho_A - \rho_B)$.
+\end{proof}
+
+Let a \emph{cherry} be an internal node joining two original leaves, and a \emph{junction} be an internal node joining two non-leaves; by Euler counting, $h(P) = 1 + \#\mathrm{junctions}(P)$, and the cherries form a matching in $G$.
+As in join ordering~\cite{deng2026exactjoin_theory}, global rank-prefix rules fail already on a closed seven-tensor tree due to release precedence across a junction:
+
+\begin{proposition}[Closed Release Obstruction]
+\label{prop:release-obstruction}
+On the closed seven-tensor tree $a\text{--}8\text{--}b\text{--}5\text{--}m\text{--}4\text{--}r\text{--}8\text{--}s$ with pendants $b\text{--}2\text{--}A$ and $m\text{--}3\text{--}B$ ($o_v \equiv 1$), exhaustive recurrence over all $280$ unordered plans ($158$ with $h=1$, $112$ with $h=2$, $10$ with $h=3$) yields unique optimum $\bigl((((ab)A)m)(rs)\bigr)B$ of cost $80 + 10 + 60 + 32 + 12 + 3 = 197$.
+Although $\rho_B = -2/3 < -1/2 = \rho_A$, the optimum places $A$ below the $mr$ junction and $B$ above it: fixing cherries $ab, rs$ and junction $mr$ (with no third cherry), the optimal cost by subset placed below $mr$ is $264, 266, 197, 198$ for $\varnothing, \{B\}, \{A\}, \{A, B\}$ respectively (allowing a third cherry $mB$ lowers $\{B\}$ to $222$).
+\end{proposition}
+
+Two further structural tools transfer cleanly from join ordering to TTNs:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Pure-wing contraction ($h \to h - 1$).} In any TTN plan with $h \ge 2$, define the maximal wing of a cherry as the highest subtree containing that cherry and no other.
+  Choosing a wing farthest from an arbitrary root (and rerooting inside it for a second) produces at least two \emph{pure} wings whose junction bridges separate their cherry from all other cherries in $G$.
+  Contracting a pure wing $P_L$ to a synthetic tensor $\star$ with open product $\prod_{v \in L} o_v$ and surviving boundary bonds preserves all external split costs and reduces $h$ by exactly~$1$ (forbidding $\star$ from minor cherries).
+  \item \textbf{Sufficient leaf-placement certificates.} For any leaf $v$ adjacent to $u$ across $d_v$, deleting $v$ from the remaining tree and rooting at $u$ lets us compute exact extrema $m_z^{\circ} = o_z \prod_{w \text{ child of } z} \circ(d_{zw}, m_w^{\circ})$ ($\circ \in \{\min, \max\}$) of all feasible outward operand factors $q$.
+  If $\rho_v \le \min_{uz} (1/d_{uz} - 1/m_z^{\min})$, some optimum pairs $v$ immediately in a cherry with $u$; if $\rho_v \ge \max_{uz} (1/d_{uz} - 1/m_z^{\max})$, some optimum contracts $v$ last.
+  Note that mere expansion ($p_v = o_v/d_v \ge 1$) guarantees deletion monotonicity (removing $v$ weakly lowers work) but does \emph{not} imply $v$ is contracted last: on a $3$-node star with center open~$1$ and leaves $(d_v, o_v) = (5, 15)$ ($p_v = 3$) and $(d_b, o_b) = (2, 4)$ ($p_b = 2$), taking $v$ first pays $270 < 340$.
+\end{itemize}

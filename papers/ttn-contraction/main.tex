@@ -1,0 +1,96 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\linespread{1.05}
+\emergencystretch=1.5em
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{aliascnt}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiGray}{HTML}{555555}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Exact Contraction of Tree Tensor Networks}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\newtheorem{theorem}{Theorem}[section]
+% Share the section counter without turning Lemma/Example references into Theorem.
+\newcommand{\sharedtheorem}[2]{%
+  \newaliascnt{#1}{theorem}%
+  \newtheorem{#1}[#1]{#2}%
+  \aliascntresetthe{#1}}
+\sharedtheorem{lemma}{Lemma}
+\sharedtheorem{proposition}{Proposition}
+\sharedtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\sharedtheorem{definition}{Definition}
+\sharedtheorem{example}{Example}
+\theoremstyle{remark}
+\sharedtheorem{remark}{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Cout}{C_{\mathrm{out}}}
+\newcommand{\Wcal}{\mathcal{W}}
+\newcommand{\Pclass}{\mathrm{P}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\XP}{\mathrm{XP}}
+\newcommand{\FPT}{\mathrm{FPT}}
+\newcommand{\opt}{\mathrm{opt}}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  \rule{\linewidth}{1.2pt}\\[0.9em]
+  {\LARGE\bfseries Exact Contraction of Tree Tensor Networks:\\[0.25em]
+  A Complexity Dichotomy and Structural Reductions}\\[0.7em]
+  \rule{\linewidth}{0.5pt}\\[0.9em]
+  {\small Prototype, Formalization \& Verification: \url{https://github.com/juliandzzz/exactjoin}}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+\noindent
+We study binary contraction of dense tree tensor networks without outer products. The objective is the total number of scalar multiplications, with free input tensors and the final contraction included.
+Closing a bond of dimension $d_e$ costs $d_e$ times the output size. Even on a five-tensor path, no additive function of output supports alone preserves all strict plan preferences.
+
+For every fixed integer $K\ge2$, we compute an optimal unrestricted bushy plan on every simple tree with $2\le d_e\le K$ and arbitrary binary-encoded positive integer open-leg products in deterministic polynomial bit time.
+The algorithm processes bond prices in increasing order. At each price it isolates a rank-sorted suffix, proves that only a bounded number of arms need depart from greedy rank products, and peels the remaining tree at equal-price separators.
+The exponent depends on $K$: fixing the number of distinct input values does not fix their magnitudes. A single uniform dimension remains tractable even when supplied in binary.
+
+With unbounded binary bond dimensions, the decision problem is $\NP$-complete on diameter-$4$ spiders and on subcubic lobsters, but polynomial on caterpillars. On cyclic $K_{2,2m}$ even a uniform input dimension gives $\NP$-completeness.
+Closed integer trees admit an exact $O(n\log n)$ arithmetic algorithm. On open trees without unit bonds, every optimum first folds the closed limbs at each affected core vertex.
+Lean~4 checks the closed-tree and trimming results, the uniform and $\{2,3\}$ projection bounds, and the spider and cyclic reductions. The general fixed-$K$ theorem is proved here, not mechanized.
+\end{abstract}
+
+\input{sections/01_intro}
+\input{sections/02_model_and_obstructions}
+\input{sections/03_closed_and_steiner}
+\input{sections/04_uniform_and_binary_alphabet}
+\input{sections/05_hardness_and_cyclic}
+\input{sections/06_empirical_and_open}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

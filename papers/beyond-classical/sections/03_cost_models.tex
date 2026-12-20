@@ -1,0 +1,432 @@
+\section{Local Cost Models: Gauge Equivalence, ASI Rigidity, and \texorpdfstring{$h = 1$}{h = 1} Cliffs}
+\label{sec:cost-models}
+
+We begin Part~I by inverting the classical question: instead of fixing $\Cout$ and varying the query graph, we fix floor-free tree queries and classify the space of symmetric local join cost functions $c(x, y, z)$ of the two input sizes $x, y$ and output size $z$.
+
+\subsection{A Four-Relation Counterexample to Sort--Merge \texorpdfstring{$\SigmaIR$}{Sigma-IR}-Equivalence}
+\label{sec:csm-counterexample}
+
+The practical stakes of both questions are illustrated by a thirty-year-old claim in the database theory literature.
+Cluet and Moerkotte~\cite[\S\S2.2, 2.4]{cluet1995} define two cost functions to be equivalent if they have the same set of minimizing join trees, call a cost function $\SigmaIR$ when it is equivalent to $\Cout$, and infer that the local sort--merge cost $\Csm$---which charges $F(x) + F(y)$ at each join for $F(t) = t(1 + \log t)$---belongs to $\SigmaIR$, concluding that optimal left-deep sort--merge trees on acyclic queries can be found in polynomial time.
+The same inference is repeated in Moerkotte's \emph{Building Query Compilers}~\cite[\S3.1.3, pp.~39--40]{moerkotte2026bqc} (with $F(t) = t\log t$).
+
+\begin{example}[Strict Four-Relation Reversal Between $\Cout$ and $\Csm$]
+\label{ex:csm-reversal}
+Consider the four-relation path $a - b - c - d$ with positive integer base cardinalities $(48, 48, 192, 48)$ and edge selectivities $(1/72, 1/192, 5/768)$.
+Every connected support has an \emph{integer} cardinality: pairs $(ab, bc, cd) = (32, 48, 60)$, triples $(abc, bcd) = (32, 15)$, and root $abcd = 10$.
+Across all five valid join plans (\cref{tab:csm-reversal}), every nonroot support appears as a child exactly once, so the total sort--merge charge is the plan-invariant leaf sum $\sum_{v} F(b_v)$ plus the sum of $F(P(S))$ over the two proper internal supports.
+Comparing the two contenders $(((b \bowtie c) \bowtie d) \bowtie a)$ with proper cardinalities $(48, 15)$ and $(((a \bowtie b) \bowtie c) \bowtie d)$ with proper cardinalities $(32, 32)$:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item Under $\Cout$, $(48, 15)$ uniquely minimizes proper cost ($63 < 64$, total $73 < 74$).
+  \item Under $\Csm$ with $F(t) = t(1 + \log t)$, the cost difference (third row minus first row) is
+  \begin{equation*}
+    \bigl[F(48) + F(15)\bigr] - \bigl[F(32) + F(32)\bigr] = -1 + \log\frac{48^{48} \cdot 15^{15}}{32^{64}} > 0,
+  \end{equation*}
+  because $48^{48} \cdot 15^{15} > 102 \cdot 32^{64}$. Thus $(32, 32)$ uniquely minimizes $\Csm$ (for log bases $2, e, 10$, and even more strongly for $F(t) = t\log t$, where the $-1$ vanishes).
+\end{itemize}
+Both plans can begin at the same smallest base relation $b$, and even if Cartesian products are permitted, every disconnected pair has cardinality at least $48 \cdot 48 = 2304$ and every disconnected triple at least $32 \cdot 48 = 1536$, so neither can win.
+Hence $\Csm \notin \SigmaIR$.
+\end{example}
+
+
+\begin{table}[!htbp]
+\centering
+\caption{Proper intermediate cardinalities on the four-relation path $a - b - c - d$ of \cref{ex:csm-reversal} (root cardinality~$10$). $\Cout$ uniquely selects $(48, 15)$ while $\Csm$ uniquely selects $(32, 32)$.}
+\label{tab:csm-reversal}
+\small
+\begin{tabular}{@{} l c r r @{}}
+\toprule
+\textbf{Join plan} & \textbf{Proper supports} & \textbf{Proper $\Cout$} & \textbf{Proper $t(1 + \ln t)$} \\
+\midrule
+$(((a \bowtie b) \bowtie c) \bowtie d)$ & $(32, 32)$ & $64$ & $\mathbf{285.81}$ \\
+$(((b \bowtie c) \bowtie a) \bowtie d)$ & $(48, 32)$ & $80$ & $376.78$ \\
+$(((b \bowtie c) \bowtie d) \bowtie a)$ & $(48, 15)$ & $\mathbf{63}$ & $289.44$ \\
+$(((c \bowtie d) \bowtie b) \bowtie a)$ & $(60, 15)$ & $75$ & $361.28$ \\
+$(a \bowtie b) \bowtie (c \bowtie d)$ (bushy) & $(32, 60)$ & $92$ & $448.55$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The underlying logical slip in~\cite{cluet1995,moerkotte2026bqc} is replacing minimization of a \emph{sum} by minimization after applying a strictly increasing nonlinear map $F$ to \emph{each summand}.
+Our gauge theorem (\cref{thm:gauge-classification}) pins down the exact class $\SigmaIR$---showing that only affine maps of $z$ modulo node and (on trees) edge potentials preserve optima---while \cref{thm:smooth-cliffs} proves that optimizing $\Csm$ is not merely outside $\SigmaIR$, but \emph{strongly $\mathrm{NP}$-hard} already on floor-free diameter-$4$ left-deep trees.
+
+\subsection{Gauge Equivalence of Local Join Cost Models}
+\label{sec:gauge}
+
+\subsubsection{Model, Child-Counting Identity, and the Gauge Group}
+
+Let $G = (V, E)$ be a finite connected simple undirected query graph on $n = |V|$ relations.
+A \emph{valid join tree} $T$ is a full binary tree with leaf set $V$ (unordered children) in which every internal join merges two disjoint connected supports $L, R$ joined by at least one edge in $E$.
+Under the multiplicative factorized model with positive rational base cardinalities $b_v \in \Q_{>0}$ and edge selectivities $f_e \in D$ (where we treat the two factor domains $D = \Q_{>0}$ and $D = \Q \cap (0, 1]$ \emph{separately}), every nonempty support $S \subseteq V$ has cardinality
+\begin{equation*}
+  P(S) := \prod_{v \in S} b_v \prod_{e \in E(G[S])} f_e,
+\end{equation*}
+with floor $F = 0$ unless explicitly stated.
+A \emph{local join cost} is a symmetric function $c: \Omega_D \to \R$ on the reachable triple domain $\Omega_D := \{(x, y, z) \in \Q_{>0}^3 : z / (xy) \in D\}$ (no continuity, monotonicity, or sign assumption).
+Leaves cost zero; the total cost of $T$ sums $c(P(L), P(R), P(L \cup R))$ over all $n - 1$ internal nodes, root included:
+\begin{equation*}
+  J_c(T) := \sum_{u = (L, R) \text{ internal in } T} c\bigl(P(L),\, P(R),\, P(L \cup R)\bigr).
+\end{equation*}
+The reference output cost $c_0(x, y, z) = z$ gives $J_{c_0}(T) = \Cout(T)$.
+We write $\Opt_c(G, b, f)$ for the set of valid plans minimizing $J_c$, and say $c$ is \emph{optimal-set equivalent} ($\SigmaIR$) to $c_0$ on a query class if $\Opt_c = \Opt_{c_0}$ on every instance in the class (preserving all ties).
+
+For any functions $\Phi: \Q_{>0} \to \R$ and $\Psi: D \to \R$, define the \emph{node coboundary} $B_\Phi(x, y, z) := \Phi(x) + \Phi(y) - \Phi(z)$ and the \emph{edge surcharge} $\Psi(z / (xy))$.
+
+\begin{lemma}[Exact Telescoping Sufficiency]
+\label{lem:gauge-sufficiency}
+For every valid plan $T$ on any finite problem (arbitrary support table, arbitrary graph, arbitrary floor),
+\begin{equation}
+  \sum_{u = (L, R)} B_\Phi\bigl(C(L), C(R), C(L \cup R)\bigr) = \sum_{v \in V} \Phi(C(\{v\})) - \Phi(C(V)).
+  \label{eq:node-telescope}
+\end{equation}
+In particular, for the symmetric linear physical cost $c_a(x, y, z) = \alpha(x + y) + \gamma z$ with $\alpha + \gamma > 0$, taking $\Phi(t) = \alpha t$ gives $J_{c_a}(T) = (\alpha + \gamma)\Cout(T) + \alpha\bigl(\sum_v C(\{v\}) - C(V)\bigr)$, which preserves every plan ranking and tie on arbitrary graphs, floors, and support tables.
+Furthermore, on any floor-free multiplicative \emph{tree} query $G = (V, E)$, every internal join crosses a unique tree edge $e \in E$ with $P(L \cup R) / (P(L)P(R)) = f_e$, and each edge is crossed exactly once across $T$, so
+\begin{equation}
+  \sum_{u = (L, R)} \Psi\!\left(\frac{P(L \cup R)}{P(L)P(R)}\right) = \sum_{e \in E} \Psi(f_e)
+  \label{eq:edge-telescope}
+\end{equation}
+is also plan-invariant across all valid plans on $G$.
+\end{lemma}
+\begin{proof}
+In any full binary tree, every leaf appears as a child once, the root appears as an output once and never as a child, and every proper internal node appears once as an output and once as a child; cancelling matched $\Phi$ terms yields \eqref{eq:node-telescope}.
+On a tree, two connected disjoint children $L, R$ share at most one crossing edge (otherwise $G$ has a cycle), and every edge $e = uv \in E$ is crossed uniquely at the lowest common ancestor of $u$ and $v$, yielding \eqref{eq:edge-telescope} (formalized in \texttt{JoinOrderNext/CostSufficiency.lean}).
+\end{proof}
+
+\subsubsection{Complete Gauge Classification on Graphs and Trees}
+
+The converse is sharp: no hidden invariant exists beyond \eqref{eq:node-telescope} and \eqref{eq:edge-telescope}, and testing queries of size at most~$4$ already forces full weak-order equivalence at every size $n$.
+
+\begin{theorem}[Gauge Classification of $\SigmaIR$ on Graphs and Trees]
+\label{thm:gauge-classification}
+Fix either factor domain $D = \Q_{>0}$ or $D = \Q \cap (0, 1]$, and let $c: \Omega_D \to \R$ be a symmetric local join cost.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{General graphs:} The following are equivalent:
+  \begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+    \item $\Opt_c = \Opt_{\Cout}$ on all $3$-vertex triangles and $4$-vertex paths over $D$;
+    \item there exist $\lambda > 0$ and $\Phi: \Q_{>0} \to \R$ such that $c(x, y, z) = \lambda z + \Phi(x) + \Phi(y) - \Phi(z)$ on all of $\Omega_D$;
+    \item $J_c$ induces the exact same complete weak plan order as $\Cout$ on every factorized query over $D$ of every size $n \ge 1$ (and on every support table whose join triples lie in $\Omega_D$).
+  \end{enumerate}
+  \item \textbf{Trees (paths alone suffice):} The following are equivalent:
+  \begin{enumerate}[label=(\roman*),leftmargin=*,itemsep=1pt]
+    \item $\Opt_c = \Opt_{\Cout}$ on all $3$-vertex and $4$-vertex paths over $D$;
+    \item there exist $\lambda > 0$, $\Phi: \Q_{>0} \to \R$, and $\Psi: D \to \R$ such that
+    \begin{equation}
+      c(x, y, z) = \lambda z + \Phi(x) + \Phi(y) - \Phi(z) + \Psi\!\left(\frac{z}{xy}\right) \qquad \forall (x, y, z) \in \Omega_D;
+      \label{eq:tree-gauge}
+    \end{equation}
+    \item $J_c$ induces the exact same complete weak plan order as $\Cout$ on every tree query over $D$ of every size $n \ge 1$.
+  \end{enumerate}
+\end{enumerate}
+In both parts, the cutoff $n_0 = 4$ is sharp: $c(x, y, z) = z^2$ preserves $\Opt_{\Cout}$ on every $3$-relation query (every plan has a single proper internal node) but reverses a $4$-relation path.
+\end{theorem}
+\begin{proof}[Proof (Lean~4 verified in \texttt{JoinOrderNext/CostEquivalence.lean})]
+Implications (ii) $\implies$ (iii) $\implies$ (i) follow directly from \cref{lem:gauge-sufficiency}.
+
+\emph{Part~(1), (i) $\implies$ (ii):} Fix $x, x' \in \Q_{>0}$ and define $D_{x, x'}(y, u) := c(x, y, u) - c(x', y, u)$ for $(y, u)$ with $u / (y\min(x, x')) \in D$.
+On a triangle with bases $(a, y, M)$ ($a \in \{x, x'\}$) and edge factors $f_{ay} = u/(ay)$, $f_{yM} = u/(yM)$, $f_{aM} = vy/u^2$ (taking $v > 0$ with $vy/u^2 \in D$ and $v/(u\min(x,x')) \in D$, and one common $M$ large enough that $aMvy/u^2 > u$ and $u/(yM) \in D$), the two plans joining $(a, y)$ first or $(y, M)$ first tie uniquely under $\Cout$ with proper output $u$ and root $v$, while the third plan pays $aMvy/u^2 + v > u + v$.
+Equating their $c$-costs for $a = x$ and $a = x'$ and subtracting cancels $c(y, M, u) - c(u, M, v)$ and yields
+\begin{equation*}
+  D_{x, x'}(y, u) = D_{x, x'}(u, v).
+\end{equation*}
+Given any two valid pairs $(y_1, u_1), (y_2, u_2)$, choose a single sufficiently small $v > 0$ and then a single sufficiently small $w > 0$ so that applying the identity twice connects both pairs to $D_{x, x'}(v, w)$; hence $D_{x, x'}(y, u) = d(x, x')$ is independent of $(y, u)$.
+Setting $A(x) := d(x, 1)$ gives the cocycle identity $d(x, x') = A(x) - A(x')$.
+To stay strictly inside $\Omega_D$ when $D = \Q \cap (0, 1]$, bridge any two triples $(x, y, z), (x', y', z) \in \Omega_D$ sharing output $z$ via $X := \max(x, x', z/y, z/y')$ along $(x, y, z) \to (X, y, z) \to (X, y', z) \to (x', y', z)$ using symmetry of $c$; telescoping yields $c(x, y, z) = A(x) + A(y) + B(z)$ on all of $\Omega_D$.
+
+Writing $H(z) := A(z) + B(z)$, the plan cost is $\sum_v A(b_v) - A(P(V)) + \sum_{S \text{ internal}} H(P(S))$.
+For any $a > b > 0$ in $\Q_{>0}$, set $m := (a + b)/2$ and pick $Q > \max(1, a)$.
+On the four-vertex path with $\mathbf{b} = (1, aQ/b, Q, 1)$ and $\mathbf{f} = (b/Q, b/(aQ), m/Q) \in (0, 1)^3$, the five valid plans pay proper pairs $(a, b), (Q, b), (Q, m), (m, m), (a, m)$.
+Under $\Cout$, $(a, b)$ and $(m, m)$ tie uniquely for minimum ($a + b = 2m < a + m < Q + m$ and $a + b < Q + b$), forcing Jensen's midpoint equation
+\begin{equation*}
+  H(a) + H(b) = 2H\!\left(\frac{a + b}{2}\right) \qquad \forall a, b \in \Q_{>0}.
+\end{equation*}
+Over $\Q_{>0}$ no continuity is needed: on any finite uniform rational grid containing $1, 2, t$, equal consecutive differences yield $H(t) = \lambda t + \delta$ for all $t \in \Q_{>0}$, and strict suboptimality of $(a, m)$ forces $\lambda > 0$.
+Setting $\Phi(t) := A(t) + \delta$ absorbs $\delta$ via $\Phi(x) + \Phi(y) - \Phi(z) = A(x) + A(y) - A(z) + \delta$.
+
+\emph{Part~(2), (i) $\implies$ (ii):} On a $3$-path, $v = u^2/y$ fixes the factor ratio, so $3$-paths alone leave $\Psi(r)$ intact.
+Combining $3$-path ties with $4$-path rotation ties yields a constant-difference cocycle on the normalized residual $c(x, y, z) - c(1, 1, z/(xy))$, which splits via group completion of $\Q_{>0}^\times$ and divisibility of $\R$ over $\Z$ into $B_\Phi + \Psi(z/(xy))$ plus a pure-output function $H(z)$ on $\Q_{>0}$ (with the diagonal $z = xy$ closed by rational density and strict $3$-path comparisons); the same $4$-path midpoint equation then forces $H(z) = \lambda z + \delta$ with $\lambda > 0$ (full mechanized proof in \texttt{CostDelta}, \texttt{CostCocycle}, \texttt{CostNormalize}, \texttt{CostDiagonal}).
+\end{proof}
+
+\begin{remark}[Direct Left-Deep Converse for Pure Output Costs]
+\label{rem:left-deep-converse}
+Since Cluet and Moerkotte~\cite{cluet1995} restrict to left-deep trees, note that an even shorter proof rules out nonlinear output costs $H(z)$ on left-deep plans alone: for any $a, b, c, d \in \Q_{>0}$ with $a + b = c + d$, pick $u > \max(a, b, c, d)$ on a $4$-path realizing left-deep proper pairs $(a, b), (c, d)$ versus middle starts $(u, b), (u, d)$ (with $f_e \in (0, 1]$ and no bushy competitor). The tie forces $H(a) + H(b) = H(c) + H(d)$, hence $H(t) = \lambda t + \delta$ with $\lambda > 0$ from $3$-path monotonicity.
+\end{remark}
+
+\subsubsection{Single-Cycle Completeness, Girth Thresholds, and Topology Hierarchy}
+
+Does \cref{thm:gauge-classification}(1) truly need triangles, or does \emph{any} single cycle collapse the tree edge invariant $\Psi$?
+A clean vertex-expansion gadget shows that a single fixed cycle $C_N$ already enforces the full classification.
+
+\begin{lemma}[Forced-Assembly Path Expansion]
+\label{lem:path-expand}
+Given a multiplicative query $G$ ($f_e \in (0, 1]$) and a vertex $v$ of cardinality $m$, replace $v$ by a $k$-vertex path ($k \ge 2$) of base cardinalities $b_{\mathrm{new}} = m L^{k-1}$ and internal edge selectivities $f_{\mathrm{int}} = 1/(m L^k)$ (attaching external edges to endpoints). For sufficiently large integer $L$ (chosen as a multiple of the denominator of $m$ to keep integer bases), every $\Cout$-optimal plan on the expanded graph $G'$ contains the entire $k$-vertex path as a single subtree of cardinality~$m$, so optimal-set equivalence on $G'$ pulls back to $G$.
+\end{lemma}
+\begin{proof}
+Every proper $t$-vertex segment of the path ($1 \le t < k$) has cardinality $m L^{k-t} \ge m L$, while the whole path has cardinality $m$.
+In any plan lacking the full path subtree, a lowest mixed node merges a proper path segment $A$ with an exterior subset $Y$ at cost at least $\delta P(A)$ where $\delta := \prod_{w \notin \text{path}} \min(1, b_w) \prod_{e \in E(G)} f_e > 0$ is independent of $L$.
+Reassembling all maximal pure path segments starting from $A$ adds at most $P(A) \sum_{j \ge 1} L^{-j} = P(A)/(L - 1)$, followed by any valid original plan of cost $U$; taking $1/(L - 1) + U/(mL) < \delta$ strictly improves the plan.
+Fixing any $\Cout$-optimal internal path subplan $R$ gives $J_d(T[R]) = J_d(T) + J_d(R)$ for every local cost $d$, pulling back optimal-set equality from $G'$ to $G$.
+\end{proof}
+
+\begin{theorem}[Single-Cycle Completeness, Girth Cutoffs, and Homomorphism Collapse]
+\label{thm:single-cycle}
+Fix $D = \Q \cap (0, 1]$ and $F = 0$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Single-cycle sufficiency:} For any fixed $N \ge 4$ (with rational bases) or $N \ge 5$ (with integer bases), $\Opt_c = \Opt_{\Cout}$ on the single cycle topology $C_N$ already implies $c(x, y, z) = \lambda z + B_\Phi(x, y, z)$ ($\lambda > 0$) on all of $\Omega_D$.
+  \item \textbf{Exact girth cutoffs:} On the class $\mathcal{G}_g$ of connected simple graphs of girth at least $g$ ($g \ge 3$, containing all trees), the minimal determinacy cutoff is exactly
+  \begin{equation*}
+    n_0^{\Q}(g) = \max\{4, g\}, \qquad n_0^{\Z}(g) = \max\{5, g\}.
+  \end{equation*}
+  \item \textbf{Homomorphism collapse of $\Psi$ (Lean~4 verified in \texttt{CostCycle.lean}):} On a single cycle $C_g$ ($g \ge 3$), setting adjacent vertices $A, B$ to $b_A = 1/(at), b_B = 1/t$, $f_{AB} = t$, $f_{A, P} = a$ ($a, t \in (0, 1] \cap \Q$) and all other $b_v = f_e = 1$ makes appending $A, B$ or $B, A$ after the $(g - 2)$-path $P$ tie uniquely for optimal ($g - 3 + 2/t$) with closing factor ratios $(a, t)$ vs.\ $(1, at)$. Preserving these ties for $z + \Psi(z/(xy))$ forces $h(at) = h(a) + h(t)$ for $h(s) := \Psi(s) - \Psi(1)$, which extends to a multiplicative homomorphism on $\Q_{>0}^\times$ so $\Psi(z/(xy)) = \Psi(1) + h(z) - h(x) - h(y)$ absorbs completely into $B_\Phi$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof sketch]
+Expand a triangle's vertices into paths via \cref{lem:path-expand} (one vertex into length $N - 2$ for rational bases $N \ge 4$; two vertices into lengths $2$ and $N - 3$ for integer bases $N \ge 5$) to recover $c(x, y, z) = A(x) + A(y) + B(z)$.
+For the midpoint equation on $C_4$, set $\mathbf{b} = (R, aQ/b, Q, R)$ and $\mathbf{f} = (b/(RQ), b/(aQ), m/(RQ), 1)$ with integer $Q, aQ/b$ and large $R$; every proper support crossing the closing edge $41$ pays at least $\min(R^2, aR, mR) > a + b$, leaving the exact five-plan table of \cref{thm:gauge-classification} (expand one vertex to length $N - 3$ for $N > 4$).
+For the lower bounds in~(2): $z^2$ defeats $n \le 3$; $\Psi(r) = r$ defeats any graph of girth $\ge g$ on $< g$ vertices (all such graphs are trees); and for integer bases with $f_e \le 1$, the perturbation $c_*(x, y, z) = z + \tfrac{1}{10}\mathbf{1}[\{x, y\} = \{2/5, 3/5\} \land z = xy]$ can trigger on $n \le 4$ integer-base graphs only at a suboptimal $2 + 2$ balanced root, yet breaks the $5$-path tie $\mathbf{b} = (1, 1, 5, 5, 1), \mathbf{f} = (2/5, 1, 3/50, 2/5)$ (proving $n_0^{\Z} = 5$, whereas unrestricted $f_e > 0$ keeps $n_0^{\Z} = 4$).
+\end{proof}
+
+Finally, moving narrower to stars $K_{1,k}$ or wider to hypergraphs (where a hyperedge $e$ contributes $f_e$ only when $e \subseteq S$, and $L, R$ may join whenever some hyperedge meets both) reveals the exact topological hierarchy summarized in \cref{tab:topology-hierarchy}.
+
+\begin{theorem}[Stars, Hypergraphs, and Reference Generality]
+\label{thm:topology-hierarchy}
+Separately for $D = \Q_{>0}$ and $D = \Q \cap (0, 1]$ ($F = 0$, rational bases):
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Stars $K_{1,k}$ ($k_0 = 2$):} $\Opt_c = \Opt_{\Cout}$ on all stars holds iff $\sgn[c(a, s, ps) - c(a, qs, pqs) + c(b, ps, pqs) - c(b, s, qs)] = \sgn(ps - qs)$ for all hub sizes $s$, leaf bases $a, b$, and multipliers $p, q$. Although the additive invariants on stars are still exactly $B_\Phi + \Psi$, optimal-set equivalence is strictly larger than $\{H(z) + B_\Phi + \Psi : H \text{ strictly increasing}\}$: the off-diagonal charge $c(x, y, z) = z + 6\lfloor\log_2 z\rfloor - 3\mathbf{1}[z \in 2^{\Z}] + \mathbf{1}[z = xy,\, x, y \in 2^{\Z}]$ preserves $\Opt_{\Cout}$ on all stars yet cannot be written as $H(z) + B_\Phi + \Psi$.
+  \item \textbf{Berge-acyclic vs.\ $\alpha$-acyclic hypergraphs:} Every incidence-tree (Berge-acyclic) hypergraph---including a single $3$-hyperedge $\{1, 2, 3\}$ and hyperedges sharing at most one vertex---preserves $\Psi(z/(xy))$. Conversely, the $\alpha$-acyclic $4$-vertex hypertree $\{\{1,2,3\}, \{2,3,4\}\}$ with two-vertex overlap already forces $\Psi(f) + \Psi(g) = \Psi(1) + \Psi(fg)$ via bases $(1, 1, d/f, d)$ (plans $(((12)3)4)$ and $(((12)4)3)$ tie with ratios $(1, f, g)$ vs.\ $(1, 1, fg)$), collapsing all $\alpha$-acyclic hypergraphs (even $3$-uniform ones) to $\lambda z + B_\Phi$ with sharp cutoff $n_0 = 4$.
+  \item \textbf{Other references, floors, weak inclusion, and $n_0 = \infty$:} Replacing $c_0 = z$ by $z^2$ ($n_0 = 4$), tensor FLOPs $\sqrt{xyz}$ (exact $n_0 = 4$ on paths/trees---witnessed by the non-gauge reciprocal obstruction $D(x, y, z) = -(x + y + z)/\sqrt{xyz}$, which scales every $P_3$ gap by $1/(\text{center}\cdot\text{root}) > 0$ yet reverses the $P_4$ with bases $(1, 1, 4, 1)$ and factors $(1/4, 1/4, 1/9)$---versus exact $n_0 = 3$ on general graphs, where the third triangle cherry eliminates $D$), or build--probe hash $\min(x, y) + z$ (exact $n_0 = 3$ on both paths/trees and general graphs) yields the exact same gauge class $\lambda c_0 + B_\Phi$ ($+\Psi$ on trees). Fixing any rational floor $F > 0$ keeps $n_0 = 4$ on graphs over $z \le \max(F, xy)$. Testing weak inclusion $\Opt_c \subseteq \Opt_{\Cout}$ for symmetric $c$ still forces full ranking equivalence with exact cutoff $n_0 = 4$ on both paths/trees and general graphs (sharply matching $z^2$ at $n = 3$). In contrast, a nondecreasing four-tier output cost taking values $(0, 1, \sqrt{2}, 4)$ has $n_0 = \infty$ even on paths (and an all-rational tier variant with levels $7/5$ vs.\ $17/12$ matches through $n = 4$ and first separates at $n = 13$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Exact topology-to-gauge correspondence for $\SigmaIR$-equivalence to $\Cout$ ($F = 0$, positive rational bases, $D \in \{\Q_{>0}, \Q \cap (0, 1]\}$).}
+\label{tab:topology-hierarchy}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{4.1cm} c >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Query class} & \textbf{Exact $\SigmaIR$ charges} & \textbf{Cutoff $n_0$} & \textbf{Decisive mechanism} \\
+\midrule
+Stars $K_{1,k}$ & Swap-sign class ($\supsetneq H + B_\Phi + \Psi$) & $3$ ($k_0 = 2$) & Strict swap-margin freedom ($2^{\Z}$ witness) \\
+Paths / trees / Berge-acyclic hypergraphs & $\lambda z + B_\Phi + \Psi(z/(xy))$ & $4$ (paths) & Edge bijection preserves $\Psi$ (Lean~4) \\
+$\alpha$-acyclic hypergraphs ($\ge 2$-overlap) & $\lambda z + B_\Phi$ & $4$ & $\{123, 234\}$ forces $\Psi(f)+\Psi(g)=\Psi(1)+\Psi(fg)$ \\
+Simple graphs of girth $\ge g$ (or single $C_g$) & $\lambda z + B_\Phi$ & $\max\{4, g\}$ ($\Q$) / $\max\{5, g\}$ ($\Z, f\le 1$) & Cycle homomorphism collapse + path expansion \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{All-Words Exact-Sign \texorpdfstring{\textsc{ASI}}{ASI} Rigidity and Static-Parameter Kinks}
+\label{sec:rigidity}
+
+Moving outside the gauge class $\SigmaIR$ of $\Cout$, we next ask which one-dimensional state-cost transformations preserve the algebraic mechanism behind \textsc{IKKBZ}: a state-independent adjacent sequence interchange (\textsc{ASI}) comparison on arbitrary blocks.
+
+\subsubsection{Connected Smooth Rigidity Without Assumed Separability}
+
+Consider unary state--cost operators $\Phi_a(x, c) = (f_a(x),\, c + g_a(x))$ acting on a one-dimensional state space $X \subseteq \R$ (an open real interval), where the state maps $f_a: X \to X$ commute ($f_a \circ f_b = f_b \circ f_a$).
+Write $T_a H := H \circ f_a$ and $d_a := T_a - I$.
+For any nonempty word $U = a_1 \cdots a_r$, composition gives $T_U = T_{a_1} \cdots T_{a_r}$ and accumulated cost $G_{UV} = G_U + T_U G_V$.
+Because $T$ commutes, the suffix cancels in any adjacent block swap, yielding the commutator
+\begin{equation}
+  \Delta_{U, V} := G_{UV} - G_{VU} = d_U G_V - d_V G_U, \qquad \Delta_{UV, W} = \Delta_{U, W} + T_U \Delta_{V, W}.
+  \label{eq:commutator}
+\end{equation}
+Say a family satisfies the \emph{exact sign condition} on nonempty words if $\sgn \Delta_{U, V}(x) \in \{-1, 0, +1\}$ is independent of $x \in X$ for all nonempty words $U, V$ (including zero ties; empty words are excluded since the identity ties every word).
+Adding a common potential difference $V(f_a(x)) - V(x)$ and per-letter constants $r_a$ leaves every commutator $\Delta_{U, V}$ unchanged.
+Unlike classical scheduling characterizations that postulate a priori a rank function, free job weights, or separable cost structure~\cite{monma1979sequencing,ibaraki1984,ikkbz1986,lawler1976sequencing}, the theorem below derives the common scaling ray and functional form from exact swap signs alone.
+
+\begin{theorem}[Connected-Family All-Words Exact-Sign Rigidity]
+\label{thm:asi-rigidity}
+Let $X \subseteq \R$ be an open real interval, and let the letter space $\mathcal{A}$ be a connected finite-dimensional smooth manifold without boundary, equipped with jointly $C^2$ commuting increasing onto diffeomorphisms $f_a: X \to X$ and jointly $C^2$ positive costs $g_a > 0$.
+Suppose the exact sign condition holds on all nonempty words $U, V$.
+Then either every swap vanishes identically ($\Delta_{U, V} \equiv 0$), or there exist a positive function $W: X \to \R_{>0}$ and positive constants $p_a > 0$ such that
+\begin{equation}
+  T_a W = p_a W, \qquad \Delta_{a, b}(x) = W(x)\, K(a, b) \qquad \forall a, b \in \mathcal{A},\; x \in X.
+  \label{eq:common-ray}
+\end{equation}
+Furthermore, exactly one of two branches occurs (up to subtracting a common potential difference $V(f_a(x)) - V(x)$ and per-letter constants $r_a$):
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Moving differences (affine / linear dichotomy):} If the difference group $\langle f_a f_b^{-1} : a, b \in \mathcal{A} \rangle$ has no common fixed point in $X$, there exists a common $C^2$ Abel coordinate $u: X \xrightarrow{\sim} \R$ linearizing every map to a translation $u(f_a(x)) = u(x) + t_a$ with nonconstant shifts $t_a$. Up to common potential and per-letter constants, the costs take exactly one of the two forms
+  \begin{align*}
+    G_a(u) &= q_a u &&(\text{Smith linear rule},\; W \equiv 1,\; p_a \equiv 1),\\
+    \text{or}\qquad G_a(u) &= q_a e^{\lambda u} &&(\lambda \neq 0,\; W = e^{\lambda u},\; p_a = e^{\lambda t_a}),
+  \end{align*}
+  where the exponential branch conjugates back to the affine spine monoid $T_{p, q, r}(y, c) = (py, c + qy + r)$ under $y = e^{\lambda u}$. Here $K(a, b) = s_a q_b - s_b q_a$ ($s_a = t_a$ or $p_a - 1$); exact \textsc{ASI} total preorder holds iff the vectors $(s_a, q_a)$ lie in a single open half-plane (or opposite rays with consistent orientation).
+  \item \textbf{Fixed difference orbit (lattice branch):} Otherwise there exists a common $\rho > 0$ with $p_a \equiv \rho$ and $K(a, b) = k_a - k_b$. Fixing any reference letter $o$ with $k_o = 0$, the costs are characterized by the linear difference equations
+  \begin{equation*}
+    d_o G_a = d_a G_o - k_a W, \qquad (T_a - T_o)(G_b - G_o) = (T_b - T_o)(G_a - G_o),
+  \end{equation*}
+  and the exact block rank of any word $U = a_0 \cdots a_{m-1}$ is the geometrically weighted mean $R(U) = \bigl(\sum_{i=0}^{m-1} \rho^i k_{a_i}\bigr) / \bigl(\sum_{i=0}^{m-1} \rho^i\bigr)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof outline]
+At any word tie $\Delta_{U, V} = 0$, independent smooth variation of repeated letter slots forces the slot differentials at any two states $x, x' \in X$ to lie on a single closed positive ray (otherwise a tangent perturbation produces opposite strict signs at $x$ and $x'$, violating state independence).
+In the moving-differences branch, the open orbit of $\langle f_a f_b^{-1}\rangle$ is all of $X$; integrating the reciprocal of an invariant nowhere-vanishing velocity field yields the global $C^2$ Abel coordinate $u: X \xrightarrow{\sim} \R$.
+Varying fixed-total-shift fillers in words of the form $AbAc$ shows that an open interval of translates preserves the line of $d_t D$, forcing a continuous positive character $e^{\lambda u}$ ($\lambda \in \R$); taking two nonperiods of irrational ratio separates the exponential ($\lambda \neq 0$) and linear ($\lambda = 0$) forms modulo a shared potential and per-letter constants.
+In the fixed-difference-orbit branch, every $f_a f_b^{-1}$ fixes a point $x_0 \in X$, so every $f_a$ acts identically on the lattice orbit $O = \{f_o^k(x_0)\}_{k \in \Z}$; calibrating geometric-weight means on $O$ and transferring proportionality off $O$ via tied permuted words yields \eqref{eq:common-ray} with $p_a \equiv \rho$ globally on $X$.
+\end{proof}
+
+Connectedness of the letter space in \cref{thm:asi-rigidity} is essential: on a disconnected two-letter alphabet with translations $t_a = 1, t_b = 2$ and costs $G_a(u) = 3^u + 4^u$, $G_b(u) = 5(3^u) + 6(4^u)$, the swap sign $\sgn\Delta_{U, V}(u)$ is state-independent on \emph{all} infinitely many nonempty word pairs $(U, V)$ (since $d_{a1} + d_{b1} = 1/3 + 1/9 < 1$ and both modes satisfy $h_j > 0$), even though the commutators $\Delta_{a, b}(u) = 2(3^u) + 3(4^u)$ and $\Delta_{aa, b}(u) = 8(3^u) + 15(4^u)$ do not collapse to a single positive ray (note that the nearby choice $4(3^u) + 5(4^u)$ is degenerate because $G_b = G_{aa}$, making every commutator vanish identically).
+More generally, for finite exponential sums on two letters, two active modes force compatible block ranks whereas three active modes permit a sign-reversed middle mode $(+, -, +)$ while preserving exact swap signs on all words; on three letters no finite semialgebraic classification or uniform word-length cutoff exists, yet every finite exponential family satisfying the exact sign condition still admits a total-preorder refinement supporting polynomial-time outforest \textsc{IKKBZ}.
+
+\subsubsection{Static-Parameter Kinks Preserve \texorpdfstring{$T_{p, q, 0}$}{T(p,q,0)} and \texorpdfstring{$h = 1$}{h = 1} Tractability}
+
+Because \cref{thm:asi-rigidity} acts on the \emph{running state} $x$, a local join cost $c(x, y, z)$ may contain genuine non-gaugeable kinks without breaking one-cherry tractability---provided the kink depends only on the static edge ratio $f = z / (xy)$ rather than on $x$ itself.
+
+\begin{proposition}[Homogeneous Static-Parameter Kinks Remain in $T_{p, q, 0}$]
+\label{prop:static-kink}
+Let $G: \Q_{>0} \to \Q_{\ge 0}$ be any function computable in polynomial time with polynomial output bit length, and define the symmetric homogeneous local cost
+\begin{equation*}
+  c_G(x, y, z) := x y\, G\!\left(\frac{z}{xy}\right).
+\end{equation*}
+On any floor-free multiplicative tree with fixed seed edge, attaching leaf $v$ (base $b_v$, parent edge selectivity $f_v$) onto a running spine of cardinality $x$ updates $(x, c) \mapsto (p_v x,\, c + q_v x)$ with $p_v = b_v f_v$ and $q_v = b_v G(f_v)$.
+Consequently, $c_G$ acts strictly inside the affine spine monoid $T_{p, q, 0}$, satisfies exact \textsc{ASI} with block rank $(p_U - 1)/q_U$ (whenever $G > 0$), and admits exact polynomial-time one-cherry ($h = 1$) optimization on trees via \textup{\textsc{IKKBZ}}~\cite{stoian2022tensorikkbz}.
+In particular, $G(f) = \max(f, f/2 + 1/4)$ gives $c_G(x, y, z) = \max\{z, z/2 + xy/4\}$: it is strictly outside the tree gauge class \eqref{eq:tree-gauge} (on the $3$-path $\mathbf{b} = (3, 1, 18), \mathbf{f} = (2/3, 1/6)$, $\Cout$ pays $8 < 9$ whereas $c_G$ pays $14 > 12$), yet stays polynomial at $h = 1$ (formalized in \texttt{JoinOrderNext/CostSpine.lean}).
+\end{proposition}
+
+Notice that tree tensor network FLOPs ($c(x, y, z) = \sqrt{xyz} = xy\sqrt{z/(xy)}$) is simply the smooth instance $G(f) = \sqrt{f}$ of \cref{prop:static-kink}.
+Thus the true $h = 1$ tractability boundary is not whether $c(x, y, z)$ is smooth in $(x, y, z)$, but whether the dependence on the \emph{running spine state $x$} remains one-dimensional affine.
+
+\subsection{Complexity Cliffs at \texorpdfstring{$h = 1$}{h = 1}: Dynamic Orientation Kinks and Smooth Curvature}
+\label{sec:cliffs}
+
+We now show that leaving one-dimensional affine state dynamics triggers immediate $\mathrm{NP}$-hardness on floor-free diameter-$4$ spiders even at $h = 1$---both via a dynamic build--probe orientation kink and, without any kink at all, via $C^\infty$-smooth two-mode output costs including the sort--merge model $\Csm$ of \cref{ex:csm-reversal}.
+
+\subsubsection{Physical Hash Join Costs: Fixed Orientation vs.\ Choosing the Smaller Build Side}
+
+Consider the physical hash-join proxy family parameterized by fixed rational coefficients $\alpha > \beta \ge 0$ and $\gamma \ge 0$:
+\begin{equation*}
+  c_b(x, y, z) := \alpha\min(x, y) + \beta\max(x, y) + \gamma z.
+\end{equation*}
+Equivalently, $c_b$ equals the freely oriented directed hash proxy $\min(\alpha x + \beta y, \beta x + \alpha y) + \gamma z$.
+By the child-counting identity (\cref{lem:gauge-sufficiency}), writing $A := \beta + \gamma$ and $B := \alpha - \beta > 0$,
+\begin{equation}
+  J_{c_b}(T) = \beta\Bigl(\sum_{v \in V} b_v - P(V)\Bigr) + \sum_{u = (L, R)} \bigl(A\, P(L \cup R) + B\min(P(L), P(R))\bigr).
+  \label{eq:build-probe-norm}
+\end{equation}
+If the build/probe role of every spine attachment is fixed in advance, each step is affine in the running cardinality $x$ and one-cherry optimization stays polynomial via $T_{p, q, r}$ (the constant offset $r$ cancels in adjacent swaps, though it can still shift the optimal seed).
+Allowing the optimizer to dynamically build on the smaller input crosses the complexity cliff.
+
+\begin{theorem}[Dynamic Build--Probe Orientation Cliff at $h = 1$]
+\label{thm:build-probe-hard}
+Fix any rational coefficients $\alpha > \beta \ge 0$ and $\gamma \ge 0$.
+Deciding whether a valid join tree has cost $J_{c_b}(T) < U$ is $\mathrm{NP}$-complete on floor-free multiplicative trees of diameter at most~$4$ with positive integer bases $b_v \in \Z_{\ge 1}$ and selectivities $f_e \in (0, 1]$, both for unrestricted bushy plans and for plans explicitly restricted to left-deep caterpillars starting at a specified seed cherry.
+Whenever $\beta + \gamma > 0$, every improving plan has that unique seed cherry and the affordable matching budget equals $h_D = 1$ after the exact invariant shift \eqref{eq:build-probe-norm}.
+Conversely, for fixed seed cherry, if at most $k$ attachments have reachable incoming cardinality ranges strictly straddling their sibling size, exact one-cherry optimization runs in $2^k \mathrm{poly}(n)$ time.
+\end{theorem}
+\begin{proof}[Proof sketch]
+Reduce from \textsc{Subset Sum} on positive integers $a_1, \dots, a_m$ with sum $N$ and target $1 \le t \le N$.
+Put $J_0 := 16 N^3$, $\delta := 1 / J_0$, $H := 64 N J_0^2 \lceil (A + B) / B \rceil$, $G := B H \delta^2$, and $M := 100 H^2 \lceil (A + B) / A \rceil$ (or $100 H^2$ when $A = 0$).
+For each item $i$, define $p_i := 1 + \delta a_i + (\delta a_i)^2 / 2$, $u_i := H(p_i - 1)$, $y_i := H\delta(1 + t\delta)a_i \in \Z_{\ge 1}$, and $P := \prod_i p_i$.
+Attach a seed leaf (base~$1$, edge factor $1/M$) to a center of base $M$ (seed output~$1$), and for each item attach a length-$2$ arm with top base $M$, tip base $y_i$, and edge factors $u_i/M, p_i/(u_i y_i) \in (0, 1]$.
+Take normalized cap $U := C_* + G/4$ where $C_* := (A + B) + AH(P - 1) + B\sum_i y_i - Gt^2/2$.
+When $A > 0$, every non-seed edge costs $> AM/H \ge 100(A+B)H > U$, enforcing the unique seed cherry ($h_D = 1$); at the pure-minimum endpoint $A = 0$, non-seed cherries can be cheap ($h_D = m$), so we instead flatten off-spine merges along the center-to-root path without increasing cost.
+Because $p_i / u_i < 1$, tip contraction serializes optimal schedules into whole arms.
+At running spine cardinality $x \in [1, P]$, opening arm $i$ multiplies by $u_i$ and pays $\min(u_i x, y_i)$ at the tip: early arms ($x < 1 + t\delta$) pay $u_i x$, whereas late arms pay the fixed tip base $y_i$.
+Telescoping the selected early-arm slopes over subset $S$ yields normalized cost $C_* + \tfrac{1}{2} G\bigl(\sum_{i \in S} a_i - t\bigr)^2 + R$ with $|R| < G/8$, cleanly separating $\sum_{i \in S} a_i = t$ ($< C_* + G/4$) from $\sum_{i \in S} a_i \neq t$ ($> C_* + 3G/8$).
+The $2^k\mathrm{poly}(n)$ bound follows from $\min_{\text{orders}}\min_{\text{orientations}} = \min_{\text{orientations}}\min_{\text{orders}}$: fixing non-straddling orientations and enumerating all $2^k$ choices on straddling attachments reduces each assignment to fixed-role $T_{p, q, r}$ scheduling.
+\end{proof}
+
+\paragraph{PostgreSQL~17 Cost-Model Alignment Diagnostic.}
+To ground the distinction between symmetric proxy $c_a$ (globally order-identical to $\Cout$) and build--probe proxy $c_b$ (\cref{thm:build-probe-hard}), we fit nonnegative least-squares local proxies to $144$ controlled single-join \texttt{EXPLAIN (FORMAT JSON)} plans on a fresh local PostgreSQL~17.12 cluster (30 training + 18 held-out plans per forced join operator, subtracting base scan costs).
+As shown in \cref{tab:pg17-fit}, adding the symmetric input sum $x + y$ drops held-out hash WAPE by $3.3\times$ and merge WAPE by $6.6\times$ despite changing \emph{zero} optimal join orders within any query by \cref{lem:gauge-sufficiency}.
+Capturing the actual build--probe asymmetry drops hash WAPE a further $7.2\times$ to $0.0718\%$---precisely at the threshold where $h = 1$ turns $\mathrm{NP}$-complete.
+
+\begin{table}[t]
+\centering
+\caption{Held-out WAPE (\%) of local join cost proxies against PostgreSQL~17.12 \texttt{EXPLAIN} estimates across forced operators (18 held-out equijoins per method).}
+\label{tab:pg17-fit}
+\small
+\begin{tabular}{@{} l r r r r r @{}}
+\toprule
+\textbf{Forced PG~17 operator} & \textbf{$\Cout$ ($z$)} & \textbf{Sym.\ ($c_a$)} & \textbf{Min/max ($c_b$)} & \textbf{Directed ($c_c$)} & \textbf{Bilinear ($xy, z$)} \\
+\midrule
+Hash Join & $1.6963$ & $0.5198$ & $\mathbf{0.0718}$ & $\mathbf{0.0718}$ & $1.2762$ \\
+Merge Join & $9.6088$ & $\mathbf{1.4547}$ & $1.5081$ & $1.5081$ & $7.3053$ \\
+Nested Loop (unindexed) & $65.5191$ & $102.4682$ & $127.2783$ & $127.2783$ & $\mathbf{0.0115}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Smooth Two-Mode Cliffs Without Any Kink: \texorpdfstring{$z + z^2$}{z + z^2} and Sort--Merge \texorpdfstring{$\Csm$}{Csm}}
+
+Whereas a single power $c(x, y, z) = z^\alpha$ ($\alpha > 0$) trivially conjugates back to $\Cout$ via $(b_v, f_e) \mapsto (b_v^\alpha, f_e^\alpha)$ and remains polynomial at $h = 1$, combining two distinct modes---even with a $C^\infty$-smooth, strictly convex, strictly increasing output cost---already destroys one-cherry tractability.
+Notice first that by \cref{lem:gauge-sufficiency}, the symmetric sort--merge cost $\sum (F(x) + F(y))$ with $F(t) = t\ln t + g t$ equals $\sum_v F(b_v) - F(P(V)) + \sum_{S \text{ internal}} F(P(S))$, so optimizing $\Csm$ is globally equivalent to minimizing the pure output entropy cost $H_g(z) := z\ln z + g z$ (and changing to any fixed log base $B > 1$ simply rescales by $1/\ln B$ and shifts $g$).
+
+\begin{theorem}[Smooth Two-Mode Complexity Cliffs at $h = 1$]
+\label{thm:smooth-cliffs}
+On floor-free multiplicative trees with integer bases $b_v \in \Z_{\ge 1}$ and selectivities $f_e \in (0, 1]$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Two-power smooth convex cost ($z + z^2$):} Minimizing $\sum_{S \text{ internal}} (P(S) + P(S)^2)$ below a strict rational cap is $\mathrm{NP}$-complete on diameter-$4$ spiders, both for specified-seed caterpillars ($h = 1$) and for unrestricted bushy plans ($h_D = 1$). On stars and monotone double-stars, exact optimization remains in $\mathrm{P}$.
+  \item \textbf{Sort--merge / entropy cost ($H_g(z) = z\ln z + g z$, $g \in \{0, 1\}$):} Minimizing $\sum_{S \text{ internal}} H_g(P(S))$ (equivalently $\Csm$) is \emph{strongly $\mathrm{NP}$-hard} (with rational separated caps, hence $\mathrm{NP}$-complete for the corresponding gap-promise problem) already on the strictly increasing branch ($P(S) \ge e^{-1-g}$ for every connected $S$) of diameter-$4$ spiders, both for specified-seed $h = 1$ and unrestricted $h_D = 1$. It remains $\mathrm{NP}$-hard even when every connected support satisfies $P(S) \ge 1$, and becomes $\mathrm{NP}$-hard already on \emph{stars} $K_{1,m}$ when supports may cross the minimizer $e^{-1-g}$ (whereas monotone stars are solved by sorting).
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof outline]
+For $z + z^2$, two length-$2$ arms with prefix multipliers $(3, 2)$ and $(20, 11)$ already exhibit a state-dependent swap reversal $\Delta(x) = -19x + 3x^2$ ($-16$ at $x = 1$, $+464$ at $x = 16$).
+In the reduction from binary \textsc{Subset Sum}, a single marker arm whose quadratic mode crosses the linear mode near $X = Y$ turns the schedule cost---after subtracting a telescoping linear charge $K(p - 1)X$---into a centered square $B_0(X - Y)^2$ plus controlled item error, within $\delta^2/100$ of the baseline plus $\delta^2(s - t)^2$ (verified on $370$ exact bushy and seeded DP instances).
+
+For $H_g(z) = z\ln z + gz$, strong $\mathrm{NP}$-hardness reduces from unary \textsc{3-Partition} using repeated singleton marker targets placed along the strictly increasing branch just above the minimizer $c = e^{-1-g}$: subtracting the tangent at each marker yields a strictly convex quadratic entropy bowl $(X - Y_j)^2 / (2Y_j)$ with certified rational-cap separation (verified via certified interval arithmetic across $263$ \textsc{3-Partition} tuples for both $g = 0$ and $g = 1$).
+A separate tangent-subtraction construction lifts all connected cardinalities to $\ge 1$ (preserving $\mathrm{NP}$-hardness for all-integral-scale regimes, as well as the free smaller-input sort proxy $\min(F(x), F(y)) + gz$), while a paired signed \textsc{Partition} construction straddling $c = e^{-1-g}$ proves star $\mathrm{NP}$-hardness.
+\end{proof}
+
+\begin{remark}[Exact-Logarithm Membership Scope]
+In \cref{thm:smooth-cliffs}(2), every reduction outputs rational thresholds separated by an explicit inverse-polynomial rational gap, avoiding floating-point comparisons and establishing strong $\mathrm{NP}$-hardness (and $\mathrm{NP}$-completeness of the gapped promise problem). Deciding exact sums of arbitrary rational logarithms without a gap reduces to the sum-of-logarithms comparison problem, whose unconditional $\mathrm{NP}$ membership is not assumed here.
+\end{remark}
+
+\subsection{Optimization Without a Rank, Related Work, and Open Boundaries}
+\label{sec:beyond}
+
+\subsubsection{Separating Gauge Equivalence, \texorpdfstring{\textsc{ASI}}{ASI}, and Algorithmic Tractability}
+
+Putting \cref{sec:gauge,sec:rigidity,sec:cliffs} together might tempt one to conjecture that \textsc{ASI} rankability is necessary for polynomial or fixed-parameter tractability on trees.
+That conjecture is false in both directions.
+On the one hand, additive average-case tree-edge search ($C(S) = \sum_{v \in S} w_v$) satisfies linear Smith \textsc{ASI} on spines yet is $\mathrm{NP}$-complete on diameter-$4$ trees~\cite{jacobs2010treesearch} (and exhibits a $7$-vertex fixed-skeleton release obstruction: bases $(1, 1, 8, 1, 1, 4, 3)$ give fixed-skeleton optimum $59$ vs.\ fixed-skeleton prefix optimum $60$, while the global optimum $52$ changes the cut).
+On the other hand, in our companion manuscript~\cite{deng2026exactjoin_theory} (formalized in \texttt{lean/JoinOrderNext/CrossAnchorPrefix.lean}, $50$ theorems), we show that any nonnegative support objective satisfying connected-support isotonicity and ordered pendant substitution along a supplied/computable order $\prec$ admits a \emph{single} global cross-anchor prefix in some unrestricted optimum via LCA split-and-replay---yielding exact $3^{|K|}\mathrm{poly}(n, L)$ time and $\FPT(h_D + \mu)$ with no \textsc{ASI} assumption whatsoever.
+
+A concrete witness separating \textsc{ASI} from tractability is the two-target expected common search cost $C(S) = w(S)^2 = \bigl(\sum_{v \in S} w_v\bigr)^2$: on a spine, swapping a single step of weight $3$ against a two-step block $(6, 1)$ gives $\Delta(u) = 5 - 2u$, which reverses sign as $u$ crosses $5/2$ (no \textsc{ASI}!), yet $w(S)^2$ is isotone with ordered pendant substitution and hence enjoys exact cross-anchor $\FPT(h_D + \mu)$.
+As summarized in \cref{tab:layers}, gauge equivalence, \textsc{ASI} rankability, one-cherry tractability, and global cross-anchor rewiring are four logically distinct structural layers.
+
+\begin{table}[t]
+\centering
+\caption{Logical separation of the four structural layers across representative local join cost models.}
+\label{tab:layers}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.85cm} c c c >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Cost model $c(x, y, z)$} & \textbf{In $\SigmaIR$?} & \textbf{1D \textsc{ASI}?} & \textbf{$h = 1$ (trees)} & \textbf{Bushy / structural note} \\
+\midrule
+$\Cout = z$ ($F = 0$) & Yes & Yes & $\mathrm{P}$ & Strongly $\mathrm{NP}$-complete at $h \ge 2$ \\
+Sym.\ linear $\alpha(x + y) + \gamma z$ & Yes & Yes & $\mathrm{P}$ & Globally identical to $\Cout$ (\cref{lem:gauge-sufficiency}) \\
+Tree-edge $z + \Psi(z/(xy))$ & Trees only & Yes & $\mathrm{P}$ & Collapses to $\Phi$ on any cycle $C_g$ (\cref{thm:single-cycle}) \\
+Static kink $xy\,G(z/(xy))$ / $\sqrt{xyz}$ & No & Yes & $\mathrm{P}$ & Stays in $T_{p, q, 0}$ (\cref{prop:static-kink}) \\
+Build--probe $\alpha\min(x,y) + \beta\max(x,y) + \gamma z$ & No & No & $\mathrm{NP}$-comp. & $2^k\mathrm{poly}(n)$ in straddling count $k$ (\cref{thm:build-probe-hard}) \\
+Two-power $z + z^2$ & No & No & $\mathrm{NP}$-comp. & $C^\infty$ smooth 2D state $(x, x^2)$ (\cref{thm:smooth-cliffs}) \\
+Sort--merge $\Csm$ / $z\ln z + gz$ & No & No & Str.\ $\mathrm{NP}$-hard & Refutes~\cite{cluet1995,moerkotte2026bqc}; star-hard across $e^{-1-g}$ \\
+Unit floor $\max(1, P(S))$ & No & No & Str.\ $\mathrm{NP}$-hard & Expanding graphs still $\FPT(h_D + \mu)$~\cite{deng2026exactjoin_theory} \\
+Quadratic sum $w(S)^2$ & No & No & $\FPT$ in $|K|$ & Violates \textsc{ASI} yet admits cross-anchor rewire \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Related Work and Priority Positioning}
+
+\paragraph{Cost-model equivalence ($\SigmaIR$) and potential shaping.}
+Cluet and Moerkotte~\cite{cluet1995} introduced $\SigmaIR$ (equality of minimizing join trees with $\Cout$), reproduced in Moerkotte~\cite[\S3.1.3]{moerkotte2026bqc}; our \cref{ex:csm-reversal} and \cref{thm:smooth-cliffs}(2) correct their sort--merge $\SigmaIR$ and left-deep tractability inference, while \cref{thm:gauge-classification,thm:single-cycle,thm:topology-hierarchy} provide the exact converse characterization of $\SigmaIR$ across graphs, trees, cycles, stars, and hypergraphs.
+Potential telescoping $B_\Phi$ parallels reward shaping in reinforcement learning (Ng, Harada, and Russell~\cite[Thm.~1]{ng1999shaping}) and semigroup coboundary equations (Davison and Ebanks~\cite{davison1995cocycles}), but neither supplies the optimal-tie converse on restricted factorized join trees, the tree-edge invariant $\Psi(z/(xy))$, or the sharp $n_0 = 4/5$ determinacy cutoffs.
+
+\paragraph{\textsc{ASI} rigidity and non-\textsc{ASI} join ordering.}
+Block-rank characterizations of weak \textsc{ASI} go back to Monma and Sidney~\cite{monma1979sequencing}, Lawler~\cite{lawler1976sequencing}, Ibaraki and Kameda~\cite{ibaraki1984}, and Krishnamurthy, Boral, and Zaniolo~\cite{ikkbz1986}, with recent linear tensor-network extensions by Stoian, Milbradt, and Mendl~\cite{stoian2022tensorikkbz}.
+Our contribution in \cref{thm:asi-rigidity} is deriving the common positive ray and linear/exponential dichotomy directly from exact swap signs on all nonempty words without postulating separability or free job weights, together with the fixed-difference-orbit lattice transfer.
+(We leave a full line-by-line historical comparison with older Russian/scheduling priority-index papers such as Livshits--Kladov and Rothkopf as an explicit scope boundary rather than claiming blanket priority.)
+Finally, our build--probe and smooth-entropy reductions complement the unit-floor phase transition of~\cite{deng2026exactjoin_theory} by showing that neither cardinality floors nor nonsmooth kinks are needed for $h = 1$ intractability.
+
+\subsubsection{Resolution of Open Questions and Scope Boundaries}
+
+All three questions originally opened by this cost-model landscape are now settled:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Strong $\mathrm{NP}$-hardness with all connected sizes $\ge 1$:} Unary $3$-\textsc{Partition} reductions establish strong $\mathrm{NP}$-completeness (ruling out any FPTAS unless $\mathrm{P} = \mathrm{NP}$) for both left-deep ($h = 1$) and unrestricted bushy plans with integer bases and all connected cardinalities $\ge 1$ for $z + z^2$, every rational build--probe model $\alpha\min(x, y) + \beta\max(x, y) + \gamma z$ ($\alpha > \beta \ge 0, \gamma \ge 0$, including pure $\min(x, y)$ on diameter-$4$ spiders), and sort--merge $t\ln t + gt$ ($g \in \{0, 1\}$, plus its symmetric input version).
+  \item \textbf{Exact determinacy cutoffs (both factor domains $D \in \{\Q_{>0}, \Q \cap (0, 1]\}$):} For $\Opt_c = \Opt_{c_0}$, build--probe hash $\min(x, y) + z$ has sharp cutoff $n_0 = 3$ on both paths/trees and general graphs; tensor FLOPs $\sqrt{xyz}$ separates paths/trees ($n_0 = 4$, via the $P_3$-preserving reciprocal obstruction $D(x, y, z) = -(x + y + z)/\sqrt{xyz}$) from general graphs ($n_0 = 3$, via rational-grid cone-monotone smoothing and triangle rank descent); and weak inclusion $\Opt_c \subseteq \Opt_{\Cout}$ has sharp cutoff $n_0 = 4$ on both paths/trees and general graphs without any continuity assumption.
+  \item \textbf{General finite vs.\ infinite determinacy criterion:} Let $V$ be the real span of balanced signed triple-count vectors over reachable triples (vanishing on all gauges $B_\Phi$, and also $\Psi$ on trees), equipped with the weak topology $\sigma(V, V^*)$, and let $L_k \subset V$ be the convex cone generated by differences of plans on queries of size $\le k$ whose $c_0$-gap is nonnegative (including both signs on ties). Then $n_0(c_0) \le k$ holds if and only if $\overline{L_k}^{\sigma(V, V^*)} = \{v \in V : c_0(v) \ge 0\}$. In particular, finite-alphabet step charges whose non-gauge image values have rational rank $> 1$ (such as the $(0, 1, \sqrt{2}, 4)$ four-tier cost) fail this closure at every finite $k$, yielding $n_0(c_0) = \infty$.
+\end{enumerate}
+Remaining directions are formalization and algorithmic scope rather than open structural gaps in the local model: mechanizing the Wave~6--11 analytical proofs in Lean~4, and extending the gauge and complexity classification beyond local $(x, y, z)$ charges to stateful physical objectives such as distributed partition-aware hash/broadcast joins.

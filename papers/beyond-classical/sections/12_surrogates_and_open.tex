@@ -1,0 +1,155 @@
+\section{Physical costs, related work, and open questions}
+\label{sec:discussion}
+
+\subsection{Which information may a planner forget?}
+
+For a materializing binary join with child sizes $x,y$ and output size $z$, charging $x+y+z$ instead of $z$ appears to account for input work. Yet on any fixed cardinality chart with $n\ge2$ and $b_v=C(\{v\})$,
+\[
+ \sum_{\text{joins}}(x+y+z)=2\Cout+\sum_v b_v-C(V).
+\]
+Each nonroot output is consumed exactly once. Thus this correction changes no ranking, even when the keys are perfectly correlated~\cite{deng2026cost}. It cannot explain any reversal caused by changing the way an input is consumed.
+
+\paragraph{Scanning and probing.}
+In \cref{sec:reduction-physical} a full reduction scans a large input for membership before a binary join; a single selective pass leaves the join to inspect that input itself. Both emit two joined rows. The cheaper logical plan loses even to an inward sweep with \emph{more} lookups. A useful price must distinguish a membership test from a probe that follows a chain of duplicates. Charging both for an extra scan does not make this distinction.
+
+\paragraph{Distinct keys and probe mass.}
+For a fixed Bloom filter let $F$ be the set of absent keys that it admits and $m_x$ the frequency of absent key $x$ among probes. The number of false positives is $\sum_{x\in F}m_x$, not a function of $|F|$ alone. The 12-bit filter in \cref{sec:reduction-physical} admitted just 19 of 2,048 candidate absent keys. Moving all $11{,}520$ absent probes from a rejected key to one admitted key changed no exact join count. It added $16\cdot11{,}520=184{,}320$ intermediate rows and changed the median from $687$ to $3{,}341\,\mu\mathrm{s}$. A single collision can therefore decide between approximate and exact filtering even at fixed filter size and fixed logical selectivity.
+
+\paragraph{Availability of a stream.}
+The two PostgreSQL experiments isolate different decisions. With \texttt{LIMIT}, the engine still compared startup costs, but a prior restriction on logical splits had removed the indexed pipeline. In the increasing chain, adding an index kept the same logical alternatives and made the \emph{larger} row plan faster in the observed run. In one case a candidate was missing; in the other, the candidate could be scored only after its access method was known. Keeping a second cardinality estimate would address neither problem.
+
+\subsection{Relation to earlier work}
+
+\paragraph{Enumeration and reduction.}
+System~R~\cite{selinger1979} and connected-subgraph enumeration~\cite{moerkotte2006dpccp} organize search around subplans. The classical tree-ordering algorithms~\cite{ibaraki1984,ikkbz1986} use an exchange property of a multiplicative objective. The companion analysis~\cite{deng2026theory} studies unrestricted connected plans for that objective. Here the issue is often whether the support determines what a subplan passes upward: a set of surviving rows, a grouped stream, or a full and a fractional price can require different states.
+
+Yannakakis reduction~\cite{yannakakis1981}, robust predicate transfer~\cite{zhao2025rpt}, Yannakakis+~\cite{wang2025yplus} and TreeTracker Join~\cite{hu2026ttj} address acyclic evaluation. The sharp LD loss in \cref{thm:reduced-ld} compares \emph{flat binary outputs after identical reduction}, not the running times of those algorithms. The matching hardness bound for minimax split comes from uniform Min-Sum Set Cover~\cite{feige2004mssc}. Lookahead information passing and bitvector-aware optimization~\cite{zhu2017lip,ding2020} also exploit filtering. Our selective model charges both current inputs to a pass and permits cascades before binary execution; its general stars need not be primary-key lookups.
+
+\paragraph{Grouping and maintenance.}
+Yan and Larson~\cite{yan1994eager,yan1995} and Chaudhuri and Shim~\cite{chaudhuri1994} established the interaction between grouping and join order. Groupjoin and guarded aggregation~\cite{fent2021group,lanzinger2025guard} offer physical or structural alternatives to flat intermediate bags. Jiang, Wang and Koch~\cite{jiang2026width} study compact representations and width-one optimization, including local fan-out decisions. \Cref{thm:group-stars} isolates the order of forgetting keys even when distinct total lookup edges tie on every ungrouped support.
+
+DBSP~\cite{budiu2023dbsp} derives incremental programs, F-IVM~\cite{nikolic2023fivm} organizes updates along view trees, and Abo Khamis et al.~\cite{khamis2026hl} optimize view trees under degree-sensitive maintenance costs. \Cref{sec:ivm} instead fixes one connected binary plan for all sources and sums separately arriving changes. Neither simultaneous cross terms nor the cost of rebuilding persistent state is included in that sum.
+
+\paragraph{Scheduling and inequalities.}
+Any-$k$ enumeration~\cite{tziavelis2025anyk} must deliver answers in ranking order. The fraction in \cref{eq:fractional} specifies work, not rank. Pasta~\cite{liu2024pasta} chooses pipeline schedules for a supplied dataflow graph; parallel acyclic-join algorithms~\cite{hu2019parallel} study load across servers. The two-worker problem chooses the hierarchy itself but disallows parallel execution within a join. Similarly, IEJoin~\cite{khayyat2015iejoin} and distributed band partitioning~\cite{band2020} concern implementing a comparison join, whereas \cref{sec:nonequi} prices the intermediate supports of a many-table order.
+
+\paragraph{Sampling.}
+Wander Join~\cite{li2016wander,li2019wander} supplies the walk and the trial optimizer. Chen and Yi~\cite{chen2020icdt} study sampling and estimation on cyclic joins. The balance denominator is classical multiple importance sampling~\cite{veach1995mis,sbert2022}; it does not turn the walk into a uniform answer sampler. The tree-specific facts are the rerooting identity and the sharpness construction on every topology. The minimax lower bound concerns rules that retain the conditional denominator, not methods that observe a pilot.
+
+\subsection{Verification and scope}
+
+The public Lean~4 development at \url{https://github.com/juliandzzz/exactjoin} separates the base plan semantics in \texttt{JoinOrder.Model} from the following proofs in \texttt{JoinOrderNext}. The following module basenames and theorem names identify the results checked in Lean.
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+\item \texttt{SIP} proves \texttt{card\_mono} and \texttt{card\_overlap\_supermodular} from absence of dangling rows. \texttt{ReducedApprox} contains \texttt{minimax\_lt\_four} and \texttt{leftDeep\_floor}; \texttt{TwoColor} supplies the lower-bound family in \texttt{no\_smaller\_factor}.
+\item \texttt{GroupBy} proves \texttt{count\_sum\_preserved} for the encoded grouping semantics. \texttt{IVM} proves the source decomposition \texttt{work\_eq\_sources} and the probe identity \texttt{probe\_gauge}.
+\item For fractional demand, \texttt{Limit} proves \texttt{affine}, \texttt{fixed\_terminal} and \texttt{static\_regret}. For two workers, \texttt{Parallel} proves \cref{lem:preemptive} as \texttt{fixed\_tree\_optimum}. This result takes the tree as input.
+\item \texttt{NonEqui} takes the order-statistic charges as input and proves \texttt{leftDeep\_optimal\_iff} and the star exchange \texttt{adjacent\_exchange}. \texttt{WanderMixture} proves \texttt{uniform\_le\_best} for finite proposals and verifies the three-table examples in \texttt{hidden\_ratio} and \texttt{twin\_minimax}.
+\end{itemize}
+The complexity reductions, spectral criterion and asymptotic summary minimax law are mathematical proofs in this text. The execution comparisons are measurements on the stated instances. Neither class of evidence is certified by checking the named Lean theorems.
+
+\subsection{Open questions}
+
+\begin{enumerate}[leftmargin=*,label=\textbf{\arabic*.},itemsep=4pt]
+\item \textbf{How many startup candidates suffice?} \Cref{thm:probe-envelope} rules out a uniformly small exact list. For a prescribed lower demand $\theta_0>0$, geometric spacing and affinity give a $(1+\varepsilon)$ list of size $O(1+\varepsilon^{-1}\log(1/\theta_0))$ for $0<\varepsilon\le1$: use the optimum at the next larger grid point. What lower bound is necessary, and what survives when a required physical order may force a blocking sort?
+\item \textbf{Does strict contraction alone suffice for two workers?} \Cref{prop:parallel-contract} loses polynomial time as the contraction margin vanishes. Can one dispense with the margin, or can both the work and the time constraints of \cref{thm:two-workers} be encoded with every extension strictly contracting?
+\item \textbf{Which inequality obstructions survive integer counts?} \Cref{thm:order-spider} uses rational weights; \cref{thm:order-cherries} uses integer bases but excludes only restricted output shapes. Is exact optimization hard for integer bases on outward spiders? Is a constant approximation possible when arbitrary bushiness is allowed?
+\item \textbf{What should a sampling pilot measure?} Uniform roots control the second moment per attempt. A pilot can observe failures, reverse-degree costs and concentration of weights. Can it improve the error per unit time while retaining a finite-sample guarantee when an informative root is rarely successful?
+\end{enumerate}
+
+The distinction behind these questions is between an estimate and a sufficient description of a plan. Exact counts suffice for many of the recurrences here. They cannot say which probe stops early, which absent key passes a filter, or which root makes a particular answer likely. Those decisions require different information even when every count is correct.
+
+\subsection{Open questions across multi-query, distributed, and adaptive execution}
+Is the general two-target problem polynomial or NP-hard? The question remains
+even for weak expansion. In \cref{thm:growth} the bound on turns alone gives
+quasipolynomial time at a fixed expansion gap. The polynomial enumeration
+also uses bounded directional imbalance to control depth, while the number
+of candidate cuts per interval depends on the gap. A matching lower bound
+for \cref{thm:separator} would have to respect the factorized support prices.
+
+\paragraph{Broadcast with no directional restriction.}
+On ordinary stars the PTAS leaves open both a general FPTAS and the exact
+boundary between pseudo-polynomial solvability and strong hardness. At
+$\gamma=0$ the remaining approximation case for either convention has
+$\beta>2\sigma$ and unkeyed spokes: three network prices can matter.
+For a single tied equivalence class, the complexity of unrestricted
+broadcast at $h=1$ with $\gamma>0$ remains open, as does bushy pure-network
+ordering with mixed initial keys.
+
+\paragraph{Feedback and paid reuse.}
+For independent boxes containing both contractions and expansions, can the
+$O(\sqrt m)$ deterministic feedback bound be improved to a constant, or can
+$D/A$ grow with $m$? A finite exact reduction for randomized path boxes with
+many unknowns and a tight complexity classification for deterministic
+continuous star boxes are also open. For expanding stars the worst censored
+cache gain lies between $\Omega(\sqrt m/\log m)$ on a subsequence and $m$;
+the sharp constant for raw expansion is unknown. The separating correlated
+families do not in general determine the cache gains on independent boxes.
+
+\paragraph{Work is not span.}
+The fork hardness measures total paid work. With unlimited parallelism and fixed
+node durations, the minimum joint makespan is the maximum of individual minimum
+spans. In increasing support size, choose the recipe minimizing duration plus the
+larger child finish time. This simultaneously realizes every standalone minimum;
+each is also a lower bound. No claim follows for limited machines or storage.
+
+\paragraph{Proof and verification scope.}
+The proofs, finite tests and formal results have different scopes. An internal
+audit of the Wave~11 arguments covered the contracting fork, the original
+separator recursion, the shuffle, binary-star and spider reductions, the
+likelihood tilt and the explicit-scenario theorem. In particular the rank-three
+proof uses a separate nested-tail exchange and a $13\eta/16$ discrepancy bound
+before subtracting signed error.
+
+The three Wave~11 rational verifiers compare demand recursion with unions of
+tree lists, exercise omission masks, replay annotated physical plans, check
+rounding margins and sign constraints, and price finite policies against
+rational dual solutions. They also check the affine intersections, rotation
+and counting decoders.
+
+\paragraph{Additional exact Python checks.}
+All three additional suites passed with assertions enabled. To reproduce, run
+exact-rational Python verification suites checking the companion constructions:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt,topsep=3pt]
+\item \texttt{wave12-2target-path}: an unrestricted demand-set oracle checks
+the fold algorithms on 1,200 generated path pairs, the expansion algorithms
+on varying scales, and the star optimum on 357 workloads through six targets.
+Each fixed hierarchy is also compared with exhaustive run optimization.
+Marker words are checked against segmentation masks and quotient tables, and
+exposure components against mate-closed deletions. These are finite invariants,
+not an implementation of the separator time bound.
+\item \texttt{wave12-bcast-star}: exact cut and operator enumeration checks
+deadline caps, both broadcast directions and binary hiding instances.
+The suite compares 24 one-class run computations and 120 rounded star
+schedules with exact optima and tests eight exact-cherry padding bounds.
+\item \texttt{wave12-online-gaps}: finite games use rational primal and dual
+solutions with exact best-response pricing. Further checks cover the hidden
+pivot, likelihoods, one-sided rearrangements, stopping inequalities, strict
+cache examples and the raw and censored separating families.
+\end{itemize}
+These tests check examples and construction identities. They do not prove the
+normal forms, asymptotic bounds or reductions.
+
+\paragraph{Lean certificates.}
+The Lean~4 development uses \texttt{JoinOrder.Model} for valid trees and
+root-inclusive work. In \texttt{JoinOrderNext.Wave11Foundations}, the formal
+results cover \cref{eq:key}, constant-savings optimality and the leaf-key condition,
+an abstract ranked-recipe span identity, the finite parenthesization comparisons
+Z61 and Z62, and the two-action minimax formulas under their supremum hypotheses.
+
+The module \texttt{JoinOrderNext.Wave12.Sharing} proves the strict charge
+inequality for two nonnegative ancestry lists, contractive gains and a positive
+deleted ancestor (\texttt{fold\_strict}). It also certifies the two segmentation
+minima $217/2<235/2$ for the nested six-vertex path and enumerates both orders
+and all operator pairs for the Z63b gap $12<13$. The list inequality does not
+formalize the tree surgery.
+
+In \texttt{JoinOrderNext.Wave12.Pivot}, \texttt{separation} proves
+$R/B\ge\binom{2t+1}{t}/42$ for $t\ge1$ in the seed-normalized endpoint
+game, assuming the two minimax infima. The initial payment is retained.
+The transfer from join plans, the seed exchange, continuous interpolation,
+floor scaling and parity padding are mathematical arguments here. None of
+these certificates establishes the full DAG algorithms, distributed hardness,
+approximation schemes or general adaptive games.
+
+\begingroup\small
+\endgroup

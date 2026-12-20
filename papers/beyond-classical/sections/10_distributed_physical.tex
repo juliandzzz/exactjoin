@@ -1,0 +1,919 @@
+\section{Distributed shuffle and broadcast-hybrid ordering}\label{sec:physical}
+A result now carries at most one partition key. Each base starts with an incident equivalence
+class (EC) or no key. No final key is required. At a join across EC $e$, with
+input sizes $x,y$ and output $z$, both models charge $\gamma z$ in addition to
+the following network cost, for fixed rationals $\sigma,\beta>0$, $\gamma\ge0$:
+\begin{description}[nosep,leftmargin=1em]
+\item[Model A.] Hash on $e$: pay $\sigma$ times the sum of input sizes not already
+keyed on $e$. The output key is $e$.
+\item[Model B.] Hash as above, or broadcast one input at $\beta$ times its size,
+inheriting the \emph{other} input key. With \emph{unrestricted} broadcast either
+input may be sent; with \emph{smaller-only} broadcast it must be a smaller
+input (either on a tie).
+\end{description}
+All results here use $F=0$ and hold for each fixed choice of the rates in the
+given range. Annotating a plan with keys and operators gives a polynomial
+certificate. We call $\gamma=0$ the \emph{pure-network} case.
+
+On a star a hub key can match just one spoke. To save that match for later we
+must broadcast every intervening leaf. Under the smaller-only rule, a leaf
+can therefore impose a lower bound on the size reached at its turn. With
+$\gamma>0$ these bounds give strong hardness, whereas unrestricted broadcast
+admits a PTAS (\cref{thm:deadlines,thm:star-ptas}). The distinction survives
+even on a single EC: at $h=1$ and $\gamma=0$, the two rules separate
+NP-completeness from polynomial time when $\sigma>\beta$
+(\cref{thm:ec-hide,thm:ec-runs}).
+
+\subsection{Accounting, state and the price of ignoring the network}
+Let $S(T)$ sum the sizes of children matching their parent crossing, including
+singletons. Counting all nonroot nodes exactly once as children gives
+\begin{equation}\label{eq:key}
+ J_{\rm A}(T)=(\sigma+\gamma)\Cout(T)+\sigma\left(\sum_v b_v-C(V)-S(T)\right).
+\end{equation}
+The usual affine reduction at slope $\sigma+\gamma$ holds exactly when $S$ is
+invariant. On ordinary trees no internal result matches: its key is already inside
+its support. Leaf matches are fixed except at keyed vertices of degree at least
+two. Starting there with the keyed neighbor or another one changes just that
+vertex's match. In contrast, with one EC every internal result matches, leaving
+$\gamma\Cout$ plus a constant. With repeated and ordinary keys together, the
+number of matches depends on adjacency (Z63a): for $e=012$, $d=03$,
+unit data, no initial keys and $\sigma=1$, the orders $01,2,3$ and $01,3,2$ cost
+$5+3\gamma$ and $6+3\gamma$. Even a surcharge depending on the crossing factor
+cannot distinguish them, since each EC crosses a fixed number of times.
+
+\begin{proposition}On $P_3$, the best physical implementation among all logical
+$\Cout$ optima has unbounded approximation ratio in either model.\end{proposition}
+\begin{proof}
+Give all vertices base $M$, factors $1/M^2,2/M^2$, outer leaves keyed to their
+edges and the center keyed to the second. Logical optimization picks the first
+edge uniquely, paying for outputs $1,2/M$. Put $a=\sigma$ in A and
+$a=\min(\sigma,\beta)$ in B. Network work is $\sigma(M+1)$ in A and
+$\min\{a(M+1),\beta M\}$ in B: only broadcasting the first leaf can retain the
+center key. Starting at the second edge instead costs zero then $2a$ in network
+work for large $M$, with outputs $2,2/M$. Thus the ratio diverges, also for
+$\gamma=0$, with positive optimum.
+\end{proof}
+
+Z63b illustrates the price of forbidding the larger broadcast. In general keep
+one minimum per connected support, last key and, if desired, cherry count. Try
+every connected cut, pair of states and permitted operator. A cherry is added only
+for two singleton children. Induction at the final cut proves exactness. On paths
+all but the two boundary keys collapse into a dead state since none can match a
+future crossing. This gives $O(n^3)$ arithmetic operations, $O(n^2)$ for LD.
+
+\begin{proposition}\label{prop:runs}
+Model A on incidence trees at $h=1$ takes
+$2^{O(\rho\log(\rho+2))}\operatorname{poly}(n)$ operations, where
+$\rho=\sum_e(|e|-2)$. In particular ordinary trees take polynomial time.
+\end{proposition}
+\begin{proof}
+Fix the seed pair, charging both leaves as specified. On an ordinary tree each
+remaining $v$ first touches its edge $e$ toward the seed. It multiplies the spine
+by $p=b_v f_e$ and charges $(\sigma+\gamma p)x+\sigma b_v[\kappa_v\ne e]$ at
+entry size $x$ and initial key $\kappa_v$. The additive terms are constant in sum;
+apply the outforest sequencing rule of \cref{sec:prelim}.
+
+In an incidence tree root at the seed EC. Its unused members are immediately
+available. Each other EC releases its nonparent members together when the parent
+vertex enters. At most $2\rho$ remaining tasks belong to repeated keys. Guess
+their ordered same-key runs, with internal orders and any continuation of the seed
+EC. Execute that continuation first. Contract each other run to an affine job,
+charging a spine shuffle only on its first step. Children released during the run
+wait for its end; precedence remains an outforest. Job slopes are positive even
+when $\gamma=0$. Apply the same rule. Separately priced runs that become adjacent
+only reduce actual cost. Conversely the true runs of an optimum occur among the
+guesses, proving equality.
+\end{proof}
+
+On ordinary trees with exactly two cherries, their two seed edges and the bridge
+at their least common ancestor determine all first incident edges: cut the bridge
+and orient each side away from its seed. Thus \cref{eq:key} transfers the
+fixed-seed-and-bridge algorithm~\cite{deng2026exactjoin_theory}. With all keys
+absent it also transfers the three-cherry NP-hardness and unrestricted tree
+hardness. This is a distinction between the number of cherries and repeated
+uses of a partition key.
+
+\subsection{A common calculation for shuffle and spiders}\label{sub:load}
+The reductions in \cref{thm:shuffle,thm:spider} encode
+3-Partition~\cite{garey1979computers}: $3m$ positive integers $a_i$,
+$m\ge2$, sum $N=mT$ and $T/4<a_i<T/2$, in unary. For every
+item--bin pair create a job with two possible profiles. The chosen profiles must
+put exactly the right total weight at each of several sort positions.
+
+Write $I_r=\mathbf1_{(0,r]}$. A job of weight $w>0$ scales its input $X$ by
+$1+\delta w$ and charges $qX$, possibly plus a fixed fee. Interchange sorts jobs
+by decreasing $q/w$. For intended ranks $r$, put $q=wr+c$, $L=\sum w I_r$,
+and, for a target step function $D$, define
+\[ \phi(w,r)=wr+\delta\left(w\int_0^r D-\tfrac12w^2r\right). \]
+If the order respects decreasing $r$, the variable bill from unit entry is
+\begin{equation}\label{eq:profile}
+ \sum(\phi(w,r)+c)-\frac{\delta}2\int D^2+\frac{\delta}2\int(L-D)^2+E.
+\end{equation}
+Indeed the first-order pair sum is $\sum_{i<j} w_iw_j\min(r_i,r_j)$, equal to
+$(\int L^2-\sum w^2r)/2$. For total weight $W$ and $\delta W<1$, expanding each
+prefix product leaves a remainder in $[0,(\delta W)^2]$ after the linear term.
+Hence $|E|\le(\delta W)^2\sum wr+2\delta W\sum|c|$. The integrals are finite
+rational sums. This calculation makes a single misplaced unit detectable without
+encoding a bin assignment in exponentially precise input numbers.
+
+\subsection{Model A: two siblings on one key}
+\begin{theorem}\label{thm:shuffle}
+Model A is strongly NP-complete for $h=1$ on Berge-acyclic inputs of rank at most
+three, even with no initial keys and $0<f_e\le1$.
+\end{theorem}
+\begin{proof}
+Normalize by $\sigma$; put $g=\gamma/\sigma$, $K=100\lceil1+g\rceil$,
+$R=100KN^4$, $\eta=R^{-6}$, $\delta=R^{-14}$, $C_*=R^{24}$. For pair $(i,j)$,
+$1\le j\le m$, abbreviate $a=a_i$ and set
+\begin{align*}
+ k&=K, & h_j&=2K+j\eta, & r_a&=K+Ka/(N+a), \\
+ b&=N+(N+a)j\eta/K, & p_1&=1+\delta a, & p_2&=1+\delta b.
+\end{align*}
+Write $h=h_j$, $w=a+b+\delta ab$. Thus $(a+b)r_a=ah+bk$ and
+$1+\delta w=p_1p_2$. A split uses profiles $(a,h,q_1=ah)$ and $(b,k,q_2=bk)$;
+a grouping uses $(w,r_a,Q)$, with
+\begin{align*}
+ D&=3mN I_k+\sum_i(m-1)(a_i+N)I_{r_{a_i}}+\sum_j T I_{h_j}, \\
+ B_{ij}&=\phi(a,h)+\phi(b,k),\qquad Q=wr_a+c,\\
+ c&=\lceil C_*(B_{ij}-\phi(w,r_a))\rceil/C_*.
+\end{align*}
+In the ideal load replace $b$ by $N$ and $w$ by $a+N$. Equality with $D$ at
+the grouped jumps requires one split per item up to relabeling equal sizes; the
+high jumps require weight $T$ in each bin, necessarily three items. The low jump
+is automatic. Conversely a partition attains equality. Otherwise an integral
+discrepancy persists for length $\eta$ or more, since distinct $r_a$ differ by
+at least $K/(4N)$.
+
+\paragraph{Margins.}
+Using $b\le2N$, $m\le N$ and $h\le3K$ gives $W,\max D,\sum wr,\max r$ and job
+count all below $R$. Total weight perturbation is at most $R^2\eta$. The squared
+error integral for a partition is at most $R^5\eta^2=\eta/R$, while in a no instance
+\[ \int(L-D)^2\ge\eta(1-R^2\eta)^2>13\eta/16. \]
+The identity for $(a+b)r_a$ gives $|c|<\delta R^3$, so the actual ranks deviate
+by less than $\eta/3$ and respect distinct intended ranks. The error in
+\cref{eq:profile} plus rounding is at most
+$\delta^2 R^4+2\delta^2 R^5+R/C_*<\delta\eta/32$. Including a seed term $g$, set
+\[ F_*=g+\sum B_{ij}-\tfrac{\delta}{2}\int D^2. \]
+A yes bill is below $F_*+\delta\eta/16$; every no bill exceeds
+$F_*+3\delta\eta/8$. Use the strict cut $F_*+\delta\eta/4$.
+
+\paragraph{Realize the two profiles.}
+Each pair gives two three-step arms. Their tops and a common hub form a triple EC;
+each remaining edge has a private binary key. An arm with cumulative multipliers
+$u,z,p$ contributes coefficient $1+(1+g)(u+z)+gp$ when charged a switch on
+every step, ignoring singleton shuffles for now. Choose
+\[ u_1=2,\quad u_2=\frac{Q-1-p_1(q_2-1)}{q_1-1+g(1-p_1)},\qquad
+ z_i=\frac{q_i-1-gp_i}{1+g}-u_i\quad(i=1,2). \]
+Then $1<p_i<u_i<z_i$, $1/(2q_1)<u_2-1<2/q_1$ and $u_2<u_1$. Indeed the
+numerator for $u_2-1$ is $1+(Q-q_1-q_2)-(p_1-1)(q_2-1-g)$, within $1/4$
+of one, and the denominator lies between $3q_1/4$ and $q_1$, using
+$q_1\ge2K$, $q_2\ge NK$, $|Q-q_1-q_2|\le2\delta R^3$.
+
+Mark consecutive sibling tops as one opening, others as separate openings.
+Charge switches between separate openings even if a rearrangement later creates
+adjacency. In opening order, finish the tails of each opening before starting the
+next, retaining its internal order. At every step earlier external arms now
+contribute their final multiplier, no larger than their partial one, and later
+arms contribute one instead of at least one. A grouped opening cannot be interrupted
+between its tops. All designated charges are monotone in the entering size.
+
+Within a pair, the smaller $u_2$ goes first (only the first output charge differs).
+Each two-step tail expands then contracts, with net multiplier $p_i/u_i<1$ and
+coefficient $(q_i-1-gu_i)/u_i$. To justify serialization, label tail steps by
+arm. In $ABAB$ move the expansion of $B$ past the contraction of $A$; in $ABBA$
+move the \emph{whole} contracting $B$ tail ahead of the expansion of $A$. The
+symmetric words follow by exchange of names. Indeed, interchanging an expansion
+$s>1$ of coefficient $a>0$ followed by a contraction $t<1$ of coefficient $b>0$
+saves $(s-1)b+(1-t)a>0$ per unit entry. Tail keys are private, so all switches
+remain charged. Of the serial orders, tail 1 goes first: the ratio
+$(u_i-p_i)/(q_i-1-gu_i)$ exceeds $1/(2q_1)$ for arm 1 and is below
+$4/(q_1q_2)$ for arm 2. Hence the grouped coefficient is exactly
+$1+u_2(q_1-1+g(1-p_1))+p_1(q_2-1)=Q$. The normalization gave a designation
+no dearer than the original schedule; every designation in turn can be executed
+at no higher cost. The two optima agree.
+
+\paragraph{Force the seed and restore the cut.}
+Use hub base $U=C_*R^6$, a seed leaf of base $C_*$ and every factor $1/U$.
+Arm bases are $Uu_i,Uz_i/u_i,Up_i/z_i$. All singleton shuffles together cost
+$\sigma\sum_v b_v$. After subtraction, a hub--seed first join produces $C_*$,
+giving precisely the above bill in units $\sigma C_*$. Every connected support
+without the seed has size at least $U/R$: each contiguous arm segment contributes
+a ratio from $1,u_i,z_i,p_i\in[1,R]$, and a hub-free support meeting two arms
+contains both tops. If the seed cherry is missed, a switch must occur by the
+seed attachment, costing at least $\sigma U/R$; this exceeds the residual cut
+since $F_*<4R^2$. Restore the cut as
+\[ \sigma\left(\sum_v b_v+\left\lfloor C_*(F_*+\delta\eta/4)\right\rfloor\right) \]
+and round the \emph{restored} quantity to a fixed mesh smaller than $\sigma$.
+This avoids a possibly long denominator in the sum of bases. Since
+$C_*\delta\eta=R^4$ the gap survives. All local formulas have constant arithmetic
+depth on polynomial integers except the sum already rounded in $c$. The primitives
+and cut are therefore unary-polynomial with an inverse-polynomial relative gap.
+\end{proof}
+
+\subsection{Model B: binary hardness on an ordinary star}\label{sub:hybrid-star}
+\begin{theorem}\label{thm:star-binary}
+For either broadcast rule Model B is NP-complete on ordinary stars even with
+an unkeyed hub and every leaf keyed to its spoke.
+\end{theorem}
+\begin{proof}
+Put $a_0=\min(\sigma,\beta)$, $L=\gamma/a_0$, $H=1+L$. The unkeyed hub has
+base $X_0=10\beta/a_0$. Each leaf is keyed to its own edge, and no spine key
+can match a future edge. At normalized size $X$, a leaf of multiplier $p$ and
+$B=\beta b/(a_0 X_0)$ costs $\min(X,B)+LpX$ in units $a_0X_0$: the smaller-only
+restriction leaves this minimum unchanged. Subtract the telescoping term
+$L(\prod p-1)$. The two remaining prices are $HX$ (high) and $LX+B$ (low).
+Optimize designations and order jointly. For $p=1+\delta w$ sort by decreasing
+$q/w$ for $q=H,L$. The weights below put every high before every low, then
+increasing $w$ within each part (arbitrary low order when $L=0$).
+
+\paragraph{Slots.}
+Take binary Partition numbers $a_i$, $1\le i\le m$, $m\ge2$ and $A=\max a_i\le
+2\min a_i$. Pad an ordinary instance with as many zeros as entries and add one
+plus the original sum to every entry to force equal counts. Put
+\begin{align*}
+ M&=10000m^2, & N&=m(2+M), & T&=1000m^2N, \\
+ K&=100NTA\lceil H\rceil, & \epsilon&=K^{-2}, & \tau&=K^{-8},\quad \delta=K^{-24}.
+\end{align*}
+Item $i$ has two distinguished slots $t=1+(i-1)(M+2),t+1$, then $M$ dummy slots.
+Each distinguished slot $j$ has two variable leaves of weights
+\[ w_j^\pm=1+j\epsilon\pm\tau d_j,\qquad d_t=(T+t+1)a_i,\quad d_{t+1}=(T+t)a_i. \]
+Each dummy slot has two leaves of weight $1+(t+3/2)\epsilon$, forced high by
+$B=3$ and low by $B=1/2$, respectively. Indeed $1\le X<2$ throughout and all
+weights lie in $[1,1+2N\epsilon]$, preserving slot order.
+
+\paragraph{Force one high in each variable pair.}
+With each variable leaf sign $s_i=+1$ for high and $-1$ for low, write the sorted
+sum of $qX$ as $V_0+\delta V_1+\delta^2 V_2$ plus a nonnegative remainder below
+$K^5\delta^3$ by the product series (total weight $\le4N$, total $q\le2NH$).
+The three coefficients sum $q$ times one, the preceding weight sum, and the
+preceding unordered pair sum, respectively. As each pair contributes
+$\min(q_iw_j,q_jw_i)$ to $V_1$, it is quadratic in the signs. Choose
+\[ B_i=1+2\delta[s_i]V_1+\delta^2 b_i', \]
+where $[s_i]$ extracts a linear coefficient and $b_i'$ is specified below.
+Fees multiply $(1-s_i)/2$, so the constant-order total becomes fixed and all
+linear first-order terms cancel. For $w_i\le w_j$ the remaining pair term is
+$(Hw_i-Lw_j)s_i s_j/4$. Equivalently, up to a constant the coefficient is
+\[ \frac18\int\left(\sum_i s_iw_i\mathbf1_{(L/w_i,H/w_i]}\right)^2, \]
+by intersecting the indicated intervals. For opposite signs within each pair,
+cross-pair interactions vanish by additive separability and zero pair sign sums.
+
+At coincident centers ($\tau=0$), balanced pairs give zero integral. Otherwise
+consider the first pair with nonzero sign sum. Between its high endpoint and the
+next (or in the common intersection just below the last), a length at least
+$\epsilon/4$, the absolute weighted sum is at least one since $4N^2\epsilon<1$.
+The gap is at least $\epsilon/32$. Restoring perturbations changes interactions
+by at most $(2N)^2H\tau\max d_j<\epsilon/1000$ per assignment. Thus the gap
+exceeds $\epsilon/100$.
+
+On balanced pairs write $z_j$ for the sign on $w_j^+$. Positions are now fixed,
+and $W(z)=V_2$ is quadratic since predecessor weights are affine in single signs.
+Set $b_{j,+}'=[z_j]W$, $b_{j,-}'=-[z_j]W$, canceling the remaining
+linear terms. For any quadratic the difference between all-plus and all-minus
+values, less that difference with one coordinate flipped in both arguments, divided
+by four, extracts its linear coefficient. Bounds $|V_1|\le8HN^2$,
+$|V_2|\le32HN^3$ also bound the coefficients. Thus variable fees are in $[1/2,2]$,
+$b=10B\ge5>p$, and $f=p/b\le1$. The adjusted second-order coefficient has
+magnitude below $K^5$, so $\delta K^5$ cannot erase the first gap.
+
+\paragraph{Force opposite signs within an item.}
+Sum over distinguished slots to define $P_r=\sum_{j<r}z_jd_j$, $Z=\sum_j z_jd_j$.
+Up to constants the balanced bill through second order is $\delta^2\tau^2 E(z)/2$,
+\[ E(z)=\sum_{r=1}^N\bigl[H P_r^2+L(Z-P_r)^2\bigr]. \]
+The high predecessor sum has perturbation $\tau P_r$, the low one
+$\tau(Z-P_r)$ because all highs precede it. The unordered pair sum is half the
+squared sum less half the sum of squares; the latter has no cross-terms.
+
+After the first agreeing item the $M$ dummy slots have $|P_r|\ge T\min a_i$,
+since earlier opposite items contribute at most $mA$. Thus $E\ge MHT^2(\min a_i)^2$.
+For all-opposite items both magnitudes are at most $mA$ in dummy slots and $4TA$
+elsewhere, so $E\le2NHm^2A^2+64mHT^2A^2$, strictly smaller.
+
+Now $\xi_i=z_t$ gives mass $\sum_{j=t}^{t+1} z_jd_j=\xi_i a_i$ and first moment
+$\sum_{j=t}^{t+1} jz_jd_j=-T\xi_i a_i$. For slots $i<j$ the cross coefficient
+in $E$ divided by twice their signed weights is $H(N-j)+Li$. Summing across
+items yields $E=\mathrm{const}+(HN+T)(\sum_i\xi_i a_i)^2$ since $H-L=1$.
+Let $v$ be the through-second-order bill at all $\xi_i=1$, including fees.
+Use the strict cut
+\[ v+\tfrac12\delta^2\tau^2(HN+T)\left(\tfrac12-(\sum_i a_i)^2\right). \]
+Restore the telescoping term and scale by $a_0X_0$. Both earlier violations
+exceed $v$ through second order, and $K^5\delta^3<\delta^2\tau^2/8$ preserves
+the test. The $2N+1$ vertices and arithmetic bit lengths are polynomial; precision
+depends on the binary numbers. This does not establish unary hardness.
+\end{proof}
+
+\subsection{Model B: approximating star orders}\label{sub:star-approx}
+\begin{theorem}\label{thm:star-ptas}
+On ordinary stars Model B admits a PTAS with unrestricted broadcast. This
+also holds for smaller-only broadcast if the hub is unkeyed or $\gamma=0$.
+For $\gamma=0$, either rule admits an FPTAS if $\beta\le 2\sigma$ or every
+leaf is keyed to its spoke.
+\end{theorem}
+\begin{proof}
+Write $v_i$ for the base of leaf $i$ and $p_i$ for its multiplier. Every
+plan starts with the hub and appends leaves. A spine key is \emph{dead} if it
+cannot match a remaining spoke; a missing key counts as dead. Once dead,
+it stays dead. At size $x$ we then pay $\gamma p_i x$ plus the minimum of
+$a x+c$ over the following modes:
+\begin{equation}\label{eq:dead-modes}
+ (a,c)=(\beta,0),\quad (\sigma,\sigma v_i[ i\text{ unkeyed} ]),
+ \quad (0,\beta v_i).
+\end{equation}
+The cheaper broadcast is always legal. We may thus designate any mode and
+replay the order at no greater cost, even under the smaller-only rule. Drop
+the hash mode when $\sigma\ge\beta$.
+
+\paragraph{Where to use a live key.}
+One branch prices the entire order as dead. This is feasible as an upper
+bound even with an initial key for spoke $j$: an actual hash can only be
+cheaper. It covers any optimum that loses the key before $j$. Otherwise
+all earlier leaves must be sent to the spine for $\beta v_i$ each. At $j$
+use \cref{eq:dead-modes} with the hash slope set to zero \emph{before}
+dropping dominated modes. Thereafter the spine is dead. For unrestricted
+broadcast this gives a second branch: choose a prefix freely, then the
+divider $j$, then a dead suffix.
+
+For $\gamma=0$ we need only the dead branch and $j$ first, under either
+rule. A strict saving at $j$ over the dead minimum must use the matched
+hash, whose price is independent of $x$. Move $j$ first, still hashing,
+and execute the old prefix at dead minima, each at most $\beta v_i$. The
+suffix starts at the same size. This argument fails for positive output
+rates since moving $j$ then changes the charged outputs.
+
+\paragraph{Ordering designated modes.}
+Guess and charge the first step exactly. In the live branch this is either
+$j$ itself or a leaf sent to preserve its key. For positive $\gamma$ call
+what remains of the key-preserving prefix the \emph{prefix track}; order it
+by increasing $p_i$ since its network fees are fixed. In a dead suffix
+write the designated price as
+\[ (a+\gamma p_i)x+c=q x+c+\gamma(p_i-1)x,\qquad q=a+\gamma. \]
+The last term telescopes on a fixed set of jobs. Interchange therefore
+sorts positive slopes by increasing $(p_i-1)/q$: the difference for $i,j$
+in that order versus the reverse is $x((p_i-1)q_j-(p_j-1)q_i)$. A zero
+slope is possible only for $\gamma=0$, when there is no remaining divider.
+Use the prefix track for zero-slope contractions and an \emph{end track}
+for all other zero slopes. Moving them there can only lower the inputs of
+positive slopes. Their internal orders do not matter.
+
+When $\gamma=0$ and $\beta\le 2\sigma$, the unkeyed hash costs
+$\sigma(x+v_i)\ge\beta\min(x,v_i)$. A keyed leaf always needs just one
+positive slope, $\min(\sigma,\beta)$. Thus in either FPTAS case each leaf
+has a unique positive priority. A single sorted track suffices for all
+positive modes, skipping leaves assigned to the prefix or end. In contrast,
+for $\beta>2\sigma$ all three prices in \cref{eq:dead-modes} can be strictly
+cheapest at different inputs to an unkeyed leaf.
+
+\paragraph{Separating the possible priorities.}
+In general a leaf has several possible sort positions. We partition the
+leaves so that all choices for one part precede all choices for the next
+on the positive tracks. Fix $0<\varepsilon\le1$, $t=\varepsilon/12$,
+$\rho=1+t$. Positive slopes lie in $[q_0,Q]$, where $Q=\beta+\gamma$ and
+$q_0=\gamma$ if positive, $\min(\sigma,\beta)$ otherwise. Put
+\[ L=1+\left\lceil\log_\rho(Q/q_0)\right\rceil,\qquad
+ J=\left\lceil\frac{\beta}{t q_0}\right\rceil. \]
+Treat $p_i<1$ and $p_i>1$ separately. For $d_i=|p_i-1|>0$ put the leaf in
+band $u=\lfloor\log_\rho d_i\rfloor$, using exact rational powers for all
+comparisons. For shift $j=0,\ldots,J-1$ group bands into sectors by
+$\lfloor(u+jL)/(JL)\rfloor$. In the last $L$ bands of each sector keep
+only $(\beta,0)$ among positive dead modes. As the offset runs through
+multiples of $L$ modulo $JL$, each nonneutral leaf is restricted in just
+one shift. Never remove a prefix or zero-slope choice. Give
+$p_i=1$ its own unrestricted sector.
+
+For sorting only, inflate $q$ to $q'=q d_i/\rho^u\in[q,\rho q)$, leaving
+neutral steps unchanged. The new priority is $\pm\rho^u/q$. In increasing
+band order, absolute priorities cannot decrease across sectors: the lower
+band either forces $Q$ or lies at least $L$ bands below the higher one,
+and $\rho^L>Q/q_0$. Reverse that order for contractions. Thus sectors
+occur in increasing $p_i$ order. Within each, concatenate local tracks in
+priority order, one per priority, at most $3JL$. Scan leaves by increasing
+$p_i$ and then index, using this order both within each local track and
+along the prefix track.
+
+\paragraph{Loss from the partition.}
+Take an optimum in the appropriate branch with its first step fixed and
+write $V$ for its cost. On the remaining positive dead modes,
+$\sum x\le V/q_0$: for $\gamma>0$ each input was a distinct previous
+charged output, and for $\gamma=0$ the mode itself pays at least $q_0 x$.
+This is why we set aside the first step. Averaging over shifts, one
+permits conversion of the affected modes to $(\beta,0)$ at added cost at
+most $\beta V/(Jq_0)\le tV$ in the old order. Now $\sum qx\le(2+t)V$,
+counting network slopes against the new bill and $\gamma\sum x$ against
+the old one. Inflation adds at most $t(2+t)V$. Sorting the suffix with
+these inflated slopes cannot increase that modified cost, since the
+telescoping term is unchanged. Removing the inflation only helps. Thus
+some track assignment costs at most $(1+3t+t^2)V$ at the original prices.
+
+\paragraph{Optimizing a track assignment.}
+With $m\ge1$ leaves put $r=1+t/m$. For inputs to later steps only, replace
+each variable multiplier by $r^{e_i}$ with $e_i=\lceil\log_r p_i\rceil$.
+Keep the first step and divider multipliers exact, and use the original
+nonnegative prices $(a+\gamma p_i)x+c$, not telescoped prices. Each fixed
+assignment is priced between its true designated cost and $r^m$ times that
+cost. The following DP minimizes the rounded bill for each guess and shift.
+\begin{enumerate}[nosep,leftmargin=*]
+\item Guess the total exponent of the prefix track. With first output
+$x_1$ this fixes the input $x_1 r^{\text{guess}}$ to any remaining divider,
+whose best price we charge now. Let $x_*$ be the resulting size, or the
+prefix output if there is no divider. Track the prefix exponent used and
+the total exponent of completed sectors on positive tracks.
+\item At each sector guess the total exponent of each local track. Scan
+its leaves, assigning each to an allowed mode and track. With prefix
+exponent $u$ used, a prefix step sees $x_1r^u$. A local step sees $x_*r^v$,
+where $v$ sums the completed-sector counter, the guessed totals of earlier
+local tracks and the exponent used on its own track. Update the chosen
+counter by $e_i$. End steps pay constants and need no counter. Keep a
+cheapest partial assignment per counter vector and guesses.
+\item Require the local totals to match at sector end, add them to the
+completed counter and forget them. Check the prefix guess at the end.
+Replay the cheapest surviving order with legal operators.
+\end{enumerate}
+Each assignment survives its own guesses; identical states give the same
+future prices. Signed counters stay within $\sum_i|e_i|$, polynomial in
+input length and $1/\varepsilon$ since $\log r=\Theta(t/m)$. Powers and
+sums have polynomial bit length. Since $r^m\le e^t\le1+2t$, the returned
+cost, even for $V=0$, is at most
+\[ (1+3t+t^2)r^m V\le(1+3t+t^2)(1+2t)V\le(1+\varepsilon)V. \]
+For fixed rates and accuracy the number of simultaneous counters is
+constant. In the two-option cases skip shifting and inflation, scanning
+one sector in positive-priority order. The prefix order is then immaterial
+and the dimension independent of accuracy, giving the FPTAS.
+\end{proof}
+
+The binary lower bound of \cref{thm:star-binary} applies even in the
+FPTAS regime. For general unrestricted stars we have neither an FPTAS
+nor a classification of unary hardness or pseudo-polynomial exact
+solvability. Even an FPTAS need not rule out unary rational instances
+with exponentially small cost gaps.
+
+\subsection{Model B: smaller-only broadcast imposes deadlines}\label{sub:deadlines}
+\begin{theorem}\label{thm:deadlines}
+For $\gamma>0$ and smaller-only broadcast, Model B is strongly NP-complete
+on ordinary stars with a keyed hub and every leaf keyed inward. If also
+$\sigma>\beta$, it is strongly NP-complete on a single tied EC at $h=1$,
+even with factor one and a free choice of seed. Neither case admits an
+FPTAS unless P${}={}$NP.
+\end{theorem}
+
+We first give the ordering calculation shared by the two constructions.
+A small contraction lowers subsequent output charges, but too many such
+contractions prevent a prescribed leaf from being the smaller input. We
+choose multipliers near one so that these constraints become integer bounds
+on cumulative weight.
+
+\paragraph{A unary matching problem.}
+Take three lists $X,Y,Z$ of $m$ integers each in $[0,T]$, of total sum
+$mT$. Ask for triples, one entry per list, each summing to $T$. To see
+unary hardness directly, start with $r$ bins of 3-Partition as in
+\cref{sub:load}. Set $m=rT$, pad the $3r$ weights in $X$ with zeros, and
+put $r$ copies of each $u=0,\ldots,T-1$ in $Y$ and of each $T-v$,
+$v=1,\ldots,T$, in $Z$. A triple is an arc $u\to v$ of length its
+$X$-entry. Removing zero loops leaves equal indegree and outdegree at every
+internal vertex. The remaining arcs strictly increase, so decompose into
+$r$ paths from $0$ to $T$, each of exactly three arcs by the weight bounds.
+Conversely each bin yields a path and unused internal degrees pair into
+loops. The construction is polynomial for unary inputs.
+
+Add offsets entrywise to form three classes of contractor weights:
+\begin{align*}
+ M&=1000(m+1)^3(T+1), & W&=3M+7T, & d&=M+100T,\\
+ A&=M+4T+X, & B&=M+2T+Y, & C&=M+Z.
+\end{align*}
+Every $A$ outweighs every $B$, and every $B$ every $C$. The $3m$ weights
+total $mW$. Define
+\[ S=m(8W+2)-3\sum A-2\sum B-\sum C,\qquad S_e=S-3d-5W-1. \]
+
+\paragraph{Two level schedules.}
+A contractor of weight $w$ changes a running level by $-w$; each of $m$
+markers adds $W$. Write $H=2W+1/2$. In the star start at $H$ and require
+level at least $W$ just before each marker. In the EC start at zero and
+add a dummy contractor of weight $d$ and an anchor of increment $H+d$.
+Only an initial run of markers immediately followed by the anchor may
+place markers before the anchor. All markers after it have the same level
+requirement as on the star. Sum levels just after each step, excluding
+the first singleton in the EC schedule.
+
+\begin{lemma}\label{lem:levels}
+The level sum is at least $S$ on the star and $S_e$ on the EC. Equality
+is attainable exactly for a matching; every strict excess is at least one.
+\end{lemma}
+\begin{proof}
+Before marker $j$ the total contractor weight is at most $jW$ on the star
+or $jW+d$ on the EC, by integrality and the half-unit slack. This also
+holds for initial EC markers, with weight zero. Since $M>100T+7mT$, at
+most $3j$ or $3j+1$ contractors, respectively, precede the marker. At most
+four precede the anchor: it comes before marker one or follows the initial
+run directly.
+
+First compare with a reference attaining all these counts, irrespective
+of weights. Replace all contractor weights by $M$, marker increments by
+$3M$, the anchor by $7M$ and the star start by $6M$. In the full sum
+of levels, every missing contractor before a positive increment $a$ costs
+$a+M$ by adjacent interchange. The only possible saving among positive
+increments comes from $k$ initial markers before the anchor, at $4kM$.
+Each such marker lacks $3j+1\ge4$ contractors, costing at least $16M$,
+and the anchor lacks four, costing $32M$. Omitting the EC singleton saves
+at most $8M$ relative to omitting a contractor; if the anchor comes first
+its own deficit already costs $32M$. Thus any slack count costs at least
+$4M$ on replaced data. Restoring increments changes the sum by at most
+$120(4m+3)^2(T+1)$, since each increment changes by at most $120(T+1)$.
+For comparison the tight-count sums on replaced data are $18mM$ and
+$(18m-18)M$: each ordinary batch contributes $18M$, and the special
+first EC batch contributes zero. The formulas for $S,S_e$ differ from
+these values by at most the same bound, even absent a matching. Twice
+the bound is less than $4M-1$.
+
+At tight counts let $D_j$ be the nonnegative integer slack in the weight
+bound at marker $j$, with $D_0=0$. Each star batch of three contractors
+$a,c,e$ and a marker contributes
+\[ 3(H+D_{j-1})-(3a+2c+e)+H+D_j. \]
+The EC has the same formula except for the first batch. Its four
+contractors $u,a,c,e$, anchor and marker contribute, omitting the singleton,
+\[ 3W+1-(3u+3a+2c+e)+2D_1. \]
+Indeed the last two levels are $W+1/2+D_1$ and $H+D_1$. Rearrangement
+maximizes the subtracted sums by assigning coefficients $3,2,1$ to
+$A,B,C$, respectively, and the extra $3$ to $d$ on the EC. This gives
+exactly the stated targets with all $D_j=0$. Equality requires those
+coefficients and zero slacks. The dummy must occur in the first batch
+since four real weights sum to less than $W+d$. Removing it leaves one
+entry per class in every batch, summing to $W$, hence a matching. A
+matching realizes these orders and every nonzero loss here is integral.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:deadlines}]
+Put $n=4m+3$ and $E=0$ on the star, $E=1/(\sigma-\beta)$ on the EC. Set
+\begin{align*}
+ R_0&=1+E+\sum_{r\in(\sigma,\beta,\gamma)}(r+1/r),\\
+ K&=1000n^2\left\lceil\max\left\{R_0,
+       \frac{\beta+\gamma}{\min(\sigma,\beta,\gamma)}\right\}\right\rceil,\\
+ \delta&=1/(K^3 M^2),\qquad y=1+\delta W,\qquad \eta=11nM\delta,
+\end{align*}
+counting rates with multiplicity. The second term in the maximum ensures
+that $K\min(\sigma,\beta,\gamma)/2>3n(\beta+\gamma)$ even for disparate
+rates. Represent each ordinary increment $v$
+by $1+\delta v$, and likewise the star start $H$. Let $P$ denote the
+product of all these factors. For any partial product the terms of degree
+at least two have absolute sum at most
+$(10nM\delta)^2<\delta/(100n)$, by the exponential series since
+$\sum|\delta v|\le10nM\delta<1$. Thus every ordinary product lies in
+$[1-\eta,1+\eta]$. Comparing it to $y$ on the star or after the EC
+anchor tests the level condition exactly: the level differs from $W$ by
+at least $1/2$. Summing ordinary outputs incurs error below $\delta/100$
+relative to their count plus $\delta$ times the level sum.
+
+\paragraph{Star.}
+Measure sizes and costs in units $U=2K$. The hub has size $1+\delta H$
+in these units and carries the key of a final leaf $F_*$. Key every leaf
+inward. The pairs (normalized base, multiplier) are
+\begin{align*}
+ \text{contractor }w &: (1/2,1-\delta w), & \text{marker} &: (y,y),\\
+ \text{amplifier }D &: (1/2,K), & F_* &: (4K,K^2).
+\end{align*}
+The factor is the multiplier divided by the \emph{actual} base, hence at
+most one. Use the normalized cap, before rounding,
+\[ \gamma(K+K^3)P+\beta\bigl((3m+1)/2+my\bigr)
+   +\gamma\bigl(4m+\delta(S+1/2)\bigr). \]
+For the following forcing arguments allow even an extra $\gamma\delta/2$
+above either unrounded cap. After the invariant root charge $\gamma K^3P$
+the star allowance is $\gamma KP+L$, where $L<3n(\beta+\gamma)$. If
+$F_*$ is not last its own
+nonroot output costs at least $\gamma K^2/2>\gamma KP+L$. With $F_*$ last,
+the penultimate output costs $\gamma KP$. If $D$ comes earlier, another
+output costs at least $\gamma K/2>L$. A missed match at $F_*$ costs at
+least $\min(\sigma,\beta)K/2>L$. No earlier crossing can create this
+key, so every preceding leaf must be broadcast. Contractors and $D$ are
+always eligible, markers exactly at their prescribed levels. The network
+bill is fixed and $F_*$ hashes free. Hence \cref{lem:levels} applies, with
+a matching followed by $D,F_*$ realizing the target order.
+
+\paragraph{One EC.}
+At factor one every singleton order is possible with $h=1$ and joined
+sizes multiply. Use the ordinary multipliers as bases. Key the contractors,
+dummy and anchor; leave the markers unkeyed. Add a keyed sentinel of size
+$K$. The cap before rounding is
+\[ \gamma KP+\beta my+
+   \gamma\bigl(4m+1+\delta(S_e+1/2)\bigr). \]
+The sentinel must be last: besides the root, an earlier use would incur
+at least $\gamma K/2>3n(\beta+\gamma)$. Put $b_*=\min(\beta,\sigma-\beta)$.
+Subtracting the root and at least $\gamma(4m+1)(1-\eta)$ in ordinary
+outputs leaves a network budget below $m\beta+b_*/3$, since
+$\delta|S_e+1|\le n\eta$ and $3n(\beta+\gamma)\eta<b_*/3$.
+
+Charge one token to each incoming marker. If the first singleton is a
+marker, charge one more at the first key acquisition or the first keyed
+leaf to arrive, whichever comes first. This accounts for $m$ tokens. Two
+can coincide only at a hash of two unkeyed sides, costing at least
+$2\sigma(1-\eta)$. A one-token hash costs at least $\sigma(1-\eta)$ and
+a broadcast at least $\beta(1-\eta)$. Any positive hash or any additional
+payment thus costs in total at least $(m\beta+b_*)(1-\eta)$, over budget.
+
+Consequently a keyed spine must keep its key: dropping it at a marker
+would force a payment at the next keyed leaf, at latest the sentinel.
+If the seed singleton is keyed, no marker can precede the anchor because
+contractors alone leave the product below one. If $k$ initial markers
+precede the first keyed leaf, their product $y^k>1$ must be sent to that
+leaf: sending the leaf would leave the spine unkeyed and require another
+payment. Only the anchor can accept it, since the sentinel is last and
+contractors are smaller. These $k-1$ joins and the restoration cost at
+least $k\beta y$. Every later marker must be sent as a leaf. Thus network
+work is at least $m\beta y$, and we have exactly the necessary schedule
+conditions of \cref{lem:levels}. For a matching, start with the dummy,
+append the first three contractors, the anchor and first marker, continue
+in batches and end with the sentinel. This attains the network bound.
+
+\paragraph{Precision.}
+Round each cap down to a multiple of $\gamma\delta/16$ before restoring
+units. By \cref{lem:levels} and the product error, the separation on either
+side in normalized units exceeds $2\gamma\delta/5$, since
+$1/2-1/100-1/16>2/5$. The magnitude and reciprocal mesh are polynomial
+in the unary input; rounding thus removes the potentially long denominator
+of $P$. The other primitives use a constant number of operations on
+polynomially bounded rationals. This proves the claimed strong bounds and
+inverse-polynomial relative gaps.
+\end{proof}
+
+Unrestricted broadcast removes the level test in both constructions.
+For example, take $T=3$ and $X=Y=Z=(0,2)$, so no triple can sum to $T$.
+In each construction keep the class positions of a matching order but
+group the largest entries together first. The first batch then exceeds
+its target by three, so its marker misses the deadline. Sending it anyway
+gives $D_1=-3$, $D_2=0$. The level sum falls below its target by 12 on
+the star and 15 on the EC, beating both caps on a no instance.
+
+\subsection{Model B: one tied EC and pure network cost}\label{sub:one-ec}
+For one EC of factor $f$, multiply all sizes and costs by $f$. A singleton
+now has size $f b_i$ and joins multiply sizes. At $h=1$ we can start with
+any singleton and append the others in any order. The spine is either
+keyed or unkeyed. At equal size a keyed spine dominates: the same operators
+cost no more and preserve this dominance.
+
+\begin{proposition}\label{prop:ec-rates}
+On one EC, if $\sigma\le\beta$ the two broadcast rules have equal optima,
+even for $\gamma>0$.
+\end{proposition}
+\begin{proof}
+Replace each broadcast of a strictly larger side. With equal key states
+send the smaller side instead. With mixed states and the unkeyed side
+larger, hash it for no more than its broadcast price. If the keyed side
+is larger, send the smaller unkeyed side and retain the key. Each
+replacement leaves size unchanged and the key state no worse.
+\end{proof}
+
+The rate condition matters even at $\gamma=0$. Take factor one, rates
+$(\sigma,\beta)=(3,1)$, bases $3/4,5,5,10$, and key just the two fives.
+Write $a=3/4$, $b=5$, $c=10$. Up to swapping the seed pair the orders
+$abbc,abcb,acbb,bbac,bbca,bcab,bcba$ exhaust the choices. Retaining the
+cheaper prefix for each of the two states gives $43/4$ for each order
+under either rule except $abcb$ ($19/2$ under both) and $acbb$ ($33/4$
+unrestricted, $43/4$ smaller-only). In $acbb$ send $a$ to $c$, then the
+product $15/2$ to $b$; the last hash is free. The second broadcast is the
+forbidden one.
+
+\begin{theorem}\label{thm:ec-runs}
+On a single EC at $h=1$, $\gamma=0$, unrestricted broadcast admits a
+polynomial exact algorithm for all rates. The same holds for smaller-only
+broadcast when $\sigma\le\beta$.
+\end{theorem}
+\begin{proof}
+By \cref{prop:ec-rates} it suffices to allow either direction. At spine
+size $x$ and leaf size $y$ write a price as $a x+d y$. Call a step
+\emph{static} if $a=0$, otherwise \emph{active}. Two keyed inputs hash
+free. On a keyed spine an unkeyed leaf costs $\min(\sigma,\beta)y$ to
+keep the key or $\beta x$ to drop it. With an unkeyed spine we can send
+any leaf for $\beta y$ or send the spine to an unkeyed leaf for $\beta x$
+and stay unkeyed. To acquire the key pay $\min(\sigma,\beta)x$ with a
+keyed leaf or hash both unkeyed sides for $\sigma(x+y)$.
+
+\paragraph{Compressing static steps.}
+Fix an optimum. Set aside as exceptional the starting singleton, the first
+key acquisition $F$ and the last acquisition $L$, counting a keyed start
+as an acquisition and ignoring duplicates. We show that all other active
+steps can be taken to cost $\beta x$ and that static steps occur in at
+most five blocks per initial leaf key class.
+
+Before $F$ the state is unkeyed. Put static contractions ($y<1$) first
+after the start, and all other static steps immediately before $F$. This
+only lowers active inputs and leaves the input at $F$ unchanged. If there
+is no acquisition the second group goes last and we are done.
+
+Between distinct $F,L$ retain only sends of the spine to unkeyed leaves.
+At least one must survive: otherwise the key could not have been lost
+before $L$. The first such send drops the key and the others keep the
+spine unkeyed, as required at $L$. Move all other intervening contractions
+just after $F$ and all other intervening noncontractions just after $L$.
+At both destinations maintain the key. Keyed leaves are then free, and
+unkeyed ones cost $\min(\sigma,\beta)y$, no more than either sending the
+leaf or hashing two unkeyed sides. This also disposes of intermediate
+acquisitions. Every retained active input, including that of $L$, can
+only decrease: contractions move earlier and expansions later.
+
+After $L$ comes a keyed static stretch, possibly a drop, then an unkeyed
+stretch. Again move all static contractions just after $F$. Keep keyed-state
+static noncontractions just after $L$ and put unkeyed-state static
+noncontractions at the end. The only other steps are sends of the spine
+to unkeyed leaves, and the same comparisons apply. Each of the five
+groups (two before $F$, one after each endpoint and one at the end) can
+collect each leaf key class into a separate block with constant $d$.
+
+\paragraph{Bounding the number of intervals.}
+Fix this optimal sequence of key classes and operators. Reassign
+nonexceptional leaves freely within each class, now without regard to
+contraction or expansion. This is feasible because neither direction has
+a size test. Among optimum assignments take the lexicographically least
+size sequence, breaking ties by leaf index. For two nonexceptional
+positions $i<j$ of one class, the cost before swapping minus that after is
+\[ (y_i-y_j)\left(d_i-d_j+
+          \sum_{i<k\le j} a_k x_k/y_i\right), \]
+since just those intervening inputs change by a factor $y_j/y_i$. If $j$
+is active then $d_j=0$ and the bracket is positive, so $y_i\le y_j$. If
+$j$ varies in a later static block of that class, the bracket is constant
+for fixed $i$. Thus $y_i$ is at most the block minimum or at least its
+maximum; at zero bracket use lexicographic minimality. Within a static
+block sizes increase weakly, so the same property holds for the residual
+part of a block cut by a prefix.
+
+Delete exceptional leaves temporarily and sort each initial key class by
+size and index. At any prefix cut, equal sizes have been used in index
+order. All remaining active steps of one class lie in an entirely unused
+suffix starting at its smallest remaining active leaf. For any residual
+static block there is no used value strictly between its minimum and
+maximum. Its leaves are covered by at most two entirely unused intervals:
+from its first remaining minimum up to but excluding the maximum, and the
+unused suffix of the maximum tie group. A single size needs only one.
+The unused set thus has at most $1+2\cdot5=11$ runs per class. Reinserting
+the at most three exceptions raises the bound to 14.
+
+Use a DP on the two unused sets, each represented by at most 14 sorted
+intervals, and the spine key. The spine size is the product over the
+complement. Start any singleton at cost zero, try every extension and
+operator and keep the cheapest prefix per state. Discard states exceeding
+the interval bound. There are polynomially many states, and the preceding
+optimum survives every cut.
+\end{proof}
+
+\begin{theorem}\label{thm:ec-hide}
+On a single EC at $h=1$, $\gamma=0$, smaller-only broadcast is NP-complete
+for every $\sigma>\beta$, even with factor one.
+\end{theorem}
+\begin{proof}
+Divide prices by $\beta$ and put $c=\sigma/\beta>1$. Take $2m$ nonnegative
+integers $a_i$ of total $2T$, $T>0$, $m\ge2$, and ask if $m$ of them sum
+to $T$. Doubling ordinary Partition weights and padding by as many zeros
+as entries gives this problem. Set
+\begin{align*}
+ Y&=100(T+1), & Z&=4Y,\\
+ e&=\frac{\min(1,c-1)}{1000(T+1)^2}, &
+ u&=\frac{Y}{Z^m(1+e(T+1/2))}.
+\end{align*}
+Use one unkeyed singleton of size $u$, the $2m$ unkeyed items of sizes
+$Z(1+e a_i)$, and $16m+6$ keyed copies of size $Y$. Put
+\[ P_0=u\sum_{i=0}^{m-1}Z^i,\qquad X_0=uZ^m(1+eT). \]
+Use the cap $B=mZ+ZeT+P_0+X_0+Ze/2$.
+The cap $B$ is below $mZ+1.01Y$, since $P_0<1/3$ and $X_0<Y$.
+
+For an $m$-set $I$ of weight $A$, let $X=uZ^m\prod_{i\in I}(1+e a_i)$.
+The product correction beyond $1+eA$ is at most $(2eT)^2<e/100$, so
+$X\le Y$ exactly when $A\le T$, and always $X\ge uZ^m>0.99Y$. If $A=T$,
+start at $u$ and broadcast the spine to each selected item and then to
+one copy. All sends are eligible. Hash the remaining copies free and
+broadcast the remaining items, now much smaller than the spine. The first
+$m$ fees exceed $P_0$ by at most $3eT P_0<Ze/100$, and $X-X_0\le Ye/100$.
+The total is thus below $B$.
+
+\paragraph{Locating the first keyed copy.}
+Number items by occurrence in any order meeting the cap. Except for an
+initial singleton, each item costs at least the minimum of its size and
+the entering spine size. In product lower bounds include $u<1$ even if
+it has not yet been used.
+From item $m+2$ on the input is at least $uZ^{m+1}>0.99YZ$, so each of
+these $m-1$ items costs at least its size.
+
+Suppose no copy precedes item $m+1$. A hash at or before that item would
+give total cost at least
+\[ (m-1)Z+cZ+P_0+uZ^m>B. \]
+Indeed if $u$ is in the first pair, the first $m+1$ joins cost at least
+$u,uZ,\ldots,uZ^m$ respectively. The first hash charges both unkeyed
+sides, hence at least its own baseline plus $cZ$. Otherwise the first pair
+alone costs at least $Z>P_0+uZ^m$; if hashed it costs at least $2cZ$, and
+a later first hash costs at least $cZ$, even if it joins $u$ to the spine
+of items. The strict comparison uses $(c-1)Z>Ze(T+1/2)+uZ^m eT$. Without
+such a hash the spine is unkeyed after item $m+1$. Its size stays above
+$0.99YZ$, even allowing for $u$. A first subsequent hash charges this
+spine in addition to any item fee. Without one, no copy can receive the
+larger spine and all copies cost $Y$ each. Either alternative exceeds the
+cap. Thus a copy precedes item $m+1$.
+
+Now the last $m$ items cost at least their sizes since their inputs exceed
+$0.99Y^2$. Less than $1.01Y$ remains besides these fees. If a copy precedes
+item $m$, that item sees at least $uZ^{m-1}Y>0.99Y^2/Z$. It must receive a
+broadcast of the spine, since paying its own size is too expensive. This
+leaves the state unkeyed. Not all copies can have been used: two alone
+would make this input exceed $Z(1+2eT)$. The next copy costs at least $Y$
+or an intervening hash charges at least $Y$ extra on the unkeyed spine,
+even if joining $u$. Together with $0.99Y^2/Z$ this exceeds the remainder.
+
+\paragraph{Testing the chosen weight.}
+Thus the first copy follows exactly $m$ items. The first pair must contain
+$u$, since two items alone cost at least $Z$. Those $m$ joins must send
+the spine (or $u$ in the first pair), costing at least $P_0$. Write $A,X$
+for the selected weight and resulting product. If $X>Y$, sending the spine
+is forbidden. Hashing costs $cX$, impossible since
+$P_0+cY+mZ>B$ by $(c-1)Y>Ze(T+1)$. Sending the copy for $Y$ leaves the
+spine unkeyed, requiring at least another $Y$ for the next copy or an
+extra hash. Hence $X\le Y$ and $A\le T$. The bill is at least
+\[ P_0+X+mZ+Ze(2T-A). \]
+If $A\le T-1$, then $X\ge X_0-Ye(T-A)$, so the excess over $B$ is at
+least $e((Z-Y)(T-A)-Z/2)>0$. Thus $A=T$. All data have polynomial bit
+length, but $u$ uses binary precision; the proof gives no unary bound.
+\end{proof}
+
+For unrestricted broadcast and $\gamma>0$ the static-block argument no
+longer applies: even a constant network fee carries an output term. This
+one-EC case, and the pure-network bushy case with mixed keys, remain open
+here.
+
+\subsection{Model B: strong hardness on diameter-four spiders}\label{sub:spider}
+\begin{theorem}\label{thm:spider}
+Model B is strongly NP-complete on ordinary diameter-four spiders under
+either broadcast rule, for each fixed exact cherry count $h\ge1$, for
+every positive upper bound on the count, and without shape restrictions.
+None of these cases admits an FPTAS unless P${}={}$NP.
+\end{theorem}
+\begin{proof}
+Return to \cref{sub:load}. Put $A=\min(\sigma,\beta)$, $d=A/\beta$,
+$g=\gamma/A$, and let $g^\dagger=1/g$ for $g>0$ and zero otherwise. Set
+\begin{align*}
+ R&=64N^2\lceil1+g+1/d+1/A+g^\dagger\rceil,\quad
+ \eta=R^{-6},\quad \delta=R^{-12},\\
+ C_*&=R^{20},\quad M=C_*R^5,\quad \ell_i=4g+1/a_i,\quad
+ h_j=4(1+g)+j\eta,\\
+ D&=\sum_i(m-1)a_iI_{\ell_i}+\sum_j TI_{h_j}.
+\end{align*}
+For item--bin pair $(i,j)$ write $a=a_i$, $\ell=\ell_i$, $h=h_j$, and define
+\begin{align*}
+ w&=\frac a{1-gaj\eta/(1+g)},\quad v=w(h-\ell),\quad p=1+\delta w,\\
+ y&=\lceil C_*(\phi(w,h)-\phi(w,\ell))\rceil.
+\end{align*}
+Use unkeyed hub $M$, seed leaf $dC_*$ with factor $1/(dM)$, and one arm per
+pair with bases $M,dy$ and factors $v/M,p/(vdy)$. All nonhub vertices are
+keyed inward. Indeed $a\le w\le2a$, $3\le v\le10N$, $p<2$, and
+$C_*v\le y\le2C_*v$ since the unrounded difference before scaling is
+$v[1+\delta(\operatorname{avg}_{(\ell,h]}D-w/2)]$ with $D\ge T$ there.
+Hence all factors are at most one, and $P=\prod p<2$ since $\sum w\le2mN$.
+
+After the seed join the spine has no live key. Attaching base $b$ at size $x$
+costs $\min(Ax,\beta b)$ plus output charge. The seed costs $(A+\gamma)C_*$.
+For a serialized job at entry $C_*X$, $1\le X\le P$, the top costs $AC_*X$ in
+network work, the tip $A\min(C_*vX,y)$. In units $AC_*$ the job thus minimizes
+\[ g(p-1)X+wrX+[r=\ell]y/C_*,\qquad r\in\{h,\ell\}, \]
+using $1+g+gv=w\ell$ and $(1+g)(1+v)=wh$. The first term telescopes; sort the
+chosen profiles by decreasing $r$. By \cref{eq:profile} the baseline is
+$F_*=1+gP+\sum\phi(w,h)-\frac\delta2\int D^2$.
+
+Replacing $w$ by $a$ forces one high per item up to equal-size relabeling and
+bin sums $T$. Low ranks differ by at least $1/N^2$ when distinct, high ranks by
+$\eta$. Total perturbation is at most $2N^4\eta\le R^2\eta$ and keys are at most
+$R$. The squared error is therefore at most $\eta/R$ for a partition and greater
+than $3\eta/4$ in a no instance. With $W\le R$, $\sum wr\le R^2$ the remainder
+is bounded by $\delta^2R^4=\delta\eta/R^2$; rounding fees costs at most
+$R/C_*=\delta\eta/R$. The strict integer cut $\lfloor AC_*(F_*+\delta\eta/4)\rfloor$
+loses at most $1/(AC_*)\le\delta\eta/R$ in normalized units. It is below
+$4AC_*R^2$. All long sums entering primitives or the cut were rounded, so the
+encoding is unary-polynomial with inverse-polynomial relative gap.
+
+\paragraph{Exclude cheaper shapes.}
+If $g>0$ any nonseed cherry has output at least $M/R$ (a preformed arm has
+$Mp/v$), exceeding the cut in output fee alone. For $g=0$ the first partner of
+the hub must be the seed; any top or preformed arm would cost at least $AM/R$.
+A preformed arm costs at least $Ay$ internally. Even retaining its inward key,
+it must pay at least $Ax$ to join a dead spine of size $x$ below the cut: the arm
+exceeds $4C_*R^2$, so $x$ must be smaller. Attaching top then tip costs at most
+$A(x+y)$ with identical output and still no live key. Flatten all such arms.
+Finally serialize in opening order. Earlier arms now contribute $p$ rather than
+$v$ or $p$, later arms one. Each step sees no larger input, and actual local
+cost is monotone. Thus no other shape or interleaving defeats the cut.
+
+The yes construction uses just the seed cherry, while the no bound holds
+for all shapes. This proves the upper-bound and unrestricted claims.
+
+\paragraph{Prescribing the exact count.}
+Every support containing the hub has size at least $C_*$: the seed changes
+$M$ to $C_*$ and every partial or complete arm multiplies by at least one.
+Let $h$ now denote the prescribed count. Attach $h-1$ more arms of length
+two, with unit bases and
+factors and both vertices keyed inward. Prejoin each extra arm for at
+most $\beta+\gamma$, and attach it immediately after the original seed
+for at most $\beta+\gamma C_*$. The result has exactly $h$ cherries.
+
+Conversely delete the added arms and suppress unary nodes in any padded
+plan. They never alter a hub size. Every key carried on the hub spine is
+dead: the hub starts unkeyed and each surviving inward key points to an
+edge already inside the support. Thus each retained operation still has
+the same price and is legal even under smaller-only broadcast. Each added
+arm required at least one separate attachment to the hub spine, charging
+at least $\gamma C_*$ in outputs. The padded optimum is therefore at least
+the original bushy optimum plus $(h-1)\gamma C_*$. Shift the integer cut
+by this same amount. The original yes margin is at least
+$AC_*\delta\eta/16=AR^2/16$ by the error bounds above. Increasing $R$ by
+a fixed factor if necessary absorbs $(h-1)(2\beta+\gamma)$, the remaining
+yes overhead, while preserving the inverse-polynomial relative gap.
+\end{proof}

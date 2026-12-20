@@ -1,0 +1,63 @@
+{
+  "os": {
+    "system": "Darwin",
+    "release": "27.2.0",
+    "machine": "arm64",
+    "macos_product_name": "macOS",
+    "macos_product_version": "27.2.1",
+    "macos_build_version": "26B131",
+    "uname": "Darwin MacBookPro.fritz.box 27.2.0 Darwin Kernel Version 27.2.0: Thu Oct 15 00:02:46 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6000 arm64"
+  },
+  "hardware": {
+    "cpu_brand": "Apple M1 Pro",
+    "hw_model": "MacBookPro18,3",
+    "logical_cores": 10,
+    "physical_cores": 10,
+    "perf_cores": 8,
+    "efficiency_cores": 2,
+    "ram_bytes": 34359738368,
+    "ram_gib": 32.0,
+    "sysctl": {
+      "machdep.cpu.brand_string": "Apple M1 Pro",
+      "hw.model": "MacBookPro18,3",
+      "hw.ncpu": 10,
+      "hw.physicalcpu": 10,
+      "hw.logicalcpu": 10,
+      "hw.perflevel0.physicalcpu": 8,
+      "hw.perflevel1.physicalcpu": 2,
+      "hw.memsize": 34359738368,
+      "hw.l1icachesize": 131072,
+      "hw.l1dcachesize": 65536,
+      "hw.l2cachesize": 4194304,
+      "hw.cachelinesize": 128
+    }
+  },
+  "toolchain": {
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "clang": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "clang_full": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+    "psql": "psql (PostgreSQL) 17.12 (Homebrew)",
+    "python": "Python 3.9.6"
+  },
+  "binaries": {
+    "exactjoin": {
+      "path": "solver/target/release/exactjoin",
+      "bytes": 3955360,
+      "mib": 3.772,
+      "kib": 3862.7
+    },
+    "libexactjoin.dylib": {
+      "path": "solver/target/release/libexactjoin.dylib",
+      "bytes": 3793504,
+      "mib": 3.618,
+      "kib": 3704.6
+    },
+    "pg_exactjoin.dylib": {
+      "path": "pg_exactjoin/pg_exactjoin.dylib",
+      "bytes": 51744,
+      "mib": 0.049,
+      "kib": 50.5
+    }
+  }
+}

@@ -1,0 +1,357 @@
+\subsection{Every Fixed Non-Unit Bond Alphabet}
+\label{sec:fixed-alphabet}
+
+Extending the two-price projection directly to $\{2,5\}$ fails. For example, take edges $01,02$ of prices $5,2$ and opens $(1000,1000,5)$. The optimum joins $01$ first, then attaches vertex $2$ at rank $3/10>1/5$.
+At $D=5$ the two sides of $01$ have masses $1000,200$. The excess over their separate optima is $20{,}000{,}000-50{,}000=19{,}950{,}000$, below the projection bound $5^3(999\cdot199+1)=24{,}850{,}250$ suggested by \cref{lem:uniform-proj}.
+We isolate such attachments at the top of the plan. There, rank sorting fixes their live cost up to the products at each rank. Only a bounded number of arms can depart from the greedy choice of these products, although even two departures can be compulsory.
+
+\begin{theorem}[Fixed bond dimensions]
+\label{thm:fixed-alphabet}
+Fix an integer $K \ge 2$. On every simple tree with integer bonds $2 \le d_e \le K$ and arbitrary binary-encoded integer opens $o_v \ge 1$, one can compute the minimum work and a realizing unrestricted bushy binary contraction plan without outer products in deterministic polynomial bit time.
+Leaves are free and every join, including the root, is charged. Both threshold problems lie in $\Pclass$.
+\end{theorem}
+
+\begin{corollary}[Fixed finite alphabets]
+\label{thm:ternary-alphabet}
+The conclusion holds for every fixed finite $\mathcal D \subseteq \Z_{\ge 2}$, including $\{2,3,4\}$, $\{2,3,5\}$, $\{2,3,7\}$, $\{2,3,5,7\}$ and alphabets containing composite dimensions such as $6$.
+\end{corollary}
+\begin{proof}
+Take $K=\max \mathcal D$ for a nonempty alphabet. The empty alphabet permits only a singleton.
+\end{proof}
+
+The exponent will depend on $K$, not just on $|\mathcal D|$. We prove \cref{thm:fixed-alphabet} in stages.
+At price $D$ we identify a connected tree of large edges and mark those of price $D$.
+We strip a sorted suffix above the last large-edge join, then peel the remaining plan at marked edges as in \cref{thm:uniform-d}.
+The invariant for the next price bounds the output on one side of every cheaper edge, regardless of how many vertices that side contains.
+
+\subsubsection{Large sides and equal-price corridors}
+
+Apply \cref{thm:closed-ttn,thm:steiner-trim} and handle singletons directly.
+Every remaining leaf has open product at least two. Every operand across an edge thus has $q\ge 2$: it either exposes a further bond or contains an open leaf.
+On restriction keep a cut bond as an open at the retained endpoint, so this property persists.
+The \emph{complete product} on a side of an edge is the product of its opens, omitting the attaching bond. A partial product is the analogous $q$ of a connected piece touching that bond.
+Projecting a plan to a connected restriction means intersecting its supports, deleting empty children and suppressing unary steps. Each surviving join uses its original edge, since intersections of subtrees are connected when nonempty.
+
+\paragraph{Priced slots.}
+Some choices will have identical complete products but different preparation costs.
+A \emph{slot} at a vertex offers a menu for one contribution $d\in[2,K]$: an open factor $d$, or a dangling path starting across price $d$, with subsequent prices at least $d$, internal wires and a terminal open $d$.
+Each option carries an additive fee. Once selected, the option is an ordinary part of the tree; its fee does not replace any contraction still to be made.
+Its partial contribution at the anchor is at least $d$, and every edge in the path has nonpositive complete outward rank.
+Slots are independent and disjoint away from their anchors. Initially there are none. Comparisons of plans may fix a realization throughout; the algorithm will avoid taking the Cartesian product of all menus.
+
+\paragraph{One round.}
+Process $D=2,\ldots,K$ in increasing order. At entry every edge cheaper than $D$ has a side of complete product at most a constant $A\ge K$, initially $A=K$. We use the following bounds:
+\[
+  B=K A^K,\quad M=B K^{\lfloor\log_2 B\rfloor},\quad C=10K^2B^2,\quad H=100K^2B^4,\quad T=16KMH.
+\]
+Call an edge \emph{heavy} if both complete products exceed $B$. When nonempty, these edges form a tree $F$: every edge between two heavy edges is heavy. Its prices are at least $D$.
+Mark the edges of $F$ of price $D$. Each component outside $V(F)$ is a \emph{fringe arm} of complete product at most $B$, since the opposite side contains a large side of a heavy edge.
+Count each slot directly on $F$ as a separate arm even for its open option. Other slots belong to their containing arms. No slot edge is heavy.
+
+\begin{lemma}[Partial products]
+\label{lem:heavy-partial}
+Every partial side of a heavy edge has $q\ge D$. In a fringe arm both the contribution seen from its anchor and the $q$ of any outward chunk are at most $M$.
+\end{lemma}
+\begin{proof}
+If $q<D$, all exposed bonds other than the attaching edge are cheaper than $D$. Each leads to a complete product at most $A$, since its opposite side includes a large side of the heavy edge.
+There are fewer than $K$ exposed bonds and the opens present have product below $D$. Completing would give at most $K A^K=B$.
+In an arm, the outward frontier branches are disjoint and each has complete product at least two. Thus at most $\lfloor\log_2 B\rfloor$ frontier factors of size at most $K$ multiply the opens present, whose product is at most $B$.
+\end{proof}
+
+For a \emph{proxy} product on either side of a mark, keep the genuine opens on $F$ and substitute two for each fringe arm.
+Any partial side containing all heavy vertices of that side contributes at least the proxy. The complete product is at most the proxy raised to $\lceil\log_2 B\rceil$.
+Call a mark \emph{robust} if both proxies are at least $DT$. If none is robust (including $F=\varnothing$), advance immediately: every edge of price at most $D$ has a side bounded by
+\begin{equation}
+\label{eq:advance-bound}
+  A^+=\max\{B,(DT)^{\lceil\log_2 B\rceil}\}.
+\end{equation}
+Otherwise freeze $F$ and the marks for this round. The following compression and suffix enumeration take place once at entry, never again in a recursive call peeling those marks.
+
+\begin{lemma}[Corridor compression]
+\label{lem:fixed-corridor}
+Delete the marks to obtain connected \emph{bags}. A maximal string of consecutive bags with two marked incidences each and open product one can be prepared separately and replaced by one wire with boundary prices $D,D$.
+\end{lemma}
+\begin{proof}
+The string is a path of wires: any side branch would contain an open leaf. The path between the bounding marks lies in $F$, so its internal prices are at least $D$. Compute its minimum preparation by interval DP.
+To see that this suffices, follow the two exterior components in a plan until they meet. They absorb disjoint prepared wire intervals from opposite ends. Keep the private interval preparations.
+An absorption changing boundary $a$ to $b$ with outside factor $t$ costs $tab$; the meeting across $k$ costs $ktu$ with exterior factors $t,u$. Throughout, these outside factors are at least $D$ by \cref{lem:heavy-partial} on the bounding marks.
+
+Prepare the path by simulating each side's absorptions after its first as adjoining intervals to the prefix already prepared there. The outside factor is now $D$, so these costs do not rise.
+Use boundary $D$ in both exterior computations, which never raises intervening charges. At one first absorption consume the prepared wire for $tD^2\le tDb$.
+If only one side absorbed intervals then $k=D$ and the path is complete. If both did, omitting the other first absorption saves at least $D^3$ and meeting across $D$ saves at least $(k-D)D^2$. Together these pay the $kD^2$ needed to join the two prefixes privately.
+Conversely expand the prepared wire. The bounding marks and their proxies are unchanged; partial lower bounds on surviving heavy edges follow by expansion. Repeat on the disjoint strings.
+\end{proof}
+
+\subsubsection{Runs below the last heavy join and the sorted suffix}
+
+Fix an optimal plan and its slot choices after compression. The lowest common ancestor of the vertices of $F$ joins across an edge of $F$, by connectivity. Call this the \emph{last heavy join}.
+
+\begin{lemma}[Run barrier]
+\label{lem:fixed-run}
+On the path from any heavy join to the last, partition the moves strictly between consecutive heavy joins into maximal contiguous runs on one fringe arm. Every run has rank below $\theta=1/D$. Above the last heavy join the individual moves are in nondecreasing rank order.
+\end{lemma}
+\begin{proof}
+Each intervening move belongs to an arm based at a heavy vertex already reached. Adjacent runs can swap since their arms differ. The final run can also swap with the following heavy move: its sibling enters across a heavy edge and cannot meet this arm by another route.
+By \cref{thm:bushy-asi} the run ranks are nondecreasing and bounded above by the rank of that heavy move, strictly below $1/D$. This argument orders runs, not necessarily their constituent moves.
+For a run changing its arm contribution from $a$ to $b$, its pair is $(P,Q)=(b/a,w/a)$ with $w$ integral: factor the unchanged exterior size out of each live charge. Hence
+\begin{equation}
+\label{eq:run-margin}
+  \frac1P+\frac{Q}{DP}-1=\frac{w-D(b-a)}{Db}\ge\frac1{DM}.
+\end{equation}
+
+Above the last heavy join, the running size $s$ is at least $(DT)^2$ by the two proxies of a robust mark. An adjacent strict descent $A,B$ swaps profitably if independent.
+Otherwise $B$ enters through $A$. Prejoining them costs $d_A q_A q_B$ in addition to their private bills, and the bundle attaches for $s q_A q_B/d_B$. Relative to the two live moves this saves
+\[
+  q_A q_B\bigl[s(1/d_A-\rho_B)-d_A\bigr]>0,
+\]
+since $1/d_A-\rho_B>1/q_A\ge 1/M$. Both cases contradict optimality.
+\end{proof}
+
+Strip the terminal suffix of moves of rank $\rho\ge1/D$, including equality. In reverse, each deletion cuts a remaining distal subtree and retains the cut bond as an open.
+It divides the arm's complete contribution by $p=q/d\ge 1+1/K$, since $q>d$ are integers. Thus $q\le B$ at deletion and there are at most $B$ deletions per arm.
+The low residual $L$ retains every heavy vertex and a mark with both side products at least $DT$. Above any marked join in $L$, the path consists of the low runs, single heavy moves and possibly trailing low singletons. Each such block lies on one side of the mark in question.
+
+\begin{lemma}[Low projection and the last split]
+\label{lem:fixed-projection}
+Consider $L$ or an actual subplan reached from it by successive marked root cuts. Measure mass by $S/D^2$ and work in units of $D^3$. For a mark with final side masses $x,y$, the excess over the two optimal side costs is at least
+\begin{equation}
+\label{eq:fixed-excess}
+  (x-1)(y-1)+1,
+\end{equation}
+strictly if $x,y>1$. Call a mark \emph{strong} if $x,y\ge T$. While a strong mark exists, the root is marked and both its child masses exceed $H$.
+\end{lemma}
+\begin{proof}
+All partial side masses are at least one by \cref{lem:heavy-partial}; retained cut opens preserve partial sizes. At the first crossing of the mark, partial masses $u,v$ incur $uv$ in excess of the two projections.
+Thereafter a one-side block changing $u$ to $uP$ adds excess $u(Q/D)(v-1)$: the original spine has size $D^2uv$ and the projected one $D^2u$. Private charges cancel.
+This covers the increase in $(u-1)(v-1)$, strictly if $v>1$, because $Q/D>P-1$. Initially $uv\ge(u-1)(v-1)+1$, strictly unless $u=v=1$. If both sides finish above one, strictness occurs initially or when one grows with the other already above one.
+A child of a marked cut ends immediately before a heavy move, never partway through a run. Thus the same proof applies to the stated subplans; the projections used as competitors need no rank property.
+
+If the last block grows the $y$ side, keep its full excess instead of just the potential increment. This strengthens the bound to
+\begin{equation}
+\label{eq:fixed-last}
+  (x-1)\left[y\left(\frac1P+\frac{Q}{DP}\right)-1\right]+1.
+\end{equation}
+Compare with cutting a strong mark last at excess exactly $xy$. If the actual root differs, a final arm run or low singleton has parenthesized factor at least $1+1/(DM)$ by \eqref{eq:run-margin}. A heavy move of higher price $d$ gives $1/P+d/D\ge 1+1/D$.
+For a distinct marked root, the child containing the strong mark has mass at least $T$: one whole strong side remains and the segment between marks exposes both prices $D$, hence has mass at least one. If the other child has mass $h\le H$, its multiplier is $h$ and the factor is $1+1/h$.
+All three alternatives give more than $xy$ in \eqref{eq:fixed-last}, since
+\[
+  (1-1/T)\bigl(1+1/(KMH)-1/T\bigr)>1.
+\]
+A root at the strong mark itself already has both masses above $H$.
+\end{proof}
+
+In particular, writing $Z=S(L)$, the last low charge is $DZ$ and each of its children has size greater than $D^2H$. We will need this child bound even when the last low charge cancels exactly.
+
+\subsubsection{Which arms can depart from the greedy suffix?}
+
+Use unnormalized work again. List in descending order the distinct ranks $1/d-1/q\ge\theta$ for $2\le d\le K$, $2\le q\le B$, adjoining $\theta$ even if unattainable. Write
+\[
+  r_1>\cdots>r_b=\theta,\qquad \phi_j=1/r_j,\qquad \phi_{b+1}=D.
+\]
+Let $P_j$ be the product of multipliers of suffix moves at $r_j$, with empty product one. From the final size $X_0$ set $X_j=X_{j-1}/P_j$, so $X_b=Z$. At a fixed rank the live charge is the size increase divided by the rank. Summing and reserving $DZ$ from the low plan gives
+\begin{equation}
+\label{eq:fixed-telescope}
+  \text{live suffix work}+DZ
+    =\phi_1 X_0+\sum_{j=1}^b (\phi_{j+1}-\phi_j)X_j.
+\end{equation}
+The last coefficient vanishes. Every earlier one is at least $1/B^2$, since $\phi_j=dq/(q-d)$ has denominator at most $B$. To control this sum we first maximize the successive products on each arm separately.
+
+\begin{lemma}[Reciprocal products]
+\label{lem:fixed-reciprocal}
+At a reverse state after higher-rank deletions, orient an arm away from $F$. Compute ranks from complete remaining distal products. Let $e$ have maximum rank $r\ge\theta$ in this arm, price $d$ and product $q$. Every partial side of $e$, on either side, has product at least $d$ after omitting $e$. On the distal side equality leaves only a wire path to a single frontier edge of the same price and rank.
+\end{lemma}
+\begin{proof}
+On the proximal side an exposed ancestor of price below $d$ would have larger rank, since its complete distal product is at least $q$. Reaching $F$ either exposes a heavy boundary of price at least $D>d$ or includes all of $F$. In the latter case the other proxy factors alone contribute at least $(DT)^2/2$.
+
+On the distal side let $d_i$ be the frontier prices, $q_i$ their complete distal products, and $c$ the product of opens present. The partial product is $a=c\prod_i d_i$ and $q=c\prod_i q_i$. With no frontier, $a=q>d$. Otherwise, for $m$ frontier edges,
+\begin{equation}
+\label{eq:fixed-reciprocal}
+  \frac1a-\frac1q
+   =\sum_{i=1}^m\frac{1/d_i-1/q_i}{c\prod_{h<i}q_h\prod_{h>i}d_h}
+   \le \frac{mr}{c\,2^{m-1}}\le r=\frac1d-\frac1q.
+\end{equation}
+The last inequality is strict for $m\ge3$. At $m=2$, equality would require both ranks to be $r>0$ and $q_1=2$, which is impossible.
+Hence $a=d$ requires $m=c=1$, $d_1=d$ and $q_1=q$. Only wires intervene, all at prices at least $d$ by maximality. Retaining $d$ at that frontier makes every remaining outward rank along the path nonpositive.
+In particular neither $4=2\cdot2$ nor $6=2\cdot3$ admits branching equality. No primality hypothesis is needed.
+\end{proof}
+
+\paragraph{Greedy products and ties.}
+Process the ranks in descending order on one arm. At each $r_j$ delete the nearest antichain $\mathcal A$: all edges now at $r_j$ with no ancestor at that rank. Retain the cut opens.
+This gives the lexicographically largest vector of per-rank products on the arm among sorted reverse traces. In fact, after matching any prefix of greedy products, no higher rank remains and the next greedy product is independent of the choices realizing that prefix.
+
+To prove this by induction, consider a current maximum rank $r_j$. Any deletion there strictly decreases the ranks of remaining ancestors and leaves disjoint ranks unchanged. Thus every deletion at this rank was available at entry, and the deletions form an antichain at or below $\mathcal A$.
+Under each $e\in\mathcal A$, their product is the ratio of the initial $q_e$ to the retained contribution, hence at most $q_e/d_e$ by \cref{lem:fixed-reciprocal}. Cutting $e$ attains this ratio. Matching the total requires equality under every $e$.
+The only alternative to cutting $e$ is a single tied descendant leaving a terminal path as in the lemma. This changes no outside rank relative to cutting $e$, and no positive rank survives inside. This proves the prefix assertion, also for inherited slots. We make no antichain assumption after a discrepancy.
+
+\begin{lemma}[Bounded exceptional arms]
+\label{lem:fixed-exceptions}
+Put $\delta=B^{-4}$ and let $t$ be the least positive integer with $\delta(1+1/K)^t>DB+C$. In an optimal plan at most
+\[
+  E=(KB+1)^2 t
+\]
+arms have a suffix product vector different from their greedy vector.
+\end{lemma}
+\begin{proof}
+Fix such an arm and its first discrepancy $j$. Keep all higher reverse deletions. In this arm replace the remaining deletions by exactly $\mathcal A$ at $r_j$, computed in the actual tied state. Leave other arms unchanged.
+This gives a legal sorted suffix above a new residual: the cuts are disjoint, and the higher deletions can be replayed forward after these attachments.
+
+\emph{Change in the telescoping bill.} Let $g>1$ be new divided by old product on this arm at $r_j$. Each product is a ratio of integer arm contributions between two and $B$, so $1-1/g\ge 1/B^2$. If $j<b$, the $j$ term in \eqref{eq:fixed-telescope} saves at least $\delta X_j$.
+If the old trace has a lower deletion in this arm, let $k>j$ be the first such index. Through $k-1$ all terms improve weakly. From $k$ on each new $X_i$ is at most $B$ times its old value since only one arm differs.
+The loss there is at most $DBX_k$: coefficients sum to at most $D$ and sizes decrease in reverse. Without a lower deletion no term increases, even if $j=b$.
+
+\emph{Work outside the telescope.} This consists of the private preparations and low work less the reserved $D$ times the residual size. In the competitor the subtraction is an accounting identity; its low plan need not end on a mark.
+We show that this omitted work increases by at most $CZ$, and strictly decreases if there is no lower deletion. A private bill itself need not be bounded, since a wire path may be arbitrarily long.
+
+Take the old assembly just before reverse rank $j$. Project it onto the retained part and each piece cut by $\mathcal A$. Restoring $d_e$ in place of a projected-away partial factor cannot raise a surviving charge, on either side by \cref{lem:fixed-reciprocal}.
+One may cut successively: earlier cut opens represent the same partial sizes in the original tree. Each old join survives in at most one projection, at its own edge. Higher deletions and their private fees stay fixed.
+
+Use the detached projections as the new preparations. In the retained part first execute the projected old low plan, whose last marked join survives. Keep projected private preparations.
+Append any surviving old live moves of the changed arm at $j$ or below immediately after that low plan, in their old forward order. This builds the new residual: all heavy vertices are present, the prerequisites within the arm are respected and no other arm depends on these moves.
+The other arms' live charges and the new antichain attachments are already in \eqref{eq:fixed-telescope}.
+
+Charge the images of the old private work and of all but the last old low join to their original bills. The remaining charges admit the following bounds:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item An old live join now inside an antichain piece has projected output at most $KB$. Once that piece meets the running assembly, all further live additions inside it expand, and it finishes at size $d_e q_e\le KB$. There are at most $B$ such joins.
+  \item An old live join appended to the projected low plan has output at most $BZ$. The other arms stay in their low states and the changed arm contributes at most $B$: this held throughout the old suffix and projection cannot raise that contribution. Again there are at most $B$ joins.
+  \item The projected old last low charge is at most $DZ$.
+\end{itemize}
+Thus even ignoring the new reservation the increase is at most $K^2B^2+(D+KB^2)Z\le CZ$.
+
+\emph{The zero coefficient.} If there is no lower deletion, all changed-arm old moves at $j$ lie at or below $\mathcal A$; none is appended. The projected last low charge is exactly the new reservation. The extra private charges are at most $K^2B^2$.
+Some $e\in\mathcal A$ remains in the old low plan with distal contribution strictly larger than $d_e$, since its old antichain fell short. The child of the last marked join containing this arm is therefore not a singleton.
+Its size $W$ exceeds $D^2H$ by \cref{lem:fixed-projection}. Its last charge, outside the reservation, either disappears, projects inside a detached piece at cost at most $K^2B$ (its remaining distal product is at most $B$), or survives in the retained part with output divided by $g$.
+Here $1-1/g\ge 1/B$ since this is the relative decrease of one integer arm contribution. The saving is at least $W/B-K^2B>K^2B^2$. This gives a strict improvement even at $r_b=1/D$.
+
+\emph{Counting discrepancies.} Thus every first discrepancy has a lower deletion, possibly at the threshold. Optimality gives
+\[
+  \delta X_j\le DB X_k+CZ\le (DB+C)X_k.
+\]
+If $N$ arms have the same pair $(j,k)$, then $X_j/X_k=P_{j+1}\cdots P_k\ge(1+1/K)^N$. Hence $N<t$. Since $b\le KB+1$, summing over pairs proves the claim.
+\end{proof}
+
+\paragraph{Suffix trials and fees.}
+Enumerate at most $E$ exceptional arms, their concrete old slot choices and their reverse deletion lists of length at most $B$. Check each rank as the list runs, retaining the corresponding cut open. An arm has at most $\lfloor\log_2 B\rfloor$ slots, so these trials are polynomially many.
+Compute each detached preparation by \cref{lem:fixed-hub} below. For an exceptional arm the actual list fixes every retained cut open; no greedy restriction applies after a discrepancy.
+
+On every other arm follow the greedy products. For each nearest edge $e$ allow the cut itself and every tied descendant admitted by \eqref{eq:fixed-reciprocal}. Store the residual open or terminal path as one new slot with the optimum detached preparation and any captured fees as its price.
+No old slot intervenes on an equality path: it would contribute at least two, and an edge inside it cannot have positive outward rank. Thus every option captures exactly the same old slots, wholly, and distinct nearest edges capture disjoint pieces.
+Minimize over captured choices locally. A subsequent ancestor cut can in turn acquire these new slots. There are at most linearly many physical cuts per menu, each with a realizing backpointer.
+
+All remaining options have identical complete contributions at their anchors. The marked skeleton, mass comparisons and live suffix work are therefore common to the trial.
+Add \eqref{eq:fixed-telescope} minus $DZ$ to the low-plan value, paying each private bill exactly once, directly or through its slot. Reverse the recorded deletions to expand the optimum, interleaving equal ranks in any order respecting each arm.
+
+\subsubsection{Peeling marked edges without repeating suffix trials}
+
+Keep the surviving marks and bags fixed within the round. A bag with $k$ marked incidences has mass $(\prod o_v)D^{k-2}$, counting full slot contributions. The masses multiply on connected unions of bags; replacing a cut mark by an open $D$ leaves them unchanged.
+A leaf bag has mass at least one by \cref{lem:heavy-partial}. A nonleaf bag has mass at least two unless it is a degree-two unit. These internal units are precisely the paths of \cref{lem:fixed-corridor}. Stripping the suffix creates no new one since every affected arm still contributes at least two. Nor can a marked cut create one.
+
+For centroid decisions only, restrict to the minimal skeleton spanning the positive-log bags and suppress degree-two units. Keep all omitted parts for the cost computation.
+Each resulting corridor consists of one mark or two marks separated by one $DD$ wire. A positive-log centroid bag $c$ exists: walk toward a branch heavier than its complement in the suppressed tree, using exact products to compare log weights.
+If no strong mark remains, advance to the next price. Otherwise \cref{lem:fixed-projection} forces the root of the tracked optimum to be marked with both child masses greater than $H$. In particular it cannot cut off a unit-only fringe.
+
+\begin{lemma}[Prefix rule]
+\label{lem:fixed-prefix}
+Follow $c$ down the plan, removing branches in reverse contraction order until $c$ loses centroid status or no strong mark remains, testing loss first. These removals are a prefix in nonincreasing order of branch mass, omitting at most the branch that takes the centroid away from $c$.
+\end{lemma}
+\begin{proof}
+\emph{Location.} The root cuts on a corridor incident to $c$. Otherwise it detaches $Z'$ from a branch $Y\cup Z'$ beyond the first corridor. Cut at that first corridor to define the rest $X$, with masses $x\ge yz$ by the centroid condition and $y\ge2$ because $Y$ contains the next internal positive bag.
+By \eqref{eq:fixed-excess} the actual child on $X,Y$ costs strictly more than their separate optima plus $x$ in normalized units. Instead join $Y,Z'$ for $yz\le x$ plus their preparations, then use the other marked root at unchanged final price.
+
+\emph{Comparison.} If the root removes a branch $I$ of mass $i$, every other branch $J$ has mass $h<2i$. Otherwise let $X$ remain outside them; $x\ge2$ since it contains the internal centroid. The actual $X,J$ child has excess strictly above $(x-1)(h-1)+1\ge xi$ by \eqref{eq:fixed-excess}. Joining $X,I$ and cutting $J$ last improves.
+
+\emph{Order.} Successive removed masses are nonincreasing: the two removals are independent and swapping them changes just the intermediate charge, favoring a larger first removal in reverse.
+At loss to $J$ after removing $I$, any other remaining positive branch $R$ satisfies
+\[
+  2m(R)\le m(\text{remainder outside }J)<h<2i,
+\]
+where $m$ denotes bag-mass product. Thus no such branch was skipped ahead of $I$. If there is no loss, every remaining branch has mass below $T$; otherwise its complement is at least as heavy, giving a strong mark.
+The last removal had mass at least $T$, since before it some branch contained a side of a strong mark. This gives an ordinary sorted prefix. Tied removed masses may be reordered without changing the charge or the multiset of remaining masses at any step.
+\end{proof}
+
+\paragraph{Trials and wire ownership.}
+Try the sorted list, and the list skipping each possible $J$, in one fixed tie order. Stop at the first event in \cref{lem:fixed-prefix}. Accept the ordinary list only without loss; accept a skip only for loss to that branch with $h$ less than twice the first removed mass.
+There is at most one loss residual per $J$. Charge $D$ times the current size at each cut. Solve each detached branch once per corridor choice and recurse on a loss residual with the same marks. A no-loss exit advances to the next price.
+
+On a two-mark corridor, either cut leaves the retained endpoint with contribution $D$: an open $D$ if the wire detached, or a terminal $D$ on price $D$ if it stayed.
+Store this choice as a slot with the corresponding detached optimum as its fee. In each detached call the opposite choice is fixed, and inherited slots stay with their own endpoint. The optional retained leaf is a unit fringe, never a new internal corridor. A one-mark cut simply pays the detached optimum and retains an open.
+
+These rules need only capture one global optimum. Its low subplans inherit the run property as in \cref{lem:fixed-projection}; swapping tied independent removals leaves the subplans at the end of the prefix unchanged. The algorithm need not certify that property on arbitrary trials. It minimizes over realizable constructions, discarding illegal trials.
+
+\paragraph{Call bound.}
+Let $b_0$ be the base-two logarithm of the mass of a call. Detached branches have log at most $b_0/2$, summing to at most $2b_0$ even counting both wire choices.
+Each loss residual of mass $z$ satisfies $z<h^2$ by loss, and $z\le 2\cdot2^{b_0}/h$ by the accepted first removal. Hence $z^3\le4\cdot2^{2b_0}$. Their logs sum to at most $2b_0$ over all $J$.
+For $b_0\ge4$ every same-round child log $b_i$ is at most $5b_0/6$, and
+\[
+  \sum_i b_i^{10}\le4(5/6)^9 b_0^{10}< b_0^{10}.
+\]
+For bounded log the number of positive bags is bounded (mass at least $1+1/D$) and each split removes at least one. This bounds the number of calls polynomially by induction, including exits. The initial log is bounded by the binary input length up to a constant factor.
+
+At exit every surviving mark has a side of product below $DT$. The original nonheavy outward arms had product at most $B$, and suffix deletions only decrease contributions seen by ancestors. New terminal slots contribute at most $K$.
+Replacing a marked side by $D$ does not increase complete contributions across retained edges, since that side had partial product at least $D$. Thus \eqref{eq:advance-bound} holds also after peeling, including in detached calls.
+There are at most $K-1$ prices, so the polynomial number of suffix trials per entry and the polynomial number of calls per trial compose to a polynomial.
+
+\subsubsection{A hub with bounded arms}
+
+After the last price every edge has a side bounded by the final constant $A$. Walk toward a side exceeding $A$ until no such move exists. No edge can be traversed back, so we find a hub with every outward product bounded. Starting outside slots, the walk never enters one.
+
+\begin{lemma}[Bounded-arm endgame]
+\label{lem:fixed-hub}
+For fixed $K$ and $U$, if every arm at a hub has complete product at most $U$, the optimum including slot fees is computable in polynomial bit time. Neither the number of arms, their wire lengths nor the hub open product need be bounded.
+\end{lemma}
+\begin{proof}
+A concrete arm has at most $p=\lfloor\log_2 U\rfloor$ open vertices. Count the hub as one additional leaf. By the degree sum at most $p-1$ arm vertices have degree at least three, and other nonwires are open.
+Thus there are at most $2p-1$ nonwires and at most that many wire strings, including the link to the hub. A connected subset is described by a subset of nonwires and an interval, possibly empty, on each string.
+The DP of \cref{lem:edge-trace} on this polynomial list suffices for any private piece with cut opens retained. Slots inside an arm number at most $p$ and their menus may be expanded locally.
+This also computes all detached arm preparations used earlier, taking $U=B$. With constantly many hub incidences, counting direct slots even when implemented as opens, the same subset DP solves the entire instance.
+
+Otherwise let $m$ count these incidences, so $2^{m-1}\ge K$. Trace the hub to the root. Each sibling is a connected chunk from one arm with an independent private preparation. At most $2p-1$ chunks per arm contain a nonwire. Every other chunk is a wire interval taken from the near end of one string.
+Choose an optimum minimizing the number of such pure absorptions. Consider two successive ones on the same string, changing boundary $a\to b\to c$ with outside factors $t,u\ge2^{m-1}\ge K$ from the other arms and slots.
+If $b\ge c$, prejoin the two chunks and absorb at the first event. If $b\ge a$, absorb the combined pair at the second. The respective comparisons are
+\[
+  abc+tac\le ubc+tab,\qquad abc+uac\le tab+ubc.
+\]
+Intervening charges see a weakly smaller boundary; no intervening move can require the path inside a later separately absorbed chunk. Either replacement contradicts minimality. Thus each interior boundary is a strict local minimum, and two consecutive such minima are impossible. There are at most two pure absorptions per string.
+
+Enumerate each arm's ordered connected chunk partitions by cutting constantly many edges and trying orders that extend the hub prefix. A \emph{script} records the initial contribution and the sequence of $(d,q)$ events, possibly empty for an open option.
+There are constantly many scripts: their length is bounded as above, $d\le K$ and $q\le U K^{\lfloor\log_2 U\rfloor}$ by the frontier argument of \cref{lem:heavy-partial}. For each arm and script keep the least sum of option fees and private chunk costs.
+
+Process the arms one at a time, minimizing their total fees for each vector of script counts. For each initial vector optimize the interleaving by keeping counts at every position in each script, including finished positions.
+The hub size is its own open times the initial contributions and all consumed multipliers. Advancing one count costs current size times $q$, then multiplies size by $q/d$. Equal scripts are interchangeable after fee assignment. A constant number of counts, each between zero and $m$, gives polynomially many states. Every interleaving expands to a legal plan.
+\end{proof}
+
+\begin{proof}[Conclusion of the proof of \cref{thm:fixed-alphabet}]
+\Cref{lem:fixed-run,lem:fixed-projection,lem:fixed-exceptions} ensure that a suffix trial contains an optimum. \Cref{lem:fixed-prefix} preserves it through the marked cuts, and \cref{lem:fixed-hub} solves the final calls and all private arm preparations.
+All tests use integer products or exact rational cross multiplication. By \eqref{eq:ttn-size} and \eqref{eq:ttn-step}, sizes and plan bills have polynomial bit length; fees count disjoint preparations once and rank products involve at most linearly many moves. Store realizing choices and expand by backpointers. The constants grow rapidly with $K$; the argument gives a complexity bound, not a practical exponent.
+\end{proof}
+
+\subsubsection{Threshold ties and two forced exceptions}
+
+\begin{example}[A zero coefficient does not make the cuts interchangeable]
+\label{ex:threshold-tie}
+On edges $01,02,23$ take prices $(4,3,2)$ and opens $(1000,1000,3,4)$. The whole arm at $02$ and its tip at $23$ both have rank $1/4$. Yet the minimum bills by last edge in the displayed order, from \cref{lem:edge-trace}, are
+\[
+  48{,}144{,}072,\qquad 48{,}000{,}072,\qquad 48{,}072{,}000.
+\]
+With prices $(6,4,3)$ and opens $(1000,1000,2,6)$ both ranks are $1/6$ and the bills are
+\[
+  72{,}288{,}144,\qquad 72{,}000{,}144,\qquad 72{,}144{,}000.
+\]
+These are finite illustrations of the missing coefficient in \eqref{eq:fixed-telescope}, not applications of the sufficient threshold $T$.
+\end{example}
+
+\begin{example}[Two compulsory exceptional arms, Z53]
+\label{ex:two-exceptions}
+Use six vertices, edges $01,02,23,04,45$, prices $(7,5,2,5,2)$ and opens $(u,u,9,3,9,3)$ with integer $u\ge5$. On either arm the tip, whole arm and remaining middle have ranks
+\[
+  \frac16>\frac{22}{135}>\frac{13}{90}>\frac17.
+\]
+Greedy reverse deletion takes the tip, then the middle. In fact every optimum preassembles both arms.
+
+To see this, suppose some arm already meets vertex $0$ before the $7$-join. Its contribution there is $q=18$ or $27$. Project that portion out, retaining its private projection, and attach it immediately after the $7$-join.
+Neither projection raises a surviving cost: partial products across the $5$-edge are at least $18$ distally and $u$ proximally. If the old $7$-join output was $Z$, that charge alone saves $7Z(1-5/q)>5Z$, more than the inserted charge $5Z$.
+Thus both arms attach after $01$. A whole arm costs $270$ privately; splitting it instead releases the tip after the middle. Sorting by the displayed ranks respects these prerequisites. Substitution in \cref{thm:bushy-asi} gives the bills for two, one and zero whole arms, respectively:
+\[
+  4495u^2+540 < 4513u^2+270 < 4675u^2.
+\]
+For sufficiently large $u$, the cheaper prices have no robust mark, and at price $7$ the sole heavy edge $01$ is robust. Thus the example rules out a one-exception cap in the actual round, not just in a small-instance heuristic.
+\end{example}

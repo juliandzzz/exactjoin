@@ -1,0 +1,236 @@
+\section{Symmetry and Exact Count Quotients}
+\label{sec:quotients}
+
+When two relations are interchangeable, tracking only how many of them have been joined replaces subsets by counts.
+This symmetry reduction extends from single vertices to whole branches of a spider, and leads directly to the harder question of when heterogeneous relations with distinct weights can still share a single count state.
+
+\subsection{Weighted twins}
+\label{sec:weighted-twin}
+
+Grouping all interchangeable relations into maximal classes $C_1, \dots, C_r$ means that both connectivity and output cardinality of any subset $S \subseteq V$ depend only on \emph{how many} relations $S$ selects from each class---its \emph{count vector}---collapsing $2^n$ subsets into $\prod_{i=1}^r (|C_i| + 1)$ count states with zero loss of optimality.
+
+Formally, two vertices $u, v \in V$ in a factorized instance~\eqref{eq:factorized} are \emph{weighted twins} if $b_u = b_v$ and for every $w \in V \setminus \{u, v\}$, either $\{u, w\}, \{v, w\} \notin E$ or both edges are present with identical selectivity $f_{\{u, w\}} = f_{\{v, w\}}$.
+Equivalently, the transposition $(u\;v)$ is an automorphism of the vertex- and edge-labeled query graph (treating edge absence distinctly from selectivity~$1$).
+Because conjugating $(v\;w)$ by $(u\;v)$ yields $(u\;w)$, weighted-twin equivalence partitions $V$ uniquely into maximal classes $V = C_1 \sqcup \dots \sqcup C_r$ of sizes $m_i = |C_i|$.
+Within each class $C_i$, transitivity of internal permutations forces either a uniform clique (\emph{true-twin} class, $i \in T$, with common internal selectivity $f_{ii}$) or an independent set (\emph{false-twin} class, $i \notin T$).
+Between distinct classes $C_i, C_j$, independent permutations force either no cross edges or a complete bipartite block with a single selectivity $f_{ij}$, defining a simple quotient graph $H = ([r], E_H)$.
+
+For any subset $S \subseteq V$, let $\mathbf{k}(S) := (|S \cap C_1|, \dots, |S \cap C_r|) \in \prod_{i=1}^r \{0, \dots, m_i\}$ be its \emph{count vector}.
+Because every pair within $C_i$ and every pair across $C_i \times C_j$ carries the same label, the support cardinality depends only on $\mathbf{k} = \mathbf{k}(S)$:
+\begin{equation}
+  C(\mathbf{k}) = \max\!\Bigl(F,\; \prod_{i=1}^{r} b_i^{k_i} \prod_{i \in T} f_{ii}^{\binom{k_i}{2}} \prod_{\{i, j\} \in E_H} f_{ij}^{k_i k_j}\Bigr).
+  \label{eq:twin-charge}
+\end{equation}
+More generally, say that a join-ordering instance $(G, C)$ is \emph{count-invariant} under a twin layout $(C_1, \dots, C_r, T, H)$ if $C(S) = c(\mathbf{k}(S))$ for some charge function $c : \N^r \to \Q_{\ge 0}$.
+Call a count vector $\mathbf{k}$ \emph{connected} if its active class set $\mathrm{act}(\mathbf{k}) := \{i : k_i > 0\}$ induces a nonempty connected subgraph of $H$ and, whenever $\mathrm{act}(\mathbf{k}) = \{i\}$ is a singleton, either $k_i = 1$ or $i \in T$.
+Call two count vectors $\mathbf{a}, \mathbf{b}$ \emph{crossing} if either some edge $\{i, j\} \in E_H$ has $a_i > 0$ and $b_j > 0$, or some $i \in T$ has $a_i > 0$ and $b_i > 0$.
+Define the count-vector dynamic program $D(\mathbf{k})$ by $D(\mathbf{e}_i) = 0$ for singleton vectors ($\sum_i k_i = 1$) and, for every connected vector $\mathbf{k}$ with $\sum_i k_i \ge 2$,
+\begin{equation}
+  D(\mathbf{k}) := c(\mathbf{k}) + \min\bigl\{D(\mathbf{a}) + D(\mathbf{b}) : \mathbf{a} + \mathbf{b} = \mathbf{k},\; \mathbf{a}, \mathbf{b} \text{ connected and crossing}\bigr\}.
+  \label{eq:twin-dp}
+\end{equation}
+
+\begin{theorem}[Multi-Class Weighted-Twin Quotient Exactness]
+\label{thm:weighted-twin}
+Let $(G, C)$ be a connected join-ordering instance with twin layout $(C_1, \dots, C_r, T, H)$ whose support charge $C(S) = c(\mathbf{k}(S))$ depends only on count vectors (in particular, any factorized instance~\eqref{eq:factorized} with arbitrary floor $F \ge 0$ and nonnegative rational weights, via~\eqref{eq:twin-charge}).
+Then:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Exact Structural Projection:} A support $S \subseteq V$ induces a connected subgraph of $G$ if and only if $\mathbf{k}(S)$ is connected, and disjoint supports $L, R$ share a crossing edge if and only if $\mathbf{k}(L)$ and $\mathbf{k}(R)$ are crossing.
+  \item \textbf{Exact Optimality:} Every valid join tree $T$ on $S$ satisfies $D(\mathbf{k}(S)) \le \Cout(T)$, and conversely for every connected support $S$ there exists a valid join tree $T$ on $S$ with $\Cout(T) = D(\mathbf{k}(S))$. In particular, $D(m_1, \dots, m_r)$ is the exact optimal cost of $(G, C)$.
+  \item \textbf{State and Transition Complexity:} The quotient table has at most $S_{\mathrm{box}} = \prod_{i=1}^r (m_i + 1)$ states and at most $W = \prod_{i=1}^r \binom{m_i + 2}{2}$ ordered subvector transitions (generalizing the uniform clique $r = 1$ with $n$ states and $O(n^2)$ transitions).
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof idea]
+Connectivity of $G[S]$ matches connectivity of $\mathbf{k}(S)$ because whenever $|\mathrm{act}(\mathbf{k}(S))| \ge 2$, vertices inside a false-twin class still reach one another through any adjacent active class.
+Every valid join tree projects nodewise to a feasible recursion tree for~\eqref{eq:twin-dp} with identical charges, giving $D(\mathbf{k}(S)) \le \Cout(T)$.
+Conversely, given any realizing support $S$ of $\mathbf{k}$ and an optimal split $\mathbf{a} + \mathbf{b} = \mathbf{k}$, partitioning $S \cap C_i$ arbitrarily into $a_i$ and $b_i$ vertices yields disjoint connected crossing subsets $L, R$ with $L \cup R = S$; induction realizes $D(\mathbf{k}(S))$ on $S$ itself.
+Full proof in \cref{app:quotients}.
+\end{proof}
+
+\subsection{Symmetric spiders}
+\label{sec:sym-spider}
+
+Single-vertex swaps cannot detect symmetries that permute entire multi-vertex branches.
+Consider a \emph{symmetric spider} $S(k, \ell)$: a center vertex $v_0$ attached to $k \ge 1$ disjoint legs of length $\ell \ge 1$ ($n = 1 + k\ell$ vertices) whose base sizes $b(j)$ and edge selectivities $f(j)$ ($j \in \{1, \dots, \ell\}$) depend only on depth $j$ from the center, under arbitrary floor $F \ge 0$.
+When $k \ge 2$ and $\ell \ge 2$, corresponding vertices on distinct legs have distinct neighbors at adjacent depths, so no two vertices are weighted twins ($r = n$).
+Yet the symmetric group $\mathfrak{S}_k$ acts on $S(k, \ell)$ by permuting whole legs while preserving every adjacency and support cardinality.
+
+Up to leg permutation, every connected support $S$ of $S(k, \ell)$ falls into one of two simple orbit families:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Off-center leg intervals:} $v_0 \notin S$, so $S$ is a contiguous subpath $[a, b]$ ($1 \le a \le b \le \ell$) inside a single leg, classified up to $\mathfrak{S}_k$ by the pair $(a, b)$.
+  \item \textbf{Center-containing branch histograms:} $v_0 \in S$, so $S$ takes a prefix of length $p_i \in \{0, \dots, \ell\}$ on each leg $i \in [k]$, classified up to $\mathfrak{S}_k$ by the histogram $\mathbf{h} = (h_0, h_1, \dots, h_\ell) \in \N^{\ell+1}$ with $\sum_{t=0}^\ell h_t = k$, where $h_t := |\{i \in [k] : p_i = t\}|$.
+\end{itemize}
+Because $S(k, \ell)$ is a tree, every connected split deletes a single edge: an interval $[a, b]$ splits into $[a, c]$ and $[c+1, b]$ ($a \le c < b$), while a center support with histogram $\mathbf{h}$ detaches an off-center interval $[j+1, t]$ from one leg of occupied length $t \ge 1$ ($h_t > 0$, $0 \le j < t$), updating $\mathbf{h} \mapsto \mathbf{h} - \mathbf{e}_t + \mathbf{e}_j$.
+Counting compositions via stars-and-bars then collapses $(\ell + 1)^k$ center supports to $\binom{k + \ell}{\ell}$ histograms (\cref{fig:symmetry-boundary}(a)):
+
+\begin{theorem}[Symmetric Spider Branch-Histogram Orbit Quotient]
+\label{thm:sym-spider}
+On any symmetric spider $S(k, \ell)$ with nonnegative depth-dependent bases $b(j)$, edge selectivities $f(j)$, center base $b_0$, and arbitrary floor $F \ge 0$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Exact Optimality:} The orbit dynamic program over leg intervals $(a, b)$ and center histograms $\mathbf{h}$ computes the exact optimal bushy cost $\Cout$ of $S(k, \ell)$.
+  \item \textbf{Exponential-to-Polynomial Collapse:} The $(\ell + 1)^k$ center-containing connected supports collapse to exactly $\binom{k + \ell}{\ell}$ center histogram states, plus $\binom{\ell + 1}{2}$ off-center interval states, for a total of
+  \begin{equation}
+    |\Sigma_{k,\ell}| = \binom{k + \ell}{\ell} + \binom{\ell + 1}{2}
+    \label{eq:spider-states}
+  \end{equation}
+  orbit states and $\binom{\ell + 1}{2}\binom{k + \ell - 1}{\ell} + \binom{\ell + 1}{3}$ total binary transitions.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof idea]
+Every connected support of $S(k, \ell)$ is either an off-center leg interval $[a, b]$ or a center-containing leg-prefix tuple classified up to $\mathfrak{S}_k$ by its histogram $\mathbf{h}$, and the orbit recurrence adds the orbit charge $C(\mathbf{h})$ (or $C(a, b)$) to the minimum sum of two child orbit values.
+Every physical tree-edge cut projects to a valid orbit transition of identical charge, and conversely every orbit transition lifts to a legal cut on any physical representative (picking any leg of occupied length $t$ when detaching $[j+1, t]$, as in detaching a length-$1$ leg from $(3, 1, 1, 0)$ in \cref{fig:symmetry-boundary}(a)).
+Counting $(t, j)$ transitions after reserving one $t$-leg yields $\binom{\ell+1}{2}\binom{k+\ell-1}{\ell}$ center splits plus $\binom{\ell+1}{3}$ interval splits, giving polynomial time for any fixed leg length $\ell$ (full proof in \cref{app:quotients}).
+\end{proof}
+
+For ten legs of length three ($k = 10, \ell = 3$, $n = 31$), the center-containing state space drops from $4^{10} = 1{,}048{,}576$ physical supports to $\binom{13}{3} = 286$ histograms ($292$ total states and $1{,}324$ transitions).
+More generally, for a spider with $c$ distinct weighted leg types where type $q$ has $k_q$ legs of length $\ell_q \le \ell$ ($\sum_q k_q = k$), tracking one histogram per leg type gives $\prod_{q=1}^c \binom{k_q + \ell_q}{\ell_q} = O(k^{c\ell})$ center states, at most $\sum_{q=1}^c \binom{\ell_q + 1}{2}$ off-center interval states, and $O(k^{c\ell})$ transitions for fixed $c$ and $\ell$.
+Paired with \cref{thm:strong-np,thm:floor-phase}, this yields a sharp weight-symmetry dichotomy on the exact same diameter-$4$ graph family:
+
+\begin{corollary}[Complexity Dichotomy on Pure Length-$2$ Spiders (Diameter~$4$)]
+\label{cor:spider-dichotomy}
+On pure length-$2$ spiders $S(k, 2)$ ($k \ge 2$, diameter~$4$), deciding exact cross-product-free bushy join ordering under multiplicative $\Cout$ is strongly $\mathrm{NP}$-complete—and admits no FPTAS unless $\mathrm{P} = \mathrm{NP}$—when legs have unrestricted heterogeneous weights. This hardness holds both at $F = 0$ (\cref{thm:strong-np}) and already at $F = 1, h_D = h = 1$ with equal bases (\cref{thm:floor-phase}). In contrast, for any fixed number $c$ of weighted leg types, the problem is solvable in polynomial time with $O(k^{2c})$ orbit states and transitions (in particular $O(k^2)$ for uniform length-$2$ legs, \cref{thm:sym-spider}) under any floor $F \ge 0$, even when the optimal plan uses $h = \Theta(k)$ cherries.
+\end{corollary}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  scale=.94, every node/.style={font=\footnotesize},
+  vtx/.style={circle, draw=oiGray, fill=white, inner sep=1.3pt, minimum size=13pt},
+  inS/.style={circle, draw=oiBlue, very thick, fill=oiBlue!18, inner sep=1.3pt, minimum size=13pt},
+  anc/.style={circle, draw=oiGray, fill=black!12, inner sep=1.3pt, minimum size=14pt},
+  cls/.style={circle, draw=oiGreen!80!black, thick, fill=oiGreen!15, inner sep=1.3pt, minimum size=13pt},
+  bad/.style={circle, draw=oiVermilion, thick, fill=oiVermilion!14, inner sep=1.3pt, minimum size=13pt}
+]
+  % --- Panel (a): Symmetric spider histogram ---
+  \node[font=\footnotesize\bfseries] at (2.25, 3.40) {(a) Spider orbit collapse};
+  \node[inS] (o) at (0.30, 1.55) {$v_0$};
+  % 4 legs of length 3: prefixes 3, 1, 1, 0
+  \foreach \row/\y/\pref in {1/2.45/3, 2/1.85/1, 3/1.25/1, 4/0.65/0} {
+    \foreach \d in {1,2,3} {
+      \ifnum\d>\pref
+        \node[vtx] (s\row\d) at ({0.30 + 0.90*\d}, \y) {};
+      \else
+        \node[inS] (s\row\d) at ({0.30 + 0.90*\d}, \y) {};
+      \fi
+    }
+    \ifnum\pref>0
+      \draw[oiBlue, very thick] (o) -- (s\row1);
+    \else
+      \draw[thick, oiGray] (o) -- (s\row1);
+    \fi
+    \ifnum\pref>1
+      \draw[oiBlue, very thick] (s\row1) -- (s\row2);
+    \else
+      \draw[thick, oiGray] (s\row1) -- (s\row2);
+    \fi
+    \ifnum\pref>2
+      \draw[oiBlue, very thick] (s\row2) -- (s\row3);
+    \else
+      \draw[thick, oiGray] (s\row2) -- (s\row3);
+    \fi
+    \node[right=3pt of s\row3, font=\scriptsize, text=oiBlue] {$p_\row=\pref$};
+  }
+  \node[font=\scriptsize, text=black!80, align=center] at (2.25, -0.32) {Mod $\mathfrak{S}_k$: $\mathbf{h} = (1, 2, 0, 1)$\\$(\ell+1)^k \longrightarrow \binom{k+\ell}{\ell}$ states};
+
+  % Divider
+  \draw[dashed, oiGray!60] (4.95, -0.65) -- (4.95, 3.55);
+
+  % --- Panel (b): Heterogeneous twin IFF ---
+  \begin{scope}[shift={(5.45, 0)}]
+    \node[font=\footnotesize\bfseries] at (5.05, 3.40) {(b) Heterogeneous count-DP boundary};
+
+    % Exact box: nu <= 1
+    \draw[oiGreen!75!black, thick, rounded corners=4pt, fill=oiGreen!5] (0.0, 0.22) rectangle (4.85, 2.95);
+    \node[font=\scriptsize\bfseries, text=oiGreen!75!black] at (2.42, 2.66) {Exact: $\nu(E_{\mathrm{inc}}(H)) \le 1$};
+    % Star pendants
+    \node[anc] (ua) at (1.15, 1.90) {$u$};
+    \node[cls] (p1) at (0.45, 0.98) {};
+    \node[cls] (p2) at (1.15, 0.98) {};
+    \node[cls] (p3) at (1.85, 0.98) {};
+    \draw[thick] (ua)--(p1) (ua)--(p2) (ua)--(p3);
+    \node[font=\scriptsize, text=oiGreen!75!black] at (1.15, 0.48) {star ($H$)};
+    % Pendant true-twin triangle
+    \node[anc] (ub) at (3.60, 1.95) {$u$};
+    \node[cls] (t1) at (3.00, 0.98) {$x$};
+    \node[cls] (t2) at (4.20, 0.98) {$y$};
+    \draw[thick] (ub)--(t1)--(t2)--(ub);
+    \node[font=\scriptsize, text=oiGreen!75!black] at (3.60, 0.48) {triangle ($H$)};
+
+    % Gap box: nu >= 2
+    \draw[oiVermilion, thick, rounded corners=4pt, fill=oiVermilion!5] (5.20, 0.22) rectangle (10.10, 2.95);
+    \node[font=\scriptsize\bfseries, text=oiVermilion] at (7.65, 2.66) {Strict gap: $\nu(E_{\mathrm{inc}}(H)) \ge 2$};
+    \node[bad] (cx) at (6.50, 1.98) {$x$};
+    \node[bad] (cy) at (6.50, 1.00) {$y$};
+    \node[anc] (cu) at (8.80, 1.98) {$u$};
+    \node[anc] (cv) at (8.80, 1.00) {$v$};
+    \draw[oiVermilion, very thick] (cx) -- (cu);
+    \draw[oiVermilion, very thick] (cy) -- (cv);
+    \draw[thick, oiGray] (cx) -- (cv);
+    \draw[thick, oiGray] (cy) -- (cu);
+    \node[font=\scriptsize, text=oiVermilion, left=3pt of cx] {$B$};
+    \node[font=\scriptsize, text=oiVermilion, left=3pt of cy] {$2B$};
+    \node[font=\scriptsize, text=oiVermilion] at (7.65, 0.48) {$\{y,v\} \!\mapsto\! \{x,v\}$ ($4B < 6B$)};
+    \node[font=\scriptsize, text=black!80] at (5.05, -0.32) {Incident edges pairwise intersect $\Longleftrightarrow$ no sibling reuse of cheapest $x \in H$};
+  \end{scope}
+\begin{scope}[shift={(0,-1.1)}]
+\draw[black!25] (-.25,0)--(15.7,0);
+\foreach \x/\title/\first/\second/\op/\remark in {
+ 2.25/{Compatible}/{o,a}/{o,a,b}/{\subset}/{same anchor, nested minima},
+ 7.72/{Sibling competition}/{x,u}/{x,v}/{\cap}/{both children demand $x$},
+ 13.15/{Non-nesting}/{o,a}/{o,b,c}/{\not\subset}/{a parent drops $a$}}{
+ \begin{scope}[xshift=\x cm]
+ \node[font=\small\bfseries] at (0,-.63) {\title};
+ \node[inner sep=0pt] at (-1.29,-1.55) {$\{\first\}$};
+ \node[inner sep=0pt] at (1.36,-1.55) {$\{\second\}$};
+ \node at (0,-1.55) {$\op$};
+ \node at (0,-2.47) {\remark};
+ \end{scope}}
+\end{scope}
+\end{tikzpicture}
+\caption{When can count states be lifted? (a)~On a symmetric spider $S(k, \ell)$, permuting legs classifies every center-containing support by its prefix-length histogram $\mathbf{h}$, collapsing $(\ell+1)^k$ supports to $\binom{k+\ell}{\ell}$ states (\cref{thm:sym-spider}). (b)~Without weight symmetry, structural-twin count DP is universally exact over factorized instances iff every class $H$ satisfies $\nu(E_{\mathrm{inc}}(H)) \le 1$ (a star or triangle); as soon as two disjoint incident edges exist (a $4$-cycle), both sibling branches price against the cheapest vertex $x \in H$ and create an unliftable gap (\cref{thm:twin-iff}). Bottom: nested per-anchor choices lift; siblings must be disjoint, and a child must fit inside its parent (the general-table star in \cref{prop:compat-boundary}).}
+\label{fig:symmetry-boundary}
+\end{figure}
+
+\subsection{Heterogeneous compatibility boundary}
+\label{sec:compat-boundary}
+
+By \cref{thm:leaf-quotient}(3), leaves at a common anchor can carry distinct weights and still share a single counter, which raises the broader question of exactly when count-vector compression stays exact without weight symmetry.
+
+For any quotient map $\pi$ with minimum orbit charge $\underline{C}(q) := \min_{\pi(S') = q} C(S')$, the quotient DP always satisfies $\opt_Q \le \opt$.
+Equality holds if and only if some optimal quotient derivation lifts to a single physical join tree achieving $C(S) = \underline{C}(\pi(S))$ simultaneously at every internal node.
+Over a structural-twin partition (where vertices in each class $C_i$ share identical external neighborhoods, so connectivity and cuts depend only on count vectors), two mechanisms guarantee this global compatibility:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Quotient-charge invariance (\cref{thm:weighted-twin,thm:sym-spider}, \cref{thm:leaf-quotient}(2)):} Every physical representative of a quotient state carries the \emph{exact same} charge, so any disjoint split lifts without cost increase.
+  \item \textbf{Canonical representative lifting (\cref{thm:leaf-quotient}(3)):} Even with heterogeneous weights, lifting succeeds without changing tree shape whenever two obstructions are absent: (i)~\emph{sibling non-competition} (at most one non-leaf child of any legal split intersects a heterogeneous class $C_i$, so two disjoint branches never compete for the same cheapest vertex of $C_i$), and (ii)~\emph{nested-prefix separability} (there is a nested chain of minimizers $S_{i,1} \subset S_{i,2} \subset \dots \subset S_{i,m_i}$ independent of the external support).
+\end{itemize}
+
+For factorized cardinalities on structural-twin partitions, these two conditions collapse into a single exact graph-theoretic criterion (\cref{fig:symmetry-boundary}(b))---characterizing not only common-anchor pendants, but also the one nontrivial cyclic boundary case (a single-anchor pendant triangle of true twins):
+
+\begin{theorem}[Exact Structural-Twin Characterization for Universal Heterogeneous Exactness]
+\label{thm:twin-iff}
+Fix any connected host query graph $G = (V, E)$ and any partition $V = C_1 \sqcup \dots \sqcup C_r$ into structural-twin classes (vertices in each $C_i$ share identical neighborhoods outside the pair). For each class $H = C_i$, let $E_{\mathrm{inc}}(H)$ denote the set of edges of $G$ having at least one endpoint in $H$, and let $\nu(E_{\mathrm{inc}}(H))$ be its maximum matching size.
+The count-vector quotient DP with optimal orbit charges $\underline{C}(\mathbf{k}) := \min_{S : \mathbf{k}(S) = \mathbf{k}} C(S)$ computes the exact optimal cost $\opt(G, C)$ for \emph{all} nonnegative factorized instances~\eqref{eq:factorized} (even restricted to $b_v \in \mathbb{Z}_{\ge 1}$, $f_e \in (0, 1]$, and $F \in \{0, 1\}$) if and only if every class $C_i$ satisfies $\nu(E_{\mathrm{inc}}(C_i)) \le 1$.
+\end{theorem}
+\begin{proof}[Proof idea]
+If $\nu(E_{\mathrm{inc}}(H)) \le 1$, then any two edges incident to $H$ share an endpoint, so $E_{\mathrm{inc}}(H)$ is either a star or a triangle (two outside neighbors of a nonsingleton class would yield two disjoint edges, and a true-twin clique attached to an anchor can have at most two vertices).
+Hence either $G = H \in \{K_2, K_3\}$ (direct, picking the cheapest cherry on $K_3$), or every nontrivial class $H$ ($|H| \ge 2$) is either a set of common-anchor pendant false twins (covered by \cref{thm:leaf-quotient}(3)) or a pendant true-twin pair attached to a single anchor $u$. For a pendant true-twin pair, an anchor-free cherry $\{x, y\}$ uses both vertices, any non-leaf support with $k_H = 1$ contains $u$ and picks the smaller-$q$ vertex under $q_v = b_v f_{vu}$ independently of outside choices, and count~$2$ fixes both identities. All remaining nontrivial classes lift independently.
+Conversely, if $\nu(E_{\mathrm{inc}}(H)) \ge 2$, then $H$ contains $x, y$ with two distinct common neighbors $u, v$ forming a $4$-cycle $W = \{x, y, u, v\}$ (possibly with chords). The obstruction is that an abstract quotient lets two disjoint sibling merges both reuse the cheap vertex $x$.
+Concretely, set $b_x = B$, $b_y = b_u = b_v = 2B$, and $f_e = 1/B$ on the four cycle edges (so $\{x, u\}$ and $\{x, v\}$ cost $2B$, $\{y, u\}$ and $\{y, v\}$ cost $4B$, and the full $4$-cycle product is $8$), with $b = 8$ outside $W$, $f = 1$ elsewhere, and $F \in \{0, 1\}$.
+Any real plan on $W$ must either form two disjoint pairs (cost $\ge 2B + 4B = 6B$) or build a $3$-vertex chain (paying $\ge 2B$ then $\ge 4B$), and extra vertices outside $W$ only multiply products by $\ge 8$. Choosing $B := 8^{n+1}$ makes all charges outside the first two merges sum to a geometric tail $< (8^{n-2} - 8)/7 < B$, so every physical plan pays $\ge 6B$. The quotient DP, however, prices both $((x, u), (y, v))$ children via the $x$-pair at $2B$ each and pays $< 5B < 6B$ (full proof in \cref{app:quotients}).
+\end{proof}
+
+Four compact witnesses isolate the failure modes beyond \cref{thm:twin-iff} (leaving structural twins via cross-anchor pooling, dropping factorization, violating $\nu \le 1$, and testing whether count-level potential reweighting can close a quotient gap):
+
+\begin{proposition}[Isolated Obstructions Beyond \cref{thm:twin-iff}]
+\label{prop:compat-boundary}
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Cross-anchor pooling (arbitrarily loose on $P_4$):} On the four-vertex path $A - b - m - B$ with bases $(1, 1, s^2, 1)$, edges $(1, 1/s, 1/s)$, and $F = 0$ ($s \ge 2$), exact $\opt = s + 2$, whereas pooling pendant leaves $A, B$ across anchors gives quotient lower bound~$3$ (arbitrarily loose as $s \to \infty$). On the seven-vertex tree of \cref{prop:release-obstruction}, pooling leaves $A, B$ drops the bound from $\opt = 425/8$ to $223/8$.
+  \item \textbf{Non-nesting with zero sibling competition (general table on $4$-vertex star):} On the star with hub $o$ and three leaves $H = \{a, b, c\}$ ($\nu(E_{\mathrm{inc}}(H)) = 1$, so sibling non-competition holds automatically), the non-factorized table $C(\{o, a\}) = C(\{o, b, c\}) = 1$, $C(V) = 0$, and $100$ on all other pairs/triples has $\opt = 101$, whereas the count DP pays~$2$ because $\{o, a\}$ cannot nest inside $\{o, b, c\}$.
+  \item \textbf{Factorized sibling competition and heterogeneous-spider non-nesting:} On $C_4$ (opposite false-twin classes) or $K_4$ (single true-twin class) with $b = (1, 2, 2, 2)$, $f_e = 1$, and $F = 0$, the exact optimum is $14$ versus quotient~$12$ because both siblings reuse the unit-base vertex. On a non-factorized $4$-vertex $K_4$ table with $C(\{a, b\}) = C(\{a, c, d\}) = 1$, $C(V) = 0$, and $100$ elsewhere, $\opt = 101$ while even augmenting the count DP to price a physical cheapest cherry $M_1$ pays~$2$. Even on a $5$-vertex heterogeneous length-$2$ spider (bases $b_o = 1, b_A = b_B = 16, b_a = 3, b_b = 1$; $f_{oA}=1/16, f_{oB}=1/8, f_{Aa}=1, f_{Bb}=1/2$; $F \in \{0, 1\}$), exact $\opt = 7$ versus branch-histogram quotient~$6$ with no sibling reuse. There the quotient prices $\{o, A\}$, $\{o, B, b\}$, and $\{o, A, B, b\}$ as $1 + 1 + 1 + 3$, dropping $A$ between steps.
+  \item \textbf{Count-only potentials cannot repair a quotient gap:} Unlike concrete edge prices $\pi_e$ in \cref{sec:charts}, any signed potential $\psi(\mathbf{k})$ depending only on count vectors (vanishing on singletons) telescopes identically on every abstract derivation tree as well (\cref{thm:telescoping}). After subtracting the root shift $\psi(\mathbf{k}(V))$, the count-DP lower bound is unchanged.
+\end{enumerate}
+\end{proposition}
+
+Even an exact representation can have too many states.
+With $m_i$ pendant leaves at each of $r$ anchors, the counters alone have $\prod_{i=1}^r(m_i+1)$ possible settings when all anchors are present.
+What property of the query bounds the number of anchors?

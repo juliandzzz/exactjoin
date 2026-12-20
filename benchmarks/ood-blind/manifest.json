@@ -1,0 +1,33 @@
+{
+  "description": "Fresh-seed out-of-distribution suites and controlled parameter sweeps (seeds 20261211-20261213).",
+  "files": {
+    "ood-nr-trees.jsonl.gz": {
+      "cases": 575,
+      "compressed_bytes": 320329,
+      "max_n": 128,
+      "path": "benchmarks/ood-blind/ood-nr-trees.jsonl.gz",
+      "provenance": "scripts/gen_ood_benchmarks.py:ood-nr-trees.jsonl.gz",
+      "sha256": "81f777bc3920089bfa8b91492aacc6a2b82ee1d69f0e301eeb85433afb5c2141",
+      "uncompressed_bytes": 961502
+    },
+    "ood-sweeps.jsonl.gz": {
+      "cases": 300,
+      "compressed_bytes": 118024,
+      "max_n": 128,
+      "path": "benchmarks/ood-blind/ood-sweeps.jsonl.gz",
+      "provenance": "scripts/gen_ood_benchmarks.py:ood-sweeps.jsonl.gz",
+      "sha256": "a4973bae8cfed98cb0d45332b2c87f703ea354fc6d2132c08b207fe2b1fa905b",
+      "uncompressed_bytes": 365784
+    },
+    "ood-topologies.jsonl.gz": {
+      "cases": 369,
+      "compressed_bytes": 180357,
+      "max_n": 128,
+      "path": "benchmarks/ood-blind/ood-topologies.jsonl.gz",
+      "provenance": "scripts/gen_ood_benchmarks.py:ood-topologies.jsonl.gz",
+      "sha256": "fe35dd48c2a8b38e03d925d3404290f393b49730f8c22f0fb0ccb50c861f3bb8",
+      "uncompressed_bytes": 677838
+    }
+  },
+  "suite": "ood-blind"
+}

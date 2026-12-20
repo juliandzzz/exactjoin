@@ -1,0 +1,211 @@
+\section{Eager grouping in a binary join tree}
+\label{sec:groupby}
+
+A join can make a key unnecessary. Once both ends of an equality are inside a subtree, the rest of the query cannot inspect that key again. A partial \texttt{GROUP BY} can then replace all rows agreeing on the remaining keys and group values by one record. The optimization question is when the saving repays the work of forming the groups.
+
+Partial pushdown, including aggregation on both sides of a join, is classical~\cite{yan1994eager,yan1995}; its interaction with join order was already explicit in Chaudhuri and Shim~\cite{chaudhuri1994}. Jiang, Wang and Koch~\cite[Theorem~3.8 and \S\S5.3--5.4]{jiang2026width} study local fanout optimization, including projection and hardness via a shared-attribute embedding of Cartesian joins. The distinction below is in the input promise. Each edge has its own key, every dimension lookup can be total and unique, and \emph{every ungrouped order has the same cost}. Only the order in which keys become forgettable encodes the hard problem.
+
+\subsection{The records passed to a parent}
+
+Use the explicit finite bags of \cref{sec:contract}. Each row carries a local grouping label (possibly a tuple, constant when absent) and an additive measure, zero where unused. Write $U$ for the vertices with nonconstant labels. The \emph{signature} on $S$ consists of its local group values and the keys on edges leaving $S$. Let $G(S)$ count distinct signatures of raw assignments. A \emph{mark} groups a stream by this signature. The root is always marked; proper marks, including marks on leaves, are optional unless restricted.
+
+\begin{lemma}[Exact reset]
+\label{lem:group-reset}
+Give a base row of measure $v$ the pair $(1,v)$. Join compatible records by
+\[
+  (c,s)\otimes(d,z)=(cd,sd+cz)
+\]
+and add pairs componentwise at a mark. Every marked plan returns the exact bag \texttt{COUNT} and sum of additive measures. Every mark on $S$ leaves the same $G(S)$ records with the same values, independently of all lower marks.
+\end{lemma}
+\begin{proof}
+Each record represents a class of raw assignments within one signature. All members have exactly the same outside matches. A compatible pair of classes represents its Cartesian product, so each left measure is repeated $d$ times and each right measure $c$ times. Distinct pairs of classes are disjoint. A mark forms their disjoint unions within each signature. Induction gives both claims.
+\end{proof}
+
+We count occupied groups. Empty input yields an empty map; scalar SQL finalization can return zero for \texttt{COUNT} or null for \texttt{SUM} without feeding an invented row into a join. We assume exact arithmetic. Neither distinct aggregates nor outer joins are implicit in the lemma.
+
+Write $X$ for the number of physical records before the local mark decision, $Y$ for the number after it. At a leaf $X$ is the base size. At every node, $G(S)\le X\le C(S)$ and $Y=G(S)$ if marked, $Y=X$ otherwise. We distinguish two prices and one fused variant.
+
+\begin{table}[!htbp]
+\caption{Grouping prices. Every binary charge includes the root. A leaf pays only its mark fee. In the paid models $\alpha>0$ is a fixed rational.}
+\label{tab:group-prices}
+\centering\small
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}cc@{}}
+\toprule
+Convention & Binary charge & Fee per mark \\
+\midrule
+A: free fused grouping & $Y$ & $0$ \\
+B: materialized join & $X$ & $\alpha X$ \\
+B-fused: fused output & $Y$ & $\alpha X$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+A mark coarsens the partition, hence cannot increase the number of records at any ancestor. In A we may mark everywhere. In B this argument ignores the fee. Nor can a dynamic program simply remember the last stream length: two equally long streams can have different numbers of matches. The vector of physical frequencies by signature suffices. Join frequencies by multiplication on compatible pairs and addition on equal resulting signatures; at a mark replace each positive frequency by one. This recurrence counts records, not the multiplicities \emph{represented} by those records.
+
+\subsection{Two branches and two stages}
+
+\begin{theorem}[Unbounded placement losses]
+\label{thm:group-gaps}
+On $P_4$, restricting to LD or forbidding all proper marks loses an unbounded factor in each model. Even with unrestricted binary shapes, restricting proper marks to an antichain loses an unbounded factor on $K_{1,3}$ in A and on $P_3$ in both paid models.
+\end{theorem}
+\begin{proof}
+Let $[t]=\{0,\ldots,t-1\}$, $t\ge2$. For the two branches use constant labels on $A$--$B$--$C$--$D$ with
+\[
+ A=D=[t],\qquad B=\{(i,0):i\in[t^2]\},\qquad
+ C=\{(0,j):j\in[t^2]\}.
+\]
+Each end pair has $t$ matches but just one outgoing key. Mark both and the root joins two records of count $t$, producing count $t^2$. The costs in A, B and B-fused are respectively
+\[
+  3,\qquad (1+\alpha)(2t+1),\qquad 3+\alpha(2t+1).
+\]
+Every LD tree pays for a triple with $t^2$ signatures. Without proper marks the two end joins alone cost $2t$ in the best bushy order; the root consumes $t^2$ records. The middle pair has $t^4$ signatures. Both losses diverge, including in A where the unmarked plan still pays for the two end joins.
+
+For free nesting use the hub $[t]^3$ and three dimensions each containing all pairs $(i,g)\in[t]^2$ of key and label. A marked join replaces one key coordinate by one label coordinate, leaving $t^3$ signatures. Marking throughout costs $3t^3$. Leaves are already distinct. The first unmarked proper join costs at least $t^4$, so the best antichain costs $t^4+2t^3$.
+
+For paid nesting let $A$ contain $t$ copies of every key in $[t]$, let $B=[t]^2$, and give $C$ all key-label pairs $(j,g)\in[t]^2$. Mark $A$, then $AB$. Each input to grouping has $t^2$ records, including the root. Without both marks either $BC$ or raw $AB$ produces $t^3$ records, or the root consumes $t^3$. Even with fusion this costs at least $\min(1,\alpha)t^3$. The two required marks are comparable.
+\end{proof}
+
+At $t=2$ the free fork costs 3 against 5 without proper marks and 6 for LD. The paid fork at unit fee costs 10 against 12 for either restriction. For the two nesting examples the unrestricted and antichain costs are respectively $24<32$ and $20<24$.
+
+\paragraph{PostgreSQL check.}
+Using the SQL protocol of \cref{sec:reduction-physical}, at $t=11$ PostgreSQL~17.12 correctly predicted and produced $14{,}641$, $161{,}051$ and $1{,}771{,}561$ join rows. With nested partials each stage instead joined $14{,}641$ rows and grouped them to $1{,}331$. Native, one-stage and nested SQL took median server execution times of $221.775$, $23.124$ and $6.111$ ms on the same tables and indexes. The median of nine paired native/nested ratios was $36.47$; one-stage/nested was $3.783$, despite estimated costs $433.35$ and $461.53$ favoring one stage. The fork at $t=1{,}201$ gives a necessary control: reducing the final join from $1{,}201$ records to one by adding the second partial hardly changed the medians ($0.587$ versus $0.591$ ms). These are explicit SQL rewrites, not an optimizer search over placements.
+
+\subsection{Total lookups: the order of forgetting}
+
+\begin{theorem}[Total primary-key/foreign-key stars]
+\label{thm:group-stars}
+On explicit stars with total unique lookups and all outward raw multipliers one, grouping optimization is strongly $\NP$-complete in A, B and B-fused, even for scalar \texttt{COUNT}. In the paid models the result also holds with at most one proper mark.
+\end{theorem}
+\begin{proof}
+Use $m$ dimensions with keys 0 and 1, each unique. A \emph{bucket} on a nonempty set $J$ of coordinates consists of two facts with a common private grouping tag, keys $0^m$ and the incidence vector of $J$. Single padding facts have separate tags and zero keys. If there are $B_0$ facts then every raw hub result has size $B_0$. A bucket merges precisely when a mark is placed after all its coordinates have been looked up. Neither a dimension mark nor a bare hub mark helps.
+
+\emph{Free grouping.} Take a graph on the $m$ dimensions with degrees $d_i$ and maximum degree $D$. Use two buckets per edge and $D-d_i$ buckets on coordinate $i$ alone. The saving at a marked prefix $K$ of size $k$ is
+\[
+ d(K)=2|E(K)|+\sum_{i\in K}(D-d_i)=Dk-|\partial K|.
+\]
+Since all marks are free, the optimum is
+\[
+  mB_0-Dm(m+1)/2+\min_{\pi}\sum_{ij\in E}|\pi_i-\pi_j|.
+\]
+Minimum linear arrangement is hard by complementing the graph in \cref{thm:sip-star}: the complete-graph distance sum is fixed.
+
+\emph{Paid grouping.} Use $D$ singleton-coordinate buckets at each vertex and one bucket per edge, now choosing $D$ below. Thus $d(K)=Dk+|E(K)|$. If the proper marks occur after $0<k_1<\cdots<k_p<m$ lookups, put $d_j=d(K_j)$ and $d_0=k_0=0$. Relative to no proper marks the exact saving is
+\begin{equation}
+  S=\sum_{j=1}^p\left((m-k_j+\alpha)(d_j-d_{j-1})
+                         -\alpha(B_0-d_{j-1})\right).
+  \label{eq:group-saving}
+\end{equation}
+In B each newly merged pair saves one record at every later join and at the root fee. In B-fused it saves one from the current join through the penultimate join instead. Both intervals have length $m-k_j$. The subtracted fee uses the actual input to the mark.
+
+Write $\alpha=a/b$ in lowest terms. Given a clique instance on $r$ vertices with target $k\ge2$, choose polynomial $m\ge1000(1+\alpha)$ with parity making the nearest integer $K$ to $(m+\alpha)/2$ unique and large enough that $K\ge k$, $m-K\ge r-k$. Add $K-k$ mutually adjacent vertices joined to all originals and fill to $m$ with isolates. The resulting graph has a $K$-clique exactly in the yes case. Set
+\[
+ D=100(a+b)(m+1)^4,\qquad B_0=\left\lceil Dm^2/(5\alpha)\right\rceil,
+\]
+using single facts for the remaining padding. There is room since the buckets require at most $2Dm+m^2$ facts.
+
+To see why just one checkpoint survives, put $k_{p+1}=m$, $E_0=|E|\le m^2/2$. The unpriced linear part of \eqref{eq:group-saving}, divided by $D$, is
+\[
+ \sum_{j=1}^{p}(m-k_j)(k_j-k_{j-1})
+  =\frac{m^2-\sum_{j=1}^{p+1}(k_j-k_{j-1})^2}{2}
+  \le\frac{pm^2}{2(p+1)}.
+\]
+The edges add at most $mE_0$. The remaining terms are $\alpha\sum_j(d_j-B_0)$. For $p\ge2$ the saving per mark is at most
+\[
+  Dm^2/6 + mE_0/p+\alpha(Dm+E_0)-Dm^2/5<0.
+\]
+A single mark at $K$ saves at least $D(m^2/4-1)-Dm^2/5-\alpha>0$. Another position loses at least $D/b$ in the quadratic $Dk_j(m+\alpha-k_j)$ by uniqueness and rational spacing, more than $(m+\alpha)E_0$. At $K$ the only variable is the induced edge count, with positive coefficient. Subtract the saving for $\binom K2$ edges from the direct bill to obtain the clique threshold.
+
+\emph{Scalar count.} Copy the tag $g$ into each key as $(g,x_i)$ and give dimension $i$ one row for each referenced composite key. Remove all grouping labels. Every proper hub support has a remaining key identifying $g$, hence the same partition. Only the mandatory root output changes, by a known plan-independent constant. A permutation and its marks can be checked by tracking at most $B_0$ classes at every hub prefix. All sizes and thresholds are polynomial for fixed prices.
+\end{proof}
+
+\subsection{An explicit row bound for filtering and grouping}
+
+The proof for independent filters counted binary survival patterns. For grouping, a different argument dispenses with independence: a finite relation cannot realize arbitrarily many independent denominators.
+
+\begin{theorem}[Joint passes and marks]
+\label{thm:group-budget}
+Consider an explicit star with $H>0$ facts and raw counts $C(\mathrm{hub}+K)=H\prod_{i\in K}q_i$ for all $K$, with $0<q_i\le1$. Let $z$ count the unit multipliers. Before the marked binary plan, allow any sequence of distinct inbound membership passes with nonnegative scan prices. In all three grouping models the joint optimum takes $8^z\cdot\mathrm{poly}(\text{input size})$ time, with arbitrary group labels.
+\end{theorem}
+\begin{proof}
+Write $q_i=a_i/b_i$ in lowest terms. For any prime $p$ take exactly the subset of indices with $p\mid b_i$. No numerator in this subset contains $p$. Integrality of that one support forces $H$ to contain at least the sum of those denominator valuations. Thus $\prod_i b_i\mid H$, and $2^{m-z}\le H$ for $m$ spokes. Every raw hub result has at most $H$ records; passes and grouping cannot increase it.
+
+For each filter set, surviving facts are a fixed intersection. A subset recurrence tries the last filter and prices it on the preceding intersection, since senders never change. For each of the $2^m$ resulting databases, describe a partially joined stream by four possibilities per dimension:
+\begin{enumerate}[label=(\roman*),nosep]
+\item absent;
+\item in the last marked hub prefix;
+\item added since then without a leaf mark;
+\item added since then with a leaf mark.
+\end{enumerate}
+One bit distinguishes a marked bare hub from no reset. By \cref{lem:group-reset} the last reset determines its stream, and the subsequent unmarked bag joins commute. Reconstruct the stream in polynomial time, try the next dimension in either mode and the optional new mark, and enforce the final mark. Retain the cheapest realization of each description. This costs $O(8^m)$ descriptions up to polynomial factors, with $8^m\le8^zH^3$. Without passes the same proof uses $O(4^m)$ descriptions.
+\end{proof}
+
+When all multipliers are one, \cref{thm:group-stars} still applies because the filters are inert. When all are strict the algorithm is polynomial. The latter conclusion is about explicit rows, not just a list of rational multipliers.
+
+\begin{proposition}[A compact strict product]
+\label{prop:group-compact}
+For the following digit encoding of the facts, joint optimization is $\NP$-complete even with all outward multipliers strictly below one.
+\end{proposition}
+\begin{proof}
+Start with the tagged hard stars of \cref{thm:group-stars}. A binary integer $p$ specifies $(p+1)^m$ copies of each fact indexed by digits $0,\ldots,p$ in every coordinate. Retain the digit vector in the grouping label. A zero digit at $i$ changes key $x_i$ to the missing key $-1-x_i$; otherwise leave the key alone. These are total lookups before thinning, not afterwards. Now $H=B_0(p+1)^m$ and $q_i=p/(p+1)$.
+
+With filter set $F$ and joined prefix $K$, every hub stream size, before or after grouping, scales by $p^u(p+1)^{m-u}$ where $u=|F\cup K|$. Indeed the corresponding digits must be nonzero, and for each remaining vector the original partition is unchanged. Bare-hub and dimension marks are inert. After division by $(p+1)^m$ the join and mark bill of any relevant plan of original cost $J$ lies between $(1-m/(p+1))J$ and $J$. Filters have nonnegative fees and can be omitted. Set $L=(m+1)(1+\alpha)B_0$, with $\alpha=0$ in A, and let $b$ be the denominator of $\alpha$ in lowest terms. Take $p>2bmL$. The change is less than half the original $1/b$ cost spacing since $J\le L$. Thus the original threshold multiplied by $(p+1)^m$ works unchanged. The scaling formula and current fact counts verify schedules without expansion. This is a compact encoding of tagged buckets, not an independence assumption on the bucket keys.
+\end{proof}
+
+\subsection{Paths: where the last reset suffices}
+
+\begin{theorem}[Bounded label sites]
+\label{thm:group-path}
+For bounded $|U|$ on explicit paths, A is polynomial for either plan class. In B and B-fused, decision is strongly $\NP$-complete for either class even with labels only at the two endpoints. If proper leaf marks are forbidden, the paid problem becomes polynomial for LD but remains strongly $\NP$-complete for bushy plans.
+\end{theorem}
+\begin{proof}
+An interval signature has at most two boundary keys and a bounded number of group labels. Each field takes at most the input length many values. Thus the frequency recurrence after \cref{lem:group-reset} has polynomial length and polynomial-bit entries. This proves membership in $\NP$. In A mark every internal node; leaf marks then make no difference. With the projection counts computed, use
+\[
+ D(i,i)=0,\qquad D(i,j)=G([i,j])+\min_{i\le k<j}\{D(i,k)+D(k+1,j)\}.
+\]
+LD uses just the two end splits. In a paid LD plan without leaf marks, remember the last marked interval $J\subseteq I$ or its absence. The stream at $I$ is the reset on $J$ joined with the remaining raw segments. Extend on either side, compute the next input by the frequency recurrence, and retain $J$ or pay the fee and reset. There are $O(n^4)$ interval pairs and constantly many choices per pair.
+
+\emph{Paid leaf marks.} We force one left-to-right order. The remaining choices encode an independent set. Given a graph on $m$ vertices of maximum degree $d\ge1$, make a distinct channel key for each edge and $d-d_i$ private channels at vertex $i$. There are $l$ channels, with exactly $d$ incident to each vertex. The path consists of a left anchor, $m$ variable tables and a right terminal. Use labels only at the endpoints.
+
+\begin{enumerate}[leftmargin=*,label=\arabic*.]
+\item For each channel $c$, the anchor has one row with key $c$ and a common ordinary label. Variable $i$ carries $(c,c)$ once, twice if incident to $c$. The terminal has $W$ rows on $c$ with distinct labels $(c,t)$.
+\item At a private key, the anchor has $P$ distinct additional labels. Every variable passes this key once; the terminal rejects it. These $P$ signatures survive every proper anchor prefix.
+\item For each adjacent pair not starting at the anchor install a fresh shared key with $H$ matching rows on each side. The other ports use distinct nonextending keys (distinct labels at the terminal). Even after grouping, the pair has at least $H^2$ signatures. Pad every variable to $F$ rows with distinct dead key pairs. A variable leaf mark removes exactly $d$ duplicates.
+\end{enumerate}
+
+For the scales put $\lambda=1+\alpha$ in B, $\lambda=\alpha$ in B-fused. For $\alpha=a/b$ reduced, let $W=2aj$ and double the integer $j$ from one. Set
+\begin{align*}
+ F&=\lambda W(d+1/2)/\alpha, & H&=\lfloor(F-l-d-1)/2\rfloor,\\
+ R&=ml+(1+\alpha)Wl+m\alpha F+md, & P&=1+\lfloor R/\alpha\rfloor.
+\end{align*}
+Stop when $H>0$, $\lambda W/2>3ml+md$ and $H^2>mP+R$. These are polynomial sizes: $F$ is an integer linear function of $j$ with slope at least one, $H\ge j/4$ once $j\ge4(l+d+3)$, and $mP+R$ grows only linearly with polynomial coefficient. The choice of $H$ leaves room for both incident guards.
+
+Marking every variable and growing only anchor prefixes costs at most $mP+R-md$. Any other shape has a cherry not starting at the anchor: with just the first cherry the only extensions are to the right. The $H^2$ guard excludes every such cherry. All $m$ proper prefix joins must pay at least $P$ each. Marking any one would add $\alpha P>R$. Hence only variable leaf decisions matter.
+
+Let $I$ be the unmarked variables, $e(I)$ the number of edges they induce. An edge channel contributes the product $(1+[i\in I])(1+[j\in I])$, and private channels contribute only linear terms. The root receives $W(l+d|I|+e(I))$ records and emits $Wl$. Each unmarked variable avoids fee $\alpha F$. The total is
+\begin{align*}
+ C_*+\lambda W\bigl(e(I)-|I|/2\bigr)+Z,\qquad
+ C_*&=mP+m\alpha F+(1+\alpha)Wl,\\
+ ml&\le Z\le4ml,
+\end{align*}
+where $Z$ sums the channel counts at proper prefixes. Removing an endpoint of an induced edge improves the parenthesized expression by at least $1/2$. Its minimum is minus half the independence number. The gap condition makes $C_*-\lambda Wk/2+4ml$ a separating threshold for an independent set of size $k$.
+
+\emph{No leaf marks.} Replace each variable by a pair: split every row $(x,y)$ into $(x,r),(r,y)$ on a private row identifier $r$. Add $T=mF+mP+\lceil R\rceil+1$ dangling rows on each half, using the first channel externally and distinct internal identifiers absent from the other half. The intended cherry realizes the original table. If a half joins externally first, the neighboring subtree has a real extension on the first channel. The exposed internal identifiers give at least $T$ different signatures, exceeding a feasible bill. Thus every pair must be a cherry.
+
+Contracting the pairs recovers the leaf decisions with the same mark fees. The new binary costs sum to $mF$ in B and lie in $[mF-md,mF]$ in B-fused. The $md$ slack in $R$ still excludes nonprefix cherries and proper prefix marks. Add $mF$ to the old threshold and allow $Z$ to fall to $ml-md$; the same gap condition separates the cases. These simultaneous cherries require bushy plans.
+\end{proof}
+
+\subsection{When counting groups is itself hard}
+
+\begin{theorem}[Unbounded label sites]
+\label{thm:group-projection}
+With arbitrarily many label sites, even on an explicit path, the optimum value determines a $\#\mathrm P$-hard count, and its threshold problem is $\PP$-hard in all three models, for LD and unrestricted plans.
+\end{theorem}
+\begin{proof}
+Take the DNF of falsified clauses of a CNF, so its number of satisfying assignments is the complement of the original count~\cite{valiant1979}. Discard inconsistent terms and handle an empty disjunction directly. Give each term two distinct identifiers. Make one table per variable. For each identifier put it on every incident edge and supply the allowed local bit as group label, one row per permitted bit. On any proper interval a boundary key still identifies the term copy; the labels identify all other choices. No partial can compress it. At the root the keys disappear and the number $Y$ of signatures is the number of assignments satisfying the DNF. The raw count $C$ sums the term volumes with copies, so $2Y\le C$. Raw interval counts are sums of products and the least raw bill $D$ is polynomial-time computable. In A the optimum is $D-C+Y$.
+
+For the paid models append a terminal with one common join key and $M$ distinct new labels. Only the full old support can forget the term identifier before the new root. Joining the terminal last after marking that support reduces root input from $MC$ to $MY$. Otherwise the root fee alone loses at least $\alpha MC/2$ compared with this plan. Take an integer $M>2(n+2+\alpha)/\alpha$ for $n$ old tables. Since every partial assignment extends, $D\le(n-1)C$, and the loss exceeds the entire candidate pre-root bill. Thus the optimum is
+\[
+ D+\alpha C+(1+\alpha)MY+[\text{B-fused}](Y-C).
+\]
+Both expressions have known positive coefficient on $Y$. Comparing to a threshold decides whether the original CNF has at least a specified number of satisfying assignments, in particular a strict majority. This proves hardness of evaluating the objective, not necessarily of choosing among tied orders.
+\end{proof}

@@ -1,0 +1,126 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\linespread{1.05}
+\emergencystretch=1.5em
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiGray}{HTML}{555555}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{aliascnt}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Beyond Classical Join Ordering: Cost Models, Real Operators, and Dynamic Execution}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Shared theorem numbering per section with aliascnt for cleveref
+\newtheorem{theorem}{Theorem}[section]
+\newaliascnt{lemma}{theorem}
+\newtheorem{lemma}[lemma]{Lemma}
+\aliascntresetthe{lemma}
+\crefname{lemma}{Lemma}{Lemmas}
+\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}[proposition]{Proposition}
+\aliascntresetthe{proposition}
+\crefname{proposition}{Proposition}{Propositions}
+\newaliascnt{corollary}{theorem}
+\newtheorem{corollary}[corollary]{Corollary}
+\aliascntresetthe{corollary}
+\crefname{corollary}{Corollary}{Corollaries}
+\theoremstyle{definition}
+\newaliascnt{definition}{theorem}
+\newtheorem{definition}[definition]{Definition}
+\aliascntresetthe{definition}
+\crefname{definition}{Definition}{Definitions}
+\newaliascnt{example}{theorem}
+\newtheorem{example}[example]{Example}
+\aliascntresetthe{example}
+\crefname{example}{Example}{Examples}
+\theoremstyle{remark}
+\newaliascnt{remark}{theorem}
+\newtheorem{remark}[remark]{Remark}
+\aliascntresetthe{remark}
+\crefname{remark}{Remark}{Remarks}
+
+% Unified macros
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Cout}{C_{\mathrm{out}}}
+\newcommand{\Csm}{C_{\mathrm{sm}}}
+\newcommand{\SigmaIR}{\Sigma\mathrm{IR}}
+\newcommand{\AffOp}{\mathrm{Aff}^+(\Q)}
+\newcommand{\opt}{\mathrm{OPT}}
+\newcommand{\Opt}{\mathrm{Opt}}
+\newcommand{\FPT}{\mathrm{FPT}}
+\newcommand{\XP}{\mathrm{XP}}
+\newcommand{\Pclass}{\mathrm{P}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\PP}{\mathrm{PP}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  \rule{\linewidth}{1.2pt}\\[0.9em]
+  {\LARGE\bfseries Beyond Classical Join Ordering:\\[0.25em]
+  Cost Models, Real Operators, and Dynamic Execution}\\[0.7em]
+  \rule{\linewidth}{0.5pt}
+\end{center}
+
+\begin{abstract}
+\noindent
+Classical join-ordering theory optimizes a single static query of inner equijoins under a multiplicative intermediate-cardinality sum $\Cout$.
+In this companion monograph to our single-query complexity theory, we ask a single unifying question: \emph{what must a join optimizer remember beyond the set of joined relations, and which algebraic and complexity laws survive or break when each classical idealization is dropped?}
+We begin with a unified star-level meta-theory separating two orthogonal questions---when two-step local exchanges determine a global order (an exact dichotomy governed by log-scale second derivatives $D^2 F_a$) and when explicit finite rows pay for enumerating product-chart subsets (an exact denominator budget explaining why filtering, eager aggregation, and memory spill all flip from $\Pclass$ on explicit strict products to $\NP$-complete in compact encodings and strongly $\NP$-complete under weak correlations).
+Part~I classifies local physical cost functions $c(x, y, z)$ (refuting thirty-year-old sort--merge $\SigmaIR$-equivalence on four relations, establishing ASI rigidity and $h=1$ cliffs) and adds fractional \texttt{LIMIT}, parallel/memory-bounded scheduling, and spill-aware ordering (showing that charging even a fixed probe fraction makes all-spilling stars $\NP$-hard with no FPTAS, while build-only excess stays quadratic).
+Part~II drops multiplicative estimators and inner equijoins on exact finite databases: post-reduction acyclic joins and semijoin information passing (tight $\lfloor n/2\rfloor$ left-deep gap, strict $<4$-approximation matching $(4-\varepsilon)$-inapproximability), eager \texttt{GROUP BY} pushdown, static/weighted incremental view maintenance and semi-naive recursive plan portfolios, non-equi band joins, and sampling mixtures.
+Part~III moves beyond single-query static planning to shared-subplan multi-query DAGs, distributed shuffle and broadcast-hybrid execution, and online adaptive ordering with revealed cardinalities and mid-query cache restarts.
+Across all three parts, exact finite witnesses, Lean~4 certificates, and sharp boundaries separate genuine physical state variables from harmless surrogates.
+\end{abstract}
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+
+\input{sections/01_intro}
+\input{sections/02_unified_star_meta}
+\input{sections/03_cost_models}
+\input{sections/04_spill_and_scheduling}
+\input{sections/05_post_reduction_and_sip}
+\input{sections/06_eager_groupby}
+\input{sections/07_incremental_and_recursive}
+\input{sections/08_nonequi_and_sampling}
+\input{sections/09_shared_multiquery}
+\input{sections/10_distributed_physical}
+\input{sections/11_online_adaptive}
+\input{sections/12_surrogates_and_open}
+
+\AddToHook{env/thebibliography/begin}{\small}
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

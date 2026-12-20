@@ -1,0 +1,17 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+A large query can admit a cheap left-deep optimum, yet proving that no bushy plan improves it remains a separate computational problem.
+\sys{} makes that distinction explicit: a feasible plan sets a strict cost ceiling $U$, structural lower bounds and certificates determine how many branches can still compete within $U$, exact reductions collapse redundant symmetry and local ordering, and residual search resolves only what survives.
+Within 500\,ms the archival baseline certified \mTotalCovered{}/1,406 held-out and real-SQL queries. Startup and cyclic-wing exit certificates closed the remaining gaps (\Cref{sec:eval:post_baseline}).
+In a separate paired trial, ruling out nonlinear improvements along terminal paths raised strict coverage on \texttt{NR70--100} from 321 to 334 of 400 trees without losing a solve on the 1,406 queries.
+
+In PostgreSQL~17 the useful certificate can be local.
+On nine BI queries, native dynamic programming after structural preprocessing cut aggregate planning and execution times by factors of $3.35$ and $1.23$ relative to \geqo{}.
+On five more queries, leaving left joins and semijoins to PostgreSQL still permitted enough inner contractions to avoid \geqo{} every time.
+Identical change counters masked a tenfold difference in qualifying rows. A bounded scan let the hook repair an interior loop after search or change the first join before DP.
+On 12 stress cases these policies reduced the practical 95th percentile of planning plus execution from 44.593\,ms to 24.134 and 20.826\,ms, respectively (\Cref{sec:eval:adaptive}).
+
+The standalone cyclic solver isolates a different limit of binary planning.
+On the 159 cyclic \textsc{JOB} and \textsc{CEB} predicate graphs, every improvement over binary cost required a multiway join with at least one materialized intermediate input.
+Controlled Rust execution on finite tuples shows that charged cost ratios alone do not guarantee speedups once trie sorting is billed (a matched \texttt{job\_6a} leaf-padding ablation flips $9.19\times$ to $0.19\times$ at fixed intermediate sizes), yet genuine AGM-tight nested motifs cut runtime by up to $145\times$ and peak heap by $341\times$; end-to-end SQL latency on real IMDb tables remains open.

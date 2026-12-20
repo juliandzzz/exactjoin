@@ -1,0 +1,239 @@
+\section{One maintained tree for many update sources}
+\label{sec:ivm}
+
+A static join pays for a view once. An incremental plan may pay for it whenever \emph{any} of its inputs changes. The path in \cref{ex:maintained-path} shows that the distinction matters even with identical inputs and strictly shrinking joins. We ask for one connected binary tree to serve all sources, not a separately optimized plan for each delta.
+
+\subsection{Single-source work}
+
+The archival DBSP paper discusses the cost of bilinear operators and the consequences of choosing a plan that will execute on future updates~\cite[\S\S4.4--4.4.1]{budiu2023dbsp}. In F-IVM, a single-relation update turns the views on the affected path into delta views~\cite[\S5]{nikolic2023fivm}. We use this path structure. The following charge counts emitted records under a stated update model; it is not the time bound of either system.
+
+For positive rational rates $\mu_i$ put $m(S)=\sum_{i\in S}\mu_i$. With indexed sibling views and separate single-source events, define
+\begin{equation}
+ W(T)=\sum_{S\in\mathcal I(T)}m(S)C(S)
+     =\sum_{i\in V}\mu_i\sum_{\substack{S\in\mathcal I(T)\\i\in S}} C(S).
+ \label{eq:ivm-work}
+\end{equation}
+For example, at arrival rate $\lambda_i$ and expected uniform change of $\delta_i$ rows in a base of size $b_i$, take $\mu_i=\lambda_i\delta_i/b_i$. Each output assignment uses exactly one row of source $i$ and hence has that source's expected fractional exposure. On finite bags this reasoning applies directly to uniformly sampled deletions and their restorations. On factorized inputs it defines a surrogate, including when a cardinality floor is active. We do not differentiate a floor, combine simultaneous changes to different tables, or charge for all rows of an unchanged sibling.
+
+\begin{proposition}[Changed-child probe charge]
+\label{prop:ivm-gauge}
+For binary splits $(L,R)$ of $T$, the symmetric changed-child charge satisfies
+\[
+ \sum_{(L,R)}\bigl(m(L)C(L)+m(R)C(R)\bigr)
+    =W(T)+\sum_i\mu_i C(\{i\})-m(V)C(V).
+\]
+Thus this charge and $W$ have identical minimizers.
+\end{proposition}
+\begin{proof}
+Every nonroot support is a child exactly once. Add the leaves to \eqref{eq:ivm-work} and remove the root.
+\end{proof}
+
+This is an additive identity, not a ratio identity. Charging the opposite child instead does not give the same cancellation. Nor is $W$ generally a product instance of static optimization. On a unit path with equal unit rates the reweighted counts of two overlapping triples predict $3\cdot3/2=9/2$ for their union by factorization, instead of 4.
+
+For a support $S$, write $W^*(S)=0$ on singletons and otherwise
+\[
+  W^*(S)=m(S)C(S)+\min_{L\mid R}\bigl(W^*(L)+W^*(R)\bigr).
+\]
+The parent price is independent of the two child plans. Thus paths take $O(n^3)$ arithmetic operations, or $O(n^2)$ for LD. On a star with equal rates sort the spokes by increasing multiplier: every prefix product is then smallest at its length, even after applying a floor. This costs $O(n\log n)$. The difficulty on a spider will be to decide when to interrupt a partially built arm.
+
+\subsection{How much does a shape restriction cost?}
+
+Let $H(n)$ and $J(n)$ be the sum of leaf depths in an LD tree and the minimum of that sum over full binary trees, respectively. For $k=\lfloor\log_2 n\rfloor$,
+\[
+ H(n)=\frac{n(n+1)}2-1,\qquad J(n)=n(k+2)-2^{k+1}.
+\]
+Indeed the depth sum also counts the sum of internal support sizes, which in LD are $2,\ldots,n$. At a minimum, depths differ by at most one: replace a deepest sibling pair by a leaf and split a shallowest leaf if the difference is at least two. Counting slots at the two remaining depths gives $J$. Ordering the leaves along a path realizes this minimum with interval splits.
+
+\begin{theorem}[Contracting trees]
+\label{thm:ivm-shape}
+For $n\ge2$ the supremum of $W^*_{\mathrm{LD}}/W^*$ over contracting trees with arbitrary positive rates is $\max\{1,n-2\}$. For equal rates and $n\ge3$ the supremum $R_n$ satisfies
+\[
+  \frac{H(n)}{J(n)}\le R_n\le\frac{H(n)-n}{J(n)-n},
+  \qquad R_n\sim\frac{n}{2\log_2 n}.
+\]
+The same bounds hold for strict contractions.
+\end{theorem}
+\begin{proof}
+Linearize any plan recursively. When one child is a singleton, linearize the other and append the singleton. When both are internal, let $A$ be the child with smaller count, linearize $A$, then append the vertices of $B$ in connected order starting at the crossing edge.
+
+Fix $t\ge0$ and charge $m(S)$ only at nodes with $C(S)\ge t$. The construction is independent of $t$. At a subtree of $s$ vertices the root charge is unchanged. For a singleton child induct on the other child. If both are internal and $C(A)<t$, every later extension is below threshold by contraction, so induction on $A$ suffices. Otherwise \emph{both} children clear the threshold and hence so do all their descendants. The new proper internal charges sum to at most $(s-2)m(S)$ against at least $m(A)+m(B)=m(S)$. At unit rates the corresponding bounds are $H(s)-s$ and $J(s)-s$.
+
+The latter ratio is nondecreasing for $s\ge3$: comparing consecutive terms reduces, for $k=\lfloor\log_2 s\rfloor$, to
+\[
+  (k+1)(s^2+s+2)\ge 2^{k+2}s,
+\]
+immediate for $k\ge3$ since $s\ge2^k$, and direct for $3\le s\le7$. Two leaves require no change. Integrating the threshold inequalities over $t$ gives the work bounds. Unit counts on a path give the equal-rate lower bound.
+
+For arbitrary rates take $n\ge4$ unit bases on a path with first and last factors $u^{-2},u^{-1}$ and all others one, $u>1$. Give vertex 2 rate $u^3$ and every other vertex rate one. Unless the first edge starts the LD plan, vertex 2 first appears without vertex 1, costing at least $u^2$. Starting with that edge forces all later prefixes, each proper one costing at least $u$. By contrast splitting $12\mid3\cdots n$ and building the right side from the far end costs
+\[
+  u+u^{-2}+H(n-2)/u+1+(n-1)/u^3.
+\]
+Let $u$ tend to infinity. Strict factors can approximate neutral ones arbitrarily closely by continuity of minima over finitely many plans. For $n\le3$ every plan is LD.
+\end{proof}
+
+The equal-rate estimate is asymptotic, not a claim that unit counts are extremal for fixed $n$. On $P_4$ with unit bases and factors $(1/4,1,1/4)$ the ratio is $6/5$, larger than $H(4)/J(4)=9/8$.
+
+\subsection{Reusing a static optimum}
+
+\begin{theorem}[Static regret]
+\label{thm:ivm-static}
+At equal rates on $n\ge3$ vertices, any static minimizer $T_A$ satisfies
+\[
+   W(T_A)/W^*\le(n-1)/2.
+\]
+The bound is a supremum even with favorable static tie-breaking on factorized paths. For unequal rates the ratio is unbounded on a strictly contracting three-vertex path.
+\end{theorem}
+\begin{proof}
+Normalize the common rate to one and remove the common root from both bills. The proper coefficients lie in $[2,n-1]$, and $T_A$ minimizes the unweighted proper sum. Restoring the nonnegative root preserves the inequality.
+
+For sharpness let $n\ge4$ and use a path consisting of a block $A$ of $n-2$ unit bases followed by $x,y$. The block has internal factors $a\downarrow0$, the final bases are $a^{-(n-3)},1$, and the two remaining edge factors are $1,(1+na)a^{n-3}$. Joining $A$ from one end, then $x$, then $y$, costs less than $1+na$ statically for small $a$: the block costs at most $(n-3)a$, the prefix through $x$ costs one and the root costs $(1+na)a^{n-3}$. Thus no static minimizer pays for $xy$, which alone costs $1+na$. Joining $x$ first to a proper nonempty suffix of $A$ costs at least $1/a$. Hence every static minimizer pays at least $n-1$ in work for the full prefix. Splitting $A\mid xy$ instead costs $2+O_n(a)$ in work.
+
+For the weighted case use a unit-base star with center rate one, spoke factors $1/(u+1),1/u$ and rates $u^3,1$. Static optimization takes the first spoke. Its first work charge grows as $u^2$, versus $2/u$ for the other; the common root grows as $u$.
+\end{proof}
+
+The adjacent exchange already explains the failure. At zero floor, after canceling the common prefix size, the difference between $ij$ and $ji$ is
+\[
+ q_i(p+\mu_i)-q_j(p+\mu_j),
+\]
+where $p$ is the incoming rate mass. With $q=(1/3,1/2)$ and spoke rates $(3,1)$ the first spoke loses at $p=1$ but wins at $p=4$, achievable by a preceding spoke of rate three. Thus no context-independent adjacent sequence interchange rank orders the spokes. For a unit center of rate one the static order costs $13/6$ in work versus $11/6$ for its reverse. A sign change alone does not establish hardness.
+
+\subsection{Strong hardness with strict contraction}
+
+The following construction isolates ordering from shape. A single very selective edge forces a growing prefix. An unfinished arm then carries a small excess over a common geometric sequence. The sum and first moment of that excess let us prescribe the best starting time of an arm.
+
+\begin{theorem}[Contracting spiders]
+\label{thm:ivm-spider}
+Deciding $W(T)\le K_0$ is strongly $\NP$-complete on strictly contracting spiders for LD ($h=1$) and for unrestricted plans, even with $\mu_i=1$ and $b_i=1$ at $F=0$. The result holds at $F=1$ with a common rescaled base. All primitive numerators and denominators can be polynomially bounded. Neither class admits an FPTAS unless $\Pclass=\NP$.
+\end{theorem}
+\begin{proof}
+Reduce from unary \textsc{3-Partition}~\cite{garey1979}. The $3m$ item lengths $p_i$ sum to $mB$, with $B/4<p_i<B/2$; scale them and $B$ by four to ensure $p_i\ge4$. Make a job arm of length $p_i$ for each item and $m-1$ separator arms of length four. Separator $j$ should start after exactly $t_j=j(B+4)-4$ job vertices. Put
+\begin{align*}
+ N&=mB+4(m-1), & H&=16N^2, & n&=H+N,\\
+ L&=100N^3, & z&=1-1/L, & K&=L-1/2,\\
+ a&=1/(16n^2), & \epsilon&=1/(10NL), & \eta&=1/(100HL).
+\end{align*}
+Besides the job arms, attach one special leaf to the hub with factor $a$ and $H-2$ padding leaves with factor $d=1-3/L$. All bases and rates are one.
+
+\emph{Two moments on an arm.} For a job of length $p$, set $e=t_*=0$ for an item, and $e=\eta,t_*=t_j$ for separator $j$. Assign successive edge factors $P_k/P_{k-1}$, where
+\[
+ P_k=z^k+\epsilon u_k\quad(0\le k\le p),\qquad u_0=u_p=0.
+\]
+Choose the remaining $u_k$ to satisfy
+\begin{equation}
+ \sum_{k=1}^{p-1}u_k=\sum_{k=1}^{p}z^k-e,\qquad
+ \sum_{k=1}^{p-1}ku_k=\sum_{k=1}^{p}kz^k+e(H+t_*-K).
+ \label{eq:ivm-moments}
+\end{equation}
+Start all interior values at $1/2$. For the two residuals $R,S$ add $(S-R)/(p-2)$ at $p-1$ and $((p-1)R-S)/(p-2)$ at 1. At $z=1,e=0$ the two numerators are $(p-1)(p+2)/4$ and $(p^2-3p-2)/4$, at least $1/2$. By $1-z^k\le k/L$ each changes by at most $p^3/L+\eta(H+N+K+p)<1/4$. Thus $1/2\le u_k\le p$ in the interior, and
+\[
+ \left|\frac{P_k}{P_{k-1}}-z\right|
+ =\epsilon\frac{|u_k-zu_{k-1}|}{P_{k-1}}\le2N\epsilon<1/L.
+\]
+Every job factor lies strictly between $1-2/L$ and one, above $d$.
+
+\emph{Forcing a prefix.} Any internal support missing the special edge has count at least $1-3n/L>1/2$ and costs more than one. Starting with that edge and appending one vertex at a time costs at most $n^2a=1/16$. Thus every optimum starts with the special cherry and has no disjoint internal support. Even unrestricted optimization is LD. Each padding leaf can move left over a job step, decreasing just the swapped prefix charge since its factor is smaller. All padding therefore precedes the jobs.
+
+\emph{Eliminating interruptions.} Subtract the fixed padding cost $U=a\sum_{s=2}^H s d^{s-2}$ and divide by $ad^{H-2}$. If $k_i$ steps of job $i$ have been taken, the normalized charge at global job step $s$ is
+\[
+ h_s\prod_{i:\,0<k_i<p_i}(1+\epsilon r_{i,k_i}),\qquad
+ h_s=(H+s)z^s,\qquad r_{i,k}=u_{i,k}/z^k\in[1/2,2N].
+\]
+Here $h_s\ge H/2$ and $0<h_{s+1}-h_s\le1$ since $H+N+1<L$. The sum of baseline terms $h_s$ is independent of the order and all cross terms are nonnegative.
+
+Pack the jobs contiguously in order of first starts. Compare a step taken at time $s$ with the same step at packed time $s'$. If $b$ earlier-started jobs are still unfinished, $s'-s\le bN$: only their remaining work can move this step later. Its own linear excess can therefore increase by at most $2\epsilon bN^2$, taking the excess to be zero on completion. The $b$ paused jobs contributed at least $\epsilon bH/4$ at this very step before packing. This covers the increase since $H=16N^2$. No cross term survives packing. Summing shows that a contiguous optimum exists.
+
+\emph{Fixing separator positions.} By \eqref{eq:ivm-moments}, the excess over baseline of a contiguous arm starting after $t$ job steps is
+\[
+ \epsilon z^t\sum_{k=1}^{p-1}(H+t+k)u_k
+   =\epsilon\sum_{k=1}^p h_{t+k}+\epsilon e\,g_{t_*}(t),
+ \qquad g_r(t)=z^t(r-K-t).
+\]
+The first term sums to the same amount in every order. The second vanishes for items. For separators,
+\[
+ g_r(t+1)-g_r(t)=z^t(t-r+1/2)/L.
+\]
+Thus $r$ is the unique integer minimizer and missing it costs at least $1/(4L)$ since $z^N>1/2$. The normalized lower bound is
+\[
+ Q=(1+\epsilon)\sum_{s=1}^N h_s-\epsilon\eta K\sum_{j=1}^{m-1}z^{t_j}.
+\]
+Equality requires item blocks of length exactly $B$ before, between and after separators, necessarily triples. Conversely any such partition attains equality. In original units the yes optimum is $T=U+ad^{H-2}Q$, whereas no instances cost at least $T+\Delta$, where $\Delta=a\epsilon\eta/(8L)$ because $d^{H-2}\ge1/2$.
+
+\emph{Polynomial magnitudes.} All lengths are polynomial on the unary source. To bound individual denominators choose $G=1+\lfloor16n^3/\Delta\rfloor$ and round every factor down to a multiple of $1/G$. Factors stay positive and strictly contracting. A product changes by at most $n/G$ by telescoping in $[0,1]$, so every plan changes by at most $n^3/G<\Delta/16$. The threshold $\lfloor G(T+\Delta/2)\rfloor/G$ separates the cases. Its numerator and denominator are polynomially bounded, and the preceding rational formulas require only polynomial bit length. A plan verifies the decision in polynomial time. The inverse-polynomial gap and the cost bound $n^2$ exclude an FPTAS unless $\Pclass=\NP$.
+
+Finally, after rounding, set $b_i'=4/a$ and $f_e'=(a/4)f_e$. Each connected product gains the same factor $4/a$, preserving all directed multipliers. The rounded special edge is at least $a/2$ and the remaining product exceeds $1/2$, so the unit floor is inactive. Scaling the threshold accordingly proves the second claim. With unit bases and a unit floor instead, all counts would be one.
+\end{proof}
+
+\subsection{Which sibling views should be stored?}
+
+The work model presumes an available old sibling at every join. Now let bases remain available, stream the root and store a subset $\mathcal M$ of proper internal views subject to $\sum_{S\in\mathcal M} C(S)\le M$. A source event still propagates its delta to the root. Rebuild any missing sibling bottom up at cost $C(S)$ per rebuilt internal join, stopping at stored views and leaves. Only the chosen state survives across events. The budget limits persistent state, not peak temporary memory.
+
+\begin{lemma}[Nearest stored ancestor]
+\label{lem:ivm-cache}
+Let $\lambda(S)=\sum_{i\in S}\lambda_i$ denote total arrival rate. For a proper internal $S$ let $A_S$ be its nearest strictly enclosing stored ancestor, using the root by default; put $A_V=V$. The total charge at $S$ is
+\[
+ m(S)C(S)+[S\notin\mathcal M]\bigl(\lambda(A_S)-\lambda(S)\bigr)C(S).
+\]
+\end{lemma}
+\begin{proof}
+For missing $S$, precisely the events in $A_S\setminus S$ need a rebuild at $S$. At their first divergence the sibling contains $S$ and no intermediate stored view shields it. Outside $A_S$ the stored ancestor shields $S$, and inside $S$ the event propagates a delta instead. Siblings on one event path are disjoint.
+\end{proof}
+
+At unit arrivals and relative rates, empty state costs $n\Cout(T)$, full state $W(T)$. With integer sizes, an interval recurrence remembers $S$, the enclosing stored interval $A$ and residual budget. Try storing $S$ if it fits, add the lemma's charge, choose a split and divide the remaining budget between the children. Pass $S$ as new ancestor exactly when stored. Leaves cost zero and the root cannot be stored. Induction gives $O(n^5(M+1)^2)$ time: $O(n^4)$ interval pairs and $O(n)$ splits, with a quadratic budget convolution.
+
+\begin{theorem}[Selective rebuilding on paths]
+\label{thm:ivm-cache}
+Joint order and state selection is $\NP$-complete on factorized paths with integer counts at either floor, even with $\lambda_i=\mu_i=1$. State selection alone is $\NP$-complete for a supplied binary tree on a path.
+\end{theorem}
+\begin{proof}
+Take positive \textsc{Subset Sum} weights $a_1,\ldots,a_m$ and target $0<B\le\sum_i a_i$. Put $L=2m+\sum_i a_i+1$. Make $2m$ weights $w_i$: one $L+a_i$ per item and $m$ copies of $L$. Reaching $M=mL+B$ requires exactly $m$ weights since all shifts together are below $L$, and is equivalent to the original decision. Also $L^2>M$.
+
+On $n=4m$ consecutive vertices form designated pairs. Give every base size $H=1+n^2\prod_i w_i$, use factors $w_i/H^2$ within pairs and one between pairs. A union of complete pairs has count the product of their weights. An interval cutting a pair has at least one exposed singleton contributing $H$. Thus a plan using any such internal interval costs at least $H$, while an aligned plan without storage costs at most $n(n-1)\prod_i w_i<H$. Every designated pair must therefore be a cherry in an optimum. Only cherries can fit in the budget since two complete pairs already exceed $M$.
+
+Let $A_0$ be the least static cost among aligned trees, computed by summing the pair costs and solving the contracted path by interval optimization. For the fixed-tree case take any supplied aligned tree and its actual static cost. By \cref{lem:ivm-cache}, storing a pair saves exactly $(n-2)w_i$ regardless of the other stored pairs. Thus $nA_0-(n-2)M$ is attainable precisely for an exact subset sum. All integers have polynomial bit length, and the tree and stored views form a certificate.
+\end{proof}
+
+\subsection{Counting changes in a signed-bag executor}
+\label{sec:ivm-physical}
+
+A Rust executor stores each trace as rows with integer weights indexed by the outgoing key. On a change it probes the old sibling, multiplies weights, coalesces equal rows and deletes zero entries. For a sweep deleting and restoring every base row at source $i$ exactly $\mu_i$ times, the number of emitted internal changes is exactly $2W$: every assignment is removed and restored once per participating sweep. For $U$ input changes and $R$ root changes, the number of sibling probes is $U+2W-R$. This identity includes misses. Separate same-source blocks restore the baseline; the full signed root changes were checked against the corresponding fibers of the static answer.
+
+On $P_{16}$ each base has $4{,}096$ rows and each length-$k$ interval has $c_k=\operatorname{round}(4096(15/16)^{k-1})$ matches. These are rounded finite counts, not asserted to factorize. For an interval extendible on the left and right according to indicators $l,r$, insert $c_k-(l+r)c_{k+1}+lr c_{k+2}$ distinct keys present on exactly that run, omitting out-of-range terms. Summation gives the prescribed counts. On these data the static optimum grows a prefix; the work optimum bisects recursively.
+
+Across 24 paired Rust trials on an Apple M1 Pro, the balanced plan reduced internal changes from $595{,}452$ to $364{,}096$ but increased live trace entries from $103{,}639$ to $116{,}526$. Median paired static/work time ratios were $1.412$ for single-row events and $1.444$ for batches of eight. State was loaded outside the timer; probing, updating arrangements and returning each root delta were timed. The smaller $P_4$ advantage did not persist for batches of eight (ratio $0.976$).
+
+\paragraph{Holding rates fixed and moving the changes.}
+Use the two-spoke reversal above with $1{,}536$ distinct hub keys copied to both ports. The first spoke matches multiples of three, the second multiples of two; shift their nonmatching keys out of range. Keep rates $(1,12,1)$ for center, first and second spoke. Of the twelve first-spoke sweeps, let $u$ be uniform and direct the others to missing keys only, keeping the event count fixed. Nominal work always predicts a factor two. Actual static minus work-plan emissions are
+\[
+    2\cdot1{,}536\left((1+u)/3-1\right)=1{,}024(u-2),
+\]
+since the root changes agree. At $u=2$ both plans made $46{,}080$ probes and emitted $5{,}120$ changes. At $u=0$ the work plan lost for singles and batches (ratios $0.948$ and $0.917$). What changed was the probability of join participation \emph{conditional on an update}, invisible to both the stored counts and the source rates.
+
+\subsection{Weighted IVM stars: FPTAS and pseudopolynomial exact DP}
+\label{sec:ivm-weighted-stars}
+
+When update rates $w_1, \dots, w_m > 0$ vary across the spokes of a floor-free ($F = 0$) star with arbitrary positive factors $q_i > 0$ (including mixed or expanding factors), the exact binary-input complexity remains open, yet the admissible subproblems still have polynomial cardinality once incoming load is tracked.
+
+\begin{theorem}[Weighted IVM Star FPTAS and Pseudopolynomial Exact DP]
+\label{thm:ivm-weighted-fptas}
+On floor-free stars with arbitrary positive rational multipliers $q_i > 0$ and positive update weights $w_i > 0$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item For integer weights $w_i \in \mathbb{Z}_{\ge 1}$, exact threshold decision admits a pseudopolynomial-time algorithm in $m$ and $W := \sum_{i=1}^m w_i$.
+  \item For arbitrary binary rational weights and multipliers, exact minimization admits a deterministic FPTAS (rounding only the incoming update-load coordinate while exploiting that admissible spoke sets form a polynomial family of two-cut intervals).
+\end{enumerate}
+\end{theorem}
+
+\subsection{Semi-naive recursive portfolios: the price of a blind first pair}
+\label{sec:recursive-portfolio}
+
+In semi-naive Datalog evaluation, a single recursive rule joins a round-varying delta relation $\Delta R$ against static guard relations $G_1, \dots, G_n$ across $T$ rounds. Even when every guard admits identical opening-join cardinalities on every round, which \emph{pair} of guards opens the join determines whether distractor tuples are eliminated immediately.
+On a concrete $5$-guard, $3$-row-per-round instance with fanout $f = 8$ (where every possible opening join produces $9$ rows and every final body produces $3$ rows), a single fixed join order emits $5{,}392$ intermediate rows across five rounds, whereas a $2$-plan portfolio needs $144$ rows and a $3$-plan portfolio needs only $80$.
+
+\begin{theorem}[Recursive Plan Portfolios and Cut-Cover Complexity]
+\label{thm:recursive-portfolio}
+Consider semi-naive evaluation of a recursive rule with $n \ge 2$ static guards over $T \ge 1$ rounds characterized by proper nonempty cuts $S_t \subsetneq [n]$ and fanout $f \ge 1$, with plan portfolio budget $k \ge 1$ and free per-round dispatch:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Exact normal form:} Placing the clock-step relation last is strictly dominant; a plan attains the per-round floor $B = n + 3 + f$ if and only if its opening pair of guards crosses the round's cut $S_t$.
+  \item \textbf{Offline complexity:} Deciding whether a portfolio of at most $k$ orders hits the per-round floor on every round is $\mathrm{W}[2]$-complete parameterized by $k$. Minimizing the actual cumulative intermediate sum is $\NP$-complete already for a single fixed order ($k = 1$) and unit fanout ($f = 1$).
+  \item \textbf{Online and switching sharpness:} The exact worst-case static-to-portfolio ratio equals a maximum of prefix-sum ratios, which simultaneously equals the sharp long-run randomized competitive ratio of committing to an order before the current round's cut is observed (even with full post-round feedback). Moreover, while pairwise semijoin closure erases the star witness, replacing each guard by a cyclic triangle restores the exact cut-cover obstruction \emph{after} pairwise semijoin closure.
+\end{enumerate}
+\end{theorem}

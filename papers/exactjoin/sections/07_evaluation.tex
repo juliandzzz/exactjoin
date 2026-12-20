@@ -1,0 +1,402 @@
+\section{Experimental Evaluation}
+\label{sec:eval}
+
+We evaluate \textsc{ExactJoin} along four cohesive pillars (\Cref{sec:eval:setup}):
+(1)~\emph{Core exact solving and bushy necessity}---how often bushy plans strictly beat left-deep plans and how startup/terminal certificates close the held-out suites (\Cref{sec:eval:ood,sec:eval:bushy,sec:eval:heuristics,sec:eval:post_baseline});
+(2)~\emph{Mechanisms and structural scaling}---which reductions drive latency, why $100$-relation trees can outpace $20$-relation cyclic graphs, and how the Maximum-Touch engine behaves at the comb boundary (\Cref{sec:eval:ablation,sec:eval:sweeps,sec:eval:scaling_rss,sec:eval:comb_mt});
+(3)~\emph{End-to-end PostgreSQL~17 integration}---exact pairwise mode, practical equivalence-class contraction with special joins, index-loop safety guards, and adaptive interior repair (\Cref{sec:eval:pg17,sec:eval:practical,sec:eval:mixed,sec:eval:guard,sec:eval:adaptive}); and
+(4)~\emph{Hybrid multiway joins and deployment boundaries}---when nested binary+WCOJ beats binary optima and what transfers cleanly to production (\Cref{sec:eval:hybrid,sec:eval:deployment}).
+
+\subsection{Experimental Setup}
+\label{sec:eval:setup}
+
+\paragraph{Hardware and build.}
+The baseline standalone and PostgreSQL~17 experiments run sequentially on an idle Apple M1 Pro workstation (\texttt{MacBookPro18,3}, 10-core CPU with 8 performance and 2 efficiency cores, 128\,KiB L1i / 64\,KiB L1d / 4\,MiB L2, 32\,GiB RAM, macOS~27.2.1 / Darwin~27.2.0 \texttt{arm64}).
+We build \texttt{exactjoin} and \texttt{libexactjoin.dylib} with \texttt{rustc 1.100.1} (\texttt{--release}), and \pgext{} with Apple \texttt{clang 21.0.0} against PostgreSQL~17.12.
+
+\paragraph{Zero-flag binary, frozen references, and held-out OOD suites.}
+The archival baseline uses a single \sys{} binary under zero-flag \auto{} dispatch (\Cref{fig:arch}) at a 500\,ms timeout.
+The baseline tables, metrics and data figures come from raw JSON outputs via \texttt{scripts/render\_vldb\_paper\_artifacts.py}. We report subsequent paired trials separately.
+We separate frozen development workloads---\textsc{JOB}-113 (113 explicit tables), \textsc{CEB}-49 (49 explicit tables), \textsc{LFD}-388 (388 factorized real-schema queries), \textsc{QG}-152 (152 QGraEL-style queries~\cite{haffner2023tdsum}), and external \textsc{NR}20--100 (900 trees imported from the \texttt{lfd/vldb26} corpus~\cite{neumann2018linearized}, which use snapped integer pairwise cardinalities and denser branching across $n = 20\text{--}100$)---from a held-out \textbf{fresh-seed OOD suite} of 1,244 unseen queries (seeds \texttt{20261211}--\texttt{20261213}):
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+  \item \texttt{OOD-NR} (575 trees): 450 unfloored trees ($n \in \{20,30,\dots,100\}$, 50 per size) generated with 80\% near-PK/FK edge factors $c \in [0.15, 1.35]$ and 20\% heavy-tail factors $10^{[-1.5, 0.8]}$, plus 125 PostgreSQL-native unit-floor ($F=1$) trees ($n \in \{20,\dots,60\}$, 25 per size).
+  This difference in edge-factor distribution explains why \auto{} solves 450/450 unfloored \texttt{OOD-NR} trees versus \mFrozenNrAutoSolved{}/900 on the external frozen \textsc{NR}20--100 corpus.
+  \item \texttt{OOD-Topologies} (369 graphs): Pr\"ufer trees, caterpillars, spiders, snowflakes (240 trees total), sparse cyclic-wing graphs (45), grids ($3\times 4$ to $4\times 5$, 36), and cliques ($n=12\dots 18$, 48) across PK/FK contracting, mixed, expanding, and uniform-tie selectivities.
+  \item \texttt{OOD-Sweeps} (300 graphs): 1D scans over expanding-edge share ($0\%\text{--}100\%$ at $n=40$, 100 trees), pendant-leaf share ($20\%\text{--}80\%$ at $n=40$, 80 trees), and cyclomatic number $\mu = m - (n - 1) \in \{0,1,2,4,8,16\}$ at $n=20$ (120 graphs, including 20 trees at $\mu = 0$, giving $100 + 80 + 20 = 200$ sweep trees).
+\end{itemize}
+
+\paragraph{Baselines, verification, and metrics.}
+We compare \auto{} against three exact baselines in the same Rust binary: \dpccp{}~\cite{moerkotte2006dpccp}, exact-rational \tdsum{}~\cite{haffner2023tdsum} (with $O(|S|)$ tree splits), and \texttt{bushy-ikkbz} (our solver's \texttt{M1--M5} configuration, distinct from classical left-deep \ikkbz{}~\cite{ikkbz1986}).
+Every certified plan is independently checked for connectivity, absence of cross products, and exact rational $\Cout$ re-costing; across every instance solved jointly by two or more exact solvers, we verify 100\% exact rational cost agreement (zero mismatches).
+To keep Table~\ref{tab:main_bench}, Table~\ref{tab:ablation}, and 5\,s budget scaling on one consistent statistical basis, all three share the same 500\,ms \auto{} raw measurements.
+We report solve counts, survival curves, p50/p90/p99 latencies, Shifted Geometric Mean (SGM, 1\,ms shift, timeouts penalized at 500\,ms), and geometric-mean speedups on shared solved queries.
+
+\subsection{Core Exact Solving: Coverage, Bushy Necessity, and Hard-Tree Closure}
+\label{sec:eval:ood}
+
+\input{generated/tab_main_bench}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics{fig_ood_survival.pdf}
+\caption{Survival (cactus) curves across all 1,244 fresh-seed blind OOD queries at a 500\,ms budget. \sys{} (\auto{}) certifies \mOodNrPct{}\% of \texttt{OOD-NR}, \mOodTopoPct{}\% of \texttt{OOD-Topologies}, and 100\% of \texttt{OOD-Sweeps}, whereas \dpccp{} and \tdsum{} stall early on trees and sparse cyclic-wing graphs.}
+\label{fig:ood_survival}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics{fig_ood_nr_by_n.pdf}
+\caption{Scalability by relation count $n$ on fresh-seed \texttt{OOD-NR} trees (500\,ms cap). Top: certification rate; bottom: shifted geometric mean latency (1\,ms shift, timeouts penalized at 500\,ms). Both \dpccp{} and \tdsum{} drop to 0\% at $n \ge 30$; \sys{} certifies \mOodNrUnflooredSolved{}/450 unfloored trees up to $n = 100$ and \mOodNrFloorSolved{}/125 unit-floor ($F=1$) trees up to $n = 60$.}
+\label{fig:ood_nr_by_n}
+\end{figure}
+
+\Cref{tab:main_bench}, \Cref{fig:ood_survival}, and \Cref{fig:ood_nr_by_n} summarize end-to-end performance across the corpus.
+Across all 1,406 blind OOD and real-SQL (\textsc{JOB}-113 + \textsc{CEB}-49) queries, \sys{} certifies \textbf{\mTotalCovered{}/1,406 (\mTotalCoveredPct{}\%)} within 500\,ms:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Explicit non-monotone tables and frozen real-schema suites:} On \textsc{JOB}-113 and \textsc{CEB}-49, \bfdense{} certifies 100\% of queries in \mJobSgm{}\,ms and \mCebSgm{}\,ms SGM (p50 \mJobPFiftyUs{}\,$\mu$s and \mCebPFiftyUs{}\,$\mu$s), outperforming \dpccp{} by $\mJobSpeedupDp{}\times$ and $\mCebSpeedupDp{}\times$ and \tdsum{} by $\mJobSpeedupTd{}\times$ and $\mCebSpeedupTd{}\times$. On \textsc{LFD}-388, \auto{} closes all 388 queries with p99 \mLfdEjPNinetyNine{}\,ms versus \mLfdBuPNinetyNine{}\,ms for \texttt{bushy-ikkbz}, \mLfdTdPNinetyNine{}\,ms for \tdsum{}, and \mLfdDpPNinetyNine{}\,ms for \dpccp{}.
+  \item \textbf{Unseen \texttt{OOD-NR} trees ($F = 0$ and $F = 1$):} \auto{} certifies \textbf{\mOodNrSolved{}/575 (\mOodNrPct{}\%)} at \mOodNrSgm{}\,ms SGM---including \mOodNrUnflooredSolved{}/450 unfloored trees up to $n = 100$ (\mOodNrHundredSgm{}\,ms SGM at $n = 100$) and \mOodNrFloorSolved{}/125 unit-floor ($F=1$) trees up to $n = 60$---gaining $+\mOodNrGainDp{}$ certified queries over both \dpccp{} ($\mOodNrSpeedupDp{}\times$ faster on shared cases) and \tdsum{} ($\mOodNrSpeedupTd{}\times$).
+  \item \textbf{Diverse OOD topologies and frozen NR70--100:} On \texttt{OOD-Topologies}, \auto{} certifies \textbf{\mOodTopoSolved{}/369 (\mOodTopoPct{}\%)} at \mOodTopoSgm{}\,ms SGM---\mOodTopoTreesSolved{}/240 trees (\mOodTopoTreesPct{}\%), \mOodTopoWingsSolved{}/45 cyclic wings (\mOodTopoWingsPct{}\%), and \mOodTopoDenseSolved{}/84 dense cyclic cores (\mOodTopoDensePct{}\%: \mOodTopoGridsSolved{}/36 grids and \mOodTopoCliquesSolved{}/48 cliques)---ahead of \texttt{bushy-ikkbz} (\mOodTopoBuSolved{}/369), \tdsum{} (\mOodTopoTdSolved{}/369), and \dpccp{} (\mOodTopoDpSolved{}/369). On external frozen \textsc{NR}70--100, staged quotient escalation lifts solve counts from \mNrSeventyBu{}/400 (\texttt{bushy-ikkbz}) to \mNrSeventyAuto{}/400 ($+\mNrSeventyGain{}/-\mNrSeventyLoss{}$).
+\end{itemize}
+
+\subsubsection{Are Large Trees Only Easy Because Left-Deep Is Already Optimal?}
+\label{sec:eval:bushy}
+
+\input{generated/tab_strictly_bushy}
+
+All 450 unfloored \texttt{OOD-NR} queries admit an optimal left-deep plan via classical \ikkbz{}.
+They therefore test whether an exact optimizer can certify global optimality on large trees when a cheap plan is already at hand.
+To test queries where a second branch is genuinely indispensable, we compare every certified optimum on floor-free OOD trees against the exact all-root left-deep optimum $\opt_{\mathrm{LD}}$ and isolate every case with $\opt_{\mathrm{LD}} / \Cout^* > 1.0001$.
+(Note that any single feasible bushy plan $T$ with $1.0001\,\Cout(T) < \opt_{\mathrm{LD}}$ already proves strict bushiness; conditioning on \sys{}-certified trees is required only to report the exact ratio $\opt_{\mathrm{LD}} / \Cout^*$.)
+
+\Cref{tab:strictly_bushy} shows \textbf{\mBushyTotal{} certified strictly bushy-optimal OOD trees}: \mBushyTopo{} in \texttt{OOD-Topologies} ($n = 24\text{--}70$, \mBushyTopoSgm{}\,ms SGM) and \mBushySweeps{} in \texttt{OOD-Sweeps} (10 at $n = 20$ and 63 at $n = 40$, \mBushySweepsSgm{}\,ms SGM).
+Of these \mBushyTotal{} trees, \textbf{\mBushyLargeAll{} have $n \ge 36$ relations}.
+On that same \mBushyLargeAll{}-tree cohort, \dpccp{} finishes only \mBushyLargeDp{}/\mBushyLargeAll{} and \tdsum{} finishes \mBushyLargeTd{}/\mBushyLargeAll{}.
+In particular, on the \textbf{\mBushyLargeTopo{} large strictly bushy trees from \texttt{OOD-Topologies}} (including \mBushyFiftyCount{} at $n = 50$ and \mBushySeventyCount{} at $n = 70$), neither \dpccp{} nor \tdsum{} finishes any instance within 500\,ms (0/\mBushyLargeTopo{}), whereas \sys{} certifies all \mBushyLargeTopo{} in \mBushyFiftySgm{}\,ms SGM at $n = 50$ and \mBushySeventySgm{}\,ms SGM at $n = 70$.
+On real SQL (\textsc{JOB}-113 and \textsc{CEB}-49), 20 queries are strictly bushy-optimal (left-deep gap up to $3.32\times$), and \bfdense{} certifies all 20 in under 1\,ms.
+
+\subsubsection*{Cost of Restricted Plan Classes and Heuristics}
+\label{sec:eval:heuristics}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics{fig_suboptimality.pdf}
+\caption{Join-only cost relative to the unrestricted optimum. (a)~Empirical CDF across all \mHeurUnflooredCount{} certified unfloored OOD trees (450 \texttt{OOD-NR} + \mOodTopoTreesSolved{} \texttt{OOD-Topologies} trees + 200 \texttt{OOD-Sweeps} trees, including the 20 $\mu = 0$ sweep trees). The horizontal axis stops at $50\times$; the Greedy-LD maximum exceeds $10^7\times$. (b)~Filled markers, ticks, and open markers show median, p90, and p99. The JOB width-1 oracle excludes two $0/0$ ties from quantiles. The left-deep reference is exact on unfloored trees and JOB/CEB, heuristic for $F=1$, and omitted on cyclic graphs.}
+\label{fig:suboptimality}
+\end{figure}
+
+\input{generated/tab_suboptimality}
+
+\Cref{fig:suboptimality,tab:suboptimality} quantify the exact rational penalty $\Cout(\text{heur}) / \Cout^*$ across all \mHeurTotalCertified{} certified instances for exact optimal left-deep (exact DP on \textsc{JOB}/\textsc{CEB}; exact all-root \ikkbz{} on unfloored trees; heuristic on $F=1$ and omitted on cyclic graphs), \goo{}~\cite{fegaras1998goo}, and Greedy-LD:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Acyclicity does not make width~1 optimal:} All 113 \textsc{JOB} equality hypergraphs are $\alpha$-acyclic, yet restricting connected subsets to width~1 raises join-only $\Cout$ on 54/113 queries (51/108 when equality closure adds no edges), jumping $16.44\times$ on \texttt{33c} (5,067 to 83,284), isolating the plan-space cost alongside Jiang et al.'s cardinality-error robustness results~\cite{jiang2026meta}.
+  \item \textbf{Exact left-deep loses on real SQL and branching trees:} Even an oracle left-deep solver is suboptimal on 13.3\% of \textsc{JOB}-113 (max $3.32\times$), 10.2\% of \textsc{CEB}-49 (max $2.38\times$), 34.9\% of diverse \texttt{OOD-Topologies} trees (\mBushyTopo{}/\mOodTopoTreesSolved{}, max $2.25\times$), and 36.5\% of \texttt{OOD-Sweeps} trees (73/200, max $1.72\times$).
+  \item \textbf{GOO and Greedy-LD suffer severe tails:} \goo{} misses the optimum on 50.4\% of \textsc{JOB}-113 (max $8.39\times$), 91.8\% of \textsc{CEB}-49 (max $3.56\times$), and incurs a $3.71\times$ geometric-mean penalty (p99 $3.5\times 10^4\times$) on cyclic OOD graphs. Greedy-LD is suboptimal on 73\%--100\% of every suite with blowups past $10^5\times$.
+\end{itemize}
+
+\subsubsection{Closing the Remaining Timeouts on the Held-Out Suite}
+\label{sec:eval:post_baseline}
+
+Adding startup-agenda subplan exit duals, cyclic-wing exit certificates, cap-saturated cut pricing, and sound fallback-floor reuse (\Cref{sec:cert:startup}) eliminates \emph{all} remaining 500\,ms timeouts on the held-out suite while cutting tail latency across every cohort.
+\Cref{tab:post_baseline_abba} records this startup configuration before terminal rejection (paired 500\,ms ABBA trial, two persistent worker pairs, 0 mismatches across 8,787 optimal rows replayed with exact rationals):
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{100\% OOD and real-SQL coverage (1,406/1,406 at 500\,ms):} \texttt{OOD-Topologies} rises from \mOodTopoSolved{}/369 to \textbf{369/369 (100\%)} at 3.22\,ms SGM (p90 36.3\,ms); \texttt{OOD-NR} holds \textbf{575/575} (0.49\,ms SGM); \texttt{OOD-Sweeps} holds \textbf{300/300} (1.73\,ms SGM); \textsc{JOB}-113 and \textsc{CEB}-49 hold \textbf{162/162} (0.06\,ms SGM).
+  \item \textbf{Large mixed-drift scaling:} On the heavy stress suites, \texttt{NR20--60} reaches \textbf{478/500} (5.37\,ms SGM, p90 59.3\,ms) and \texttt{NR70--100} reaches \textbf{321/400} (30.51\,ms SGM, including trees such as \texttt{nr-tree-n090-079} that previously timed out past 60\,s).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Startup certificates before terminal rejection: paired 500\,ms ABBA trial of \auto{} (0 mismatches across 8,787 optimal rows; SGM = 1\,ms-shifted capped geometric mean).}
+\label{tab:post_baseline_abba}
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Suite} & $n$ & \textbf{Solved} & \textbf{Rate} & \textbf{SGM (ms)} & \textbf{p50 (ms)} & \textbf{p90 (ms)} \\
+\midrule
+\texttt{OOD-NR} (trees) & 575 & 575 & 100.0\% & 0.49 & 0.42 & 1.29 \\
+\texttt{OOD-Sweeps} & 300 & 300 & 100.0\% & 1.73 & 0.89 & 11.64 \\
+\texttt{OOD-Topologies} & 369 & 369 & 100.0\% & 3.22 & 1.53 & 36.30 \\
+\textsc{JOB}-113 / \textsc{CEB}-49 & 162 & 162 & 100.0\% & 0.06 & 0.01 & 0.18 \\
+\midrule
+\texttt{NR20--60} (stress) & 500 & 478 & 95.6\% & 5.37 & 1.90 & 59.32 \\
+\texttt{NR70--100} (stress) & 400 & 321 & 80.3\% & 30.51 & 13.75 & 156.38 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Terminal rejection on large trees.}
+In a separate paired trial on a shared M1 Pro, we ran \auto{} without (A) and with (B) the path-only certificate of \Cref{sec:cert:terminal}. We remeasured A rather than reusing \Cref{tab:post_baseline_abba}.
+Two persistent worker pairs each ran their cases in $A_1 B_1 B_2 A_2$ order. A strict solve required both runs of that binary to certify optimality within 500\,ms each, excluding teardown.
+The all-case SGM used the mean of the two times on success and 500\,ms otherwise.
+
+On \texttt{NR70--100}, strict solves rose from 321 to \textbf{334/400} (13 gains, no losses) and SGM fell from 29.8121 to 27.6524\,ms ($-7.24\%$).
+Seven of the 13 new witnesses in $B_1$ had multiple cherries: a linear subproblem can sit inside a bushy optimum.
+Both arms solved 481/500 \texttt{NR20--60} trees, 1,244/1,244 blind OOD queries and 162/162 \textsc{JOB}/\textsc{CEB} queries.
+Exact rational replay found zero mismatches across 8,861 optimal ABBA rows and 11,563 plans in total, including diagnostic, reference and extended-budget runs. Replay checks feasibility and price; the search proves optimality.
+
+\subsection{Mechanisms, Structural Scaling, and the Comb Boundary}
+\subsubsection{Which Mechanisms Actually Change Solve Capability?}
+\label{sec:eval:ablation}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics{fig_ablation_and_rss.pdf}
+\caption{(a)~Progressive mechanism ablation at 500\,ms on \texttt{OOD-NR} (unfloored $n=20\text{--}100$ and unit-floor $F=1$) and \texttt{OOD-Topologies} (trees, cyclic wings, and dense cyclic cores); (b)~measured peak RSS memory (MiB, log scale via \texttt{/usr/bin/time -l}) across representative single queries ($n=16\text{--}100$, 2\,s cap).}
+\label{fig:ablation_rss}
+\end{figure}
+
+\input{generated/tab_ablation}
+
+\Cref{fig:ablation_rss}(a) and \Cref{tab:ablation} isolate each layer's contribution (mapped to conceptual layers in \Cref{tab:layer_map}).
+On \texttt{OOD-NR}, bare support BnB (\texttt{bnb-none}) certifies only \mAblNoneSolved{}/575 trees (\mAblNonePct{}\%, SGM \mAblNoneSgm{}\,ms).
+Adding the core algebraic stack \texttt{+M1--M3} (edge-bijection LB, single-cherry linearity, expanding kernel) lifts coverage to \textbf{\mAblAbcSolved{}/575 (\mAblAbcPct{}\%)} (\mAblAbcUnfloored{}/450 unfloored, \mAblAbcFloor{}/125 unit-floor) and cuts SGM by \textbf{\mAblAbcGain{}$\times$} to \mAblAbcSgm{}\,ms.
+Adding \texttt{+M4--M5} (active-core ASI collapse and demand-driven \texttt{f64}-accelerated \lindp{} seeding, matching default \texttt{bushy-ikkbz}) closes all \textbf{\mAblAbcdfUnfloored{}/450 unfloored trees (100\%)} and \mAblAbcdfFloor{}/125 unit-floor trees (\mAblAbcdfSolved{}/575 overall) while simultaneously lowering SGM further to \mAblAbcdfSgm{}\,ms.
+Finally, full \auto{} activates the decoupled floor-excess opening-prefix certificate (\Cref{sec:cert:excess}) to close the remaining \textbf{\mAblAutoNrFloorGain{}/\mAblAutoNrFloorGain{} unit-floor ($F=1$) trees}---reaching \textbf{\mAblAutoNrSolved{}/575 (100.0\%)} at just \textbf{\mAblAutoNrSgm{}\,ms SGM}.
+
+On the more diverse \texttt{OOD-Topologies} suite, upgrading from \texttt{bushy-ikkbz} (\mAblBuTopoSolved{}/369, SGM \mAblBuTopoSgm{}\,ms) to full \auto{} lifts coverage to \textbf{\mAblAutoTopoSolved{}/369 (\mOodTopoPct{}\%)} and cuts SGM to \textbf{\mAblAutoTopoSgm{}\,ms}: staged quotient charts resolve multi-cherry trees (\mOodTopoTreesSolved{}/240), unified cyclic-wing prefix DAGs with fallback \texttt{cyclic\_bounds} close \mOodTopoWingsSolved{}/45 (\mOodTopoWingsPct{}\%) cyclic wings, and weighted-twin quotient DP plus greedy-capped dyadic \bfdense{} close \mOodTopoDenseSolved{}/84 (\mOodTopoDensePct{}\%) dense cyclic cores.
+Controlled negative ablations also pruned non-orthogonal complexity: (i)~a width-1 bushy seeder at Stage~B entry lowered $U$ on 0/61 unresolved trees and was deleted; and (ii)~adding an admissible size-envelope A* remaining heuristic $H$ to dyadic-capped \bfdense{} left all 17,248 settled states unchanged while adding 4.7\% overhead, confirming that speedup on heterogeneous cliques comes from cutting exact \texttt{BigUint} oracle calls by 89.0\%.
+
+\subsubsection{Why Can a 100-Relation Tree Be Easier Than a 20-Relation Graph?}
+\label{sec:eval:sweeps}
+
+In \Cref{tab:peak_rss}, a 100-relation tree (\texttt{ood-nr-n100-000}) certifies in \mRssHundredEjMs{}\,ms while a 35-relation cyclic wing takes tens of milliseconds.
+To isolate what actually governs difficulty at fixed $n$, \Cref{fig:ood_sweeps} varies one structural parameter at a time across \texttt{OOD-Sweeps} (300 queries, 500\,ms cap):
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Expanding-edge share ($0\%\text{--}100\%$ at $n=40$):} Expanding-kernel and active-core collapse keep \sys{} in the low single-digit millisecond range across every bucket, while \dpccp{} times out on all 100 queries and \tdsum{} stalls on contracting and mixed trees.
+  \item \textbf{Pendant-leaf share ($20\%\text{--}80\%$ at $n=40$):} Higher pendant-leaf density shrinks \sys{}'s runtime via leaf-inventory compression and spine collapse, whereas \dpccp{} and \tdsum{} solve 0/20 once leaves reach 60\%.
+  \item \textbf{Cyclomatic number $\mu = m - (n - 1) \in \{0,1,2,4,8,16\}$ at $n=20$:} As cycles increase, \auto{} transitions seamlessly from tree BnB to unified cyclic wings and then dyadic-capped \bfdense{}, closing all \mOodSweepsSolved{}/300 sweep queries at \mOodSweepsSgm{}\,ms SGM ($\mOodSweepsSpeedupBu{}\times$ faster than \texttt{bushy-ikkbz}, $\mOodSweepsSpeedupTd{}\times$ than \tdsum{}, and $\mOodSweepsSpeedupDp{}\times$ than \dpccp{}).
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics{fig_ood_sweeps.pdf}
+\caption{Controlled 1D structural sweeps (\texttt{OOD-Sweeps}, 300 queries, 500\,ms budget). \sys{} certifies \mOodSweepsSolved{}/300 (100\%) across all three structural axes (expanding-edge share, pendant-leaf share, and cyclomatic number $\mu = m - (n-1)$).}
+\label{fig:ood_sweeps}
+\end{figure}
+
+\paragraph{Initial structure versus relation count.}
+\Cref{fig:difficulty} uses every floor-free OOD tree, including timeouts. We reconstruct the initial witness from the inputs: repeatedly merge the adjacent pair of components with minimum output cardinality, breaking ties lexicographically by their minimum vertex IDs. Before any further seeding, set $D=U-C(V)$, span the edges with $C(e)<D$, and compute \eqref{eq:cherry_budget} by a tree DP that minimizes matching cost by size and root occupancy. These are offline diagnostics, not extra work charged to the solver.
+Both structural measures correlate more strongly with time than $n$ in the pooled sample. This ordering also holds within Sweeps, but reverses on NR and Topologies: neither measure uniformly predicts search time better than size. The pooled comparison mixes different tree families and sizes.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics{fig_difficulty.pdf}
+\caption{All 890 floor-free OOD trees in each panel. Crosses mark timeouts at the 500\,ms cap, not completion times; coincident points overlap. Below each panel: Spearman correlations with capped time, first pooled and then for NR / Topologies / Sweeps in legend order. Ties receive average ranks.}
+\label{fig:difficulty}
+\end{figure}
+
+\subsubsection*{Budget Scaling (500\,ms $\to$ 5\,s) and Peak RSS Memory}
+\label{sec:eval:scaling_rss}
+
+\input{generated/tab_peak_rss}
+
+Re-running all cases unsolved at 500\,ms under a 5\,s cap shows smooth anytime progress: with \texttt{OOD-NR} already at \mOodNrSolved{}/575 at 500\,ms, \texttt{OOD-Topologies} climbs from \mOodTopoSolved{}/369 (\mOodTopoPct{}\%) at 500\,ms to \mScaleTopoOneSolved{} at 1\,s, \mScaleTopoTwoSolved{} at 2\,s, and \textbf{\mScaleTopoFiveSolved{}/369 (\mScaleTopoFivePct{}\%)} at 5\,s (trees \textbf{\mScaleTopoTreesFivePct{}\%}, cyclic wings \textbf{\mScaleTopoWingsFivePct{}\%}, dense cyclic \textbf{\mOodTopoDensePct{}\%}).
+
+\Cref{fig:ablation_rss}(b) and \Cref{tab:peak_rss} report single-process peak RSS measured via macOS \texttt{/usr/bin/time -l} at a 2\,s cap on representative individual queries.
+On \texttt{ood-nr-n100-000}, \sys{} certifies in \mRssHundredEjMs{}\,ms using \textbf{\mRssHundredEjMib{}\,MiB} peak RSS (\mRssFloorFiftyMib{}\,MiB on \texttt{ood-nr-f1-n050-000}), whereas \dpccp{} and \tdsum{} grow to \textbf{\mRssHundredDpMib{}\,MiB} and \textbf{\mRssHundredTdMib{}\,MiB} before timing out.
+On cyclic representatives, \sys{} uses \mRssCwingTwentyMib{}\,MiB on \texttt{cwing-n20}, \mRssCwingThirtyFiveMib{}\,MiB on \texttt{cwing-n35}, \mRssCwingFiftyMib{}\,MiB on \texttt{cwing-n50}, and \mRssCliqueSixteenMib{}\,MiB on \texttt{clique-16} (versus \tdsum{}'s \mRssCliqueSixteenTdMib{}\,MiB on \texttt{clique-16} and \dpccp{}'s $> 1{,}000$\,MiB timeouts on $n = 35\text{--}50$ cyclic wings; note that \tdsum{} stalls early at 2.6--2.8\,MiB on those two cyclic wings while timing out).
+
+\subsubsection*{Boundary Study: Contracting Combs via Maximum-Touch Exact and FPTAS DP}
+\label{sec:eval:comb_mt}
+
+\input{generated/tab_comb_mt}
+
+Why does \auto{} reserve Maximum-Touch DP (\texttt{mt-exact}, \Cref{sec:eng:quotient}) as a late fallback between Stages~B and~C instead of invoking it up front?
+\Cref{tab:comb_mt} answers that question directly across five-seed contracting regular combs $B_m$ ($n = 2m$, core-leaf count $c = 2$): on balanced-spine $B_{16}$ ($n = 32$), \auto{} finishes in \mCombBalSixteenAutoSgm{}\,ms via Stages~A--B while standalone \texttt{mt-exact} takes \mCombBalSixteenMtSgm{}\,ms (\mCombBalSixteenMtStates{} states).
+Conversely, when larger regular combs exceed the bounded cherry-quotient chart cap, the late \texttt{Stage::MaximumTouch} handoff provides an exact polynomial fallback: in a dedicated solver validation test (separate from the five-seed timings in \Cref{tab:comb_mt}), a 64-relation comb $B_{32}$ triggers \texttt{mt-exact} and certifies global optimality cleanly.
+On unrestricted-rank combs where exact state counts grow, standalone \texttt{mt-fptas} certifies all \mCombFptasSolved{}/\mCombFptasTotal{} instances with empirical primal--dual ratios $\le \mCombFptasHalfMaxRatio{}$ at $\varepsilon = 0.5$ and $\le \mCombFptasFifthMaxRatio{}$ at $\varepsilon = 0.2$ (over $\mCombFptasHalfTighter{}\times$ and $\mCombFptasFifthTighter{}\times$ tighter than the worst-case $1 + \varepsilon$ guarantee).
+
+\subsection{End-to-End PostgreSQL~17 Integration: Planning, Guards, and Adaptive Repair}
+\subsubsection{Exact-Mode Planning Inside PostgreSQL~17}
+\label{sec:eval:pg17}
+
+\Cref{tab:pg17} evaluates the exact-mode pairwise model (\Cref{app:pg}), distinct from the practical default evaluated in \Cref{sec:eval:practical}.
+\sys{} certifies the join order under a unit-floor ($F=1$) multiplicative model extracted from pairwise PostgreSQL \texttt{make\_join\_rel} probes; PostgreSQL then selects physical operators for that order and recomputes multi-way row estimates during replay.
+We therefore report planning time, execution time, and PostgreSQL's replayed intermediate row estimate separately, verifying identical query result counts across all three optimizers on every query.
+Minor differences between \texttt{PG-DP} and \pgext{} replayed \texttt{EXPLAIN} rows (e.g., \texttt{tree-n22}, \texttt{tree-n26}) arise from PostgreSQL's per-step integer rounding and multi-way FK/MCV adjustments, while \texttt{PG-DP}'s physical CPU/I/O model can pick a different plan from pure $\Cout$ (which is why \pgext{} occasionally executes faster than \texttt{PG-DP}, as on \texttt{star-n16}, \texttt{star-n20}, and \texttt{cwing-n22}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics{fig_pg17_end2end.pdf}
+\caption{PostgreSQL~17 with \pgext{} ($500$\,ms hook cap, $5$\,s statement cap). (a,b)~Planning time on Tree and Snowflake queries. (c)~Estimated intermediate rows from \texttt{EXPLAIN}. (d)~Measured execution time. CW denotes cyclic wings.}
+\label{fig:pg17}
+\end{figure}
+
+\input{generated/tab_pg17}
+
+\Cref{fig:pg17,tab:pg17} highlight both the planning wins over exact \texttt{PG-DP} and the practical planning-versus-execution trade-off against \geqo{}:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Planning speedup over \texttt{PG-DP}:} Across all \mPgDpSolvedCount{} queries solved by \texttt{PG-DP}, \pgext{} achieves $\mPgSpeedupAllMin{}\text{--}\mPgSpeedupAllMax{}\times$ planning speedups ($\mPgSpeedupGeSixteenMin{}\text{--}\mPgSpeedupGeSixteenMax{}\times$ on certified $n \ge 16$ queries), cutting planning from \mPgSnowThirtyDpPlan{}\,ms to \mPgSnowThirtyEjPlan{}\,ms ($\mPgSnowThirtyDpRatio{}\times$) on \texttt{snowflake-n30}, \mPgTreeTwentySixDpPlan{}\,ms to \mPgTreeTwentySixEjPlan{}\,ms ($\mPgTreeTwentySixDpRatio{}\times$) on \texttt{tree-n26}, and \mPgStarTwentyDpPlan{}\,ms to \mPgStarTwentyEjPlan{}\,ms ($\mPgStarTwentyDpRatio{}\times$) on \texttt{star-n20}.
+  \item \textbf{Single-shot vs.\ prepared-plan amortization against GEQO:} Across certified queries, \pgext{} cuts estimated intermediate rows by up to $\mPgMaxRowReduction{}\times$ and execution time by up to $\mPgMaxExecSpeedup{}\times$ over \geqo{}. On \texttt{snowflake-n30} (\mPgSnowThirtyEjTotal{}\,ms total vs.\ \mPgSnowThirtyGeqoTotal{}\,ms) and \texttt{cwing-n18} (\mPgCwEighteenEjTotal{}\,ms vs.\ \mPgCwEighteenGeqoTotal{}\,ms), \pgext{} wins immediately on a single execution. On \texttt{tree-n26} (\mPgTreeTwentySixEjPlan{}+\mPgTreeTwentySixEjExec{}=\mPgTreeTwentySixEjTotal{}\,ms vs.\ \mPgTreeTwentySixGeqoPlan{}+\mPgTreeTwentySixGeqoExec{}=\mPgTreeTwentySixGeqoTotal{}\,ms) and \texttt{star-n20} (\mPgStarTwentyEjPlan{}+\mPgStarTwentyEjExec{}=\mPgStarTwentyEjTotal{}\,ms vs.\ \mPgStarTwentyGeqoPlan{}+\mPgStarTwentyGeqoExec{}=\mPgStarTwentyGeqoTotal{}\,ms), exact search delivers $2.7\text{--}3.2\times$ faster execution at higher planning latency; as shown in \Cref{fig:reuse}, assuming a cached prepared plan with constant execution time ($P_{\mathrm{EJ}} + k E_{\mathrm{EJ}} < P_{\mathrm{GEQO}} + k E_{\mathrm{GEQO}}$), the first strictly cheaper execution counts are \mPgTreeTwentySixBreakeven{} on \texttt{tree-n26} and \mPgStarTwentyBreakeven{} executions on \texttt{star-n20}.
+  \item \textbf{Bounded fallback:} On \texttt{star-n26} (where \texttt{PG-DP} exceeds its 5\,s cap), \pgext{} exits cleanly at the 500\,ms cap and delegates to \geqo{} without disrupting execution.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics{fig_reuse.pdf}
+\caption{Projected cost $P+kE$ for one planning call and $k$ executions at fixed measured latency. Dots mark continuous break-even points; labels give the first integer $k$ for which \pgext{} wins. On Snowflake it wins on both planning and execution. Axes vary by query.}
+\label{fig:reuse}
+\end{figure}
+
+\subsubsection{Practical Planning with Equivalence Classes}
+\label{sec:eval:practical}
+
+\paragraph{Inner joins.}
+We first tested the practical mode on PostgreSQL~17.12 in 1,488 fresh-backend runs, before enabling partial reductions across queries with special joins.
+All root row counts and result digests matched. The suite exercised pathkey pinning for ordering, grouping and duplicate elimination, parallel Gather, 14 Merge Joins, and delegation of \texttt{LEFT}, \texttt{RIGHT} and \texttt{LATERAL} cases.
+Rust preprocessing took a median of 0.033\,ms (range 0.025--0.066\,ms, 105 calls); we also checked the reductions on 800 random trees, stars, snowflakes and incidence trees.
+
+All nine 15--36-table BI stars and snowflakes contracted to at most 11 items.
+Relative to \geqo{}, aggregate planning time fell from 793.0 to 237.1\,ms ($3.35\times$ speedup) and execution from 75.45 to 61.42\,ms ($1.23\times$).
+On the six cases where unreduced native DP completed, planning was $50.7\times$ faster than that baseline.
+On 22 indexed PK/FK \textsc{JOB} fixtures, planning took 121.6\,ms versus 271.6 with \geqo{} and 711.2 with native DP ($5.85\times$); corresponding execution totals were 52.65, 53.83 and 54.07\,ms.
+On \texttt{skew.17b}, pooling five logical candidates in exact mode led PostgreSQL to choose a loop with 8,248 probes (10.55\,ms). Practical mode avoided that plan without pooling (744 probes, 4.79\,ms).
+
+\subsubsection{Can PostgreSQL Keep the Special Joins and Still Avoid GEQO?}
+\label{sec:eval:mixed}
+
+We ran two further single-client studies on local arm64 PostgreSQL~17.12, each with a fresh session per observation, JIT, autovacuum and parallel Gather disabled, collapse limits 64, and \geqo{} threshold 12 and seed 0.5.
+We took server times from \texttt{EXPLAIN (ANALYZE, TIMING OFF, FORMAT JSON)}.
+Separately, we checked the root count against the number of \texttt{COPY} records and compared the count and SHA-256 digest of sorted records against the native result.
+This check preserves duplicates and NULL markers, not output order.
+
+The first study paired native search with practical mode on 20 synthetic cases: five large BI stars and snowflakes with \texttt{LEFT JOIN}, \texttt{EXISTS} or \texttt{IN}, and 15 smaller tests of conflict handling.
+A 16,384-row fact table references a 1,024-row dimension, which in turn references a 256-row subdimension. Optional matches include missing keys, duplicates and NULLs.
+Each case began with a native-first warm-up pair, followed by seven measured pairs in shuffled mode order.
+All 320 observations, including warm-ups, matched the native result.
+The smaller tests lowered the core limit to exercise both contraction and refusal. For example, a non-strict predicate that could match a NULL-extended row blocked contraction of the lower subtree; adding two independent inner pairs still allowed reduction from eight items to six.
+
+\begin{table}[htbp]
+\centering
+\caption{Five 14--16-relation queries with special joins. Each practical search reduced the problem to 11 items (DP11). Times are medians of seven measured runs per mode.}
+\label{tab:mixed-pg}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ll *{4}{S[table-format=2.3]}@{}}
+\toprule
+ & & \multicolumn{2}{c}{Planning (ms)} & \multicolumn{2}{c}{Execution (ms)} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Query & Retained joins & {GEQO} & {DP11} & {GEQO} & {DP11} \\
+\midrule
+\texttt{star14.left}   & Left      & 12.730 & 6.907 & 20.056 & 19.020 \\
+\texttt{star15.exists} & Semi      & 13.826 & 7.024 & 12.690 & 14.377 \\
+\texttt{snow16.in}     & Semi      & 16.718 & 4.420 &  6.447 &  4.791 \\
+\texttt{snow16.hub}    & Left      & 16.784 & 5.071 &  9.153 &  7.477 \\
+\texttt{snow16.mixed}  & Left, semi & 16.793 & 4.402 & 10.109 &  6.715 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+On the five large queries, the hook logged \geqo{} calls in 40/40 native runs and 0/40 practical runs, including warm-ups.
+The geometric means of the five native-to-practical median ratios were $2.80\times$ for planning and $1.18\times$ for execution (\Cref{tab:mixed-pg}).
+Every measured practical planning time beat every native time on the same query.
+Execution did not always improve: \texttt{star15.exists} ran 13.3\% slower. At these medians, the 6.802\,ms planning saving covers the 1.687\,ms execution penalty for four uses of a cached plan, but not five.
+
+\subsubsection{When Should the Last Index Loop Give Way to a Hash Join?}
+\label{sec:eval:guard}
+
+The second study tested the root guard (\Cref{app:probe}) on all-inner queries.
+We compared native search, practical mode, and practical mode with \texttt{exactjoin.probe\_guard = 10}.
+The 36 cases included 28 nominal controls (22 \textsc{JOB} fixtures, two BI queries, three fresh stars and one reanalyzed star), six underestimates and two adverse controls. We added one pooled $K=5$ control on \texttt{skew.17b}.
+With one warm-up and nine measured rounds in shuffled order, all $(36\cdot3+1)\cdot10=1{,}090$ observations matched native counts and SHA-256 digests.
+We raised the practical solver budget from 5 to 100\,ms in both practical variants to avoid a timeout changing the plan on a larger fixture. The three-relation stress cases go directly to native DP.
+
+\paragraph{Stale filters.}
+For three sizes of the same sales--region--customer star, we updated region flags after \texttt{ANALYZE} to produce $5\times$ and $10\times$ the original number of qualifying rows.
+All six execution medians improved. Their geometric mean ratio (guarded/unguarded practical) was 0.6506; the median of the six planning-median differences was $+0.013$\,ms.
+Across the 54 measured executions per mode, the maximum fell from 36.614 to 20.407\,ms and the pooled nearest-rank p95 from 36.252 to 19.870\,ms.
+On \texttt{large.up10}, the hash join replaced 35,840 customer index probes with one sequential scan.
+These are sample tails for one controlled pattern, not production percentile estimates.
+
+\paragraph{Controls.}
+The guard changed no plan fingerprint on the 28 nominal cases. The sum of execution medians rose from 98.827 to 99.003\,ms ($+0.18\%$).
+On \texttt{skew.17b} it retained the same 744 probes (4.471 versus 4.439\,ms unguarded), avoiding the 8,248-probe regression of the separate pooled control.
+The guard could not have repaired that internal loop.
+When the filter population fell, it kept the indexed loop (4.331 to 4.352\,ms). When unrelated labels changed, it switched to hash and \emph{increased} execution time from 5.830 to 6.588\,ms.
+
+\paragraph{Why the guard remains opt-in.}
+In a separate matched test, we analyzed two copies of a 1,024-row table and updated the same 252 rows, changing labels in one copy and activating regions in the other.
+Before any validation scan, both copies reported 252 updates, all heap-only, and zero primary-key scans. The recorded table and index counters and all analyzed attribute statistics were identical apart from the table name.
+The analyzed active frequency was $28/1{,}024$ in both. Subsequent scans found \emph{28 versus 280} qualifying rows.
+No rule based on these observations alone can reliably reject label churn while detecting the tenfold increase. Refreshing statistics is preferable when possible.
+
+\subsubsection{Repairing an Interior Loop or Changing the First Join}
+\label{sec:eval:adaptive}
+
+A small filter scan can inform two decisions (\Cref{app:adaptive}).
+After search, \texttt{exactjoin.interior\_guard} can replace an indexed loop below the root. Before native DP, \texttt{exactjoin.filter\_pilot} can correct a base estimate in time to change the join order.
+The seven PostgreSQL~17.12 modes were native, practical, three practical variants (root guard, interior guard or pilot), and exact $K=5$ pooling with and without the interior guard.
+In this local warm-cache trial we shuffled mode order within each case for one warm-up and nine measured rounds. All $48\times7\times10=3{,}360$ observations matched native row counts and duplicate-preserving SHA-256 digests.
+
+\paragraph{Planning plus execution.}
+We summed server times for planning (including scans) and execution in each observation.
+On 12 stress cases (six root underestimates, three cascades and three with competing filters), the pooled nearest-rank 95th percentile $T_{95}$ over 108 measurements per mode was 44.951\,ms for native, 44.593\,ms for practical and 35.137\,ms for the root guard.
+In practical mode the interior guard reduced it to 24.134\,ms and the pilot to 20.826\,ms.
+On 32 nominal cases, each intervention changed 0/288 practical plan fingerprints, including estimated rows. Nominal $T_{95}$ nevertheless rose from 19.003 to 19.129 and 19.238\,ms, respectively.
+Two of four adverse controls changed only unrelated labels. Both interventions kept the practical plans there, avoiding the root guard's unnecessary hash joins.
+
+\paragraph{Where the decisions differ.}
+On \texttt{skew.17b}, the root was already a hash join. Holding $K=5$ pooling fixed, the interior guard cut the maximum probe count at any loop from 8,248 to 744; practical mode already used 744.
+On \texttt{cinema.up280}, three indexed loops made 53,760 probes in practical mode. The root guard left 35,840; the interior guard and pilot each reduced the count to zero.
+On \texttt{cinema.gates\_up280}, the pilot changed the first join from studio to festival, reducing its output from 53,660 to 6,145 rows. A local change of method could not reorder those joins.
+
+\subsection{Hybrid Binary+WCOJ Evaluation on Cyclic Queries}
+\label{sec:eval:hybrid}
+
+We kept every cyclic predicate graph in \textsc{JOB}-113 and \textsc{CEB}-49: 111 and 48 graphs respectively, excluding only three trees.
+Each predicate edge defines its own two-site attribute, without SQL equality closure. The supplied support cardinalities need not describe a single realizable database.
+We compared model costs outside the timing loop. Flat atoms improved on binary plans on \emph{none} of the 159 graphs.
+Nested plans strictly beat both on 62/111 \textsc{JOB} and 17/48 \textsc{CEB} graphs. Keep and Project yielded the same minima on all 159.
+In contrast, flat atoms improved 14 of 45 synthetic profiles, and projection lowered the nested optimum on four.
+
+\begin{table}[htbp]
+\centering
+\caption{Nested optimization time in the materialized Cycle model. Each time sums per-query medians of three trials. Speedup divides the Python sum by the Rust sum; it measures search, not SQL execution.}
+\label{tab:hybrid-time}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}ll S[table-format=3.0] S[table-format=5.3] S[table-format=3.3] S[table-format=2.2]@{}}
+\toprule
+Suite & Policy & {Queries} & {Python (ms)} & {Rust (ms)} & {Speedup ($\times$)} \\
+\midrule
+Synthetic & Keep    &  45 &  1498.983 &  51.465 & 29.13 \\
+          & Project &  45 &  1866.216 &  65.492 & 28.50 \\
+\addlinespace[3pt]
+\textsc{JOB} & Keep    & 111 & 18404.650 & 834.458 & 22.06 \\
+             & Project & 111 & 20396.231 & 881.201 & 23.15 \\
+\addlinespace[3pt]
+\textsc{CEB} & Keep    &  48 &  8688.128 & 233.054 & 37.28 \\
+             & Project &  48 &  9652.199 & 275.314 & 35.06 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Across $(45+111+48)\cdot2=408$ timed query--policy pairs, Rust and the Python prototype agreed on every exact nested optimum and every recorded search counter.
+An independent unpruned partition DP also matched the Rust search on 350 random cyclic inputs under each policy.
+The comparison holds pruning fixed. On the synthetic profiles both solvers priced 1,391 atoms versus 4,058,474 for exhaustive DP (99.966\% fewer).
+For the full workloads the reference was the pruned Python solver, not exhaustive partition enumeration.
+
+We timed nested search through witness replay, excluding input parsing, shared support construction and process startup.
+On an Apple M1 Pro with 32\,GiB (macOS~27.3), we ran Python~3.9.6 first in each trial with cleared pricing caches, followed by a persistent Rust release process without cross-solve caching.
+Aggregate speedups ranged from $22.06\times$ to $37.28\times$ (\Cref{tab:hybrid-time}).
+Three 17-site queries accounted for 91.1\% of Rust Keep time on \textsc{JOB}.
+The fixed order and three trials limit timing comparisons. These measurements concern optimization under the Cycle model, not execution on live data.
+
+\paragraph{Controlled Rust execution micro-benchmark.}
+To test whether modeled Cycle savings translate to runtime speedups when hash builds, materialization, and live trie sorting are all timed, we executed exact binary and nested Keep witnesses in a standalone Rust engine across 449 deterministic finite-set designs (28,416 paired executions, verifying exact multiset output parity).
+At least 29 of the 79 archived native support tables are unrealizable under set natural joins on the declared two-site schemas (adding an already-covered relation increases cardinality).
+Across two controlled distributions on all 79 native topologies, nested Keep won 0/79 median paired times; on a matched \texttt{job\_6a} ablation holding the charged ratio ($26{,}428/16{,}797$) and every intermediate cardinality fixed, padding a single unmatched leaf flipped the paired speedup from $9.19\times$ to $0.19\times$ as trie sorting rose from $14.4\,\mu\mathrm{s}$ to $2{,}032.5\,\mu\mathrm{s}$.
+Thus no universal physical crossover exists in charged cost ratio and intermediate row count alone.
+Conversely, on all 41 fully enumerated cyclic motifs where nested strictly beats every flat plan, nested WCOJ beat the output-optimal binary plan in wall-clock time (up to $145.0\times$ faster on \texttt{nested/127/3327}: $119.22\,\mathrm{ms}$ to $0.824\,\mathrm{ms}$ including $514\,\mu\mathrm{s}$ trie construction, with peak requested heap dropping from $222.6\,\mathrm{MB}$ to $651.9\,\mathrm{KB}$).
+
+\subsection{Production Deployment Boundaries: What Transfers and What Does Not}
+\label{sec:eval:deployment}
+
+The experiments distinguish four limits on the use of a logical $\Cout$ certificate in a physical planner.
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Physical costs and interesting orders:} A logical certificate does not price index probes, sorting or parallelism. Under \texttt{LIMIT}, pruning by full-output cost can discard a streaming join order even with accurate estimates (\Cref{app:adaptive}).
+  \item \textbf{Estimation and reuse:} PostgreSQL rounds intermediate estimates and applies foreign-key adjustments during replay. Even when a plan executes faster, amortizing the cost of certifying it may require repeated use (\Cref{fig:reuse}).
+  \item \textbf{Special joins:} The local certificate stops at pinned interfaces. A mixed query can benefit from independent inner contractions, but the hook never orders the special joins itself (\Cref{app:conflicts}).
+  \item \textbf{Tail risk:} Pooling can expose an underestimated interior loop. A root guard cannot reach it, and change counts alone can trigger unnecessary swaps. Bounded scans improved the stress tail but did not guarantee lower nominal latency (\Cref{sec:eval:guard,sec:eval:adaptive}).
+\end{enumerate}
+These distinctions suggest two uses for structural certification: as a preprocessor where the native optimizer can retain its legality checks and physical alternatives, and as an offline oracle for measuring the suboptimality of logical heuristics.

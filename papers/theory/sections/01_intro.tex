@@ -1,0 +1,111 @@
+\section{Introduction}
+\label{sec:intro}
+
+For floor-free multiplicative tree queries without cross products under the root-inclusive output-cardinality cost $\Cout$, the \textsc{IKKBZ} algorithm computes an optimal left-deep plan (over connected prefixes) in $O(n^2)$ arithmetic operations~\cite{ibaraki1984,ikkbz1986}.
+A left-deep plan maintains one running intermediate result and attaches one base relation at a time; an \emph{unrestricted binary} plan (which includes left-deep plans) may also be \emph{genuinely bushy}, assembling two or more intermediate results independently before merging them (\cref{prop:euler}).
+In the classical multiplicative model, $\Cout$ sums the estimated sizes of all internal join results (including the final root), where each intermediate size multiplies the base cardinalities of its relations and the selectivities of its induced edges.
+Unless a cardinality floor is explicitly enabled, we charge these raw products directly even when they fall below one; later, in \cref{sec:fixed-h-approx:reduced}, we drop the multiplicative estimator altogether and analyze \emph{actual} intermediate join sizes on reduced relational databases.
+
+\begin{example}[Two independent joins on a path]
+\label{ex:bushy-gap}
+On the path $v_1-v_2-v_3-v_4$, take base cardinalities $(1,M,M,1)$ and edge selectivities $(1/M,1,1/M)$ for an integer $M>1$.
+Each end pair has size $1$, the middle pair has size $M^2$, and either connected triple has size $M$.
+The final result has size $1$.
+Joining the end pairs independently costs $1+1+1=3$ in total.
+Every left-deep plan pays for a triple, so the cheapest such plan costs $1+M+1=M+2$ (\cref{fig:toy-join}).
+\end{example}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  scale=0.83, every node/.style={font=\small},
+  vtx/.style={circle, draw=oiGray, fill=black!6, inner sep=1.6pt, minimum size=18pt},
+  jn/.style={circle, draw=oiGray, fill=white, inner sep=1.4pt, minimum size=16pt},
+  ch/.style={circle, draw=oiBlue, very thick, fill=oiBlue!14, inner sep=1.4pt, minimum size=16pt},
+  bj/.style={circle, draw=oiVermilion, thick, double, double distance=1.1pt, fill=oiVermilion!12, inner sep=1.2pt, minimum size=16pt}
+]
+  % Panel (a): Query graph
+  \node[font=\footnotesize\bfseries] at (-0.30, 2.20) {(a) Query and pair sizes};
+  \node[vtx] (g1) at (-1.95, 0.95) {$v_1$};
+  \node[vtx] (g2) at (-0.85, 0.95) {$v_2$};
+  \node[vtx] (g3) at (0.25, 0.95) {$v_3$};
+  \node[vtx] (g4) at (1.35, 0.95) {$v_4$};
+  \draw[thick] (g1) -- node[above=1.5pt] {\scriptsize $1$} (g2) -- node[above=1.5pt] {\scriptsize $M^2$} (g3) -- node[above=1.5pt] {\scriptsize $1$} (g4);
+  \node[font=\scriptsize, text=black!75, align=center] at (-0.30, -0.15) {Each triple has size $M$.\\The final result has size $1$.};
+
+  % Panel (b): Left-deep (h=1)
+  \node[font=\footnotesize\bfseries] at (6.15, 2.20) {(b) Left-deep plan (cost $M+2$)};
+  \node[jn] (lr) at (6.20, 1.50) {$\bowtie$};
+  \node[jn] (l2) at (5.50, 0.85) {$\bowtie$};
+  \node[ch] (l1) at (4.85, 0.20) {$\bowtie$};
+  \node[vtx] (lv1) at (4.30, -0.55) {$v_1$};
+  \node[vtx] (lv2) at (5.40, -0.55) {$v_2$};
+  \node[vtx] (lv3) at (6.25, 0.20) {$v_3$};
+  \node[vtx] (lv4) at (7.00, 0.85) {$v_4$};
+  \draw[thick] (lr) -- (l2) -- (l1) -- (lv1); \draw[thick] (l1) -- (lv2);
+  \draw[thick] (l2) -- (lv3); \draw[thick] (lr) -- (lv4);
+  \node[left=2pt of l1, font=\scriptsize, oiBlue] {$1$};
+  \node[left=2pt of l2, font=\scriptsize] {$M$};
+  \node[right=2pt of lr, font=\scriptsize] {$1$};
+
+  % Panel (c): Bushy (h=2)
+  \node[font=\footnotesize\bfseries] at (12.10, 2.20) {(c) Bushy plan (cost $3$)};
+  \node[bj] (br) at (12.10, 1.40) {$\bowtie$};
+  \node[ch] (bl) at (11.10, 0.55) {$\bowtie$};
+  \node[ch] (bR) at (13.10, 0.55) {$\bowtie$};
+  \node[vtx] (bv1) at (10.50, -0.45) {$v_1$};
+  \node[vtx] (bv2) at (11.65, -0.45) {$v_2$};
+  \node[vtx] (bv3) at (12.55, -0.45) {$v_3$};
+  \node[vtx] (bv4) at (13.70, -0.45) {$v_4$};
+  \draw[thick] (br) -- (bl) -- (bv1); \draw[thick] (bl) -- (bv2);
+  \draw[thick] (br) -- (bR) -- (bv3); \draw[thick] (bR) -- (bv4);
+  \node[right=3pt of br, font=\scriptsize, oiVermilion] {$1$};
+  \node[left=2pt of bl, font=\scriptsize, oiBlue] {$1$};
+  \node[right=2pt of bR, font=\scriptsize, oiBlue] {$1$};
+\end{tikzpicture}
+\caption{Blue circles join two base relations. The double circle combines the two results. For $M=100$, the cheapest left-deep plan costs $102$ and the bushy plan costs $3$.}
+\label{fig:toy-join}
+\end{figure}
+
+The ratio $(M+2)/3$ is unbounded as $M \to \infty$, even though finding an optimal unrestricted binary plan on a path takes $O(n^3)$ arithmetic operations by interval dynamic programming~\cite{ono1990}.
+On general trees, connected-subset dynamic programming can visit exponentially many states~\cite{moerkotte2006dpccp,moerkotte2008dphyp}, and whether any polynomial-time algorithm finds an optimal cross-product-free binary plan on trees remained open~\cite[Sec.~3.1.6]{moerkotte2026bqc}.
+
+We settle this question across both classical multiplicative estimators and real reduced databases:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Strong hardness and the diameter/degree thresholds (\cref{sec:complexity}).} Deciding whether a valid binary plan beats a strict rational threshold is strongly $\mathrm{NP}$-complete on floor-free trees, even when restricted to pure length-$2$ spiders (diameter~$4$) or, separately, to trees of maximum degree three (\cref{thm:strong-np}), ruling out any FPTAS unless $\mathrm{P}=\mathrm{NP}$. By contrast, every tree of diameter at most~$3$ is solvable in $O(n^2)$ arithmetic operations even with arbitrary floors. Turning on a unit cardinality floor ($F=1$) triggers a second phase transition: even when every strict improvement is forced to be left-deep ($h_D = 1$), exact optimization becomes strongly $\mathrm{NP}$-complete with no FPTAS (\cref{thm:floor-phase}).
+  \item \textbf{Sharp cherry-count cliff and fixed-$h$ approximation (\cref{sec:model,sec:algebra,sec:fixed-h-approx}).} Call a join of two base relations a \emph{cherry} (blue circles in \cref{fig:toy-join}). Each extra cherry permits one additional merge of independently grown subplans whose local work trades off against the output cardinality delivered to the merge. On floor-free trees, exact optimization stays polynomial for at most two cherries ($h \le 2$), jumps to $\mathrm{NP}$-completeness at three cherries ($h = h_D = 3$, ruling out $\XP(h_D)$ unless $\mathrm{P}=\mathrm{NP}$; \cref{thm:fixed-h-cliff}), yet admits a deterministic FPTAS for every fixed cherry count $h$ (\cref{thm:fixed-h-fptas}). Even with polynomially bounded unary integers, three cherries already encode $3$-\textsc{SAT} of formula size $N$ (variable count $n$ on sparse formulas) in deterministic time and unary length $2^{O(\log^4(N+2))}$ (\cref{thm:unary-three}), so any quasipolynomial unary exact algorithm would imply $\mathrm{NP}\subseteq\mathrm{QP}$ (a quasipolynomial reduction, not a polynomial many-one unary $\mathrm{NP}$-hardness proof). An optimizer need not fix $h$ in advance: on $n \ge 3$ relations, subtracting the shared root charge from any feasible incumbent $U$ leaves a residual budget $D = U - C(V)$ capping the affordable cherry budget $h_D(V,U)$ of any strictly cheaper plan (\cref{cor:cherry-trichotomy}).
+  \item \textbf{Unrestricted approximability and distribution-free transfer to real databases (\cref{sec:fixed-h-approx:approx,sec:fixed-h-approx:reduced}).} Without a cherry bound on floor-free trees, approximability splits cleanly by directed attachment multipliers $q_{v\to u}$: uniformly contracting trees collapse to exact $O(n^2)$ left-deep optimality, uniformly expanding trees admit a deterministic $O(n^2)$ $4/3$-approximation via recursive minimax splitting, and worst-case mixed-drift trees admit no polynomial-time $2^{n^d}$-approximation for any fixed $d\ge 1$ unless $\mathrm{P}=\mathrm{NP}$ (\cref{thm:approx-trichotomy}). Crucially, \cref{ex:bushy-gap} violates monotonicity (its triples exceed its root) and cannot arise on a fully reduced database. Dropping multiplicative assumptions entirely, we prove in \cref{sec:fixed-h-approx:reduced} that after exact two-pass semijoin reduction~\cite{yannakakis1981} on any finite acyclic database (a tree of relation occurrences), actual connected intermediate sizes are nonnegative, monotone, and overlap-supermodular (\cref{thm:reduced-approx}). In this distribution-free regime, left-deep plans can still lose a tight factor of $\lfloor n/2\rfloor$ against bushy plans, whereas the same recursive minimax splitter achieves a strict $<4$-approximation in $O(n^2)$ connected-count oracle calls (polynomial time in explicit database size), matching a $(4-\varepsilon)$-inapproximability barrier unless $\mathrm{P}=\mathrm{NP}$ even on explicitly listed reduced stars (via uniform \textsc{Min-Sum Set Cover}~\cite{feige2004mssc}).
+  \item \textbf{Structural reductions, tree-family classification, and certificates (\cref{sec:charts,sec:quotients,sec:cherry-uniqueness,sec:tree-classification,sec:smoothed}).} The second half develops potential-based lower bounds, leaf and twin symmetry quotients, structural FPT parameters, a sharp classification of topological-minor-closed tree families via bounded core-leaf count, and single-query optimality certificates.
+\end{itemize}
+
+\Cref{tab:main-results} summarizes the principal theorems, their input and cost models, and the exact scope of our Lean~4 formalizations.
+
+\begin{table}[!tbp]
+\centering
+\caption{Summary of main results, models, and Lean~4 mechanization status.$^\dagger$}
+\label{tab:main-results}
+\scriptsize
+\renewcommand{\arraystretch}{1.06}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}p{2.75cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.55cm} @{}}
+\toprule
+\textbf{Result} & \textbf{Model / restriction} & \textbf{Main guarantee or obstruction} & \textbf{Lean~4 status} \\
+\midrule
+\cref{prop:euler,thm:cherry-matching,cor:cherry-trichotomy} & General graph, $C \ge 0$ & Euler identity $h = \junc + 1$; root + matching lower bound; affordable budget $h_D(S,U)$ & \textbf{L}: identities, cap bound; \textbf{P}: matching runtime \\
+\cref{thm:w1-hard,cor:subcubic-w1} & Factorized trees, $F = 0$ & Strict-cap decision $\mathrm{NP}$-c and $\Wone$-hard in $(h_D, h_{\mathrm{out}})$ even for $\Delta \le 3$, fixed merge order & \textbf{L-core}: reductions, gaps, scaled incumbent; \textbf{P}: class transfer \\
+\cref{thm:strong-np} & Factorized trees, $F = 0$ & Strongly $\mathrm{NP}$-c (no FPTAS) on length-$2$ spiders ($\mathrm{diam}=4$) or $\Delta\le 3$; $\mathrm{diam}\le 3$ in $O(n^2)$ & \textbf{L-core}: both reductions, $\mathrm{diam}\le 3$ DP; \textbf{P}: bit/class transfer \\
+\cref{thm:floor-phase} & Factorized spiders, $F = 1$ & Strongly $\mathrm{NP}$-c (no FPTAS) even at $h_D = h = 1$ (forced left-deep) & \textbf{L-core}: forced seed, normalization, unary gaps \\
+\cref{thm:bushy-asi,thm:contraction-functor,thm:expanding-kernel,thm:pure-wing} & Factorized trees ($F=0$; $F\ge 0$ for kernel) & Bushy ASI exchange; subplan contraction; confluent expanding kernel; two pure wings & \textbf{L}: all structural and algebraic theorems \\
+\cref{thm:fixed-h-cliff} & Factorized trees, $F = 0$ & Exact $\mathrm{P}$ at $h \le 2$ ($h_D \le 2$ decision); $\mathrm{NP}$-c at $h = h_D = 3$, $\Delta \le 3$ (no $\XP(h_D)$) & \textbf{L-core}: $h\le 2$ LP + zero fill; $h=3$ binary reduction \\
+\cref{thm:fixed-h-fptas,thm:unary-three} & Factorized trees, $F = 0$, fixed $h$ & Deterministic FPTAS ($\mathrm{P}$ at fixed valuation rank); unary $h=3$ quasi-poly $3$-SAT reduction & \textbf{P} (FPTAS); \textbf{P+F} (unary: $648$ masks checked) \\
+\cref{thm:approx-trichotomy} & Factorized trees, $F = 0$, unrestricted & Exact LD ($q\le 1$); $O(n^2)$ $4/3$-approx ($q\ge 1$); no $2^{n^d}$-approx (mixed) & \textbf{L}: LD, $4/3$ gauge; \textbf{L-core}: X3C gaps \\
+\cref{thm:reduced-approx} & \emph{Real reduced acyclic DBs} (no factorization) & Monotone + overlap-supermodular; LD gap $\lfloor n/2\rfloor$; $<4$-approx in $O(n^2)$ count queries; $(4-\varepsilon)$-hard on stars & \textbf{L}: overlap, LD factor, $<4$ bound; \textbf{P}: semijoin DP, MSSC hardness \\
+\cref{thm:telescoping,thm:colored-chart,thm:leaf-quotient,thm:weighted-twin,thm:sym-spider} & General / factorized, $F \ge 0$ & Potential charts, leaf quotients, weighted twin and symmetric-spider reductions & \textbf{L}: exact bounds, quotients, state counts \\
+\cref{thm:cherry-uniqueness,thm:xp-expanding,thm:cross-anchor-fpt} & Factorized / isotone, $F \ge 0$ & Unique-seed dichotomy; $\XP(h_D+\mu)$ under edge dominance; $\FPT(h_D+\mu)$ under isotonicity & \textbf{L-core}: normalization, chart and count bounds \\
+\cref{thm:core-leaf-obstruction,thm:bounded-core-leaf-mt,thm:tree-class-dichotomy} & Minor-closed tree classes & Core-leaf count dichotomy: bounded $c(G)$ gives exact additive $\mathrm{P}$ and multiplicative FPTAS & \textbf{L}: graph bounds; \textbf{L-core}: MT DP and lifts \\
+\cref{thm:smoothed-barrier,thm:contracting-collapse,thm:bottleneck-x3c,thm:smooth-bounded,thm:phase-window,thm:excess-prefix,thm:partitioned-wings} & Perturbed / bottleneck / cyclic-core queries & Fixed-scale ($\sigma=1$) smoothed hardness, $n^{-1/2}$ budget phase transition, floor-excess and cyclic-wing certificates & \textbf{L} / \textbf{L-core}: inequalities and certificates; \textbf{P}: probabilistic and $\mathrm{RP}$ transfers \\
+\bottomrule
+\end{tabularx}
+\vspace{2pt}
+\parbox{\textwidth}{\scriptsize $^\dagger$\textbf{L}: stated mathematical theorem directly verified in Lean~4 (\texttt{JoinOrder} / \texttt{JoinOrderNext}, zero \texttt{sorry}, standard axioms only). \textbf{L-core}: core reduction, gap, certificate, or DP invariant verified in Lean~4, while complexity-class transfers, machine running times, or external hardness premises are paper arguments. \textbf{P}: paper proof only. \textbf{F}: supplementary finite exact-rational verification.}
+\end{table}

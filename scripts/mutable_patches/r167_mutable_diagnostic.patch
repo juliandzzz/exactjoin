@@ -1,0 +1,522 @@
+diff --git a/include/mutable/util/HeuristicSearch.hpp b/include/mutable/util/HeuristicSearch.hpp
+index 81aebd3b..03af3e07 100644
+--- a/include/mutable/util/HeuristicSearch.hpp
++++ b/include/mutable/util/HeuristicSearch.hpp
+@@ -120,7 +120,7 @@ struct StateManager
+     using heap_type = typename Config::template heap_type<pointer_type, typename Config::template compare<comparator>>;
+ 
+     /*----- Counters -------------------------------------------------------------------------------------------------*/
+-#ifndef NDEBUG
++#if !defined(NDEBUG) || defined(QJ_R167_DIAGNOSTICS)
+ #define DEF_COUNTER(NAME) \
+     private: \
+     std::size_t num_##NAME##_ = 0; \
+@@ -144,6 +144,12 @@ struct StateManager
+ 
+ #undef DEF_COUNTER
+ 
++#ifdef QJ_R167_DIAGNOSTICS
++    std::size_t qj_queue_pushes_ = 0;
++    std::size_t qj_queue_pops_ = 0;
++    std::size_t qj_peak_queue_size_ = 0;
++#endif
++
+     public:
+     ///> information attached to each state
+     struct StateInfo
+@@ -266,6 +272,13 @@ struct StateManager
+     ///> the weighting factor for the heuistic value of a state
+     float weighting_factor_ = 1.f;
+ 
++#ifdef QJ_R167_DIAGNOSTICS
++    void qj_record_queue_push() {
++        ++qj_queue_pushes_;
++        qj_peak_queue_size_ = std::max(qj_peak_queue_size_, regular_queue_.size() + beam_queue_.size());
++    }
++#endif
++
+     public:
+     StateManager(Context&... context) : partitions_(context...) { }
+     StateManager(const StateManager&) = delete;
+@@ -292,6 +305,12 @@ struct StateManager
+     std::size_t num_states_in_regular_queue() const { return regular_queue_.size(); }
+     std::size_t num_states_in_beam_queue() const { return beam_queue_.size(); }
+ 
++#ifdef QJ_R167_DIAGNOSTICS
++    std::size_t qj_queue_pushes() const { return qj_queue_pushes_; }
++    std::size_t qj_queue_pops() const { return qj_queue_pops_; }
++    std::size_t qj_peak_queue_size() const { return qj_peak_queue_size_; }
++#endif
++
+     /** Returns the weighting factor for the heuristic value. */
+     float weighting_factor() const { return weighting_factor_; }
+ 
+@@ -352,6 +371,9 @@ struct StateManager
+                 it = P.emplace_hint(it, std::move(state), StateInfo(h, &Q));
+                 /*----- Enqueue state, obtain handle, and add to `StateInfo`. -----*/
+                 it->second.handle = Q.push(&*it);
++#ifdef QJ_R167_DIAGNOSTICS
++                qj_record_queue_push();
++#endif
+                 inc_new();
+             } else {
+                 /*----- Duplicate, seen before. -----*/
+@@ -366,6 +388,9 @@ struct StateManager
+                         inc_cheaper();
+                         it->first.decrease_g(state.parent(), state.g()); // update *g* value
+                     it->second.handle = beam_queue_.push(&*it); // add to beam queue and update handle
++#ifdef QJ_R167_DIAGNOSTICS
++                    qj_record_queue_push();
++#endif
+                     it->second.queue = &beam_queue_; // update queue
+                     inc_decrease_key();
+                     if constexpr (HasRegularQueue)
+@@ -384,6 +409,9 @@ struct StateManager
+                     if (it->second.queue == nullptr) {
+                         /*----- The state is currently not present in a queue. -----*/
+                         it->second.handle = Q.push(&*it); // add to dedicated queue and update handle
++#ifdef QJ_R167_DIAGNOSTICS
++                        qj_record_queue_push();
++#endif
+                         it->second.queue = &Q; // update queue
+                     } else {
+                         /*----- Update the state's entry in the queue. -----*/
+@@ -397,6 +425,9 @@ struct StateManager
+             const auto new_g = state.g();
+             auto [it, res] = P.try_emplace(std::move(state), StateInfo(h, &Q));
+             Q.push(&*it);
++#ifdef QJ_R167_DIAGNOSTICS
++            qj_record_queue_push();
++#endif
+             if (res) {
+                 inc_new();
+             } else {
+@@ -488,6 +519,9 @@ struct StateManager
+             regular_queue_.pop();
+         }
+         M_insist(ptr, "ptr must have been set, the queues must not have been empty");
++#ifdef QJ_R167_DIAGNOSTICS
++        ++qj_queue_pops_;
++#endif
+ 
+         auto &entry = *static_cast<typename map_type::value_type*>(ptr);
+         entry.second.queue = nullptr; // remove from queue
+diff --git a/src/IR/HeuristicSearchPlanEnumerator.cpp b/src/IR/HeuristicSearchPlanEnumerator.cpp
+index 28afc9ea..78972b95 100644
+--- a/src/IR/HeuristicSearchPlanEnumerator.cpp
++++ b/src/IR/HeuristicSearchPlanEnumerator.cpp
+@@ -1,8 +1,11 @@
+ #include <mutable/IR/HeuristicSearchPlanEnumerator.hpp>
+ 
++#include <chrono>
++#include <cstdint>
+ #include <cstring>
+ #include <execution>
+ #include <functional>
++#include <iostream>
+ #include <memory>
+ #include <mutable/catalog/Catalog.hpp>
+ #include <mutable/Options.hpp>
+@@ -178,7 +181,8 @@ template<
+ >
+ bool heuristic_search(PlanTable &PT, const QueryGraph &G, const AdjacencyMatrix &M, const CostFunction &CF,
+                       const CardinalityEstimator &CE, SearchAlgorithm &S,
+-                      const ai::SearchConfiguration<StaticConfig> &config)
++                      const ai::SearchConfiguration<StaticConfig> &config,
++                      std::uint64_t qj_search_setup_ns)
+ {
+     State::RESET_STATE_COUNTERS();
+ 
+@@ -188,9 +192,17 @@ bool heuristic_search(PlanTable &PT, const QueryGraph &G, const AdjacencyMatrix
+     }
+ 
+     try {
++#ifdef QJ_R167_DIAGNOSTICS
++        const auto qj_state_initialization_started = std::chrono::steady_clock::now();
++#endif
+         State initial_state = Expand::template Start<State>(PT, G, M, CF, CE);
+         using H = Heuristic<PlanTable, State, Expand>;
+         H h(PT, G, M, CF, CE);
++#ifdef QJ_R167_DIAGNOSTICS
++        const auto qj_state_initialization_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++            std::chrono::steady_clock::now() - qj_state_initialization_started).count();
++        const auto qj_search_started = std::chrono::steady_clock::now();
++#endif
+ 
+         /*----- Run the search algorithm. -----*/
+         const State &goal = S.search(
+@@ -201,6 +213,11 @@ bool heuristic_search(PlanTable &PT, const QueryGraph &G, const AdjacencyMatrix
+             /*----- Context -----*/
+             PT, G, M, CF, CE
+         );
++#ifdef QJ_R167_DIAGNOSTICS
++        const auto qj_search_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++            std::chrono::steady_clock::now() - qj_search_started).count();
++        const auto qj_reconstruction_started = std::chrono::steady_clock::now();
++#endif
+         if (Options::Get().statistics)
+             S.dump(std::cout);
+ 
+@@ -211,6 +228,28 @@ bool heuristic_search(PlanTable &PT, const QueryGraph &G, const AdjacencyMatrix
+             static_assert(std::is_base_of_v<expansions::BottomUp, Expand>, "unexpected expansion");
+             reconstruct_plan_bottom_up(goal, PT, G, CE, CF);
+         }
++#ifdef QJ_R167_DIAGNOSTICS
++        const auto qj_reconstruction_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++            std::chrono::steady_clock::now() - qj_reconstruction_started).count();
++        const auto &qj_state_manager = S.state_manager();
++        std::cerr << "QJ_R167_DIAG event=astar"
++                  << " setup_ns=" << qj_search_setup_ns
++                  << " state_init_ns=" << qj_state_initialization_ns
++                  << " search_ns=" << qj_search_ns
++                  << " reconstruction_ns=" << qj_reconstruction_ns
++                  << " generated_successors=" << State::NUM_STATES_GENERATED()
++                  << " expanded_states=" << State::NUM_STATES_EXPANDED()
++                  << " unique_states_inserted=" << qj_state_manager.num_new()
++                  << " deduplicated_successors=" << qj_state_manager.num_duplicates()
++                  << " cost_pruned_successors=" << qj_state_manager.num_pruned_by_cost()
++                  << " discarded_duplicates=" << qj_state_manager.num_discarded()
++                  << " cheaper_duplicate_paths=" << qj_state_manager.num_cheaper()
++                  << " decrease_key_updates=" << qj_state_manager.num_decrease_key()
++                  << " queue_pushes=" << qj_state_manager.qj_queue_pushes()
++                  << " queue_pops=" << qj_state_manager.qj_queue_pops()
++                  << " peak_queue_size=" << qj_state_manager.qj_peak_queue_size()
++                  << '\n';
++#endif
+     } catch (std::logic_error) {
+         /*----- Handle incomplete search not finding a plan. -----*/
+         /* Any incplete search may *not* find a plan and hence throw a `std::logic_error`.  In this case, we can attempt
+@@ -376,6 +415,10 @@ bool heuristic_search_helper(const char *vertex_str, const char *expand_str, con
+         streq(options::heuristic, heuristic_str) and
+         streq(options::search,    search_str   ))
+     {
++#ifdef QJ_R167_DIAGNOSTICS
++        const auto qj_setup_started = std::chrono::steady_clock::now();
++#endif
++        std::uint64_t qj_search_setup_ns = 0;
+         ai::SearchConfiguration<StaticConfig> config;
+ 
+         if constexpr (StaticConfig::PerformCostBasedPruning) {
+@@ -424,6 +467,10 @@ bool heuristic_search_helper(const char *vertex_str, const char *expand_str, con
+         >;
+ 
+         SearchAlgorithm S(PT, G, M, CF, CE);
++#ifdef QJ_R167_DIAGNOSTICS
++        qj_search_setup_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++            std::chrono::steady_clock::now() - qj_setup_started).count();
++#endif
+ 
+         return m::pe::hs::heuristic_search<
+             PlanTable,
+@@ -432,7 +479,7 @@ bool heuristic_search_helper(const char *vertex_str, const char *expand_str, con
+             SearchAlgorithm,
+             Heuristic,
+             StaticConfig
+-        >(PT, G, M, CF, CE, S, config);
++        >(PT, G, M, CF, CE, S, config, qj_search_setup_ns);
+     }
+     return false;
+ 
+diff --git a/src/IR/Optimizer.cpp b/src/IR/Optimizer.cpp
+index 406e65bc..00b3799f 100644
+--- a/src/IR/Optimizer.cpp
++++ b/src/IR/Optimizer.cpp
+@@ -1,6 +1,9 @@
+ #include <mutable/IR/Optimizer.hpp>
+ 
+ #include <algorithm>
++#include <chrono>
++#include <cstdint>
++#include <iostream>
+ #include <mutable/catalog/Catalog.hpp>
+ #include <mutable/IR/Operator.hpp>
+ #include <mutable/Options.hpp>
+@@ -184,7 +187,16 @@ std::pair<std::unique_ptr<Producer>, PlanTableEntry> Optimizer::optimize(QueryGr
+ template<typename PlanTable>
+ std::pair<std::unique_ptr<Producer>, PlanTable> Optimizer::optimize_with_plantable(QueryGraph &G) const
+ {
++#ifdef QJ_R167_DIAGNOSTICS
++    using qj_clock = std::chrono::steady_clock;
++    const auto qj_total_started = qj_clock::now();
++    const auto qj_plan_table_started = qj_clock::now();
++#endif
+     PlanTable PT(G);
++#ifdef QJ_R167_DIAGNOSTICS
++    const auto qj_plan_table_init_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++        qj_clock::now() - qj_plan_table_started).count();
++#endif
+     const auto num_sources = G.sources().size();
+     auto &C = Catalog::Get();
+     auto &CE = C.get_database_in_use().cardinality_estimator();
+@@ -196,15 +208,47 @@ std::pair<std::unique_ptr<Producer>, PlanTable> Optimizer::optimize_with_plantab
+     }
+ 
+     /*----- Initialize plan table and compute plans for data sources. -----*/
++#ifdef QJ_R167_DIAGNOSTICS
++    const auto qj_source_plan_started = qj_clock::now();
++#endif
+     auto source_plans = optimize_source_plans(G, PT);
++#ifdef QJ_R167_DIAGNOSTICS
++    const auto qj_source_plan_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++        qj_clock::now() - qj_source_plan_started).count();
++    const auto qj_join_order_started = qj_clock::now();
++#endif
+ 
+     /*----- Compute join order and construct plan containing all joins. -----*/
+     optimize_join_order(G, PT);
++#ifdef QJ_R167_DIAGNOSTICS
++    const auto qj_join_order_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++        qj_clock::now() - qj_join_order_started).count();
++    const auto qj_join_plan_started = qj_clock::now();
++#endif
+     std::unique_ptr<Producer> plan = construct_join_order(G, PT, source_plans);
++#ifdef QJ_R167_DIAGNOSTICS
++    const auto qj_join_plan_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++        qj_clock::now() - qj_join_plan_started).count();
++    const auto qj_remaining_plan_started = qj_clock::now();
++#endif
+     auto &entry = PT.get_final();
+ 
+     /*----- Construct plan for remaining operations. -----*/
+     plan = optimize_plan(G, std::move(plan), entry);
++#ifdef QJ_R167_DIAGNOSTICS
++    const auto qj_remaining_plan_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++        qj_clock::now() - qj_remaining_plan_started).count();
++    const auto qj_total_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++        qj_clock::now() - qj_total_started).count();
++    std::cerr << "QJ_R167_DIAG event=optimizer"
++              << " plan_table_init_ns=" << qj_plan_table_init_ns
++              << " source_plan_ns=" << qj_source_plan_ns
++              << " join_order_enumeration_ns=" << qj_join_order_ns
++              << " join_plan_build_ns=" << qj_join_plan_ns
++              << " remaining_plan_ns=" << qj_remaining_plan_ns
++              << " total_ns=" << qj_total_ns
++              << '\n';
++#endif
+ 
+     return { std::move(plan), std::move(PT) };
+ }
+diff --git a/src/catalog/DatabaseCommand.cpp b/src/catalog/DatabaseCommand.cpp
+index 5128ca3f..4c7c0cb2 100644
+--- a/src/catalog/DatabaseCommand.cpp
++++ b/src/catalog/DatabaseCommand.cpp
+@@ -9,6 +9,12 @@
+ #include <mutable/storage/Index.hpp>
+ #include <mutable/util/DotTool.hpp>
+ 
++#ifdef QJ_R167_DIAGNOSTICS
++#include <chrono>
++#include <cstdint>
++#include <iostream>
++#endif
++
+ 
+ using namespace m;
+ 
+@@ -64,15 +70,32 @@ void QueryDatabase::execute(Diagnostic &diag)
+         }
+     }
+ 
++#ifdef QJ_R167_DIAGNOSTICS
++    using qj_clock = std::chrono::steady_clock;
++    const auto qj_query_graph_started = qj_clock::now();
++#endif
+     auto graph_construction = C.timer().create_timing("Construct the query graph");
+     graph_ = QueryGraph::Build(ast<ast::SelectStmt>());
+     graph_->transaction(this->transaction());
+     for (auto &pre_opt : C.pre_optimizations())
+         (*pre_opt.second).operator()(*graph_);
+     graph_construction.stop();
+-
+-    if (Options::Get().graph)
++#ifdef QJ_R167_DIAGNOSTICS
++    const auto qj_query_graph_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++        qj_clock::now() - qj_query_graph_started).count();
++    std::uint64_t qj_graph_dump_ns = 0;
++#endif
++
++    if (Options::Get().graph) {
++#ifdef QJ_R167_DIAGNOSTICS
++        const auto qj_graph_dump_started = qj_clock::now();
++#endif
+         graph_->dump(std::cout);
++#ifdef QJ_R167_DIAGNOSTICS
++        qj_graph_dump_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++            qj_clock::now() - qj_graph_dump_started).count();
++#endif
++    }
+     if (Options::Get().graphdot) {
+         DotTool dot(diag);
+         graph_->dot(dot.stream());
+@@ -83,16 +106,32 @@ void QueryDatabase::execute(Diagnostic &diag)
+         std::cout.flush();
+     }
+ 
++#ifdef QJ_R167_DIAGNOSTICS
++    const auto qj_logical_plan_started = qj_clock::now();
++#endif
+     auto logical_plan_computation = C.timer().create_timing("Compute the logical query plan");
+     Optimizer Opt(C.plan_enumerator(), C.cost_function());
+     std::unique_ptr<Producer> producer = Opt(*graph_);
+     for (auto &post_opt : C.logical_post_optimizations())
+         producer = (*post_opt.second).operator()(std::move(producer));
+     logical_plan_computation.stop();
++#ifdef QJ_R167_DIAGNOSTICS
++    const auto qj_logical_plan_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++        qj_clock::now() - qj_logical_plan_started).count();
++    std::uint64_t qj_plan_dump_ns = 0;
++#endif
+     M_insist(bool(producer), "logical plan must have been computed");
+ 
+-    if (Options::Get().plan)
++    if (Options::Get().plan) {
++#ifdef QJ_R167_DIAGNOSTICS
++        const auto qj_plan_dump_started = qj_clock::now();
++#endif
+         producer->dump(diag.out());
++#ifdef QJ_R167_DIAGNOSTICS
++        qj_plan_dump_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++            qj_clock::now() - qj_plan_dump_started).count();
++#endif
++    }
+     if (Options::Get().plandot) {
+         DotTool dot(diag);
+         producer->dot(dot.stream());
+@@ -109,6 +148,9 @@ void QueryDatabase::execute(Diagnostic &diag)
+     if (not backend)
+         backend = M_TIME_EXPR(C.create_backend(), "Create backend", C.timer());
+ 
++#ifdef QJ_R167_DIAGNOSTICS
++    const auto qj_physical_plan_started = qj_clock::now();
++#endif
+     auto physical_plan_computation = C.timer().create_timing("Compute the physical query plan");
+     PhysicalOptimizerImpl<ConcretePhysicalPlanTable> PhysOpt;
+     backend->register_operators(PhysOpt);
+@@ -117,12 +159,25 @@ void QueryDatabase::execute(Diagnostic &diag)
+     for (auto &post_opt : C.physical_post_optimizations())
+         physical_plan_ = (*post_opt.second).operator()(std::move(physical_plan_));
+     physical_plan_computation.stop();
++#ifdef QJ_R167_DIAGNOSTICS
++    const auto qj_physical_plan_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++        qj_clock::now() - qj_physical_plan_started).count();
++#endif
+ 
+     if (Options::Get().physplan)
+         physical_plan_->dump(std::cout);
+ 
+     if (not Options::Get().dryrun)
+         M_TIME_EXPR(backend->execute(*physical_plan_), "Execute query", C.timer());
++#ifdef QJ_R167_DIAGNOSTICS
++    std::cerr << "QJ_R167_DIAG event=query"
++              << " query_graph_ns=" << qj_query_graph_ns
++              << " graph_dump_ns=" << qj_graph_dump_ns
++              << " logical_plan_ns=" << qj_logical_plan_ns
++              << " plan_dump_ns=" << qj_plan_dump_ns
++              << " physical_plan_ns=" << qj_physical_plan_ns
++              << '\n';
++#endif
+ }
+ 
+ void InsertRecords::execute(Diagnostic&)
+diff --git a/src/mutable.cpp b/src/mutable.cpp
+index 372fd318..e881916b 100644
+--- a/src/mutable.cpp
++++ b/src/mutable.cpp
+@@ -14,6 +14,9 @@
+ #include <mutable/IR/Tuple.hpp>
+ #include <mutable/Options.hpp>
+ #include <mutable/util/Diagnostic.hpp>
++#include <chrono>
++#include <cstdint>
++#include <iostream>
+ 
+ 
+ using namespace m;
+@@ -67,16 +70,37 @@ std::unique_ptr<DatabaseCommand> m::command_from_string(Diagnostic &diag, const
+ void m::process_stream(std::istream &in, const char *filename, Diagnostic diag)
+ {
+     Catalog &C = Catalog::Get();
++#ifdef QJ_R167_DIAGNOSTICS
++    using qj_clock = std::chrono::steady_clock;
++    const auto qj_stream_started = qj_clock::now();
++    std::uint64_t qj_input_parse_ns = 0;
++    std::size_t qj_statement_count = 0;
++#endif
+ 
+     /*----- Process the input stream. --------------------------------------------------------------------------------*/
+     ast::Lexer lexer(diag, C.get_pool(), filename, in);
+     ast::Parser parser(lexer);
+ 
+-    while (parser.token()) {
++    while (true) {
++#ifdef QJ_R167_DIAGNOSTICS
++        const auto qj_parse_started = qj_clock::now();
++#endif
++        if (not parser.token()) {
++#ifdef QJ_R167_DIAGNOSTICS
++            qj_input_parse_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
++                qj_clock::now() - qj_parse_started).count();
++#endif
++            break;
++        }
+         bool err = false;
+         diag.clear();
+         Timer &timer = C.timer();
+         auto ast = parser.parse();
++#ifdef QJ_R167_DIAGNOSTICS
++        qj_input_parse_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
++            qj_clock::now() - qj_parse_started).count();
++        ++qj_statement_count;
++#endif
+         C.scheduler().autocommit(std::move(ast), diag);
+ 
+         if (Options::Get().times) {
+@@ -92,6 +116,15 @@ void m::process_stream(std::istream &in, const char *filename, Diagnostic diag)
+ 
+     std::cout.flush();
+     std::cerr.flush();
++#ifdef QJ_R167_DIAGNOSTICS
++    const auto qj_process_stream_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++        qj_clock::now() - qj_stream_started).count();
++    std::cerr << "QJ_R167_DIAG event=stream"
++              << " input_parse_ns=" << qj_input_parse_ns
++              << " statements=" << qj_statement_count
++              << " process_stream_ns=" << qj_process_stream_ns
++              << '\n';
++#endif
+ }
+ 
+ std::unique_ptr<Instruction> m::instruction_from_string(Diagnostic &diag, const std::string &str)
+diff --git a/src/shell.cpp b/src/shell.cpp
+index da1e9733..4f8cd6c5 100644
+--- a/src/shell.cpp
++++ b/src/shell.cpp
+@@ -1,5 +1,6 @@
+ #include "util/glyphs.hpp"
+ #include <cerrno>
++#include <chrono>
+ #include <cstdlib>
+ #include <dlfcn.h>
+ #include <filesystem>
+@@ -220,6 +221,9 @@ Replxx::hints_t hook_hint(const std::string &prefix, int &context_len, Replxx::C
+ 
+ int main(int argc, const char **argv)
+ {
++#ifdef QJ_R167_DIAGNOSTICS
++    const auto qj_main_started = std::chrono::steady_clock::now();
++#endif
+     Catalog &C = Catalog::Get();
+ 
+     /* Identify whether the terminal supports colors. */
+@@ -664,5 +668,11 @@ Immanuel Haffner\
+     /* Explicitly destroy the `Catalog` to dispose of all held resources.  This is particularly important as the address
+      * sanitizer scans for leaked allocations *before* any `__attribute((destructor))__` annotated functions are run. */
+     Catalog::Destroy();
++#ifdef QJ_R167_DIAGNOSTICS
++    std::cerr << "QJ_R167_DIAG event=main main_ns="
++              << std::chrono::duration_cast<std::chrono::nanoseconds>(
++                     std::chrono::steady_clock::now() - qj_main_started).count()
++              << '\n';
++#endif
+     std::exit(diag.num_errors() ? EXIT_FAILURE : EXIT_SUCCESS);
+ }

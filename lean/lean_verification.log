@@ -1,0 +1,2237 @@
+=== Lean 4 Toolchain ===
+leanprover/lean4:v4.35.0
+Lean (version 4.35.0, arm64-apple-darwin24.6.0, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+
+=== Proof hygiene ===
+OK: 0 matches in non-comment code across JoinOrder.lean and all 30 modules in JoinOrder/.
+
+=== lake build ===
+⚠ [974/992] Replayed JoinOrder.Model
+warning: JoinOrder/Model.lean: imports `Mathlib.Algebra.Order.Field.Rat` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Model.lean: imports `Mathlib.Algebra.BigOperators.Group.Finset.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Model.lean: imports `Mathlib.Data.Finset.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Model.lean: imports `Mathlib.Data.Finset.Card` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Model.lean: imports `Mathlib.Data.Finset.Disjoint` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Model.lean: imports `Mathlib.Data.Finset.Functor` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Model.lean: imports `Mathlib.Data.Finset.Lattice.Lemmas` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Model.lean: imports `Mathlib.Data.Fintype.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Model.lean: imports `Mathlib.Data.Fintype.Sum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Model.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [1311/1395] Replayed JoinOrder.QueryGraph
+warning: JoinOrder/QueryGraph.lean: imports `Mathlib.Combinatorics.SimpleGraph.Acyclic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/QueryGraph.lean: imports `Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/QueryGraph.lean: imports `Mathlib.Data.Finset.Prod` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/QueryGraph.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/QueryGraph.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/QueryGraph.lean:353:8: automatically included section variable(s) unused in theorem `JoinOrder.QueryGraph.profile_singleton`:
+  [DecidableEq Rel]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq Rel] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: JoinOrder/QueryGraph.lean:466:4: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: JoinOrder/QueryGraph.lean:466:8: Unused tactic linter: `first
+| omega
+| (cases hpl : (profile l).singleton <;> cases hpr : (profile r).singleton <;> simp_all)` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: JoinOrder/QueryGraph.lean:466:8: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+⚠ [1312/1395] Replayed JoinOrder.PotentialChart
+warning: JoinOrder/PotentialChart.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/PotentialChart.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [1314/1395] Replayed JoinOrder.Spine
+warning: JoinOrder/Spine.lean: imports `Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Spine.lean: imports `Mathlib.Data.List.Sort` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [1334/1395] Replayed JoinOrder.ColoredChart
+warning: JoinOrder/ColoredChart.lean: imports `Mathlib.Data.Finset.Powerset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/ColoredChart.lean: imports `Mathlib.Data.Rat.Floor` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/ColoredChart.lean: imports `Mathlib.Data.Nat.Cast.Order.Field` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [1340/1395] Replayed JoinOrder.PureWingSteiner
+warning: JoinOrder/PureWingSteiner.lean: imports `Mathlib.Data.Fintype.Option` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/PureWingSteiner.lean: imports `Mathlib.Data.Fintype.Powerset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/PureWingSteiner.lean: imports `Mathlib.Data.Set.Finite.Lemmas` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [1345/1395] Replayed JoinOrder.Hardness
+warning: JoinOrder/Hardness.lean: imports `Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Hardness.lean: imports `Mathlib.Algebra.Order.BigOperators.GroupWithZero.List` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Hardness.lean: imports `Mathlib.Data.Fintype.Sigma` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Hardness.lean: imports `Mathlib.Data.Rat.Floor` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Hardness.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Hardness.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Hardness.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Hardness.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/Hardness.lean:462:22: This simp argument is unused:
+  depth
+
+Hint: Omit it from the simp argument list.
+  [apply] simp at hle
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:463:22: This simp argument is unused:
+  depth
+
+Hint: Omit it from the simp argument list.
+  [apply] simp at hle
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:464:15: This simp argument is unused:
+  depth
+
+Hint: Omit it from the simp argument list.
+  [apply] simp at hle
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:1804:36: This simp argument is unused:
+  JoinTree.leafSet_join
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [COut_join, COut_leaf, JoinTree.leafSet_leaf, hp0, hfil, card_hub_hubSeed]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:1804:87: This simp argument is unused:
+  hfil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [COut_join, COut_leaf, JoinTree.leafSet_join, JoinTree.leafSet_leaf, hp0, card_hub_hubSeed]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:2173:17: This simp argument is unused:
+  i.2
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:2266:51: This simp argument is unused:
+  hfil0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [appendAllSuffixes]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:2308:25: This simp argument is unused:
+  Finset.mem_filter
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.mem_univ, true_and, inAllSuffix, decide_eq_true_eq] at h2
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:2308:44: This simp argument is unused:
+  Finset.mem_univ
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.mem_filter, true_and, inAllSuffix, decide_eq_true_eq] at h2
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:2308:61: This simp argument is unused:
+  true_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.mem_filter, Finset.mem_univ, inAllSuffix, decide_eq_true_eq] at h2
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:2309:16: This simp argument is unused:
+  decide_eq_true_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.mem_filter, Finset.mem_univ, true_and, inAllSuffix] at h2
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:2322:25: This simp argument is unused:
+  Finset.mem_filter
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.mem_univ, true_and, inAllSuffix, decide_eq_true_eq] at h2
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:2322:44: This simp argument is unused:
+  Finset.mem_univ
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.mem_filter, true_and, inAllSuffix, decide_eq_true_eq] at h2
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:2322:61: This simp argument is unused:
+  true_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.mem_filter, Finset.mem_univ, inAllSuffix, decide_eq_true_eq] at h2
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:2323:16: This simp argument is unused:
+  decide_eq_true_eq
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.mem_filter, Finset.mem_univ, true_and, inAllSuffix] at h2
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:2555:21: This simp argument is unused:
+  i.2
+
+Hint: Omit it from the simp argument list.
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:2702:8: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: JoinOrder/Hardness.lean:3380:60: This simp argument is unused:
+  Finset.union_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [JoinTree.leafSet_join, JoinTree.leafSet_leaf]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:4318:6: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: JoinOrder/Hardness.lean:4312:38: This simp argument is unused:
+  Function.Embedding.coeFn_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_filter, decide_eq_true_eq, emb]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:4335:36: This simp argument is unused:
+  Function.Embedding.coeFn_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_filter, decide_eq_true_eq, emb]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: JoinOrder/Hardness.lean:4383:18: This simp argument is unused:
+  this
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [prefixProd]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [1379/1395] Replayed JoinOrder.XPBounds
+warning: JoinOrder/XPBounds.lean: imports `Mathlib.Combinatorics.SimpleGraph.VertexCover` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/XPBounds.lean: imports `Mathlib.Combinatorics.SimpleGraph.DegreeSum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/XPBounds.lean: imports `Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/XPBounds.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/XPBounds.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/XPBounds.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [1385/1395] Replayed JoinOrder.StrongHardnessComplete
+warning: JoinOrder/StrongHardnessComplete.lean: imports `Mathlib.Combinatorics.SimpleGraph.Diam` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: JoinOrder/StrongHardnessComplete.lean: imports `Mathlib.Logic.Equiv.Fin.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [1386/1395] Replayed JoinOrder.FloorPhaseComplete
+warning: JoinOrder/FloorPhaseComplete.lean: imports `Mathlib.Combinatorics.SimpleGraph.Diam` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [1393/1395] Replayed JoinOrder.SmoothedBounds
+warning: JoinOrder/SmoothedBounds.lean: imports `Mathlib.Algebra.Order.Ring.Pow` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+Build completed successfully (1395 jobs).
+
+=== Axiom audit ===
+#print axioms JoinOrder.JoinTree.leaves_leaf
+#print axioms JoinOrder.JoinTree.leaves_join
+#print axioms JoinOrder.JoinTree.leafSet_leaf
+#print axioms JoinOrder.JoinTree.leafSet_join
+#print axioms JoinOrder.JoinTree.leaves_map
+#print axioms JoinOrder.JoinTree.leafSet_map
+#print axioms JoinOrder.JoinTree.appendSpine_nil
+#print axioms JoinOrder.JoinTree.appendSpine_cons
+#print axioms JoinOrder.JoinTree.appendSpine_append
+#print axioms JoinOrder.JoinTree.caterpillar_nil
+#print axioms JoinOrder.JoinTree.caterpillar_cons
+#print axioms JoinOrder.JoinTree.caterpillar_append
+#print axioms JoinOrder.JoinTree.caterpillar_leaves
+#print axioms JoinOrder.JoinTree.caterpillar_leafSet
+#print axioms JoinOrder.disjoint_toFinset_of_nodup_append
+#print axioms JoinOrder.children_leafSets_disjoint
+#print axioms JoinOrder.subtree_nodup
+#print axioms JoinOrder.COut_leaf
+#print axioms JoinOrder.COut_join
+#print axioms JoinOrder.rootCharge_singleton
+#print axioms JoinOrder.rootCharge_of_two_le
+#print axioms JoinOrder.on_univ_iff_valid
+#print axioms JoinOrder.joinChildren
+#print axioms JoinOrder.legalCard
+#print axioms JoinOrder.costNonneg
+#print axioms JoinOrder.subtree_noCrossProducts
+#print axioms JoinOrder.subtree_cost_le
+#print axioms JoinOrder.properSubtree_cost_add_root_le
+#print axioms JoinOrder.selectedVertexProduct
+#print axioms JoinOrder.scaledCOut
+#print axioms JoinOrder.scaledCOutOrder
+#print axioms JoinOrder.floorScale
+#print axioms JoinOrder.scaledIsOptimalPlan
+#print axioms JoinOrder.QueryGraph.EdgeWithin.mono
+#print axioms JoinOrder.QueryGraph.EdgeWithin.subset
+#print axioms JoinOrder.QueryGraph.mem_queryEdges
+#print axioms JoinOrder.QueryGraph.queryEdges_card
+#print axioms JoinOrder.QueryGraph.edgesIn_mono
+#print axioms JoinOrder.QueryGraph.edgesIn_disjoint
+#print axioms JoinOrder.QueryGraph.edgesIn_singleton
+#print axioms JoinOrder.QueryGraph.treeEdgeSplit_of_inventory
+#print axioms JoinOrder.QueryGraph.connected_support
+#print axioms JoinOrder.QueryGraph.reachable_delete_of_induce_connected
+#print axioms JoinOrder.QueryGraph.connected_crossing_unique
+#print axioms JoinOrder.QueryGraph.treeEdgeSplit_of_isAcyclic
+#print axioms JoinOrder.QueryGraph.exists_splitTrace
+#print axioms JoinOrder.QueryGraph.full_split_inventory
+#print axioms JoinOrder.QueryGraph.Profile.join_comm
+#print axioms JoinOrder.QueryGraph.profile_singleton
+#print axioms JoinOrder.QueryGraph.profile_cherries
+#print axioms JoinOrder.QueryGraph.profile_bushy
+#print axioms JoinOrder.QueryGraph.profile_cappedCherries
+#print axioms JoinOrder.QueryGraph.cherries_eq_junctions
+#print axioms JoinOrder.QueryGraph.cherries_eq_nil_iff
+#print axioms JoinOrder.QueryGraph.bushy_iff_two_cherries
+#print axioms JoinOrder.QueryGraph.cherries_sublist_of_subtree
+#print axioms JoinOrder.QueryGraph.leafSet_nonempty
+#print axioms JoinOrder.QueryGraph.leafSet_card_eq_one_iff_leaf
+#print axioms JoinOrder.QueryGraph.cherryLength_join
+#print axioms JoinOrder.QueryGraph.cherryMatching
+#print axioms JoinOrder.QueryGraph.root_add_cherryCharge_le
+#print axioms JoinOrder.QueryGraph.matching_lower_of_cherryCount
+#print axioms JoinOrder.QueryGraph.nonleafCherryLower
+#print axioms JoinOrder.QueryGraph.cherryLower
+#print axioms JoinOrder.QueryGraph.heavySubtreeMustBeLeaf
+#print axioms JoinOrder.QueryGraph.singleCherryLinearity
+#print axioms JoinOrder.QueryGraph.mem_activeEdges
+#print axioms JoinOrder.QueryGraph.mem_affordablePairs
+#print axioms JoinOrder.QueryGraph.cherries_active
+#print axioms JoinOrder.QueryGraph.exists_affordableMatching_of_cherryCount
+#print axioms JoinOrder.QueryGraph.cherryCount_le_of_no_affordableMatching
+#print axioms JoinOrder.QueryGraph.bushy_cherryCount_eq_two_of_no_affordableTriple
+#print axioms JoinOrder.QueryGraph.subtree_has_activeCherry
+#print axioms JoinOrder.QueryGraph.bushy_has_affordablePair
+#print axioms JoinOrder.QueryGraph.decideSearch_sound
+#print axioms JoinOrder.QueryGraph.prune_lower
+#print axioms JoinOrder.QueryGraph.linearOnly_unique_active
+#print axioms JoinOrder.QueryGraph.glue
+#print axioms JoinOrder.QueryGraph.uniqueCherry_caterpillar
+#print axioms JoinOrder.QueryGraph.linearSeedOptimal
+#print axioms JoinOrder.QueryGraph.caterpillarSeedOptimal
+#print axioms JoinOrder.PotentialChart.rootCertificate
+#print axioms JoinOrder.PotentialChart.strictPrune
+#print axioms JoinOrder.PotentialChart.lowerBackup
+#print axioms JoinOrder.PotentialChart.exactBackup
+#print axioms JoinOrder.PotentialChart.budgetValidLower
+#print axioms JoinOrder.PotentialChart.lower_of_restrictedDominance
+#print axioms JoinOrder.PotentialChart.budgetValidExact
+#print axioms JoinOrder.PotentialChart.decisionLower
+#print axioms JoinOrder.PotentialChart.decisionAttained
+#print axioms JoinOrder.PotentialChart.decisionOptimal
+#print axioms JoinOrder.PotentialChart.reweightedCost_eq
+#print axioms JoinOrder.PotentialChart.localWeight_zero
+#print axioms JoinOrder.PotentialChart.localWeight_proper
+#print axioms JoinOrder.PotentialChart.localWeight_edgeSum
+#print axioms JoinOrder.PotentialChart.localWeight_pricing
+#print axioms JoinOrder.PotentialChart.edgeBijectionBase
+#print axioms JoinOrder.PotentialChart.edgeBijectionNonleafCherry
+#print axioms JoinOrder.PotentialChart.edgeBijectionCherryLower
+#print axioms JoinOrder.PotentialChart.ChartDerives.lower_of_closed
+#print axioms JoinOrder.PotentialChart.ChartDerives.project_rel
+#print axioms JoinOrder.PotentialChart.ChartLower.sound
+#print axioms JoinOrder.Spine.AffOp.mul_T
+#print axioms JoinOrder.Spine.AffOp.mul_C
+#print axioms JoinOrder.Spine.AffOp.one_T
+#print axioms JoinOrder.Spine.AffOp.one_C
+#print axioms JoinOrder.Spine.SpineOp.hC
+#print axioms JoinOrder.Spine.SpineOp.toAff_T
+#print axioms JoinOrder.Spine.SpineOp.toAff_C
+#print axioms JoinOrder.Spine.toAff_comp
+#print axioms JoinOrder.Spine.opComp_assoc
+#print axioms JoinOrder.Spine.rankLe_total
+#print axioms JoinOrder.Spine.rankLe_trans
+#print axioms JoinOrder.Spine.comp_cost_le_iff_rankLe
+#print axioms JoinOrder.Spine.asiSwap
+#print axioms JoinOrder.Spine.spineCost_middle_le
+#print axioms JoinOrder.Spine.bushyInterleavedBlockMerge
+#print axioms JoinOrder.Spine.sameAnchorRankOrder
+#print axioms JoinOrder.Spine.floorFreeIdentity
+#print axioms JoinOrder.Spine.affineCutExchange
+#print axioms JoinOrder.Spine.reach_invariants
+#print axioms JoinOrder.Spine.exists_rankCutPrefix
+#print axioms JoinOrder.Spine.canonicalSpineSwap_valid
+#print axioms JoinOrder.Spine.appendSpine_cost
+#print axioms JoinOrder.Spine.syntheticChild_cost
+#print axioms JoinOrder.Spine.fixedChild_cutExchange
+#print axioms JoinOrder.Spine.literalSwap_modelWitness
+#print axioms JoinOrder.Spine.exists_rankCutPrefix_model
+#print axioms JoinOrder.Spine.star_without_center_is_leaf
+#print axioms JoinOrder.Spine.COut_caterpillar
+#print axioms JoinOrder.Spine.star_has_caterpillar_form
+#print axioms JoinOrder.Spine.catCost_swap_le
+#print axioms JoinOrder.Spine.sorted_perm_catCost_eq
+#print axioms JoinOrder.Spine.caterpillar_valid_on_star
+#print axioms JoinOrder.Spine.starCertificateOptimal
+#print axioms JoinOrder.Contraction.leaves_expand
+#print axioms JoinOrder.Contraction.leafSet_expand
+#print axioms JoinOrder.Contraction.expand_cost
+#print axioms JoinOrder.Contraction.expand_noCross_iff
+#print axioms JoinOrder.Contraction.expand_valid_iff
+#print axioms JoinOrder.Contraction.expand_inj_of_nodup
+#print axioms JoinOrder.Contraction.expand_valid_cost
+#print axioms JoinOrder.Contraction.optimal_iff_expanded_min
+#print axioms JoinOrder.Contraction.deleteLeaf_spec
+#print axioms JoinOrder.Contraction.expandingLeafExcessMonotone
+#print axioms JoinOrder.Contraction.expandingLeafLamMonotone
+#print axioms JoinOrder.Contraction.expandingKernelLower
+#print axioms JoinOrder.ColoredChart.compatibleCutLower
+#print axioms JoinOrder.ColoredChart.compatibleCutJoinLower
+#print axioms JoinOrder.ColoredChart.compatibleCutMaxLower
+#print axioms JoinOrder.ColoredChart.cherryCountLower
+#print axioms JoinOrder.ColoredChart.cherryCount_le_two_of_compatibleCutCap
+#print axioms JoinOrder.ColoredChart.cherryCount_le_one_of_compatibleCutCap
+#print axioms JoinOrder.ColoredChart.compatibleCuts_of_directedProfiles
+#print axioms JoinOrder.ColoredChart.directedSideCover
+#print axioms JoinOrder.ColoredChart.endpointProfile_eq_some_iff
+#print axioms JoinOrder.ColoredChart.endpointProfile_le
+#print axioms JoinOrder.ColoredChart.exists_prefixCharge_le
+#print axioms JoinOrder.ColoredChart.prefixChargeLower
+#print axioms JoinOrder.ColoredChart.clippedQuantizeDown_le
+#print axioms JoinOrder.ColoredChart.saturatingProductDown_le
+#print axioms JoinOrder.ColoredChart.Pricing.admissible_fullRoot
+#print axioms JoinOrder.ColoredChart.Derives.singleton
+#print axioms JoinOrder.ColoredChart.Derives.cut
+#print axioms JoinOrder.ColoredChart.lower_of_step
+#print axioms JoinOrder.ColoredChart.exactRow_covers
+#print axioms JoinOrder.ColoredChart.rootedAt_unique
+#print axioms JoinOrder.ColoredChart.existsUnique_rootedAt
+#print axioms JoinOrder.ColoredChart.properCost_chart_sound
+#print axioms JoinOrder.ColoredChart.cherryCount_lt_of_strict_class_exclusion
+#print axioms JoinOrder.ColoredChart.linear_of_strict_class_exclusion
+#print axioms JoinOrder.ColoredChart.at_most_two_of_strict_class_exclusion
+#print axioms JoinOrder.ColoredChart.repriced_full_lower_bound
+#print axioms JoinOrder.ColoredChart.tree_repriced_full_lower_bound
+#print axioms JoinOrder.ColoredChart.tree_repriced_unrestricted_lower_bound
+#print axioms JoinOrder.ColoredChart.tree_repriced_strict_class_exclusion
+#print axioms JoinOrder.LeafQuotient.core_union
+#print axioms JoinOrder.LeafQuotient.mem_colorClass
+#print axioms JoinOrder.LeafQuotient.mem_eligible
+#print axioms JoinOrder.LeafQuotient.inventory_le_capacity
+#print axioms JoinOrder.LeafQuotient.capacity_union
+#print axioms JoinOrder.LeafQuotient.inventory_union
+#print axioms JoinOrder.LeafQuotient.project
+#print axioms JoinOrder.LeafQuotient.inventory_univ_eq_capacity
+#print axioms JoinOrder.LeafQuotient.eq_univ_of_full_counts
+#print axioms JoinOrder.LeafQuotient.project_full
+#print axioms JoinOrder.LeafQuotient.Derives.feasible
+#print axioms JoinOrder.LeafQuotient.Derives.core_connected
+#print axioms JoinOrder.LeafQuotient.prefixProduct_le
+#print axioms JoinOrder.LeafQuotient.induced_product_factor
+#print axioms JoinOrder.LeafQuotient.relaxedCharge_le
+#print axioms JoinOrder.LeafQuotient.homogeneousCharge_eq
+#print axioms JoinOrder.LeafQuotient.relaxedCharge_eq_homogeneous
+#print axioms JoinOrder.LeafQuotient.hasProductCard_of_induced
+#print axioms JoinOrder.LeafQuotient.relaxed_on_admissible
+#print axioms JoinOrder.LeafQuotient.relaxed_on_bin_lower
+#print axioms JoinOrder.LeafQuotient.relaxed_on_core_bin_lower
+#print axioms JoinOrder.LeafQuotient.relaxed_full_admissible
+#print axioms JoinOrder.LeafQuotient.homogeneous_footprint_exact
+#print axioms JoinOrder.LeafQuotient.homogeneous_full_exact
+#print axioms JoinOrder.LeafQuotient.homogeneous_optimum_iff
+#print axioms JoinOrder.LeafQuotient.per_anchor_prefix_lift
+#print axioms JoinOrder.LeafQuotient.per_anchor_footprint_lift
+#print axioms JoinOrder.LeafQuotient.per_anchor_full_lift
+#print axioms JoinOrder.LeafQuotient.per_anchor_bin_optimum_iff
+#print axioms JoinOrder.LeafQuotient.per_anchor_optimum_iff
+#print axioms JoinOrder.LeafQuotient.child_lt_residual
+#print axioms JoinOrder.LeafQuotient.residual_max
+#print axioms JoinOrder.LeafQuotient.lt_max_cap_iff
+#print axioms JoinOrder.LeafQuotient.improving_child_lt_max_cap
+#print axioms JoinOrder.PureWingSteiner.exists_maximalWing
+#print axioms JoinOrder.PureWingSteiner.MaximalWing.operand_subtree
+#print axioms JoinOrder.PureWingSteiner.MaximalWing.sibling_subtree
+#print axioms JoinOrder.PureWingSteiner.MaximalWing.separated
+#print axioms JoinOrder.PureWingSteiner.MaximalWing.not_bushy
+#print axioms JoinOrder.PureWingSteiner.MaximalWing.contains
+#print axioms JoinOrder.PureWingSteiner.MaximalWing.disjoint
+#print axioms JoinOrder.PureWingSteiner.MaximalWing.sibling_contains
+#print axioms JoinOrder.PureWingSteiner.exists_two_pureWings
+#print axioms JoinOrder.PureWingSteiner.Wing.operand_subset_cutSide
+#print axioms JoinOrder.PureWingSteiner.Wing.sibling_subset_cutSide
+#print axioms JoinOrder.PureWingSteiner.exists_wingFamily_with_two_pure
+#print axioms JoinOrder.PureWingSteiner.treeEdgeSplit_of_valid
+#print axioms JoinOrder.PureWingSteiner.operand_partition
+#print axioms JoinOrder.PureWingSteiner.expand_cherry_count
+#print axioms JoinOrder.PureWingSteiner.expand_minor_cost
+#print axioms JoinOrder.PureWingSteiner.contract_at_junction
+#print axioms JoinOrder.PureWingSteiner.expand_seed_inventory
+#print axioms JoinOrder.PureWingSteiner.contract_isTree
+#print axioms JoinOrder.PureWingSteiner.wingMinor_isTree
+#print axioms JoinOrder.PureWingSteiner.unrestricted_minor_hits_class
+#print axioms JoinOrder.PureWingSteiner.pureWing_costs_eq
+#print axioms JoinOrder.PureWingSteiner.pureWing_minimum_iff
+#print axioms JoinOrder.Hardness.quadPoly_bounds
+#print axioms JoinOrder.Hardness.quadPoly_pos
+#print axioms JoinOrder.Hardness.quadPoly_mul_bounds
+#print axioms JoinOrder.Hardness.list_prod_quadPoly_bounds
+#print axioms JoinOrder.Hardness.quadratic_well_identity
+#print axioms JoinOrder.Hardness.quadratic_well_bounds
+#print axioms JoinOrder.Hardness.card_gadgetRel
+#print axioms JoinOrder.Hardness.parent_eq_none_iff
+#print axioms JoinOrder.Hardness.depth_parent_lt
+#print axioms JoinOrder.Hardness.reachable_hub
+#print axioms JoinOrder.Hardness.gadgetEdgeInventory_mem_of_parent
+#print axioms JoinOrder.Hardness.gadget_treeInventory
+#print axioms JoinOrder.Hardness.gadget_isTree
+#print axioms JoinOrder.Hardness.depth_le_of_treeSubtreeAt
+#print axioms JoinOrder.Hardness.treeSubtreeAt_root_eq_of_hub_mem
+#print axioms JoinOrder.Hardness.treeSubtreeAt_parent_mem
+#print axioms JoinOrder.Hardness.treeSubtreeAt_root_of_parent_notMem
+#print axioms JoinOrder.Hardness.treeSubtreeAt_union
+#print axioms JoinOrder.Hardness.exists_treeSubtreeAt_of_valid
+#print axioms JoinOrder.Hardness.filter_parent_eq_erase
+#print axioms JoinOrder.Hardness.factorizedCard_eq_root_mul_prod
+#print axioms JoinOrder.Hardness.factorizedCard_scale
+#print axioms JoinOrder.Hardness.W_ge_one
+#print axioms JoinOrder.Hardness.target_le_W
+#print axioms JoinOrder.Hardness.eps_pos
+#print axioms JoinOrder.Hardness.eps_mul_W_le
+#print axioms JoinOrder.Hardness.eps_cube_W_cube_le
+#print axioms JoinOrder.Hardness.eps_le_one_div_1000
+#print axioms JoinOrder.Hardness.alpha_bounds
+#print axioms JoinOrder.Hardness.alpha_pos
+#print axioms JoinOrder.Hardness.Q_pos
+#print axioms JoinOrder.Hardness.Q_ge_1000
+#print axioms JoinOrder.Hardness.H_pos
+#print axioms JoinOrder.Hardness.H_eq
+#print axioms JoinOrder.Hardness.xVal_pos
+#print axioms JoinOrder.Hardness.xVal_le_H
+#print axioms JoinOrder.Hardness.gamma_pos
+#print axioms JoinOrder.Hardness.take_sum_le_W
+#print axioms JoinOrder.Hardness.gap_le_W
+#print axioms JoinOrder.Hardness.gap_ge_one
+#print axioms JoinOrder.Hardness.prefixProd_bounds
+#print axioms JoinOrder.Hardness.blkT_bounds
+#print axioms JoinOrder.Hardness.blkC_bounds
+#print axioms JoinOrder.Hardness.blkAVal_bounds
+#print axioms JoinOrder.Hardness.blkAVal_pos
+#print axioms JoinOrder.Hardness.blkAVal_gt_one
+#print axioms JoinOrder.Hardness.blkBVal_pos
+#print axioms JoinOrder.Hardness.blkA_mul_blkB
+#print axioms JoinOrder.Hardness.blk_charge_identity
+#print axioms JoinOrder.Hardness.pendantQ_pos
+#print axioms JoinOrder.Hardness.B_ge_100
+#print axioms JoinOrder.Hardness.B_pos
+#print axioms JoinOrder.Hardness.B_mul_pendantQ_ge_100
+#print axioms JoinOrder.Hardness.unscaledBaseNat_ge_one
+#print axioms JoinOrder.Hardness.unscaledBase_pos
+#print axioms JoinOrder.Hardness.unscaledSel_pos
+#print axioms JoinOrder.Hardness.LNat_ge_one
+#print axioms JoinOrder.Hardness.LScale_pos
+#print axioms JoinOrder.Hardness.scaledBaseNat_ge_one
+#print axioms JoinOrder.Hardness.scaledBase_eq
+#print axioms JoinOrder.Hardness.scaledSel_mem_Ioc
+#print axioms JoinOrder.Hardness.scaledProblem_isTree
+#print axioms JoinOrder.Hardness.scaledProblem_COut_eq
+#print axioms JoinOrder.Hardness.unscaledCard_nonneg
+#print axioms JoinOrder.Hardness.qMult_pos
+#print axioms JoinOrder.Hardness.unscaledBase_hub
+#print axioms JoinOrder.Hardness.unscaledBase_hubSeed
+#print axioms JoinOrder.Hardness.unscaledBase_gate1
+#print axioms JoinOrder.Hardness.unscaledBase_gate2
+#print axioms JoinOrder.Hardness.unscaledBase_sel
+#print axioms JoinOrder.Hardness.unscaledBase_selSeed
+#print axioms JoinOrder.Hardness.unscaledBase_blkA
+#print axioms JoinOrder.Hardness.unscaledBase_blkB
+#print axioms JoinOrder.Hardness.qMult_hubSeed
+#print axioms JoinOrder.Hardness.qMult_gate1
+#print axioms JoinOrder.Hardness.qMult_gate2
+#print axioms JoinOrder.Hardness.qMult_sel
+#print axioms JoinOrder.Hardness.qMult_selSeed
+#print axioms JoinOrder.Hardness.qMult_sel_pair
+#print axioms JoinOrder.Hardness.qMult_blkA
+#print axioms JoinOrder.Hardness.qMult_blkB
+#print axioms JoinOrder.Hardness.qMult_blk_pair
+#print axioms JoinOrder.Hardness.treeSubtreeAt_pair_of_parent
+#print axioms JoinOrder.Hardness.unscaledCard_pair_of_parent
+#print axioms JoinOrder.Hardness.card_hub_hubSeed
+#print axioms JoinOrder.Hardness.card_sel_selSeed
+#print axioms JoinOrder.Hardness.card_nonseed_edge_gt_two
+#print axioms JoinOrder.Hardness.Q_mul_H_mul_r_pow
+#print axioms JoinOrder.Hardness.capU_lt_two
+#print axioms JoinOrder.Hardness.capU_gt_half
+#print axioms JoinOrder.Hardness.totalChoiceVal_le_W
+#print axioms JoinOrder.Hardness.totalPrefixProd_well_bounds
+#print axioms JoinOrder.Hardness.yes_well_lt_capU
+#print axioms JoinOrder.Hardness.no_well_gt_capU
+#print axioms JoinOrder.Hardness.card_insert_child
+#print axioms JoinOrder.Hardness.card_union_subtree
+#print axioms JoinOrder.Hardness.prefixProd_succ
+#print axioms JoinOrder.Hardness.choiceVal_succ
+#print axioms JoinOrder.Hardness.selSubtree_spec
+#print axioms JoinOrder.Hardness.hubPrefix_spec
+#print axioms JoinOrder.Hardness.appendSelSuffix_spec
+#print axioms JoinOrder.Hardness.witnessPlan_spec
+#print axioms JoinOrder.Hardness.completeness_unscaled
+#print axioms JoinOrder.Hardness.attained_incumbent_unscaled
+#print axioms JoinOrder.Hardness.subtree_noCrossProducts
+#print axioms JoinOrder.Hardness.subtree_leafSet_subset
+#print axioms JoinOrder.Hardness.COut_nonneg_unscaled
+#print axioms JoinOrder.Hardness.COut_subtree_le
+#print axioms JoinOrder.Hardness.subtree_nested_or_disjoint
+#print axioms JoinOrder.Hardness.sum_COut_disjoint_subtrees
+#print axioms JoinOrder.Hardness.exists_split_node
+#print axioms JoinOrder.Hardness.exists_leaf_join_of_nonleaf
+#print axioms JoinOrder.Hardness.cherry_isSeedEdge_of_lt_two
+#print axioms JoinOrder.Hardness.nonleaf_contains_seed
+#print axioms JoinOrder.Hardness.parent_preserves_gateBranch
+#print axioms JoinOrder.Hardness.parent_preserves_selBranch
+#print axioms JoinOrder.Hardness.subtree_avoiding_hub_gate
+#print axioms JoinOrder.Hardness.subtree_avoiding_hub_sel
+#print axioms JoinOrder.Hardness.prod_complete_blocks_gt_half
+#print axioms JoinOrder.Hardness.card_hub_support_eq
+#print axioms JoinOrder.Hardness.prod_blkFactor_gt_half
+#print axioms JoinOrder.Hardness.prod_blkFactor_ge_of_unfinished
+#print axioms JoinOrder.Hardness.selFactor_ge_rVal
+#print axioms JoinOrder.Hardness.prod_selFactor_ge_r_pow
+#print axioms JoinOrder.Hardness.hub_nonleaf_contains_hubSeed
+#print axioms JoinOrder.Hardness.hub_nonleaf_sel_seeded
+#print axioms JoinOrder.Hardness.hub_nonleaf_no_unfinished_blk
+#print axioms JoinOrder.Hardness.selPrefix_subtree_COut_eq
+#print axioms JoinOrder.Hardness.soundness_unscaled
+#print axioms JoinOrder.Hardness.reduction_iff_unscaled
+#print axioms JoinOrder.Hardness.theorem_3_1_reduction
+#print axioms JoinOrder.StrongHardness.orderedSpine_twiceF
+#print axioms JoinOrder.StrongHardness.orderedSpine_cost
+#print axioms JoinOrder.StrongHardness.twiceF_sub
+#print axioms JoinOrder.StrongHardness.portCost_lower
+#print axioms JoinOrder.StrongHardness.portCost_caterpillar
+#print axioms JoinOrder.StrongHardness.nearOne_linearization
+#print axioms JoinOrder.StrongHardness.nearOne_scaled
+#print axioms JoinOrder.HypergraphPotential.excess_leaf
+#print axioms JoinOrder.HypergraphPotential.excess_union
+#print axioms JoinOrder.HypergraphPotential.excess_step
+#print axioms JoinOrder.HypergraphPotential.mergeCount_eq
+#print axioms JoinOrder.HypergraphPotential.keyPotential_union
+#print axioms JoinOrder.HypergraphPotential.crossingPrices_eq
+#print axioms JoinOrder.HypergraphPotential.multiKeyExcess_eq
+#print axioms JoinOrder.HypergraphPotential.incidenceRank
+#print axioms JoinOrder.HypergraphPotential.localWeight_keys
+#print axioms JoinOrder.HypergraphPotential.priced_COut
+#print axioms JoinOrder.BranchOrder.cost_swap_le
+#print axioms JoinOrder.BranchOrder.cost_sorted_le
+#print axioms JoinOrder.BranchOrder.cost_floor_sorted_le
+#print axioms JoinOrder.UniformClique.D_one
+#print axioms JoinOrder.UniformClique.D_step
+#print axioms JoinOrder.UniformClique.lower
+#print axioms JoinOrder.UniformClique.attained
+#print axioms JoinOrder.UniformClique.exists_optimal
+#print axioms JoinOrder.UniformClique.exists_optimal_uniform
+#print axioms JoinOrder.SymmetricSpider.card_nonneg
+#print axioms JoinOrder.SymmetricSpider.center_notMem_segment
+#print axioms JoinOrder.SymmetricSpider.mem_segment
+#print axioms JoinOrder.SymmetricSpider.center_mem_central
+#print axioms JoinOrder.SymmetricSpider.mem_central
+#print axioms JoinOrder.SymmetricSpider.sum_histogram
+#print axioms JoinOrder.SymmetricSpider.histogram_pos
+#print axioms JoinOrder.SymmetricSpider.histogram_eq_iff_perm
+#print axioms JoinOrder.SymmetricSpider.exists_histogram
+#print axioms JoinOrder.SymmetricSpider.histogram_full
+#print axioms JoinOrder.SymmetricSpider.card_segment
+#print axioms JoinOrder.SymmetricSpider.card_central
+#print axioms JoinOrder.SymmetricSpider.histogram_update
+#print axioms JoinOrder.SymmetricSpider.sum_move
+#print axioms JoinOrder.SymmetricSpider.mass_move
+#print axioms JoinOrder.SymmetricSpider.mass_move_lt
+#print axioms JoinOrder.SymmetricSpider.I_singleton
+#print axioms JoinOrder.SymmetricSpider.H_singleton
+#print axioms JoinOrder.SymmetricSpider.I_le
+#print axioms JoinOrder.SymmetricSpider.H_le
+#print axioms JoinOrder.SymmetricSpider.central_zero
+#print axioms JoinOrder.SymmetricSpider.central_full
+#print axioms JoinOrder.SymmetricSpider.segment_singleton
+#print axioms JoinOrder.SymmetricSpider.Shape.support_injective
+#print axioms JoinOrder.SymmetricSpider.project
+#print axioms JoinOrder.SymmetricSpider.lower
+#print axioms JoinOrder.SymmetricSpider.attained
+#print axioms JoinOrder.SymmetricSpider.attained_connected
+#print axioms JoinOrder.SymmetricSpider.exists_optimal_symmetric_spider
+#print axioms JoinOrder.WidthOne.PathFour.factorization
+#print axioms JoinOrder.WidthOne.PathFour.middleFirst_width
+#print axioms JoinOrder.WidthOne.PathFour.endFirst_width
+#print axioms JoinOrder.WidthOne.PathFour.middleFirst_cost
+#print axioms JoinOrder.WidthOne.PathFour.endFirst_cost
+#print axioms JoinOrder.WidthOne.PathFour.middleFirst_optimal
+#print axioms JoinOrder.WidthOne.PathFour.endFirst_optimal
+#print axioms JoinOrder.WidthOne.PathFour.strict_gap
+#print axioms JoinOrder.WidthOne.PathFour.unbounded_gap
+#print axioms JoinOrder.WeightedTwin.total_countVec
+#print axioms JoinOrder.WeightedTwin.countVec_pos
+#print axioms JoinOrder.WeightedTwin.countVec_union
+#print axioms JoinOrder.WeightedTwin.lift_split
+#print axioms JoinOrder.WeightedTwin.crossing_iff
+#print axioms JoinOrder.WeightedTwin.connected_iff
+#print axioms JoinOrder.WeightedTwin.Connected.total_pos
+#print axioms JoinOrder.WeightedTwin.Split.smaller
+#print axioms JoinOrder.WeightedTwin.mem_splits
+#print axioms JoinOrder.WeightedTwin.D_one
+#print axioms JoinOrder.WeightedTwin.D_step
+#print axioms JoinOrder.WeightedTwin.D_le_split
+#print axioms JoinOrder.WeightedTwin.D_eq_split
+#print axioms JoinOrder.WeightedTwin.project_split
+#print axioms JoinOrder.WeightedTwin.lower
+#print axioms JoinOrder.WeightedTwin.splits_nonempty
+#print axioms JoinOrder.WeightedTwin.attained
+#print axioms JoinOrder.WeightedTwin.exists_optimal
+#print axioms JoinOrder.WeightedTwin.weightedCost_nonneg
+#print axioms JoinOrder.WeightedTwin.exists_optimal_weighted
+#print axioms JoinOrder.FloorPhase.product_linearization
+#print axioms JoinOrder.FloorPhase.hinge_self
+#print axioms JoinOrder.FloorPhase.hinge_bounds
+#print axioms JoinOrder.FloorPhase.charges_append
+#print axioms JoinOrder.FloorPhase.pull_dummy
+#print axioms JoinOrder.FloorPhase.pull_tip_raw
+#print axioms JoinOrder.FloorPhase.pull_tip
+#print axioms JoinOrder.FloorPhase.Instance.eps_pos
+#print axioms JoinOrder.FloorPhase.Instance.Y_bounds
+#print axioms JoinOrder.FloorPhase.Instance.arm_bounds
+#print axioms JoinOrder.FloorPhase.Instance.selectivity_bounds
+#print axioms JoinOrder.FloorPhase.Instance.nonseed_pairs
+#print axioms JoinOrder.FloorPhase.Instance.X_bounds
+#print axioms JoinOrder.FloorPhase.Instance.X_final_lt_one
+#print axioms JoinOrder.FloorPhase.Instance.prefix_error
+#print axioms JoinOrder.FloorPhase.Instance.pull_after_completed
+#print axioms JoinOrder.FloorPhase.Instance.wholeArmCost_realized
+#print axioms JoinOrder.FloorPhase.Instance.order_of_list
+#print axioms JoinOrder.FloorPhase.Instance.wholeArmCost_upper
+#print axioms JoinOrder.FloorPhase.Instance.wholeArmCost_eq
+#print axioms JoinOrder.FloorPhase.Instance.rounding_bounds
+#print axioms JoinOrder.FloorPhase.Instance.threshold_bounds
+#print axioms JoinOrder.FloorPhase.Instance.residual_budget
+#print axioms JoinOrder.FloorPhase.Instance.fptas_gap
+#print axioms JoinOrder.FloorPhase.Instance.marker_prefix_error
+#print axioms JoinOrder.FloorPhase.Instance.matching_order
+#print axioms JoinOrder.FloorPhase.Instance.partition_of_matching
+#print axioms JoinOrder.FloorPhase.Instance.matching_cost
+#print axioms JoinOrder.FloorPhase.Instance.mismatching_cost
+#print axioms JoinOrder.FloorPhase.Instance.yes_cost
+#print axioms JoinOrder.FloorPhase.Instance.no_cost
+#print axioms JoinOrder.XPBounds.mem_nonLeaves
+#print axioms JoinOrder.XPBounds.tree_nonLeaves_le_cover
+#print axioms JoinOrder.XPBounds.tree_nonLeaves_bound
+#print axioms JoinOrder.XPBounds.mem_side
+#print axioms JoinOrder.XPBounds.side_tree
+#print axioms JoinOrder.XPBounds.bridge_split
+#print axioms JoinOrder.XPBounds.sideBound_of_cover
+#print axioms JoinOrder.XPBounds.root_bridge_nonLeaves
+#print axioms JoinOrder.XPBounds.nonLeaves_add_edges
+#print axioms JoinOrder.XPBounds.cyclomatic_nonLeaves
+#print axioms JoinOrder.XPBounds.clipped_monotone
+#print axioms JoinOrder.XPBounds.clipped_edge_dominance
+#print axioms JoinOrder.XPBounds.tree_edge_dominance
+#print axioms JoinOrder.XPBounds.K2m.ε_pos
+#print axioms JoinOrder.XPBounds.K2m.cubic_budget
+#print axioms JoinOrder.XPBounds.K2m.product_remainder
+#print axioms JoinOrder.XPBounds.K2m.normalizedCap_bounds
+#print axioms JoinOrder.XPBounds.K2m.four_lt_Q
+#print axioms JoinOrder.XPBounds.K2m.M_pos
+#print axioms JoinOrder.XPBounds.K2m.star_balance
+#print axioms JoinOrder.XPBounds.K2m.hub_separation
+#print axioms JoinOrder.XPBounds.K2m.edge_budget
+#print axioms JoinOrder.XPBounds.K2m.two_star_prefix_bound
+#print axioms JoinOrder.XPBounds.K2m.final_products
+#print axioms JoinOrder.XPBounds.K2m.separation
+#print axioms JoinOrder.XPBounds.K2m.base_integral
+#print axioms JoinOrder.XPBounds.K2m.base_ge_one
+#print axioms JoinOrder.XPBounds.K2m.affordable_budget_two
+#print axioms JoinOrder.XPBounds.K2m.twoStars_valid
+#print axioms JoinOrder.XPBounds.K2m.twoStars_separation
+#print axioms JoinOrder.XPBounds.K2m.soundness
+#print axioms JoinOrder.XPBounds.K2m.reduction_iff
+#print axioms JoinOrder.XPBounds.K2m.cherries_eq_two
+#print axioms JoinOrder.TwinIFF.mem_fiber
+#print axioms JoinOrder.TwinIFF.mem_incEdges
+#print axioms JoinOrder.TwinIFF.matching_square
+#print axioms JoinOrder.TwinIFF.classify
+#print axioms JoinOrder.TwinIFF.graph_skeleton
+#print axioms JoinOrder.TwinIFF.price_le
+#print axioms JoinOrder.TwinIFF.price_attained
+#print axioms JoinOrder.TwinIFF.quotient_lower
+#print axioms JoinOrder.TwinIFF.mem_edges
+#print axioms JoinOrder.TwinIFF.raw_nonneg
+#print axioms JoinOrder.TwinIFF.charge_nonneg
+#print axioms JoinOrder.TwinIFF.prefix_inventory
+#print axioms JoinOrder.TwinIFF.sibling_separation
+#print axioms JoinOrder.TwinIFF.exact_of_safe
+#print axioms JoinOrder.TwinIFF.scale_ge_one
+#print axioms JoinOrder.TwinIFF.scale_pos
+#print axioms JoinOrder.TwinIFF.BinaryFloor.bounds
+#print axioms JoinOrder.TwinIFF.witness_restricted
+#print axioms JoinOrder.TwinIFF.Square.sides
+#print axioms JoinOrder.TwinIFF.Square.size
+#print axioms JoinOrder.TwinIFF.Square.four_le
+#print axioms JoinOrder.TwinIFF.Square.cycle_subset
+#print axioms JoinOrder.TwinIFF.Square.induced_size
+#print axioms JoinOrder.TwinIFF.Square.proper_edges
+#print axioms JoinOrder.TwinIFF.Square.raw_formula
+#print axioms JoinOrder.TwinIFF.Square.partial_bound
+#print axioms JoinOrder.TwinIFF.Square.proper_raw
+#print axioms JoinOrder.TwinIFF.Square.mixed
+#print axioms JoinOrder.TwinIFF.Square.physical_lower
+#print axioms JoinOrder.TwinIFF.Square.pair_charge
+#print axioms JoinOrder.TwinIFF.Square.containing_charge
+#print axioms JoinOrder.TwinIFF.tailCost_eq
+#print axioms JoinOrder.TwinIFF.geometric
+#print axioms JoinOrder.TwinIFF.Square.quotient_upper
+#print axioms JoinOrder.TwinIFF.optimum_exists
+#print axioms JoinOrder.TwinIFF.counterexample
+#print axioms JoinOrder.TwinIFF.twin_iff_restricted
+#print axioms JoinOrder.TwinIFF.twin_iff
+#print axioms JoinOrder.HardnessComplete.listCount_pos
+#print axioms JoinOrder.HardnessComplete.listCount_le
+#print axioms JoinOrder.HardnessComplete.rawSize
+#print axioms JoinOrder.HardnessComplete.rawBits
+#print axioms JoinOrder.HardnessComplete.clique_raw_iff
+#print axioms JoinOrder.HardnessComplete.normalizeMC_k
+#print axioms JoinOrder.HardnessComplete.normalizeMC_pos
+#print axioms JoinOrder.HardnessComplete.normalizeMC_iff
+#print axioms JoinOrder.HardnessComplete.normalizeMC_bounds
+#print axioms JoinOrder.HardnessComplete.scaledBits
+#print axioms JoinOrder.HardnessComplete.embedBudget
+#print axioms JoinOrder.HardnessComplete.scaledBudget
+#print axioms JoinOrder.HardnessComplete.portBase_ge
+#print axioms JoinOrder.HardnessComplete.portBaseNat_ge
+#print axioms JoinOrder.HardnessComplete.portSel_bounds
+#print axioms JoinOrder.HardnessComplete.port_nonneg
+#print axioms JoinOrder.HardnessComplete.split_card
+#print axioms JoinOrder.HardnessComplete.portFactor_ge
+#print axioms JoinOrder.HardnessComplete.origFactor_pos
+#print axioms JoinOrder.HardnessComplete.guard_bound
+#print axioms JoinOrder.HardnessComplete.cheap_ports
+#print axioms JoinOrder.HardnessComplete.parent_project
+#print axioms JoinOrder.HardnessComplete.parent_port
+#print axioms JoinOrder.HardnessComplete.parent_lift
+#print axioms JoinOrder.HardnessComplete.scaled_as_prod
+#print axioms JoinOrder.HardnessComplete.project_le
+#print axioms JoinOrder.HardnessComplete.saturated_card
+#print axioms JoinOrder.HardnessComplete.port_tree
+#print axioms JoinOrder.HardnessComplete.port_degree
+#print axioms JoinOrder.HardnessComplete.contract_plan
+#print axioms JoinOrder.HardnessComplete.port_sound
+#print axioms JoinOrder.HardnessComplete.portBudget
+#print axioms JoinOrder.HardnessComplete.expansion_spec
+#print axioms JoinOrder.HardnessComplete.witness_order
+#print axioms JoinOrder.HardnessComplete.expand_ordered
+#print axioms JoinOrder.HardnessComplete.witness_bounds
+#print axioms JoinOrder.HardnessComplete.scaled_reduction
+#print axioms JoinOrder.HardnessComplete.subcubic_reduction
+#print axioms JoinOrder.HardnessComplete.BinaryTreeQuery.plan_bits
+#print axioms JoinOrder.HardnessComplete.portBits
+#print axioms JoinOrder.HardnessComplete.scaled_binary
+#print axioms JoinOrder.HardnessComplete.subcubic_binary
+#print axioms JoinOrder.HardnessComplete.span_bits
+#print axioms JoinOrder.HardnessComplete.theorem_3_1_mc
+#print axioms JoinOrder.HardnessComplete.corollary_3_1_mc
+#print axioms JoinOrder.HardnessComplete.clique_iff_sum
+#print axioms JoinOrder.HardnessComplete.toMCSum_bounds
+#print axioms JoinOrder.HardnessComplete.theorem_3_1_complete
+#print axioms JoinOrder.HardnessComplete.corollary_3_1_complete
+#print axioms JoinOrder.StrongHardnessComplete.ThreePartitionInstance.positive
+#print axioms JoinOrder.StrongHardnessComplete.flow_iff
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.matching_iff
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.saving_gt
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.saving_ge
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.tangent_nonneg
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.target_pos
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.D_le
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.Astar_le
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.price_gap
+#print axioms JoinOrder.StrongHardnessComplete.graph_tree
+#print axioms JoinOrder.StrongHardnessComplete.graph_degree
+#print axioms JoinOrder.StrongHardnessComplete.spider_diam
+#print axioms JoinOrder.StrongHardnessComplete.nonLeaves_card_le_two
+#print axioms JoinOrder.StrongHardnessComplete.diameter_three_layout
+#print axioms JoinOrder.StrongHardnessComplete.mem_diameterStates
+#print axioms JoinOrder.StrongHardnessComplete.diameter_three_exact
+#print axioms JoinOrder.StrongHardnessComplete.plan_lower
+#print axioms JoinOrder.StrongHardnessComplete.plan_upper
+#print axioms JoinOrder.StrongHardnessComplete.support_charge
+#print axioms JoinOrder.StrongHardnessComplete.encoding_valid
+#print axioms JoinOrder.StrongHardnessComplete.encoded_nonneg
+#print axioms JoinOrder.StrongHardnessComplete.encode_error
+#print axioms JoinOrder.StrongHardnessComplete.reciprocal_epsilon
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.card_V
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.X_lt_Y
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.pair_le
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.unary_bounds_aux
+#print axioms JoinOrder.StrongHardnessComplete.Gap.decision
+#print axioms JoinOrder.StrongHardnessComplete.proper_optimum_iff
+#print axioms JoinOrder.StrongHardnessComplete.Gap.optima
+#print axioms JoinOrder.StrongHardnessComplete.diameter_split_counts
+#print axioms JoinOrder.StrongHardnessComplete.diameter_three_optimal
+#print axioms JoinOrder.StrongHardnessComplete.Gap.approx_out
+#print axioms JoinOrder.StrongHardnessComplete.Gap.approx_prop
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.Astar_lower
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.penalty_pos
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.unary_bounds
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.uniform_error
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.additive_yes
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.additive_lower
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.additive_no
+#print axioms JoinOrder.StrongHardnessComplete.NMTSInstance.query_gap
+#print axioms JoinOrder.StrongHardnessComplete.spider_vertices
+#print axioms JoinOrder.StrongHardnessComplete.subcubic_vertices
+#print axioms JoinOrder.StrongHardnessComplete.spider_tree
+#print axioms JoinOrder.StrongHardnessComplete.spider_diameter
+#print axioms JoinOrder.StrongHardnessComplete.spider_legs
+#print axioms JoinOrder.StrongHardnessComplete.subcubic_tree
+#print axioms JoinOrder.StrongHardnessComplete.subcubic_degree
+#print axioms JoinOrder.StrongHardnessComplete.spider_unary
+#print axioms JoinOrder.StrongHardnessComplete.subcubic_unary
+#print axioms JoinOrder.StrongHardnessComplete.spider_gap
+#print axioms JoinOrder.StrongHardnessComplete.subcubic_gap
+#print axioms JoinOrder.StrongHardnessComplete.spider_reduction
+#print axioms JoinOrder.StrongHardnessComplete.subcubic_reduction
+#print axioms JoinOrder.StrongHardnessComplete.Gap.approximation_decides
+#print axioms JoinOrder.StrongHardnessComplete.spider_approximation_decides
+#print axioms JoinOrder.StrongHardnessComplete.subcubic_approximation_decides
+#print axioms JoinOrder.StrongHardnessComplete.theorem_3_2
+#print axioms JoinOrder.FloorPhaseComplete.M_gt_two
+#print axioms JoinOrder.FloorPhaseComplete.selectivity_bounds
+#print axioms JoinOrder.FloorPhaseComplete.factorization
+#print axioms JoinOrder.FloorPhaseComplete.vertex_count
+#print axioms JoinOrder.FloorPhaseComplete.spider_edges
+#print axioms JoinOrder.FloorPhaseComplete.spider_tree
+#print axioms JoinOrder.FloorPhaseComplete.spider_diameter
+#print axioms JoinOrder.FloorPhaseComplete.seed_raw
+#print axioms JoinOrder.FloorPhaseComplete.seed_cost
+#print axioms JoinOrder.FloorPhaseComplete.root_raw
+#print axioms JoinOrder.FloorPhaseComplete.root_cost
+#print axioms JoinOrder.FloorPhaseComplete.nonseed_cost
+#print axioms JoinOrder.FloorPhaseComplete.active_seed
+#print axioms JoinOrder.FloorPhaseComplete.budget_one
+#print axioms JoinOrder.FloorPhaseComplete.hD_eq_one
+#print axioms JoinOrder.FloorPhaseComplete.forced_seed_below_barrier
+#print axioms JoinOrder.FloorPhaseComplete.forced_seed
+#print axioms JoinOrder.FloorPhaseComplete.absorption_valid
+#print axioms JoinOrder.FloorPhaseComplete.seeded_absorption
+#print axioms JoinOrder.FloorPhaseComplete.normalize_absorption
+#print axioms JoinOrder.FloorPhaseComplete.wholeTree_valid
+#print axioms JoinOrder.FloorPhaseComplete.realize_order
+#print axioms JoinOrder.FloorPhaseComplete.normalize_tree
+#print axioms JoinOrder.FloorPhaseComplete.strict_no
+#print axioms JoinOrder.FloorPhaseComplete.optimum_whole
+#print axioms JoinOrder.FloorPhaseComplete.theorem_3_3_complete
+#print axioms JoinOrder.FloorPhaseComplete.gap_decision
+#print axioms JoinOrder.FloorPhaseComplete.fptas_COut
+#print axioms JoinOrder.FloorPhaseComplete.proper_eq
+#print axioms JoinOrder.FloorPhaseComplete.fptas_CProp
+#print axioms JoinOrder.FloorPhaseComplete.base_integer
+#print axioms JoinOrder.FloorPhaseComplete.selectivity_unary
+#print axioms JoinOrder.FloorPhaseComplete.threshold_unary
+#print axioms JoinOrder.FloorPhaseComplete.approximation_unary
+#print axioms JoinOrder.XPComplete.MatchingOn.card_le_cover
+#print axioms JoinOrder.XPComplete.forest_matching_cover_on
+#print axioms JoinOrder.XPComplete.matchingNumber_le_iff
+#print axioms JoinOrder.XPComplete.MatchingOn.card_le_matchingNumber
+#print axioms JoinOrder.XPComplete.exists_max_matching
+#print axioms JoinOrder.XPComplete.exists_min_vertex_cover
+#print axioms JoinOrder.XPComplete.minVertexCoverSize_le
+#print axioms JoinOrder.XPComplete.matchingNumber_le_minVertexCoverSize
+#print axioms JoinOrder.XPComplete.forest_matching_cover
+#print axioms JoinOrder.XPComplete.minVertexCoverSize_eq_matchingNumber
+#print axioms JoinOrder.XPComplete.tree_nonLeaves_le_two_nu
+#print axioms JoinOrder.XPComplete.plan_witness
+#print axioms JoinOrder.XPComplete.edges_eq
+#print axioms JoinOrder.XPComplete.mem_affordableAt
+#print axioms JoinOrder.XPComplete.le_hD
+#print axioms JoinOrder.XPComplete.hD_attained
+#print axioms JoinOrder.XPComplete.affordableAt_iff
+#print axioms JoinOrder.XPComplete.hD_maximum
+#print axioms JoinOrder.XPComplete.cyclomatic_eq
+#print axioms JoinOrder.XPComplete.side_affordable
+#print axioms JoinOrder.XPComplete.strict_improver_witness
+#print axioms JoinOrder.XPComplete.strict_improver_nonLeaves_bound
+#print axioms JoinOrder.XPComplete.exists_valid
+#print axioms JoinOrder.XPComplete.layout_core
+#print axioms JoinOrder.XPComplete.core_nonempty
+#print axioms JoinOrder.XPComplete.factors_nonnegative
+#print axioms JoinOrder.XPComplete.chartStates_card
+#print axioms JoinOrder.XPComplete.chartStates_card_le
+#print axioms JoinOrder.XPComplete.chartLayer_card_le
+#print axioms JoinOrder.XPComplete.chart_binary_le
+#print axioms JoinOrder.XPComplete.chartSplits_card_le
+#print axioms JoinOrder.XPComplete.chartTable_card_le
+#print axioms JoinOrder.XPComplete.chartOpt_exact
+#print axioms JoinOrder.XPComplete.xpOpt_exact
+#print axioms JoinOrder.XPComplete.xp_complexity
+#print axioms JoinOrder.XPComplete.theorem_3_4_part1
+#print axioms JoinOrder.XPComplete.xpCapped_exact
+#print axioms JoinOrder.XPComplete.theorem_3_4_part2
+#print axioms JoinOrder.AlgebraComplete.Factors.card_eq
+#print axioms JoinOrder.AlgebraComplete.Factors.raw_nn
+#print axioms JoinOrder.AlgebraComplete.Factors.card_nn
+#print axioms JoinOrder.AlgebraComplete.LeafAt.size
+#print axioms JoinOrder.AlgebraComplete.LeafAt.restrict
+#print axioms JoinOrder.AlgebraComplete.LeafAt.edges
+#print axioms JoinOrder.AlgebraComplete.LeafAt.raw
+#print axioms JoinOrder.AlgebraComplete.lambda_le
+#print axioms JoinOrder.AlgebraComplete.expanding_card_factorized
+#print axioms JoinOrder.AlgebraComplete.expanding_leaf_deletion_factorized
+#print axioms JoinOrder.AlgebraComplete.Expands.decreases
+#print axioms JoinOrder.AlgebraComplete.Expands.connected
+#print axioms JoinOrder.AlgebraComplete.expanding_kernel_confluent
+#print axioms JoinOrder.AlgebraComplete.expanding_kernel_exists
+#print axioms JoinOrder.AlgebraComplete.expanding_kernel_unique
+#print axioms JoinOrder.AlgebraComplete.singleton_bill
+#print axioms JoinOrder.AlgebraComplete.expanding_kernel_trace
+#print axioms JoinOrder.AlgebraComplete.restrict_peeling
+#print axioms JoinOrder.AlgebraComplete.expanding_kernel_lower
+#print axioms JoinOrder.AlgebraComplete.singleton_kernel_lower
+#print axioms JoinOrder.AlgebraComplete.mem_supersets
+#print axioms JoinOrder.AlgebraComplete.supersets_card
+#print axioms JoinOrder.AlgebraComplete.expanding_kernel_factorized
+#print axioms JoinOrder.AlgebraComplete.mem_neighbors
+#print axioms JoinOrder.AlgebraComplete.Messages.pMin_le_raw
+#print axioms JoinOrder.AlgebraComplete.Messages.pMin_attained
+#print axioms JoinOrder.AlgebraComplete.Messages.certificate_iff
+#print axioms JoinOrder.AlgebraComplete.Messages.floor_free
+#print axioms JoinOrder.AlgebraComplete.IK.Block.ne
+#print axioms JoinOrder.AlgebraComplete.IK.normalizeUniform
+#print axioms JoinOrder.AlgebraComplete.Frame.assemble_nil
+#print axioms JoinOrder.AlgebraComplete.Frame.assemble_cons
+#print axioms JoinOrder.AlgebraComplete.Frame.assemble_append
+#print axioms JoinOrder.AlgebraComplete.Frame.leaves_assemble
+#print axioms JoinOrder.AlgebraComplete.Frame.mem_assemble
+#print axioms JoinOrder.AlgebraComplete.Frame.proper_operand
+#print axioms JoinOrder.AlgebraComplete.Frame.decompose
+#print axioms JoinOrder.AlgebraComplete.Frame.factor_nn
+#print axioms JoinOrder.AlgebraComplete.Frame.realize
+#print axioms JoinOrder.AlgebraComplete.Frame.realized_cost
+#print axioms JoinOrder.AlgebraComplete.Frame.reorder
+#print axioms JoinOrder.AlgebraComplete.Frame.product_append
+#print axioms JoinOrder.AlgebraComplete.Frame.rank_iff
+#print axioms JoinOrder.AlgebraComplete.Frame.adjacent_exchange
+#print axioms JoinOrder.AlgebraComplete.Frame.interleaved_merge
+#print axioms JoinOrder.AlgebraComplete.Frame.bushy_asi_exchange
+#print axioms JoinOrder.AlgebraComplete.Frame.affine_exchange
+#print axioms JoinOrder.AlgebraComplete.Frame.projection_nodup
+#print axioms JoinOrder.AlgebraComplete.Frame.anchor_subtree
+#print axioms JoinOrder.AlgebraComplete.Frame.anchor_prefix
+#print axioms JoinOrder.AlgebraComplete.prefixStates_card
+#print axioms JoinOrder.AlgebraComplete.Frame.of_plan
+#print axioms JoinOrder.AlgebraComplete.Frame.AtAnchor.same
+#print axioms JoinOrder.AlgebraComplete.uniform_anchor_prefix
+#print axioms JoinOrder.AlgebraComplete.per_anchor_rank_prefix
+#print axioms JoinOrder.AlgebraComplete.bushy_asi
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.structural_iff
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.structural_iff_neighborhoods
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.structural_iff_swap
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.weighted_iff
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.weighted_le_structural
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.weighted_iff_swap
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.layout_structural
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.preserves_weighted
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.charge_eq_weightedCost
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.exists_weightedLayout
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.weighted_iff_layout
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.structural_iff_twins
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.structural_greatest
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.weighted_greatest
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.layout_semantic
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.layout_greatest
+#print axioms JoinOrder.QuotientsAndCounterexamples.TwinPartition.weighted_le_semantic
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.card_nonneg
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.center_notMem_segment
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.mem_segment
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.center_mem_central
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.mem_central
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.histogram_eq_iff_perm
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.exists_histogram
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.card_segment
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.card_central
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.mass_shift_lt
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.H_le
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.H_singleton
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.setLength_self
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.central_zero
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.central_full
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.segment_singleton
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Shape.support_injective
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.project
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.lower
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.attained
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.histogram_full
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.exists_optimal_multi_type_spider
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_center_states
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_interval_states
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_states
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_center_transitions
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_interval_transitions
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_transitions
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_center_transitions_le
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_center_states_le
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.polynomial_bounds
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.length_two_bounds
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_recurrence_cuts
+#print axioms JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_recurrence
+#print axioms JoinOrder.QuotientsAndCounterexamples.PathPooling.physical_lower
+#print axioms JoinOrder.QuotientsAndCounterexamples.PathPooling.physical_optimum
+#print axioms JoinOrder.QuotientsAndCounterexamples.PathPooling.pooled_lower
+#print axioms JoinOrder.QuotientsAndCounterexamples.PathPooling.pooled_optimum
+#print axioms JoinOrder.QuotientsAndCounterexamples.PathPooling.gap
+#print axioms JoinOrder.QuotientsAndCounterexamples.PathPooling.unbounded_ratio
+#print axioms JoinOrder.QuotientsAndCounterexamples.state_count
+#print axioms JoinOrder.QuotientsAndCounterexamples.ordered_split_count
+#print axioms JoinOrder.QuotientsAndCounterexamples.transition_bound
+#print axioms JoinOrder.QuotientsAndCounterexamples.count_telescoping
+#print axioms JoinOrder.QuotientsAndCounterexamples.count_optimum_unchanged
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.covered_mono
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.certify
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.project
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.lower
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.nonnegative
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.pooled_join
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.release_nonneg
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.UpToSwap.invariant
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.release_unique
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.release_obstruction
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.release_rank_prefix
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.release_pooled
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.mem_fourReps
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.star_non_nesting
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.clique_non_nesting
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.cycle_competition
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.clique_competition
+#print axioms JoinOrder.QuotientsAndCounterexamples.Certificates.branch_non_nesting
+#print axioms JoinOrder.prod_fiber_powers
+#print axioms JoinOrder.prod_sorted_prefix
+#print axioms JoinOrder.SymmetricSpider.card_center_histograms
+#print axioms JoinOrder.SymmetricSpider.card_boundary_pairs
+#print axioms JoinOrder.SymmetricSpider.card_leg_intervals
+#print axioms JoinOrder.SymmetricSpider.card_total_states
+#print axioms JoinOrder.SymmetricSpider.card_total_states_10_3
+#print axioms JoinOrder.SymmetricSpider.card_center_cuts
+#print axioms JoinOrder.SymmetricSpider.card_interval_splits
+#print axioms JoinOrder.ExcessPrefix.floor_excess_decomposition
+#print axioms JoinOrder.ExcessPrefix.exists_min_pair_excess
+#print axioms JoinOrder.ExcessPrefix.PairLower.of_budget
+#print axioms JoinOrder.ExcessPrefix.disjoint_pair_excess_le
+#print axioms JoinOrder.ExcessPrefix.one_cherry_chain
+#print axioms JoinOrder.ExcessPrefix.one_cherry_stopping_prefix
+#print axioms JoinOrder.ExcessPrefix.one_cherry_budget_or_size
+#print axioms JoinOrder.ExcessPrefix.excess_prefix_certificate_optimal
+#print axioms JoinOrder.PartitionedWings.cap_preserves_improver
+#print axioms JoinOrder.PartitionedWings.cap_label_lt
+#print axioms JoinOrder.PartitionedWings.scaled_rejection
+#print axioms JoinOrder.PartitionedWings.dyadic_rejection
+#print axioms JoinOrder.PartitionedWings.cap_pruned_optimal
+#print axioms JoinOrder.PartitionedWings.atom_partition
+#print axioms JoinOrder.PartitionedWings.atom_cost_split
+#print axioms JoinOrder.PartitionedWings.exists_min_reservation
+#print axioms JoinOrder.PartitionedWings.reserved_bill_le
+#print axioms JoinOrder.PartitionedWings.off_core_atom
+#print axioms JoinOrder.PartitionedWings.all_axis_cost_split
+#print axioms JoinOrder.PartitionedWings.partition_rejection
+#print axioms JoinOrder.PartitionedWings.affine_exchange
+#print axioms JoinOrder.PartitionedWings.uniform_partition_chain
+#print axioms JoinOrder.PartitionedWings.simultaneous_normal_form
+#print axioms JoinOrder.PartitionedWings.arc_sound
+#print axioms JoinOrder.PartitionedWings.prefix_dag_sound
+#print axioms JoinOrder.PartitionedWings.prefix_dag_complete
+#print axioms JoinOrder.PartitionedWings.prefix_dag_optimal
+#print axioms JoinOrder.SmoothedBounds.Noise.support_bounds
+#print axioms JoinOrder.SmoothedBounds.smoothed_card_bounds
+#print axioms JoinOrder.SmoothedBounds.smoothed_cost_bounds
+#print axioms JoinOrder.SmoothedBounds.smoothed_gap_transfer
+#print axioms JoinOrder.SmoothedBounds.smoothed_decision
+#print axioms JoinOrder.SmoothedBounds.Noise.proper_bound
+#print axioms JoinOrder.SmoothedBounds.noise_robust_matching
+#print axioms JoinOrder.SmoothedBounds.noise_robust_single_cherry
+#print axioms JoinOrder.SmoothedBounds.inducedMin_antitone
+#print axioms JoinOrder.SmoothedBounds.inducedMin_univ
+#print axioms JoinOrder.SmoothedBounds.induced_floor_free_iff
+#print axioms JoinOrder.SmoothedBounds.induced_floor_free_of_global
+
+'JoinOrder.JoinTree.leaves_leaf' does not depend on any axioms
+'JoinOrder.JoinTree.leaves_join' does not depend on any axioms
+'JoinOrder.JoinTree.leafSet_leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.JoinTree.leafSet_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.JoinTree.leaves_map' depends on axioms: [propext]
+'JoinOrder.JoinTree.leafSet_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.JoinTree.appendSpine_nil' does not depend on any axioms
+'JoinOrder.JoinTree.appendSpine_cons' does not depend on any axioms
+'JoinOrder.JoinTree.appendSpine_append' depends on axioms: [propext, Quot.sound]
+'JoinOrder.JoinTree.caterpillar_nil' does not depend on any axioms
+'JoinOrder.JoinTree.caterpillar_cons' does not depend on any axioms
+'JoinOrder.JoinTree.caterpillar_append' depends on axioms: [propext, Quot.sound]
+'JoinOrder.JoinTree.caterpillar_leaves' depends on axioms: [propext]
+'JoinOrder.JoinTree.caterpillar_leafSet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.disjoint_toFinset_of_nodup_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.children_leafSets_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.subtree_nodup' depends on axioms: [propext, Quot.sound]
+'JoinOrder.COut_leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.COut_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.rootCharge_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.rootCharge_of_two_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.on_univ_iff_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.joinChildren' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.legalCard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.costNonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.subtree_noCrossProducts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.subtree_cost_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.properSubtree_cost_add_root_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.selectedVertexProduct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.scaledCOut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.scaledCOutOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.floorScale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.scaledIsOptimalPlan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.EdgeWithin.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.EdgeWithin.subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.mem_queryEdges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.queryEdges_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.edgesIn_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.edgesIn_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.edgesIn_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.treeEdgeSplit_of_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.connected_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.reachable_delete_of_induce_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.connected_crossing_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.treeEdgeSplit_of_isAcyclic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.exists_splitTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.full_split_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.Profile.join_comm' depends on axioms: [propext]
+'JoinOrder.QueryGraph.profile_singleton' depends on axioms: [propext, Quot.sound]
+'JoinOrder.QueryGraph.profile_cherries' depends on axioms: [propext, Quot.sound]
+'JoinOrder.QueryGraph.profile_bushy' depends on axioms: [propext, Quot.sound]
+'JoinOrder.QueryGraph.profile_cappedCherries' depends on axioms: [propext, Quot.sound]
+'JoinOrder.QueryGraph.cherries_eq_junctions' depends on axioms: [propext, Quot.sound]
+'JoinOrder.QueryGraph.cherries_eq_nil_iff' depends on axioms: [propext, Quot.sound]
+'JoinOrder.QueryGraph.bushy_iff_two_cherries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.cherries_sublist_of_subtree' depends on axioms: [propext, Quot.sound]
+'JoinOrder.QueryGraph.leafSet_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.leafSet_card_eq_one_iff_leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.cherryLength_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.cherryMatching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.root_add_cherryCharge_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.matching_lower_of_cherryCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.nonleafCherryLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.cherryLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.heavySubtreeMustBeLeaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.singleCherryLinearity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.mem_activeEdges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.mem_affordablePairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.cherries_active' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.exists_affordableMatching_of_cherryCount' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QueryGraph.cherryCount_le_of_no_affordableMatching' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QueryGraph.bushy_cherryCount_eq_two_of_no_affordableTriple' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QueryGraph.subtree_has_activeCherry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.bushy_has_affordablePair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.decideSearch_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.prune_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.linearOnly_unique_active' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.uniqueCherry_caterpillar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.linearSeedOptimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QueryGraph.caterpillarSeedOptimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.rootCertificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.strictPrune' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.lowerBackup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.exactBackup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.budgetValidLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.lower_of_restrictedDominance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.budgetValidExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.decisionLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.decisionAttained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.decisionOptimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.reweightedCost_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.localWeight_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.localWeight_proper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.localWeight_edgeSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.localWeight_pricing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.edgeBijectionBase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.edgeBijectionNonleafCherry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.edgeBijectionCherryLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.ChartDerives.lower_of_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.ChartDerives.project_rel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PotentialChart.ChartLower.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.AffOp.mul_T' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.AffOp.mul_C' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.AffOp.one_T' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.AffOp.one_C' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.SpineOp.hC' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.SpineOp.toAff_T' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.SpineOp.toAff_C' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.toAff_comp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.opComp_assoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.rankLe_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.rankLe_trans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.comp_cost_le_iff_rankLe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.asiSwap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.spineCost_middle_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.bushyInterleavedBlockMerge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.sameAnchorRankOrder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.floorFreeIdentity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.affineCutExchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.reach_invariants' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.exists_rankCutPrefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.canonicalSpineSwap_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.appendSpine_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.syntheticChild_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.fixedChild_cutExchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.literalSwap_modelWitness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.exists_rankCutPrefix_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.star_without_center_is_leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.COut_caterpillar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.star_has_caterpillar_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.catCost_swap_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.sorted_perm_catCost_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.caterpillar_valid_on_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Spine.starCertificateOptimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Contraction.leaves_expand' depends on axioms: [propext]
+'JoinOrder.Contraction.leafSet_expand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Contraction.expand_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Contraction.expand_noCross_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Contraction.expand_valid_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Contraction.expand_inj_of_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Contraction.expand_valid_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Contraction.optimal_iff_expanded_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Contraction.deleteLeaf_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Contraction.expandingLeafExcessMonotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Contraction.expandingLeafLamMonotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Contraction.expandingKernelLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.compatibleCutLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.compatibleCutJoinLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.compatibleCutMaxLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.cherryCountLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.cherryCount_le_two_of_compatibleCutCap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.ColoredChart.cherryCount_le_one_of_compatibleCutCap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.ColoredChart.compatibleCuts_of_directedProfiles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.directedSideCover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.endpointProfile_eq_some_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.endpointProfile_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.exists_prefixCharge_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.prefixChargeLower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.clippedQuantizeDown_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.saturatingProductDown_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.Pricing.admissible_fullRoot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.Derives.singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.Derives.cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.lower_of_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.exactRow_covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.rootedAt_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.existsUnique_rootedAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.properCost_chart_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.cherryCount_lt_of_strict_class_exclusion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.ColoredChart.linear_of_strict_class_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.at_most_two_of_strict_class_exclusion' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.ColoredChart.repriced_full_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.tree_repriced_full_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ColoredChart.tree_repriced_unrestricted_lower_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.ColoredChart.tree_repriced_strict_class_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.core_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.mem_colorClass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.mem_eligible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.inventory_le_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.capacity_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.inventory_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.inventory_univ_eq_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.eq_univ_of_full_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.project_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.Derives.feasible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.Derives.core_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.prefixProduct_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.induced_product_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.relaxedCharge_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.homogeneousCharge_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.relaxedCharge_eq_homogeneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.hasProductCard_of_induced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.relaxed_on_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.relaxed_on_bin_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.relaxed_on_core_bin_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.relaxed_full_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.homogeneous_footprint_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.homogeneous_full_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.homogeneous_optimum_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.per_anchor_prefix_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.per_anchor_footprint_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.per_anchor_full_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.per_anchor_bin_optimum_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.per_anchor_optimum_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.child_lt_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.residual_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.lt_max_cap_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.LeafQuotient.improving_child_lt_max_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.exists_maximalWing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.MaximalWing.operand_subtree' depends on axioms: [propext, Quot.sound]
+'JoinOrder.PureWingSteiner.MaximalWing.sibling_subtree' depends on axioms: [propext, Quot.sound]
+'JoinOrder.PureWingSteiner.MaximalWing.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.MaximalWing.not_bushy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.MaximalWing.contains' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.MaximalWing.disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.MaximalWing.sibling_contains' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.exists_two_pureWings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.Wing.operand_subset_cutSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.Wing.sibling_subset_cutSide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.exists_wingFamily_with_two_pure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.treeEdgeSplit_of_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.operand_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.expand_cherry_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.expand_minor_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.contract_at_junction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.expand_seed_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.contract_isTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.wingMinor_isTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.unrestricted_minor_hits_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.pureWing_costs_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PureWingSteiner.pureWing_minimum_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.quadPoly_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.quadPoly_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.quadPoly_mul_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.list_prod_quadPoly_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.quadratic_well_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.quadratic_well_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.card_gadgetRel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.parent_eq_none_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.depth_parent_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.reachable_hub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.gadgetEdgeInventory_mem_of_parent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.gadget_treeInventory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.gadget_isTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.depth_le_of_treeSubtreeAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.treeSubtreeAt_root_eq_of_hub_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.treeSubtreeAt_parent_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.treeSubtreeAt_root_of_parent_notMem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.treeSubtreeAt_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.exists_treeSubtreeAt_of_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.filter_parent_eq_erase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.factorizedCard_eq_root_mul_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.factorizedCard_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.W_ge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.target_le_W' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.eps_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.eps_mul_W_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.eps_cube_W_cube_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.eps_le_one_div_1000' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.alpha_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.alpha_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.Q_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.Q_ge_1000' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.H_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.H_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.xVal_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.xVal_le_H' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.gamma_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.take_sum_le_W' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.gap_le_W' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.gap_ge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.prefixProd_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.blkT_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.blkC_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.blkAVal_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.blkAVal_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.blkAVal_gt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.blkBVal_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.blkA_mul_blkB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.blk_charge_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.pendantQ_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.B_ge_100' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.B_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.B_mul_pendantQ_ge_100' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.unscaledBaseNat_ge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.unscaledBase_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.unscaledSel_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.LNat_ge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.LScale_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.scaledBaseNat_ge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.scaledBase_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.scaledSel_mem_Ioc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.scaledProblem_isTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.scaledProblem_COut_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.unscaledCard_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.qMult_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.unscaledBase_hub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.unscaledBase_hubSeed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.unscaledBase_gate1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.unscaledBase_gate2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.unscaledBase_sel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.unscaledBase_selSeed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.unscaledBase_blkA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.unscaledBase_blkB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.qMult_hubSeed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.qMult_gate1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.qMult_gate2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.qMult_sel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.qMult_selSeed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.qMult_sel_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.qMult_blkA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.qMult_blkB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.qMult_blk_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.treeSubtreeAt_pair_of_parent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.unscaledCard_pair_of_parent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.card_hub_hubSeed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.card_sel_selSeed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.card_nonseed_edge_gt_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.Q_mul_H_mul_r_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.capU_lt_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.capU_gt_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.totalChoiceVal_le_W' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.totalPrefixProd_well_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.yes_well_lt_capU' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.no_well_gt_capU' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.card_insert_child' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.card_union_subtree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.prefixProd_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.choiceVal_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.selSubtree_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.hubPrefix_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.appendSelSuffix_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.witnessPlan_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.completeness_unscaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.attained_incumbent_unscaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.subtree_noCrossProducts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.subtree_leafSet_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.COut_nonneg_unscaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.COut_subtree_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.subtree_nested_or_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.sum_COut_disjoint_subtrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.exists_split_node' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.exists_leaf_join_of_nonleaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.cherry_isSeedEdge_of_lt_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.nonleaf_contains_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.parent_preserves_gateBranch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.parent_preserves_selBranch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.subtree_avoiding_hub_gate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.subtree_avoiding_hub_sel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.prod_complete_blocks_gt_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.card_hub_support_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.prod_blkFactor_gt_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.prod_blkFactor_ge_of_unfinished' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.selFactor_ge_rVal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.prod_selFactor_ge_r_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.hub_nonleaf_contains_hubSeed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.hub_nonleaf_sel_seeded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.hub_nonleaf_no_unfinished_blk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.selPrefix_subtree_COut_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.soundness_unscaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.reduction_iff_unscaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.Hardness.theorem_3_1_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardness.orderedSpine_twiceF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardness.orderedSpine_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardness.twiceF_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardness.portCost_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardness.portCost_caterpillar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardness.nearOne_linearization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardness.nearOne_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HypergraphPotential.excess_leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HypergraphPotential.excess_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HypergraphPotential.excess_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HypergraphPotential.mergeCount_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HypergraphPotential.keyPotential_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HypergraphPotential.crossingPrices_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HypergraphPotential.multiKeyExcess_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HypergraphPotential.incidenceRank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HypergraphPotential.localWeight_keys' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HypergraphPotential.priced_COut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.BranchOrder.cost_swap_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.BranchOrder.cost_sorted_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.BranchOrder.cost_floor_sorted_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.UniformClique.D_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.UniformClique.D_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.UniformClique.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.UniformClique.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.UniformClique.exists_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.UniformClique.exists_optimal_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.card_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.center_notMem_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.mem_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.center_mem_central' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.mem_central' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.sum_histogram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.histogram_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.histogram_eq_iff_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.exists_histogram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.histogram_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.card_segment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.card_central' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.histogram_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.sum_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.mass_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.mass_move_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.I_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.H_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.I_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.H_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.central_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.central_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.segment_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.Shape.support_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.attained_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.exists_optimal_symmetric_spider' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WidthOne.PathFour.factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WidthOne.PathFour.middleFirst_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WidthOne.PathFour.endFirst_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WidthOne.PathFour.middleFirst_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WidthOne.PathFour.endFirst_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WidthOne.PathFour.middleFirst_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WidthOne.PathFour.endFirst_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WidthOne.PathFour.strict_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WidthOne.PathFour.unbounded_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.total_countVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.countVec_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.countVec_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.lift_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.crossing_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.connected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.Connected.total_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.Split.smaller' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.mem_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.D_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.D_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.D_le_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.D_eq_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.project_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.splits_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.exists_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.weightedCost_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.WeightedTwin.exists_optimal_weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.product_linearization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.hinge_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.hinge_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.charges_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.pull_dummy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.pull_tip_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.pull_tip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.eps_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.Y_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.arm_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.selectivity_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.nonseed_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.X_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.X_final_lt_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.prefix_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.pull_after_completed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.wholeArmCost_realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.order_of_list' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.wholeArmCost_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.wholeArmCost_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.rounding_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.threshold_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.residual_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.fptas_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.marker_prefix_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.matching_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.partition_of_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.matching_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.mismatching_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.yes_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhase.Instance.no_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.mem_nonLeaves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.tree_nonLeaves_le_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.tree_nonLeaves_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.mem_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.side_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.bridge_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.sideBound_of_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.root_bridge_nonLeaves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.nonLeaves_add_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.cyclomatic_nonLeaves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.clipped_monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.clipped_edge_dominance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.tree_edge_dominance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.ε_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.cubic_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.product_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.normalizedCap_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.four_lt_Q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.M_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.star_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.hub_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.edge_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.two_star_prefix_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.final_products' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.base_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.base_ge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.affordable_budget_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.twoStars_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.twoStars_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.soundness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.reduction_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPBounds.K2m.cherries_eq_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.mem_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.mem_incEdges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.matching_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.graph_skeleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.price_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.price_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.quotient_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.mem_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.raw_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.charge_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.prefix_inventory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.sibling_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.exact_of_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.scale_ge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.scale_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.BinaryFloor.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.witness_restricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.Square.sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.Square.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.Square.four_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.Square.cycle_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.Square.induced_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.Square.proper_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.Square.raw_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.Square.partial_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.Square.proper_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.Square.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.Square.physical_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.Square.pair_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.Square.containing_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.tailCost_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.geometric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.Square.quotient_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.optimum_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.twin_iff_restricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.TwinIFF.twin_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.listCount_pos' does not depend on any axioms
+'JoinOrder.HardnessComplete.listCount_le' depends on axioms: [propext, Quot.sound]
+'JoinOrder.HardnessComplete.rawSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.rawBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.clique_raw_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.normalizeMC_k' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.normalizeMC_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.normalizeMC_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.normalizeMC_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.scaledBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.embedBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.scaledBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.portBase_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.portBaseNat_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.portSel_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.port_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.split_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.portFactor_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.origFactor_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.guard_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.cheap_ports' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.parent_project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.parent_port' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.parent_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.scaled_as_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.project_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.saturated_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.port_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.port_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.contract_plan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.port_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.portBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.expansion_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.witness_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.expand_ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.witness_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.scaled_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.subcubic_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.BinaryTreeQuery.plan_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.portBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.scaled_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.subcubic_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.span_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.theorem_3_1_mc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.corollary_3_1_mc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.clique_iff_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.toMCSum_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.theorem_3_1_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.HardnessComplete.corollary_3_1_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.ThreePartitionInstance.positive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.StrongHardnessComplete.flow_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.matching_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.saving_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.saving_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.tangent_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.target_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.D_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.Astar_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.price_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.graph_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.graph_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.spider_diam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.nonLeaves_card_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.diameter_three_layout' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.mem_diameterStates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.diameter_three_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.plan_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.plan_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.support_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.encoding_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.encoded_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.encode_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.reciprocal_epsilon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.card_V' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.X_lt_Y' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.pair_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.unary_bounds_aux' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.StrongHardnessComplete.Gap.decision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.proper_optimum_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.Gap.optima' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.diameter_split_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.diameter_three_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.Gap.approx_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.Gap.approx_prop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.Astar_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.penalty_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.unary_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.uniform_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.additive_yes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.additive_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.additive_no' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.NMTSInstance.query_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.spider_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.subcubic_vertices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.spider_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.spider_diameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.spider_legs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.subcubic_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.subcubic_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.spider_unary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.subcubic_unary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.spider_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.subcubic_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.spider_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.subcubic_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.Gap.approximation_decides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.StrongHardnessComplete.spider_approximation_decides' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.StrongHardnessComplete.subcubic_approximation_decides' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.StrongHardnessComplete.theorem_3_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.M_gt_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.selectivity_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.factorization' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.vertex_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.spider_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.spider_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.spider_diameter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.seed_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.seed_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.root_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.root_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.nonseed_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.active_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.budget_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.hD_eq_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.forced_seed_below_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.forced_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.absorption_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.seeded_absorption' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.normalize_absorption' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.wholeTree_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.realize_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.normalize_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.strict_no' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.optimum_whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.theorem_3_3_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.gap_decision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.fptas_COut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.proper_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.fptas_CProp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.base_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.selectivity_unary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.threshold_unary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.FloorPhaseComplete.approximation_unary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.MatchingOn.card_le_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.forest_matching_cover_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.matchingNumber_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.MatchingOn.card_le_matchingNumber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.exists_max_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.exists_min_vertex_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.minVertexCoverSize_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.matchingNumber_le_minVertexCoverSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.forest_matching_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.minVertexCoverSize_eq_matchingNumber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.tree_nonLeaves_le_two_nu' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.plan_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.edges_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.mem_affordableAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.le_hD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.hD_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.affordableAt_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.hD_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.cyclomatic_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.side_affordable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.strict_improver_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.strict_improver_nonLeaves_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.exists_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.layout_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.core_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.factors_nonnegative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.chartStates_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.chartStates_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.chartLayer_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.chart_binary_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.chartSplits_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.chartTable_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.chartOpt_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.xpOpt_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.xp_complexity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.theorem_3_4_part1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.xpCapped_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.XPComplete.theorem_3_4_part2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Factors.card_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Factors.raw_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Factors.card_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.LeafAt.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.LeafAt.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.LeafAt.edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.LeafAt.raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.lambda_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.expanding_card_factorized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.expanding_leaf_deletion_factorized' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.AlgebraComplete.Expands.decreases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Expands.connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.expanding_kernel_confluent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.expanding_kernel_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.expanding_kernel_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.singleton_bill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.expanding_kernel_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.restrict_peeling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.expanding_kernel_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.singleton_kernel_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.mem_supersets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.supersets_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.expanding_kernel_factorized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.mem_neighbors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Messages.pMin_le_raw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Messages.pMin_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Messages.certificate_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Messages.floor_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.IK.Block.ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.IK.normalizeUniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.assemble_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.assemble_cons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.assemble_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.leaves_assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.mem_assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.proper_operand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.decompose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.factor_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.realized_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.reorder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.product_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.rank_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.adjacent_exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.interleaved_merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.bushy_asi_exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.affine_exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.projection_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.anchor_subtree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.anchor_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.prefixStates_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.of_plan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.Frame.AtAnchor.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.uniform_anchor_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.per_anchor_rank_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.AlgebraComplete.bushy_asi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.structural_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.structural_iff_neighborhoods' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.structural_iff_swap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.weighted_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.weighted_le_structural' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.weighted_iff_swap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.layout_structural' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.preserves_weighted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.charge_eq_weightedCost' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.exists_weightedLayout' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.weighted_iff_layout' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.structural_iff_twins' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.structural_greatest' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.weighted_greatest' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.layout_semantic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.layout_greatest' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.TwinPartition.weighted_le_semantic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.card_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.center_notMem_segment' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.mem_segment' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.center_mem_central' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.mem_central' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.histogram_eq_iff_perm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.exists_histogram' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.card_segment' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.card_central' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.mass_shift_lt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.H_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.H_singleton' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.setLength_self' depends on axioms: [propext]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.central_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.central_full' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.segment_singleton' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Shape.support_injective' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.project' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.attained' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.histogram_full' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.exists_optimal_multi_type_spider' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_center_states' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_interval_states' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_states' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_center_transitions' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_interval_transitions' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_transitions' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_center_transitions_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_center_states_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.polynomial_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.length_two_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_recurrence_cuts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.MultiTypeSpider.Counts.card_recurrence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.PathPooling.physical_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.PathPooling.physical_optimum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.PathPooling.pooled_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.PathPooling.pooled_optimum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.PathPooling.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.PathPooling.unbounded_ratio' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.state_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.ordered_split_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.transition_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.count_telescoping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.count_optimum_unchanged' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.covered_mono' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.certify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.nonnegative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.pooled_join' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.release_nonneg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.UpToSwap.invariant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.release_unique' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.release_obstruction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.release_rank_prefix' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.release_pooled' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.mem_fourReps' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.star_non_nesting' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.clique_non_nesting' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.cycle_competition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.clique_competition' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.QuotientsAndCounterexamples.Certificates.branch_non_nesting' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'JoinOrder.prod_fiber_powers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.prod_sorted_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.card_center_histograms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.card_boundary_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.card_leg_intervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.card_total_states' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.card_total_states_10_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.card_center_cuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SymmetricSpider.card_interval_splits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ExcessPrefix.floor_excess_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ExcessPrefix.exists_min_pair_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ExcessPrefix.PairLower.of_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ExcessPrefix.disjoint_pair_excess_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ExcessPrefix.one_cherry_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ExcessPrefix.one_cherry_stopping_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ExcessPrefix.one_cherry_budget_or_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.ExcessPrefix.excess_prefix_certificate_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.cap_preserves_improver' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.cap_label_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.scaled_rejection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.dyadic_rejection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.cap_pruned_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.atom_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.atom_cost_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.exists_min_reservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.reserved_bill_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.off_core_atom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.all_axis_cost_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.partition_rejection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.affine_exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.uniform_partition_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.simultaneous_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.arc_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.prefix_dag_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.prefix_dag_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.PartitionedWings.prefix_dag_optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SmoothedBounds.Noise.support_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SmoothedBounds.smoothed_card_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SmoothedBounds.smoothed_cost_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SmoothedBounds.smoothed_gap_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SmoothedBounds.smoothed_decision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SmoothedBounds.Noise.proper_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SmoothedBounds.noise_robust_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SmoothedBounds.noise_robust_single_cherry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SmoothedBounds.inducedMin_antitone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SmoothedBounds.inducedMin_univ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SmoothedBounds.induced_floor_free_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'JoinOrder.SmoothedBounds.induced_floor_free_of_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+OK: all 915 public theorem endpoints across 30 modules use only subsets of [propext, Classical.choice, Quot.sound].

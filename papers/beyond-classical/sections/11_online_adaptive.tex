@@ -1,0 +1,1172 @@
+\section{Online ordering with revealed cardinalities}\label{sec:online}
+The algorithm knows the bases and the scenario family. An adversary fixes the
+edge factors before seeing any private coins. Starting from singletons, the
+algorithm merges adjacent blocks. It pays for and observes each new cardinality,
+including the root. There are no free probes. With $F=0$ on a tree, dividing by
+the known child sizes reveals the crossing factor. With $F=1$ the observation
+may hide it. We call feedback \emph{raw} when the floor is inactive throughout.
+On a tree, multiplying all bases by $K\ge1$ and dividing all edge factors by $K$
+scales each connected raw size by $K$. Thus raw examples on finite lists or
+positive closed boxes transfer to $F=1$ by taking $K$ large enough; polynomially
+many rational factors of polynomial bit length need only polynomially many bits
+for $K$.
+
+For a policy $\pi$ let $J_s(\pi)$ be its bill and $O_s$ the offline optimum for
+scenario $s$. Its risk is $\sup_s \mathbb E[J_s(\pi)]/O_s$. Write $D,R$ for
+the infimal risks of a fixed plan and a distribution on fixed plans, and $A,B$
+for those of deterministic and randomized \emph{irrevocable} feedback policies.
+Thus $1\le B\le\min(A,R)\le\max(A,R)\le D$. A box is a Cartesian product of
+closed intervals, allowing fixed coordinates; independence imposes no probability
+law. Unless noted $F=0$.
+
+For a finite scenario set, a history determines a cell of compatible scenarios and
+a common sunk cost. For $A$ minimize over merges the maximum child value after
+partitioning the cell by the new observation. At termination take the largest bill
+ratio in the cell. For $B$ use a matrix with deterministic policies as rows and
+scenarios as columns, entries $J_s/O_s$. A mixed row is sampled once, not afresh
+by an adversary at each observation. To minimize against fixed column weights,
+sum rather than maximize the child values and use the weighted sum of ratios at
+leaves. These statements follow by induction on remaining merges.
+
+\subsection{Paths: one observation can be decisive}
+On $P_3$ let $a,b$ be the two orders' worst excess ratios (ratio minus one).
+At least one excess vanishes in every scenario. No decision follows the first join,
+so $D=A=1+\min(a,b)$ and $R=B=1+ab/(a+b)$, interpreting $0/0$ as zero:
+minimize $\max(pa,(1-p)b)$ over the mixing probability $p$. This holds at either floor.
+
+\begin{proposition}For every fixed $n\ge3$ all four risks on $P_n$ are unbounded
+over independent boxes. For each $n\ge4$ even a single uncertain edge permits
+$A=B=1$ with $R$ arbitrarily large.\end{proposition}
+\begin{proof}
+First set $m=n-1$ and all bases to one. Hide a factor $\epsilon\in(0,1)$ at one
+edge, all other factors one. On this set of $m$ scenarios,
+\[ D=A=1+\frac{(m-1)(1-\epsilon)}{m\epsilon},\qquad R=B=(D+1)/2. \]
+The offline bill is $m\epsilon$. Fix coins and follow all-one answers; this defines
+an order of tests. For hidden rank $j$ the first $j-1$ charges are one and the
+rest at least $\epsilon$. Take the last rank or a uniformly hidden location for
+pure or mixed lower bounds. A path sweep attains the first; mixing both directions
+equally attains the second. The encompassing box inherits the lower bounds.
+
+Next use bases $(1,k^5,k^5,1)$, factors $(t/k^5,k^{-3},k^{-2})$, $1\le t\le k^2$
+and integer $k\ge2$. Add $p=n-4$ unit vertices on the right via unit factors.
+Deleting the padding and suppressing unary steps preserves the retained prices
+and removes $p$ charges of at least one; conversely prebuild the padded last
+vertex for $p$. On the core the two relevant bills are $2t+tk^2$ and $2t+k^3$;
+$t+k^7+tk^2,t+k^7+k^5,t+k^3+k^5$ are dominated. Both relevant choices start
+by paying $t$, enabling the optimal continuation. Static excesses peak at opposite
+endpoints, with $a=(k^3-k^2)/(p+2+k^2)$ and $b=(k^4-k^3)/(p+2k^2+k^3)$.
+Thus $R=1+ab/(a+b)\sim k/2$.
+\end{proof}
+
+\paragraph{Why endpoints fail (Z64).}
+With one uncertain tree edge, each policy commits to a prefix through that edge,
+then can choose the lower envelope of affine complete-plan bills. Cutting the
+interval at all bill intersections suffices for every mixture: on each cell the
+numerator and denominator are affine. The two outer endpoints alone need not suffice.
+For Z64 the five bills are
+\[ 18+32t,\quad b=4+32t,\quad c=2+64t,\quad d=80t,\quad 16+48t. \]
+Only a first join on the last edge permits contingent choice, yielding
+$e=\min(d,16+48t)$. The offline optimum is $\min(b,d)$. At $t=1/32,1$
+the excess vectors of $b,c,e$ are respectively $(1,0),(3/5,5/6),(0,7/9)$;
+other prefixes are dominated. Thus $(A,B)=(16/9,23/16)$ on the endpoints.
+At $t=1/2$ the three excesses are $0,7/10,1$. Together with $1/32$ this forces
+mixed excess at least $1/2$, attained throughout by mixing $b,e$ equally.
+The best pure row is now $c$, with worst ratio $11/6$. So
+$(A,B)=(11/6,3/2)$ on the full interval. This failure uses neither clipping nor
+correlation.
+
+\subsection{Star symmetry and a post-observation change of measure}
+For $m$ spokes use center units: $a=F/b_0$, $q_i=b_i f_i$, $q_S=\prod_{i\in S}q_i$
+and $Q=q_{[m]}$ (labels start at one unless stated otherwise). Every merge adds
+one spoke to the center component. A nonempty prefix $S$ costs $\max(a,q_S)$.
+Increasing order minimizes each prefix of a given length, hence the bill $O(q)$;
+decreasing order maximizes it. Any positive rational interval endpoints $l_i,h_i$
+for $q_i$ are legal: take $b_i\ge h_i$ and $f_i=q_i/b_i$. Here \emph{contracting}
+and \emph{expanding} refer to the attachments that a star order actually makes:
+$q_i\le1$ throughout or $q_i\ge1$ throughout, respectively. Neither condition
+restricts the center. For expansion $a\le1$ guarantees raw feedback.
+
+\begin{theorem}[Exchangeability]\label{thm:symmetry}
+If the star uncertainty set is invariant under every permutation of spoke labels,
+$A=D$ and $B=R$, even with clipped observations.
+\end{theorem}
+\begin{proof}
+For a deterministic policy assign a decreasing list of realized multipliers to
+the labels in the order requested. Simulation defines a single allowed input
+before play. Conversely every static order has just this worst case over labelings.
+For a fixed multiset distribute labels uniformly. Conditional on the actual past
+values and fixed coins, the next chosen value is uniform without replacement,
+even if the policy sees less information. Averaging over labelings lower-bounds
+the worst fixed input by the bill of a uniform static order, which attains the bound.
+\end{proof}
+
+At zero floor a fixed static mixture needs only corners: compare its expected
+bill to every fixed comparator after cross-multiplication. Differences are
+multiaffine. Thus on $[l,h]^m$ maximize over counts $t$ of highs; divide the
+descending bill for $D$ or the following uniform bill for $R$ by the ascending bill:
+\[ \sum_{j=1}^m\sum_i\frac{\binom ti\binom{m-t}{j-i}}{\binom mj}h^i l^{j-i}. \]
+
+\begin{theorem}[Likelihood tilt]\label{thm:tilt}
+For independent star intervals $[l_i,h_i]$ at $F=0$, randomized feedback risk
+$B$ equals the value of the adaptive corner game. It is computable in $2^{O(m)}$
+time up to polynomial bit costs.
+\end{theorem}
+\begin{proof}
+Let $w_i$ be interpolation weights on the endpoints with mean $q_i$, or a point
+mass at a fixed coordinate. Run an optimal randomized corner policy. \emph{After}
+paying for spoke $i$ and learning $q_i$, privately report to it an endpoint $Z_i$
+with law $\Pr(Z_i=z)=w_i(z)z/q_i$. Use the simulated history consistently. For a
+fixed true input these draws can equivalently use independent private uniforms,
+separate from policy coins. The sampling thresholds are continuous on each
+nondegenerate interval.
+
+For the event $E$ of requesting a given ordered prefix with set $S$, only coins
+and simulated values in $S$ matter. Integrating out unused coordinates gives
+\[ q_S\Pr_{\rm tilt}(E)=\mathbb E_w[Z_S\mathbf1_E]. \]
+Sum over prefixes. With $B_{\rm end}$ the corner value, the actual expected bill
+is at most $B_{\rm end}\mathbb E_w O(Z)\le B_{\rm end}O(q)$: use a fixed optimizer
+at $q$ and multilinearity for the last inequality. Restriction proves the reverse.
+This is an identity for bills, not ratios. A disjoint later path charge need not
+contain the factors that cancel the tilt.
+
+For the finite LP store one state per partial assignment (unseen, low, high).
+Split visitation mass among unseen labels, starting with mass one. At any other
+state add the incoming action masses from predecessors deleting one observation,
+\emph{without} scenario probabilities. For any compatible corner this is exactly
+the reach probability, independent of the completion, by induction. Bound the sum
+of nonempty compatible state charges times their masses by the proposed ratio times
+$O(q)$ for every corner. Sampling actions proportionally realizes any feasible flow.
+The LP has single-exponential size and rational coefficients.
+\end{proof}
+
+\paragraph{First strict gains on boxes.}
+At zero floor, mixed feedback first helps at three spokes, and pure feedback at
+four, even within either one-sided class. Use labels starting at zero. With two
+spokes there is no second decision. For a deterministic policy simulate the first
+multiplier at its upper endpoint and recover subsequent factors from the actual
+prefixes. Along the simulated order every charge scales with the first factor,
+whereas raising it increases the optimum by at most that scale. The simulation
+therefore preserves the risk bound. At three spokes this leaves a fixed order.
+
+For the mixed examples take boxes with endpoint pairs
+$(1,2),(1,2),(1,3)$ all divided by four, and $(1,2),(1,3),(2,3)$ unscaled.
+The following certificates use the eight corners in lexicographic order, numbered
+from zero. A row $ijk$ starts with $i$ and chooses $j$ after a low and $k$ after
+a high. Entries $w:r$ give weight $w$ to row or column $r$; normalize each list
+to sum to one.
+\[\begin{array}{clll}
+ & \text{risk} & \text{rows} & \text{columns}\\
+ R &103/65 &21{:}011,\ 223{:}122,\ 211{:}022 &3{:}3,\ 3{:}5,\ 7{:}6\\
+ B &235/151 &16{:}200,\ 297{:}102,\ 291{:}012 &30{:}3,\ 30{:}5,\ 91{:}6\\[2pt]
+ R &26/23 &21{:}011,\ 2{:}100 &9{:}2,\ 14{:}4\\
+ B &28/25 &15{:}011,\ 4{:}100,\ 6{:}021 &7{:}4,\ 18{:}6
+\end{array}\]
+Indeed for second choice $u$ the entry is $(q_i+q_iq_u+Q)/O(q)$. Substitution
+gives the indicated maximum across columns and the same minimum across the six
+rows with $j=k$ for $R$, or all twelve for $B$. Static interpolation and
+\cref{thm:tilt} extend the upper bounds.
+
+For pure feedback use the endpoint pairs below, dividing only the first row's
+pairs by 16 (the cut is already scaled).
+The policy swaps the last two labels of the indicated order exactly when the
+second revealed \emph{multiplier} exceeds the cut.
+\[\begin{array}{lcccc}
+ \text{pairs} & \text{order} & \text{cut} & D & A\\
+ (10,12),(8,16),(5,6),(5,12)&2301&6/16&699/590&639/545\\
+ (6,8),(5,15),(3,10),(2,8)&3201&4&2552/2325&4244/3867
+\end{array}\]
+For clarity, the finite computations here are as follows. On the 16 corners
+minimize the worst ratio over all 24 orders for $D$. For $A$ minimize over
+the first two labels (the first answer can be ignored); for each of the two
+values of the second, minimize over both suffix orders the maximum over the
+eight compatible corners, then take the worse value. This gives the last column
+as a lower bound. For the upper bound split the second interval at the cut and
+maximize the specified fixed-order ratio over the 16 corners of each closed half.
+Both maxima are at most the last column, so multiaffinity against each comparator
+suffices even at a tie.
+
+\subsection{How far can randomization and feedback separate?}
+On contracting stars the single hidden low of the path argument already gives
+unbounded risks for fixed $m\ge2$. On expanding stars $D\le m$ since every
+charge is at most the root, and $R\le(m+1)/2$. For the latter divide by the raw
+root and reverse: the bill is the empty product and the first $m-1$ products on
+$1/q_i\in(0,1]$. At zero floor multiaffinity reduces comparison to binary corners;
+with $j\ge1$ zeros the optimum is one and uniform expected bill is the mean first
+zero position $(m+1)/(j+1)$. Without zeros all tie. Clipping can only decrease
+each difference from the termwise sorted optimum and increase the denominator.
+One high $H$ among ones approaches both bounds as $H\to\infty$, also for $A,B$
+by \cref{thm:symmetry}.
+
+\begin{theorem}\label{thm:gap}
+On independent star boxes at either floor, each of $D/B$, $A/B$ and $R/B$ has
+supremum $\Theta(W_m)$, where $W_m=\binom m{\lfloor m/2\rfloor}$.
+\end{theorem}
+\begin{proof}
+We first bound $D/B$, then exhibit separate lower bounds for the two smaller
+ratios. Write $q^S$ for the corner high on $S$ and low elsewhere, and
+$H_S,L_S$ for products of upper and lower endpoints.
+
+\paragraph{Price a static chain.}
+For randomized policies we must charge probabilities against fixed inputs.
+Put $c=4/3$, $I=\{i:h_i<c\}$, $J=\{i:h_i\ge c,\ l_i>1/c\}$, and call the
+remaining set $N$ strong and $I\cup J$ weak. Let $k=|I|+|J|$ and $s=m-k$.
+For nonempty $S$ put
+\begin{align*}
+M(q)&=\max(ma,\min_i q_i,Q),& P(S)&=H_S/M(q^S)=\min\{U(S),V(S)\}, \\
+U(S)&=H_S/\max(ma,\min_i q_i^S),& V(S)&=1/L_{\bar S}.
+\end{align*}
+We have $M\le O$. Each sorted raw term is at most $M$ by convexity of prefix
+log products. At a corner $O\le(k+9)M$: weak terms cost at most $kM$, strong
+lows sum to at most $4M$ by geometric decay and strong highs likewise backwards;
+clipping adds at most $M$. The raw prefix price $q_S/M(q)$ peaks at $q^S$:
+raising a selected coordinate increases $M$ by at most the same factor, and
+lowering an unselected one cannot increase $M$.
+
+For an order let $K=\max(1,\max_{S\text{ prefix}}P(S))$. Its risk is at most
+$[12(k+1)+1]K$. Start a new run at each weak addition, so within a run $V$
+decreases geometrically by a factor at least $c$. From the first $V\le K$ onward
+raw ratios sum to at most $4K$. Earlier prefixes have $U\le K$. Fix $i$ attaining
+$\min q$ and separate prefixes before and after including $i$. Before inclusion
+bound the numerator by $H_S$; at the last such prefix $\min q^S\le l_i\le q_i$,
+hence $H_S/M(q)\le K$. After inclusion bound by $H_S q_i/h_i$; at the last such
+prefix use $M(q)\ge ma$ if $ma\ge\min q^S$, otherwise $M(q)\ge q_i$ and
+$H_S/h_i\le U(S)$. Both numerator bounds grow geometrically within their parts,
+so each adds at most $4K$. Floors add at most one overall.
+
+\paragraph{Count comparable prices.}
+For central sets $S=I\cup T$, $\varnothing\ne T\subseteq N$, and any $z>0$,
+\[ \sum_{S\text{ central}:\,P(S)\ge z} z/P(S)=O(W_s). \]
+In each band $[zc^r,zc^{r+1})$, $r\ge0$, sets with $V$ there form an antichain,
+of size at most $W_s$: a uniform chain hits a rank-$j$ set with probability
+$1/\binom sj$ and meets at most one member. For $U$ order strong labels by
+increasing lower endpoint and classify by first missing index $j$. Within the
+resulting subcube $\min q^S$ is fixed, since every selected strong high exceeds
+that missing low. Thus $U$ grows geometrically with inclusion. This gives
+$W_{s-j}$ per band, plus one all-present exception. These widths sum to $O(W_s)$
+by geometric growth. Since $P$ equals $U$ or $V$, weight bands by $c^{-r}$ and sum.
+
+\paragraph{Transfer an adaptive transcript.}
+Run a policy of risk $b$ on $q^{I\cup N}$. If only $J$ exists, every prefix has
+$P\le c^k$. Otherwise keep its first non-$J$ label $p$ first, then append remaining
+$I$, remaining strong labels in transcript order, and $J$ (fix orders within
+$I,J$). Let $K_*$ be the least peak $K$ of a positive-probability resulting order.
+If $K_*>c^k$, every sample witnesses at least one of the following:
+\begin{itemize}[leftmargin=*]
+\item If a prefix comprising $p$ and only further labels in $I$ has price at
+least $K_*$, then $P(\{p\})\ge K_*/c^k$ by monotonicity of $M$ and $h_i<c$ on $I$.
+On $q^{\{p\}}$ the transcript agrees through $p$ and pays at least $h_p/c^k$
+since earlier labels are in $J$. Each qualifying $p$ has probability at most
+$(k+9)c^{2k}b/K_*$.
+\item For a central prefix $S=I\cup T$ priced at least $K_*$, the first $|T|$
+strong transcript labels form $T$. On $q^S$ every answer through the last such
+label agrees. The charge is at least $H_S/c^k$ since omitted $I$ and included
+$J$ lose at most a factor $c$ each. This event has probability at most
+$(k+9)c^k b/P(S)$.
+\end{itemize}
+Prefixes containing $J$ in the new order have $V\le c^k$. A union bound and the
+band estimate give $K_*=O((k+9)(mc^{2k}+c^kW_s))b$. The chain bound now gives
+$D=O(W_m)B$: $W_m=\Theta(2^m/\sqrt{m+1})$, $c^2<2$ and
+$W_s/W_m=O(2^{-k}\sqrt{k+1})$ absorb the polynomial factors. This also covers
+$K_*\le c^k$. No input was chosen after seeing the coins.
+
+\paragraph{Separate deterministic and randomized feedback.}
+Use $[1/H,H]^m$ with $H=mW_m$, $m\ge2$, and an inactive floor. Put
+$r=\lceil m/2\rceil$. With $\lfloor m/2\rfloor$ highs, descending order has a
+term $H^{\lfloor m/2\rfloor}$ and the sorted bill is at most 3 for even $m$,
+$3/H$ for odd $m$, by geometric summation. Thus $D=A\ge H^r/3$. With $t$ highs
+a term divided by optimum is at most $\min(H^{t+1},H^{m-t})$ by the first sorted
+charge and root. Exponent $r$ is possible only for $t=m/2,m/2-1$ when even,
+or $t=(m-1)/2$ when odd, and only for the exact prefix of all highs. This event
+has probability at most $2/W_m$ in a uniform order. Other terms are at most
+$H^{r-1}$. Thus $R=B\le3H^r/W_m$ by static interpolation and symmetry.
+
+\paragraph{Make static mixtures lose.}
+Exchangeability forces $R=B$, so for this gap use three kinds of spokes. Let
+$r=2t+1\ge3$, $H=\binom rt$ and $m=r+2$. Take $r$ ordinary intervals
+$[1/H,H]$, a pivot $[H^{-r},H^r]$ and a fixed seed $d=H^{-r-1}$. Work at
+zero floor. Moving the smallest multiplier $d$ first can only improve a static
+order. Divide bills by $d$: the initial term one is a paid join.
+
+Let $k$ count ordinary labels before the pivot. Against all ordinary highs and
+a low pivot, $k\ge t+1$ costs at least $H^{t+1}$. Against all ordinary lows and
+a high pivot, $k\le t$ makes the pivot cost $H^{r-k}\ge H^{t+1}$. Both optima
+are at most three by sorting and summing a geometric series. One event has
+probability at least half in any static mixture, so $R\ge H^{t+1}/6$.
+
+On corners take a uniform ordinary order and insert the pivot just after the
+$t$th high, or last if there are fewer. Through the ordinary prefix of length
+$k$ before insertion, the exponent is at most $\min(k,2t-k)$, giving total
+at most $3H^t$ including the seed. A low pivot leaves $r+1$ or fewer charges
+of at most one. For a high pivot divide the remaining payments by the root,
+another lower bound on optimum. After $k$ ordinary labels the reciprocal suffix
+is at most $H^{r-k}$; terms with $k\ge t+1$ sum to at most $2H^t$. The term
+at $k=t$ requires the first $t$ labels all high. It is at most $H^{t-1}$
+unless the entire suffix is low. This exact split requires exactly $t$ highs
+and has probability $1/\binom rt=1/H$ then, on a fixed input. Even in that
+event the term is only $H^{t+1}$. Thus
+$B\le7H^t$ by \cref{thm:tilt}. For the other parity insert a fixed unit label
+after the seed in this policy and in both comparators, adding one. Deleting it
+from a static order can only lower its bill. Since $W_r=\Theta(W_m)$, scaling
+to an inactive floor completes the proof.
+\end{proof}
+
+Even fixed $H>1$ permits exponential $B$ on $[1/H,H]^{2j}$. Randomly pair
+labels and independently orient each pair high--low, producing uniform balanced
+signs. Among the first $j$ labels each split pair contributes expected factor
+$(H+1/H)/2$. The expected number split is $j^2/(2j-1)\ge j/2$. By convexity
+and $O\le2j$, symmetry gives $B\ge((H+1/H)/2)^{j/2}/(2j)$.
+
+\subsection{Deterministic feedback on arbitrary star boxes}
+A direct replay of a deterministic policy gives $D\le mA$. In its all-high
+order each prefix $S$ is reproduced on $q^S$, which maximizes $q_S/O(q)$:
+raising a selected coordinate increases $O$ by at most that scale, and raising
+an unselected one cannot help. Also $a/O(q)\le1/m$. We improve on charging
+each prefix separately by switching once from the policy order to a sorted tail.
+The sharp two-sided order of $D/A$ remains open.
+
+\begin{theorem}\label{thm:pure-feedback}
+On independent star boxes $D/A=O(\sqrt m)$ at either floor, for all centers.
+\end{theorem}
+\begin{proof}
+Set $y_i=\min(1,q_i)$ and $z_i=\min(1,1/q_i)$. Write $p_t(x)$ for the product
+of the $t$ smallest entries of $x$, with $p_0=1$. Put
+\[ X=ma+\sum_{t=1}^m p_t(y),\qquad Y=\sum_{t=0}^{m-1}p_t(z). \]
+At length $t$ in increasing $q$ order both $p_t(y)$ and $Qp_{m-t}(z)$ bound
+the raw payment from below. One is exact: either the prefix contains no expansion
+or the suffix no contraction. Hence
+\[ \max(X/2,QY)\le O(q)\le X+QY. \]
+Follow the all-high order of a deterministic policy of risk $\alpha$. Let $v_j$
+be high on its first $j$ labels and low elsewhere; use subscripts $j$ for values
+there. Put $s=1+\lceil\sqrt m\rceil$. Stop at the first $0\le j\le m$ with
+$X_j\le s Q_j$ and $Y_j\le s$, and append the remaining labels in increasing
+order of $l_i$. With no stop use the whole policy order.
+
+\paragraph{Tail, including the stopping payment if nonempty.}
+On any input, each raw payment divided by $Q$ is a reciprocal suffix product,
+maximized at the lower endpoints of the remaining labels. Thus the tail sum in
+these units is at most that on $v_j$. There the policy has the same history
+through $j$, and the sorted tail minimizes raw continuation cost. The sum is
+therefore at most $\alpha O(v_j)/Q_j\le2s\alpha$, also for $j=0$ without
+charging an empty prefix. As $Q\le O(q)$ this bounds the tail contribution.
+
+\paragraph{Head.}
+At each earlier position $j$ (all positions if no stop), either $Y_j\le s$
+and $O(v_j)\le2X_j$, or $Y_j>s$. In the second case the sum of positive
+base-two logarithms of $v_j$ is at most $u=2m/(s-1)$. Indeed, if the sum
+in natural logs is $w>0$, the first $t$ sorted reciprocal discounts have
+product at most $e^{-tw/m}$ by averaging, giving $Y_j\le1+m/w$.
+
+Fix an input $q$. Retain the smallest $y_i$, then further smallest entries
+through the first additional product at most $2^{-L}$, or until exhausted,
+where $L=1+\lceil\log_2 m\rceil+\lceil u\rceil$. Raise all other entries to
+$\bar h_i=\min(1,h_i)$, obtaining $y^+$. Evaluating $X$ in the old order
+increases it by at most $m(\min y)2^{-L}\le\min y$, so $X(y^+)\le3O(q)$.
+Here $X(y^+)$ denotes the same sum with these discounted entries.
+
+Let $S_j$ be the first $j$ labels and $j_*$ the last head position with
+$Y_j>s$ (zero if absent). Define
+\[ D_j=\prod_{i\in S_j}\frac{\bar h_i}{y_i^+},\qquad
+ E_j=D_j\prod_{i\in S_{\min(j,j_*)}}\frac{\max(1,h_i)}{\max(1,q_i)}. \]
+Scaling each selected coordinate and lowering the others gives
+$X_j\le D_j X(y^+)$. We claim $O(v_j)\le6E_jO(q)$ throughout the head.
+This follows already for $Y_j\le s$. For $Y_j>s$, if every label was retained
+then $E_j$ accounts for the entire increase through $j$, proving the claim by
+scaling. Otherwise $\prod_i y_i^+\le(\min y)2^{-L}$, hence
+$Q_jY_j\le D_j(\min y)2^{-L}2^u m\le D_j O(q)$, proving it in this case too.
+
+The increments of $\log_2 E_j$ are nonnegative. Apart from the first and last
+retained labels, they sum to at most $L+u$: use the truncation for $D_j$ and
+the positive-log bound at $j_*$ for the second product. Isolate both exceptions
+and all increments above one as singletons. Greedily pack each remaining run
+into blocks of total increment at most one. Consecutive blocks in a run have
+combined increment above one, so there are $O(1+L+u)$ blocks. For a block
+$I$ ending at $j$, we have $E_j/E_i\le2$ and $q_{S_i}\le H_{S_i}/E_i$
+for $i\in I$. Thus
+\[ \sum_{i\in I}\frac{q_{S_i}}{O(q)}
+ \le12\sum_{i\in I}\frac{H_{S_i}}{O(v_j)}\le12\alpha, \]
+since the policy pays for every high prefix through $j$ on that one input.
+Adding the tail and at most $ma/O(q)\le1$ for clipping gives the result.
+\end{proof}
+
+\subsection{One-sided boxes: moving the unknown discounts}
+\begin{theorem}\label{thm:one-sided}
+For contracting or expanding independent boxes, $D/A=\Theta(1)$ at either floor,
+without a center restriction. For contraction at either floor, and expansion
+with raw feedback, $D/B=O(\log(m+1))$ and $\sup A/B=\Theta(\log(m+1))$.
+For expansion with $F=1$ and unrestricted centers, $\sup A/B=\Theta(m)$.
+\end{theorem}
+\begin{proof}
+We construct static orders from a policy of risk $\beta$. For deterministic
+policies we can assign discounts as the policy requests labels. For randomized
+policies we must hide the discounts with a single distribution independent of the
+coins. We give the two constructions first, then use the same static orders
+with different batch sizes.
+
+\paragraph{Two factors per label.}
+In contraction take $x_i=q_i$. In expansion take $x_i=1/q_i$, divide the bill
+by $Q$, and read the order backwards. In these units the two bills sum charges
+$\max(f,\prod x_i)$ on prefixes of lengths $1,\ldots,m$ with $f=a$, or
+$0,\ldots,m-1$ with $f=a/Q$, respectively. Call the sorted minimum $C(x)$;
+in both cases sort $x$ increasingly. The policy still sees only the original
+forward answers. Write $[l_i,h_i]$ locally for the intervals of $x_i\le1$,
+and factor $x_i=h_i d_i$ into a fixed factor and a movable discount
+$d_i\in[l_i/h_i,1]$. Order labels by increasing $l_i/h_i$ (capacity order).
+
+A feasible permutation of the discounts preserves $Q$ and hence $f$. In
+expansion it increases $C$ by at most a factor two: the factors in the first
+$k$ old sorted labels now occur on at most $2k$ labels, so new sorted charges
+at lengths $2k,2k+1$, when present, are at most the old charge at $k$. In
+contraction fix a minimum label $i$ and permute the others. The same comparison
+uses lengths $1+2k,2+2k$ against $1+k$, starting with $i$. We also need this
+variant: replace $d_i$ by one, permute, then overwrite another label $j$ with
+$x_i$, provided $l_j\le x_i\le h_j$ and both $h_j$ and its new discount are
+at least $1/2$. Now start with $j$. Among the factors of the next $k$ old
+labels after $i$, losing the two factors at $j$ costs at most four, so the
+new optimum is at most $8C(x)$. Clipping respects all these comparisons.
+
+\paragraph{Deterministic assignment.}
+Start with the target discounts in capacity order. Move each requested label
+to the front of the remaining list by adjacent swaps, leaving the larger
+discount factor on the left at each swap. The label moving left had no more
+capacity than its neighbor, so can take the larger factor, and the neighbor can
+take either. Each prefix product of discounts weakly increases. Freeze the front
+label and give the policy the actual, possibly clipped answer. Repeat. Thus the
+product issued through
+$t$ requests dominates the product of the first $t$ target discounts in capacity
+order. In a single request at most one other label goes from a factor $\ge1/2$
+to one below $1/2$: the moving factor then reaches $1/2$ and never decreases.
+For expansion instead move each requested label to the \emph{back}, with the
+same swap rule, and freeze it there. The final reversed order has the prefix
+domination just proved. Either simulation fixes one legal input for a deterministic
+policy. A designated label can be omitted from the list and answered literally.
+
+\paragraph{A distribution independent of the coins.}
+For randomized policies put $L=1+\lfloor\log_2 m\rfloor$, $J=256(L+3)$. In
+contraction keep a minimum $i$ and then further sorted entries through the first
+additional product at most $2^{-L}$, or until exhausted. In expansion start the
+same truncation at the empty prefix; here $f$ never affects a charge since
+feedback is raw. Raise each unkept entry $x_j$ to $h_j$, obtaining $x^+$.
+In the old sorted order the increase is at most
+$m2^{-L}$ times the first raw term, so $C(x^+)\le2C(x)$. On this raised target,
+losses $e_j=-\log_2 d_j$ sum to at most $L$ except for the first and last kept
+entries, since $d_j\ge x_j^+$. Thus $\sum_j\min(1,e_j)\le L+2$, also if we
+omit $i$ or set $d_i=1$.
+
+We permute these discounts so that for each $t\ge1$, with probability at least
+$3/4$, the product in the first $t$ requests (last $t$ in expansion) is at
+least half the product of the first $Jt$ target discounts in capacity order.
+All ranks truncate at the end of the list. This holds for every fixed coin
+tape; the law is the same for all $t$, not a simultaneous event.
+
+In each block of ranks $[N,2N)$ with $N\ge2$ a power of two, mark losses with
+$\min(1,e)>b_N=16(L+2)/N$. There are at most $N/16$. If any are marked,
+$b_N<1$ and at least $7N/16$ positions in the preceding block $[N/2,N)$ have
+$e\le b_N$. Move a fixed selection of as many of these smaller losses as needed
+to the marked positions; shuffle the remaining smaller losses and the marked
+ones uniformly over the qualifying preceding positions. They can accept every
+marked loss by capacity order, and the sources can accept the smaller losses.
+No qualifying position is itself marked in its block, so the shuffles are
+disjoint and can be independent.
+
+Reveal each shuffled pool by a uniform list in query order. This has the same
+law even for adaptive requests: conditional on all assigned factors, the next
+unassigned position of that pool is uniform over its remaining entries. A prefix
+or suffix of $t$ requests sees only entries in the first or last $t$ of each
+list, since all labels are eventually used. Only losses originating past rank
+$Jt$ can hurt the comparison. Outside shuffled pools their total capped loss
+in the segment is at most $32(L+2)/J$: each such origin lies in a block with
+$N>Jt/2$ and was unmarked, including losses moved to sources. In a shuffled pool
+with such an origin, also $N>Jt/2$, its probability of appearing at the inspected
+end is at most $16t/(7N)$. Summing over the disjoint pools gives expected extra
+capped loss at most $32(L+2)/(7J)$. The two bounds sum to less than $1/4$.
+By Markov, with probability at least $3/4$ the loss is below one and no cap
+matters. This proves the product comparison.
+
+\paragraph{Static orders.}
+Use $J=1$, $x^+=x$ for deterministic policies, and the preceding $J,x^+$ for
+randomized ones. All rank lists break ties statically. At the end of batch
+$t\ge1$ include the first $8Jt$ labels by increasing $h$ and by capacity, and
+in contraction also by increasing $l$. Append only missing labels, in fixed
+order, stopping once all are present. Batches add at most $24J$ labels. Since
+raw products decrease, a batch costs at most its size times the preceding raw
+product, apart from floors totaling at most $mf\le C(x)$. Write $P_t$ for the
+raw product through batch $t$ evaluated at $x^+$, an upper bound on that at $x$.
+Only ends before completion are needed.
+
+For expansion construct these batches in \emph{reverse} order, starting at the
+empty product. On the permuted target, $P_t$ is at most twice the policy's
+reversed raw product of length $t$ with probability at least $3/4$: it contains
+the $t$ smallest fixed factors and the first $Jt$ target discounts. Here and
+below use exact domination in the deterministic case. Thus $P_t$ is at most
+$8/3$ times the expected policy term. Sum over $t$ under the same law. On each
+input the policy's expected normalized bill is at most $\beta$ times its sorted
+cost, at most $4\beta C(x)$ by truncation and permutation. The empty term is
+at most $C(x)$, proving the $O(J\beta)$ risk bound.
+
+For contraction first build an initial segment. For a deterministic policy its
+first label suffices: the charge is at most $\beta C(x)$. For a randomized
+policy take all labels of first-choice probability at least $1/J$, then a label
+of smallest $h$ if absent, calling it $p$. On $x^+$ the former payments
+sum to at most $J$ times the policy's expected first payment, since each prefix
+costs at most the corresponding singleton-spoke charge. The \emph{last} charge
+of the segment is $O(\beta C(x))$: with probability at least $1-(L+2)/J$ the
+first choice is in the segment or has $d\ge1/2$. Indeed at most $L+2$ discounts
+are smaller outside, each with first probability below $1/J$. In the first case
+that payment dominates the last charge, in the second its raw value is at least
+$h_p/2$. Thus the segment costs $O(J\beta C(x))$ and the first batch obeys the
+same bound. Denote the segment product at $x^+$ by $P_0$.
+
+Fix a minimum $i$ retained in $x^+$. For all $t$ with $i$ already included,
+keep it fixed in the assignment. The static prefix contains $i$ and, even
+excluding it, the first $t$ fixed and first $Jt$ movable factors in their
+respective ranks. The policy takes at most $t$ other labels and may omit $i$.
+A shorter product of those other discounts can only be larger. The comparison
+and summation as in expansion give $\sum P_t=O(\beta C(x))$ over these indices.
+
+Among earlier ends let $T$ be the largest $t$ for which at least $4Jt$ of the
+first $8Jt$ labels by $l$ have $x_j^+\ge1/2$, or zero if none. For $T>0$ set
+$d_i=1$ and apply the assignment to all labels. This change is outside the static
+prefixes through $T$. Restore the minimum by overwriting a candidate $j$ from
+those $4JT$ or more with new discount at least $1/2$. Indeed $l_j\le l_i\le x_i$
+because $i$ is outside those ranks, and $h_j\ge x_j^+\ge x_i$. For a deterministic
+policy choose $j$ unqueried after $T$ requests: at most $T$ candidates were
+queried and at most $T$ fell below the discount threshold. For a randomized
+policy choose uniformly among eligible candidates after shuffling but before
+the coins. There are at least $4JT-L-2$. Conditional on shuffle and coins, the
+unmodified run hits $j$ through $T$ with probability at most $T/(4JT-L-2)$.
+Until then the two runs agree. Thus for each $t\le T$ the comparison with twice
+the policy product still holds with probability at least half. The overwrite
+bound $8C(x^+)$ and summation give $\sum_{t\le T}P_t=O(\beta C(x))$.
+
+At every remaining end before $i$, at least $4Jt$ included factors are below
+$1/2$. At most $J+1$ belong to the initial segment, so
+$P_t\le P_0 2^{J+1-4Jt}$. The geometric sum finishes the $O(J\beta)$ bound.
+
+\paragraph{Sharpness of the randomization gap.}
+On $[1/2,1]^m$ use raw feedback and \cref{thm:symmetry}. With
+$t=\lceil\log_2 m\rceil$ lows the sorted bill is at most two and the descending
+bill at least $m-t$. For any $t$ lows the expected length-$s$ product of a
+uniform order is at most $(1-t/(2m))^s$: averaging two coordinates at fixed
+sum increases their product and hence cannot decrease the elementary symmetric
+sum of degree $s$. Repeatedly average the extremes to converge to the mean
+(each step reduces squared deviations by half the squared range). For
+$t\ge(\log_2 m)/2$, sum geometrically and use $O(q)\ge1/2$. For smaller $t$
+use numerator at most $m$ and $O(q)\ge(m-t)2^{-t}=\Omega(\sqrt m)$. Corner
+sufficiency gives $B=O(m/\log(m+1))$. Reversal gives the same orders on
+$[1,2]^m$: after division by $Q$, replacing the full discount product by one
+increases every bill by at most a factor three since the first term was at
+least $1/2$. Scale for an inactive unit floor.
+
+Now use $[1,2]^m$ with $F=1$ and $a=2^r$, $r=\lfloor m/2\rfloor$. With
+$t=r+\lceil\log_2 m\rceil$ highs, descending order costs $\Omega(m2^t)$ but
+sorting costs at most $ma+2^{t+1}$, so $A=\Omega(m)$. The uniform order has
+constant risk. At corners with fewer than $r$ highs every charge clips; with
+$t\ge r$ highs the raw bill divided by $Q$ is bounded in expectation by
+$\sum_{s\ge0}(1-t/(2m))^s=O(1)$ by reversal. To interpolate, use $ma$ plus
+the raw bill, between the clipped bill and twice that bill. This additive bill
+is multiaffine against each comparator, giving the constant bound throughout.
+Conversely every expanding bill is at most $m$ times the charged root.
+
+These examples need not have identical intervals: add one fixed unit label.
+Deleting it simulates any policy on the smaller instance since the repeated
+charge is known, and adding it last in contraction or first in expansion costs
+at most one extra optimum. Thus $A$ falls by at most a factor two and $B$
+increases by at most one.
+\end{proof}
+
+\subsection{Mixed feedback with bounded, separated endpoints}
+The pivot giving the exponential $R/B$ gap used a wide range of multipliers.
+When every interval crosses one by fixed margins, a static mixture can match
+the adaptive scale even when $B$ itself grows exponentially.
+
+\begin{theorem}\label{thm:separated}
+Fix $\rho>1$ and $\delta>0$. On independent star boxes with
+$1/\rho\le l_i\le1-\delta<1<1+\delta\le h_i\le\rho$ and $a\le1$, we have
+$R/B=\Theta(1)$, with constants depending only on $\rho,\delta$.
+\end{theorem}
+\begin{proof}
+Let $P_0$ be the product law on endpoints with each mean one. For $0\le t\le1$
+put $Z_i(t)=\mathbb E_0 q_i^t$ and let $P_t$ have density $Q^t/\prod_i Z_i(t)$
+relative to $P_0$. Write
+\[ d=\max(ma,\min_i l_i),\quad M=\max(d,Q),\quad
+ V(t)=\frac{d^{t-1}}{\prod_i Z_i(t)},\quad V_*=\max_t V(t). \]
+Then $M\le O(q)$ always and $O(q)\le C M$ at corners: sorted lows sum to
+a constant, highs sum backwards to $O(Q)$, clipping adds at most $ma$ and
+$d\ge1/\rho$. We show $B\gtrsim\sqrt m\,V_*$ and $R\lesssim\sqrt m\,V_*$.
+
+\paragraph{Switch coordinates in the policy's order.}
+Couple $X\sim P_0$ and $Z\sim P_1$ by independent uniforms per coordinate so
+$X_i\le Z_i$ (the tilt favors highs). Run the policy with answers from $Z$,
+replacing $X_i$ by $Z_i$ in a separate vector whenever the policy requests $i$.
+In this vector $L=\log(Q/d)$ increases in jumps of at most $w=2\log\rho$.
+For any ordered prefix event $E$ with set $S$, the probability of $E$ and
+membership of the resulting vector in $C_0=\{0\le L\le w\}$ equals
+$\mathbb E_0[\mathbf1_E\mathbf1_{C_0}q_S]$: the event depends only on the
+coins and the switched entries, and unswitched entries still have law $P_0$.
+Here $E$ on the right runs the same policy on the sampled input.
+
+Some nonempty prefix hits $C_0$ unless $L(X)\ge0$ or $L(Z)<0$. Markov applied
+to $e^{tL(X)}$ and $e^{-(1-t)L(Z)}$ bounds these probabilities by $1/(dV(t))$
+and $1/V(t)$. For any policy of risk $\beta$, integrate its ratio over $C_0$
+under $P_t$, lower-bound payments by raw products, and sum the prefix identities.
+Since $Q^t/M\ge d^{t-1}e^{-w}$ there,
+\[ \beta P_t(C_0)\ge \frac{e^{-w}}{C}\bigl(V(t)-1-1/d\bigr). \]
+Each tilted bit has both probabilities uniformly bounded below by compactness,
+so independently use a fair bit with fixed probability $p>0$, otherwise a
+suitable biased bit. Except with probability $O(1/m)$ at least $pm/2$ bits are
+fair by Chebyshev. Condition on their indices and the other outcomes. Split
+$[0,w]$ into a constant number of intervals shorter than the minimum possible
+$\log(h_i/l_i)$. Each defines an antichain of fair bits, with probability
+$O(1/\sqrt m)$ by the chain bound in \cref{thm:gap}. Hence $P_t(C_0)=O(1/\sqrt m)$.
+At $t=1/2$ strict concavity gives $Z_i(t)$ uniformly below one, while $d\le m$,
+so $V_*$ grows exponentially. Taking a maximizer proves the lower bound.
+
+\paragraph{Static order by independent random keys.}
+Give label $i$ a key in $[0,1]$ with distribution function $p_i(t)$ solving
+\[ \frac{1-p_i+p_i h_i}{1-p_i+p_i l_i}=(h_i/l_i)^t. \]
+The left side increases from one to $h_i/l_i$ with derivative in $p_i$ bounded
+away from zero, so these distributions have uniformly bounded densities. At
+either endpoint $x$, $1-p_i+p_i x=x^t/Z_i(t)$ by the ratio and the common
+$P_0$ mean one. Inside, the left side is no larger by concavity. Process keys
+in increasing order. Conditional on $i$ arriving at $t$, the expected raw
+prefix product is $q_i\prod_{j\ne i}(1-p_j+p_jq_j)$, at most
+$\rho^2 Q^t/\prod_j Z_j(t)$ since forcing inclusion costs at most $\rho^2$.
+Use $Q^t/M\le d^{t-1}$, integrate and sum. The risk is at most
+$1+C'm\int_0^1 V(t)\,dt$, including floors. Finally
+$(\log V)^{\prime\prime}=-\sum_i\operatorname{Var}_{P_t}(\log q_i)\le-cm$
+for some $c>0$ by the margins and tilted masses. About a maximizer $t_*$ this
+gives $V(t)\le V_* e^{-cm(t-t_*)^2/2}$, also for a boundary maximum. Gaussian
+integration proves the static upper bound.
+\end{proof}
+
+\subsection{Explicit scenarios: splitting the information cell}
+\begin{theorem}\label{thm:explicit}
+On paths and stars with $k$ listed scenarios, both feedback threshold problems
+are NP-complete for input $k$ at either floor. For $F=0$ they take $n^{O(k)}$
+time up to polynomial bit costs.
+\end{theorem}
+\begin{proof}
+A deterministic policy needs only the union of its $k$ runs, at most $k(n-1)$
+decision nodes with consistent actions. Offline costs use interval DP or sorting.
+A basic optimal mixture has at most $k$ rows: the sum constraint and at most $k$
+active risk bounds constrain the positive weights and value variable. Determinants
+give polynomial-bit weights. This proves NP membership.
+
+For hardness use Exact Cover by 3-Sets~\cite{garey1979computers} with $p=3d>0$
+elements and triples covering the universe. Duplicate each triple test on consecutive
+path edges or on two spokes. With $m$ total edges put $\epsilon=1/(100mp^2)$ and
+use unit bases. In the scenario of an element its containing tests have factor
+$\epsilon$, all others one. Starting with a hit and its duplicate and expanding
+gives $\epsilon\le O_s\le\epsilon(1+m\epsilon)$.
+
+Fix coins and follow failures, completing the order arbitrarily if no unresolved
+scenario remains. Each failure costs one. If $f_s$ failures precede a hit, the
+ratio times $\epsilon$ is at least $f_s/(1+m\epsilon)$. Conversely any test order
+is legal on a tree until the hit. Then grow the hit component, absorbing earlier
+blocks intact, for scaled ratio at most $f_s+m\epsilon$.
+
+Test $\epsilon A\le d-1/2$. A cover gives at most $d-1$ failures; without one
+some element has at least $d$. For $B$ test $\epsilon B\le(d-1)/2+1/(2p)$.
+Uniformly ordering a cover gives mean failures $(d-1)/2$ for every element.
+Without a cover, after $j<d$ tests at least $p-3j$ elements remain uncovered,
+and at least one after test $d$. Summing uncovered counts for $j=1,\ldots,d$
+gives mean failures at least $(d-1)/2+1/p$ for \emph{each} fixed tape. Average
+over coins and take the largest expected scenario cost. Since $m\epsilon=1/(100p^2)$
+both cuts have strict slack. Scale for unit floor. The scenarios are correlated;
+passing to their Cartesian hull is not this reduction.
+
+\paragraph{Compression at zero floor.}
+A remaining edge is informative exactly if its factor varies in the current cell.
+On a path guess the next informative edge and the two adjacent interval blocks
+built to cross it. Postpone disjoint work until after observing the result: its
+inputs are unchanged. The two sides use only common factors, so optimize them
+by interval DP on the current blocks. This leaves every continuation available.
+On a star guess the next informative label and the number of common labels before
+it. Take that many smallest common labels in order. Simulate the old requests,
+replacing each request from this common list by its smallest unused member. Each
+prefix product weakly decreases and raw observations recover new factors for the
+simulation. Apply this replacement independently in each reached cell.
+
+Every informative node splits a nonempty cell, giving at most $k-1$ such nodes.
+Finish noninformative cells by point optimization. Enumerate ordered branching
+shapes on at most $2k-1$ nodes, with $O(n^3)$ choices per informative node and
+children ordered by revealed value. The transformations dominate scenario by
+scenario, hence also for mixtures. Enumeration followed by a rational LP gives
+the stated time. Clipping need not permit these transformations.
+\end{proof}
+
+\subsection{Independent stars: deterministic hardness}
+\begin{theorem}Determining whether $A$ meets a given threshold is NP-hard even for
+nested intervals, all strictly contracting, all strictly expanding, or all centered
+at one, at either floor.\end{theorem}
+\begin{proof}
+Given Partition numbers $a_1,\ldots,a_t$ of sum $P$, put $N=2t+1$ and form
+residuals $(2a_1,\ldots,2a_t,0^t,2P+2)$. With $D_0=1+(N-1)\sum r_i$,
+put $d_i=D_0+r_i$, $M=\max d_i$, $S=\sum d_i$, $T=tS+(S-M)/2$, and
+$\Delta=\min_U|2\sum_{i\in U}a_i-P|$. Let
+\[ q_i=1+p_i/E,\qquad p_i\in[c-d_i,c+d_i],\qquad
+c\in\{0,\pm(M+1)\},\quad E=64N^3W^2,\quad W=2M+1. \]
+For an order with positions $x_i=-t,\ldots,t$, let $y$ range over comparator
+positions. Its bill $J$ satisfies
+\[ \left|NE(J/O-1)-\max_y\sum_i(y_i-x_i)p_i\right|\le1/8. \]
+Indeed the same ascending order minimizes both linearized and true bills.
+With $u=NW/E\le1/8$, terms of degree at least two in each bill sum in absolute
+value to at most $2Nu^2$. Then $|O-N|\le2Nu$, $N/O\le4/3$,
+$|N/O-1|\le8u/3$, and the linear displacement is at most $N^2W$. Substitution
+gives error at most $8N^3W^2/E$.
+
+Take the all-high transcript of a deterministic policy. Put its first $t$ or
+$t+1$ labels high and the rest low. Each fixed input reproduces its high prefix,
+though the low suffix may be reordered. Rotate the \emph{actual} positions by
+$-t$ or $+t$ cyclically, respectively. Each high goes later and each low earlier,
+giving displacements $tS+S_L$ and $tS+S_R$ for the width sums on the strict left
+and right flanks of the original transcript. The first high $t$ or the remaining
+low $t$ determine the relevant sum. The larger value is at least $T+\Delta$:
+moving the largest width to the middle cannot increase the maximum, and the $t$
+zero residuals then allow any split of original items.
+
+Conversely put the largest width in the middle and a best padded split on the
+flanks, decreasing widths outwards. Worst linear excess is
+$\max_y\sum d_i|x_i-y_i|$. The unweighted distance is at most $2t(t+1)$ by the
+triangle inequality; losing a unit loses more in $D_0$ than all residuals can
+repay. Equality requires $x_i y_i\le0$ throughout. According to the side assigned
+to the middle item, one flank takes all opposite strict positions and the other
+plus the middle the remaining positions (if the middle stays put either grouping
+suffices). Match larger widths to larger $|y_i|$ within each group. This gives
+exactly the two rotations, hence worst value $T+\Delta$. Test
+$A\le1+(T+1/2)/(NE)$. All numbers have polynomial bit length.
+\end{proof}
+
+\subsection{Independent stars: counting through a pivot}
+\begin{theorem}\label{thm:count}
+For independent star intervals, threshold comparison for $B$ is PP-hard and exact
+evaluation is \#P-hard, at either floor.
+\end{theorem}
+\begin{proof}
+We first show how a single risk value prices a sum over balanced subsets, even
+for policies that adapt after every observation. We then encode a count into that sum.
+
+\paragraph{A narrow numerical interval.}
+Given signed integers $d_1,\ldots,d_{2k}$ put $W=1+\sum|d_i|$,
+$N=\binom{2k}k$, $m=2k+2$, $\epsilon=1/(64NW^2)$, $L=1024mN^2/\epsilon$,
+and $b=L^2$. Use a fixed anchor $b^{-2}$, ordinary intervals
+$[1/b,b/(1-\epsilon d_i)]$ and a pivot $[L^{-3},L^3]$. Moving the anchor
+first dominates pointwise: simulate the original requests, skipping the anchor
+and reconstructing raw observations. Each new prefix product is no larger as the
+anchor is smallest. Divide bills by the anchor, leaving one plus remaining products.
+For $|S|=k$ define
+\[ a_S=\prod_{i\in S}(1-\epsilon d_i)^{-1},\qquad c_S=\min(1,a_S^{-1}),\qquad
+C_*=\sum_S c_S,\qquad P=\sum_S\left[\sum_{i\in S}d_i\right]_+. \]
+Use the same product notation for any subset. All $a_S$ and inverses lie in
+$[1/2,2]$ by a geometric majorant in $\epsilon W$. The inverse-product nonlinear
+remainder is at most $2\epsilon^2 W^2$, so $|C_*-(N-\epsilon P)|\le\epsilon/32$.
+
+Scale risks by $b^k$, writing $v=B/b^k$. For ordinary high set $H$ a corner has
+root $Z=a_H b^{2|H|-2k\pm3/2}$. The sorted bill lies between $\max(1,Z)$ and
+$m\max(1,Z)$ by log convexity. For $|H|=k$ the upper factor improves to
+$1+2m/L$: with pivot low, terms after the anchor are bounded by the larger of
+the first remaining term and root; with pivot high it sorts last and terms before
+it are bounded by the larger of one and the penultimate term.
+
+\paragraph{Charge transcript events, not hindsight orders.}
+On the all-high transcript call an order centered when exactly $k$ ordinary labels
+precede the pivot. For such a set $S$, the column $H=S$ with pivot low agrees
+through the first $k$ ordinary labels, paying $a_S b^k$ at that step. With pivot
+high it agrees through the pivot, paying $b^k Z$. Hence the event has probability
+at most $v(1+2m/L)c_S$ for an optimal policy.
+
+If early, make the first $k$ nonanchor labels high (pivot and $k-1$ ordinary),
+others low. This prefix pays at least $b^{k+1/2}/2$ with $Z\le2/L$. If late,
+make the first $k+1$ ordinary labels high, others low: $Z\ge L/2$ and the
+reciprocal suffix product is $b^{k+1/2}$. Both types cost at least $L/(2m)$
+after scaling, with at most $2N$ distinct witness columns. The off-center mass
+is at most $4mNv/L$. Summing gives $1/v\le C_*+6mN/L$.
+
+\paragraph{Match by a static mixture.}
+Give one centered order per $S$ probability $c_S/C_*$. Bound each term divided
+by optimum by the smaller of the raw product and reciprocal suffix product.
+After scaling, positions before ordinary number $k$ cost at most $2/b$ each;
+positions after the pivot with a further ordinary cost at most $1/b$. With pivot
+low the term immediately after it costs at most $2b^{-3/2}$. Just before it the
+bound is $a_S$ if $H=S$, at most $2/b^2$ by raw product if some of $S$ are low,
+and at most $2/L$ by suffix for $H\supsetneq S$. With pivot high the term just
+before it costs at most $b^{-3/2}$ by suffix. Just after it the bound is one if
+$H=S$, at most $2/b^2$ by suffix for any outside high, or $2/L$ by raw product
+for $H\subsetneq S$. Since $a_S c_S\le1$, static interpolation gives
+$v\le1/C_*+2m/L$, hence $1/v\ge C_*-2mN^2/L$. Combining,
+\begin{equation}\label{eq:pivot}
+\left|b^k/B-(N-\epsilon P)\right|<\epsilon/8.
+\end{equation}
+
+\paragraph{Decode a subset count.}
+Let $Z_0$ count subsets of positive integers $a_1,\ldots,a_n$ summing to $T\ge0$
+and $A_0=\sum a_i$. This count is \#P-hard and its threshold is PP-hard: encode
+an accepting computation on random bits by a circuit with gate equivalences and
+required true output, giving a unique auxiliary assignment per accepting string.
+Use clauses of length at most three. In decimal columns use digit one on both
+truth choices for a variable, and their numbers of satisfied literal occurrences
+in each clause. Add independent slack digits one and two per clause; targets are
+one per variable and four per clause. No carries occur and exactly one slack choice
+completes a satisfied clause. Counts are preserved, including majority comparisons.
+
+Choose $M$ the least power of two greater than $A_0+T+3$. Append the powers of
+two from 1 through $M/2$, three copies of $M+1$ and $2M$, obtaining $k$ payloads
+$p_i$ indexed from zero. Set $T^{\prime}=T+3M+1$. For original discrepancy
+$x=\sum_{i\in U}a_i-T$, summing positive parts after adding slack gives
+\[ G(x)=9M^2+3M+1+8Mx+2x^2-\mathbf1_{x=0}. \]
+Indeed offsets are $y+j(M+1)+2Mh-(3M+1)$ with $0\le y<M$, $0\le j\le3$,
+$h=0,1$, multiplicities $\binom3j$. They are symmetric by complementation.
+For $|z|\le M-2$ their histogram is $4+2\mathbf1_{z=0}-\mathbf1_{|z|=1}$ by
+intervals $(j,h)=(2,0),(0,1),(3,0),(1,1)$. This is the second difference of
+$G$. Summing positive offsets gives $G(0)=9M^2+3M$ and symmetry gives
+$G(1)-G(0)=8M+3$, proving the formula over the required range. The polynomial
+part summed over original subsets is, with $u=A_0/2-T$,
+\[ P_0^{(0)}=2^n\bigl(9M^2+3M+1+8Mu+2u^2+\tfrac12\sum a_i^2\bigr). \]
+
+Form pairs $t_i,t_i+p_i$ with $t_i=(1+T^{\prime}+\sum p_i)3^i$, target
+$U_*=\sum t_i+T^{\prime}$, and assign $d=kw-U_*$ to each of the $2k$ weights
+$w$. Choosing one per pair contributes $k(P_0^{(0)}-Z_0)$ to $P$. Otherwise the
+largest index $j$ with zero or two selected determines the sign since its tag
+dominates smaller tags and payload deviations. For positive sign both are selected;
+for $j\ge1$ there are $2^{k-j-1}\binom{2j}{j-1}$ choices with mean unscaled discrepancy
+\[ t_j-\frac1j\sum_{i<j}t_i+p_j-T^{\prime}+\frac12\sum_{i>j}p_i
++\frac{j-1}{2j}\sum_{i<j}p_i. \]
+This follows by choosing $j-1$ of $2j$ lower entries uniformly and one per higher
+pair. Add counts times means to $P_0^{(0)}$ to get polynomial-time computable
+$P_0$. Then $P=k(P_0-Z_0)$. By \cref{eq:pivot},
+\[ Z_0\ge K\quad\Longleftrightarrow\quad
+B\le\frac{b^k}{N-\epsilon k(P_0-K+1/2)}. \]
+The denominator is positive for $1\le K\le2^n$ since $P\le NW$, $2^n\le N$ and
+$k\le W$. All inputs have polynomial bit length. Rounding
+$(b^k/B-N+\epsilon kP_0)/(\epsilon k)$ recovers the count from one exact value.
+No PP membership or approximation hardness follows from this decoding.
+\end{proof}
+
+\subsection{Partial-cache mid-query re-optimization}\label{sec:restart}
+A \emph{full reset} discards all blocks but keeps observations and sunk costs.
+With a \emph{partial cache}, all singletons and all paid supports stay available.
+Join any two disjoint available supports with a crossing edge, paying for their
+new union. Reusing an existing support is free and gives no new observation.
+In either model the first construction of the root ends play. Its derivation
+is an ordinary plan: disjoint branches cannot share a nonempty support. Thus
+$O_s$ remains a lower bound. Write $A^{\rm re},B^{\rm re}$ for full-reset
+risks and $A^{\rm ca},B^{\rm ca}$ for cache risks, pure and mixed respectively.
+
+\begin{theorem}\label{thm:cache}
+For $G=A^{\rm re}/A^{\rm ca}$ or $G=B^{\rm re}/B^{\rm ca}$, the bounds in
+\cref{tab:cache} hold over arbitrary scenario families. The growing lower
+bounds use finite correlated lists. On continuous boxes the raw linear star
+lower bound also holds for pure policies, and both classes admit strict gains
+on the expanding box $[1,10]^4$.
+\end{theorem}
+\begin{table}[htbp]
+\caption{Worst full-reset risk divided by partial-cache risk, comparing like
+policy classes. The unit floor allows arbitrary positive centers. Straddling
+means neither one-sided condition holds; individual spokes may be fixed. The
+last lower bound is along a subsequence.}\label{tab:cache}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}\toprule
+Query & Raw feedback & $F=1$ with possible censoring \\\midrule
+$P_3$ or contracting star & $1$ & $1$ \\
+Paths $P_n$ & $\Theta(n)$ & $\Theta(n^2)$ \\
+Straddling stars & $\Theta(m)$ & $\Theta(2^m)$ \\
+Expanding stars & $\Theta(1)$, at most $2$ & $\Omega(\sqrt m/\log m)$, at most $m$ \\\bottomrule
+\end{tabular*}\end{table}
+
+\begin{proof}
+We give the simulations and finite examples first, then the growing families.
+
+\paragraph{Replay bounds.}
+The cache can simulate full resets, skipping repeated charges, so $G\ge1$.
+Conversely, rebuild the cached derivation of each requested union in a fresh
+attempt. No proper derivation reaches the root, and each attempt costs at most
+the entire virtual bill. Thus $G$ is at most the number of connected nonsingleton
+supports: $2^m-1$ on a star, $n(n-1)/2$ on a path. With raw feedback on trees
+replay only unions revealing a new edge and the final root. Inductively all
+internal edges of both virtual children are known; their unique crossing edge
+is either known too, allowing simulation, or revealed by the replay. Hence
+$G\le n$. All simulations preserve private coins.
+
+On $P_3$ the first charge leaves only the mandatory root. On a contracting star
+execute just the first occurrence of every spoke requested by a cache policy.
+The physical prefix contains the virtual one, so costs no more. Recover factors
+and simulate repeated requests until the first physical floor observation. Then
+append all unseen labels: each costs the floor, and each requires a separate
+new payment even with cache. Thus neither form of restart improves on irrevocable
+execution here, even with censoring.
+
+For expanding stars, root domination gives $G\le m$. With raw feedback probe
+each spoke separately from the original center and reset, then run the sorted
+optimum (for one spoke just finish). The probe sum $\sum_i q_i\le O(q)$ since
+each sorted prefix dominates its last multiplier, giving both full-reset risks
+at most two. More generally $0<l\le q_i\le h$ with raw feedback gives
+$1+mh/l$ by this strategy. Thus even full resets can save an exponential
+factor over irrevocable execution on bounded straddling boxes.
+
+\paragraph{One hidden high.}
+Place one $H>1$ among $m-1$ ones in all possible locations, with raw feedback.
+Let $o=H+m-1$ and, for $0\le i<m$, put
+\[ g_i=\min\{(m-1-i)(H-1),i+H\},\qquad
+ c_i=\min\{(m-1-i)(H-1),H\}. \]
+Then $A=mH/o$, $B=(A+1)/2$ by symmetry, and
+\[ A^{\rm re}=1+\max_i g_i/o,\qquad
+ B^{\rm re}=1+\sum_i g_i/(mo), \]
+with $c_i$ in place of $g_i$ for the cache. Indeed, fix coins and follow ones
+until the high first occurs after $i$ distinct labels. If that occurrence is
+used in the root derivation, all unseen labels cost $H$ there. Otherwise its
+payment $H$ is wasted; full reset also loses at least the $i$ earlier payments.
+Search without premature discards and at detection continue or rebuild optimally,
+keeping the preceding ones prefix when allowed. This attains each minimum.
+Use worst rank for pure policies, and uniform hidden rank for the mixed lower
+bound, matched by uniform search. As $H\to\infty$ at fixed $m\ge3$ the full
+risks tend to two and $2-1/m$, respectively. Thus two is uniformly sharp for
+the full-reset risks themselves, not necessarily for their ratios to the cache risks.
+
+\paragraph{Strict gains on a continuous expanding box.}
+For $m=4$, $H=10$ the list gives full risks $(24/13,41/26)$ and cache risks
+$(23/13,81/52)$. On $[1,10]^4$ these give lower bounds. We show
+$B^{\rm ca}=81/52$ and $A^{\rm ca}\le804/437<24/13$. Write $b(x,y,z,w)$ for
+the raw bill in the displayed order and $o$ for its sorted value.
+
+Take a uniform order $(x,y,z,w)$ of the labels, denoting them by their realized
+multipliers. Probe $x$; at $x\ge2$ start again with $y,z,w,x$. Otherwise add
+$y$; at $y\ge2$ return to $x$ and append $z,w,y$. Otherwise continue. The
+three bills are $x+b(y,z,w,x)$, $xy+b(x,z,w,y)$ and $b(x,y,z,w)$. Cut each
+interval at two. Use the same cell assignment for a label in all permutations,
+taking the right cell at ties. For each number $0,1,2,3,4$ of upper cells,
+maximize the sum of these bills over the 24 orders divided by $24o$ at the
+16 corners of the closed cell. In order the maxima are
+$4/3,81/52,109/72,208/141,66/47$. On a cell each bill is multiaffine, so
+comparison with every fixed order extends the bounds to the whole cell.
+
+For a pure policy fix the label order and use the grid
+$1,101/100,11/10,3/2,2,3,5,10$, again breaking ties to the right. Probe $x$.
+If $x\ge5$ or $x<101/100$ use the preceding rule in this order. Otherwise
+probe $y$ separately. If $y\ge5$ use the cached $x$ and append $z,w,y$, for
+bill $y+b(x,z,w,y)$. Otherwise probe $z$ separately. Let $I_x,I_y,I_z$ be
+the three observed grid cells. For each order $p$ starting with one of these
+cached labels, compute
+\[ \max_{v\in\operatorname{corners}(I_x\times I_y\times I_z\times[1,10])}
+ \frac{v_x+v_y+v_z+b(v_p)-v_{p_1}}{o(v)}. \]
+Complete in a minimizing order; $v_p$ denotes the permuted tuple. To check the
+arithmetic, for each branch enumerate the consecutive grid intervals for its
+tested labels, using $[1,10]$ for untested labels (split $y$ at two when the
+first rule tests it). Evaluate the indicated bills at both ends of each interval,
+minimizing over the 18 orders \emph{after} taking the 16-corner maximum in the
+last branch. The four maxima for $x\ge5$, $x<101/100$, the separate $y\ge5$
+and the last branch are $23/13,4343/2423,771/437,804/437$. Cellwise interpolation
+again applies; no general corner reduction for cache policies is assumed.
+
+\paragraph{Four vertices suffice.}
+Raw feedback already gives strict gains in both classes on these lists:
+\begin{itemize}[leftmargin=*]
+\item $P_4$, bases $(4,2,16,4)$, factors $(1/64,1/4,1),(1,1,1/2),
+ (1/2,1/2,1),(1,1/4,1/2)$;
+\item an expanding star with multipliers $(64,64,2),(4,4,1),(1,16,16),
+ (1,1,1),(64,1,16)$.
+\end{itemize}
+For a finite check, store the current partition or cache and the information
+cell. Keep distinct undominated vectors of \emph{additional} bills in scenario
+order. Once the root is built return zero. For each new union group columns by its
+charge; take the Cartesian product of the child vector sets, interleave their
+coordinates and add that charge in each column. In full-reset mode also allow
+return to singletons if the cell shrank since the last start, recording the new
+starting cell. Otherwise a reset would discard an attempt with known answers
+and no retained work. Take the union over actions and delete coordinatewise
+dominated vectors. This finite recursion is exact by independent choice in each
+child; cache moves strictly enlarge the set of available supports.
+
+For the path the resulting vectors are $(21/8,296,164,104)$, $(21/8,u,164,96)$
+and $(42,328,176,88)$, where $u=336$ for full reset and $328$ for cache.
+For the star omit the fourth coordinate (always three); the vectors in order
+are the rows below, read across each line first, with $v=1121$ or $1120$:
+\[\begin{array}{ll}
+ (8322,21,288,2064)&(8322,21,289,v)\\
+ (8322,21,304,1057)&(8322,21,528,1056)\\
+ (8384,24,273,2112)&(8384,24,288,1041)\\
+ (8386,24,273,1120)&(8448,24,273,1105).
+\end{array}\]
+Divide each column by its minimum (the offline optimum). The table gives the
+minimum row maximum, then the mixed value. For the latter, normalize the two
+weight lists separately: the maximum against the row mixture equals the minimum
+against the column mixture. Star row weights use rows $2,6,8$ only, and the
+omitted column has weight zero.
+\[\begin{array}{lllll}
+ & \text{pure}&\text{mixed}&\text{row weights}&\text{column weights}\\
+ P_4,\ \mathrm{re}&42/37&256/231&(137,551,5)&(2,185,0,275)\\
+ P_4,\ \mathrm{ca}&41/37&1339/1219&(109,1102,8)&(4,555,0,660)\\
+ K_{1,3},\ \mathrm{re}&1121/1041&44159/41935&(26367,12352,3216)&(0,8848,17472,15615)\\
+ K_{1,3},\ \mathrm{ca}&1120/1041&937/890&(561,257,72)&(0,8743,17472,15615)
+\end{array}\]
+Since $P_3$ admits no gain, the vertex count is minimal.
+
+\paragraph{Raw straddling stars.}
+Use $r\ge3$ probes in $[\epsilon,H]$, two fixed gates of multiplier $1/K$,
+center one, $K=r^4$, $H=K/r$, $\epsilon=H^{-2r}$. Cache the two-gate prefix,
+test each probe from it and finish sorted. The extra bill is at most
+$1/K+1/K^2+rH/K^2\le3/K$. Every optimum is at least $\epsilon$.
+
+First use the list with one $\epsilon$ and all other probes high. Sorting gives
+common optimum $o\le(r+2)\epsilon H^r\le1/K$. For fixed coins follow high
+answers and order the probes by first use. A uniform low location gives mean
+$(r-1)/2$ wrong first probes. Before the low, a high without both gates costs
+at least $H/K$, and two highs in one attempt cost at least $H^2/K^2$; either
+is at least $r/K$. Otherwise each wrong first probe needs a fresh gate payment
+$1/K$. Thus full risk is $\Omega(r/(Ko))$ even after averaging coins, versus
+cache risk at most $1+3/(Ko)$, giving $G=\Omega(r)$.
+
+For pure policies on the whole box set the last $\lceil r/2\rceil$ probes of
+the high transcript low, leaving the rest high. The same argument forces
+$\Omega(r/K)$ paid before the first low. Sorting now costs at most $3\epsilon$:
+the lows sum to at most $2\epsilon$, and after them the two gates and the
+remaining $h=\lfloor r/2\rfloor$ highs cost at most
+$\epsilon^{r-h}(1/K+(h+1)H^h/K^2)\le\epsilon$. Compare with cache risk
+$1+3/(K\epsilon)$ on the box. This argument chooses the input from a deterministic
+order and gives no mixed-box lower bound.
+
+\paragraph{Raw paths.}
+Use $k\ge4$ tests on two arms alternating left, right, left, right, in order
+of increasing distance from a central triple. Put $t=k^2$, $M=t^6$. All bases
+are $M$. The two central edges have factor $M^{-2}$, so either pair costs one
+and the triple $1/M$. Each arm starts with one known edge of outward multiplier
+$t^4$, then its test edges. In scenario $j\in\{1,\ldots,k\}$ all tests have
+outward multiplier one except $j$ (the key, $1/M$) and $j+1$ if present (the
+trap, $t^3$). Divide outward multipliers by $M$ for the factors. Thus $n=k+5$
+and every pair costs at least one.
+
+Cache the triple and extend its two copies separately in test order until the
+key is found. Safe steps cost $t^{-2}$ and the key less. From that branch
+complete through the other arm. With both arms present each payment is at most
+$t^8 t^3/M^2=1/t$ even through the trap. This bounds the cache bill and the
+optimum above by constants, and the mandatory first pair bounds both below.
+
+For full resets fix the coins and follow safe answers until $k-1$ distinct tests
+have been made. On the safe input, any join lacking the full triple except a
+central pair costs at least $t^4$: within an arm it costs at least $M$, and
+extending a central pair uses the $t^4$ edge. A support reaching both arms costs
+at least $t^2$. If the policy first makes such an expensive move while at least
+two possible keys remain, choose one other than the newly crossed edge. Only
+one edge is new, so this consistent scenario pays at least $t^2$ (a trap only
+increases the charge). Otherwise every test is a one-arm extension. After first
+testing $1,\ldots,j-1$ in order, the next fresh test can only be $j$ or $j+1$
+by connectivity. Skipping $j$ costs $t^{-2}t^3=t$ on input $j$. Thus either
+one scenario costs at least $t$, or the first $k-1$ fresh tests alternate in
+order. Every switch then requires a new attempt paying for a central pair: two
+arms cannot coexist cheaply, and two blocks cannot both contain the triple.
+Inputs in the last half pay for $\Omega(k)$ such attempts. In either case uniform
+input costs $\Omega(k)$ in expectation since $t/k=k$, also after averaging over
+coins. This gives $G=\Omega(n)$.
+
+\paragraph{Censored rank tests.}
+Set $F=1$. We implement the following search with $N$ scenarios, indexed by
+$j=1,\ldots,N$. Put $M=100(N+n)^2$, $H=M(N+n)^3$. A test $i$ costs one for
+$i<j$, two at equality and at least $H$ for $i>j$. There are two keys: the
+correct one is determined by the parity of $j$. Every join containing it costs
+one; using the other first costs at least $H$. Thus $O_s=n-1$ by starting
+at the correct key and expanding. Prices in these constructions are in original
+units, not center units.
+
+All tests contain a common gate requiring an initial payment $M$ in any attempt
+without a payment of at least $H$. Apart from tests and keys, every cheap action
+has a fixed answer. Tests are ordered by levels with $o(N)$ level transitions;
+distinct tests at one level are incomparable supports. Fix the coins and follow
+the transcript giving answer one to every test. Its first $N-1$ distinct tests
+must occur in order to avoid a large bill: skipping rank $i$ costs at least $H$
+on input $i$,
+and trying a key while two consecutive ranks remain costs at least $H$ on one
+of them. Repeated tests cannot help. Either some input pays at least $H$, or
+on last-half inputs $\Omega(N)$ successive first tests require separate attempts:
+overlapping incomparable supports cannot coexist in one merge tree, and only
+$o(N)$ transitions change level. Thus the mean full bill under uniform rank is
+$\Omega(NM)$, since $H/N\ge NM$. This works for every tape. We realize cache
+bills $O(M)$, yielding $G=\Omega(N)$ in both classes.
+
+\emph{Star.} Use $r$ signal spokes, a challenge, two gates and two keys,
+$m=r+5$, $n=m+1$, $N=2^r$. Give signal $i=0,\ldots,r-1$ weight $w_i=2^r+2^i$.
+Rank subsets by increasing weight sum $\lambda_j$; binary residues distinguish
+subsets, and cardinalities give contiguous levels. Let $C=2+\sum_i w_i$,
+center $b=M^2 H^C$, gates $M/b$, signals $H^{w_i}$, challenge
+$2H^{C-\lambda_j}$ and wrong key $H^{C+1}$. Take the correct multiplier to be
+the reciprocal of $b\,H^{\sum_i w_i}(2H^C)H^{C+1}$. Every support containing
+that key clips. A lone gate costs $M$; without both
+gates any other join lacking the correct key costs at least $H$. The double gate
+has raw size $H^{-C}$. With both gates, signals alone still clip, the wrong
+key costs at least $H$, and adding the challenge to subset $i$ gives raw size
+$2H^{\lambda_i-\lambda_j}$, exactly the ranked tests. The cache pays $M$ once,
+forms all gate-plus-subset supports in size order for unit charges, tests in
+order through equality and finishes from the correct key. This costs
+$O(M+N+n)$, with just $r$ level transitions. Thus $G=\Theta(2^m)$.
+
+\emph{Path.} Use a central triple, $r$ arm vertices on the left and $r^\prime$
+on the right with $r^\prime\in\{r,r+1\}$, and two end keys. Thus
+$n=r+r^\prime+5$ and $N=rr^\prime$. Rank pairs $(u,v)$, $1\le u\le r$,
+$1\le v\le r^\prime$, by $\lambda=(r+1)(u+v)+u$, in contiguous diagonal
+levels. Put $C=3(2(r+2)^2+2)$. Give the triple bases $b=M^2 H^C$ and both
+central edges factor $M/b^2$, so either pair costs $M$ and the triple has
+raw size $H^{-C}$. Prescribe cumulative outward multipliers on the two arms:
+\[ L_u=H^{C/3+(r+2)u},\qquad R_v=2H^{2C/3-\lambda_j+(r+1)v}. \]
+Take consecutive ratios starting at one. Each multiplier is at least $H$ and
+each cumulative product at most $H^C$, since $\lambda_j\le(r+1)(2r+1)+r$.
+Thus one-arm extensions of the triple clip, and a two-arm interval of rank $i$
+has raw size $H^{-C}L_uR_v=2H^{\lambda_i-\lambda_j}$. Give all arm and end
+vertices base $U=H^{2C}$; the wrong and correct key multipliers are $H^{C+1}$
+and $U^{-2n}$. Divide outward multipliers by $U$ for the factors. All are at
+most one, and any join containing the correct key clips since even the product
+of all bases is at most $U^n$. Without that key the wrong one costs at least
+$H$, even from the triple. With neither triple nor correct key every join
+except a central pair costs at least $H$: it either starts within an arm or
+extends a central singleton or pair by a multiplier at least $H$.
+
+Cache the triple, build both one-arm lists and then test in order through
+equality. Each test extends a lower-rank interval by one vertex, using a
+one-arm interval on the boundary. All tests are proper supports. Finish from
+the correct key. This costs $O(M+N+n)$, with $O(r)$ level transitions. Hence
+$G=\Theta(n^2)$. These rank constructions concern size in vertices, not a
+polynomial bound on the bit lengths of all factors.
+
+\paragraph{Expansion with a small center.}
+Finally let $k\ge4$ range over powers of two, $s=2^k$, $D_0=2k+3\log_2 k$,
+$K=sD_0$, $b=sk$ blocks and $m=bK$ spokes. Take the least grid point
+$g=1+j/s^2$ with positive integer $j$ and $g^s\ge2$. The preceding point gives
+$2\le g^s\le2e^{1/s}$, so
+\[ R_0=2g^K=\Theta(2^{D_0})=\Theta(s^2k^3)=\Theta(mk). \]
+Use center $g^{-m}$, $F=1$, and multiplier $g$ everywhere except for one
+hidden marker $gR_0$. A prefix missing $u$ labels costs one without the marker
+and $\max(1,R_0/g^u)$ with it. Both clip for $u\ge K+s$. The sorted optimum
+is $m-1+R_0$.
+
+For fixed coins follow in each full attempt the answer that includes the marker
+at the first prefix where inclusion would be visible. This excludes at most
+$K+s$ locations (the omitted labels). Remaining locations give identical
+answers through the attempt because the marker stays included. At least half
+of all locations follow this branch for $b/4$ such attempts or until completion,
+since $(b/4)(K+s)\le m/2$. Each such attempt costs at least $m-K-s$ payments
+of at least one. Completion on the branch instead forces the last $s$ payments
+to be at least $R_0/g^s$ each. As $bm=\Theta(sR_0)$, a uniform location forces
+full risk $\Omega(s)$ also for randomized policies.
+
+For the cache partition the labels into $b$ blocks of size $K$. Starting with
+the center, recursively build the complements of both halves of a block list
+from its cached complement, appending the opposite half one label at a time.
+Each level takes $m$ steps of cost at most two, since at least $K$ labels are
+missing. Exactly one single-block complement clips, identifying the block
+containing the marker. From it test each omitted label separately at cost at
+most $2g$; only the marker fails to clip. Finish sorted. The extra bill is
+$O(m\log b+K)=O(R_0)$, proving $G=\Omega(s)=\Omega(\sqrt m/\log m)$ along
+this subsequence.
+\end{proof}
+
+\subsection{Single-pivot competitive bound among exchangeable straddlers}
+\label{sec:online-single-pivot}
+
+For deterministic feedback on arbitrary star boxes, \cref{thm:pure-feedback} leaves open whether the deterministic-to-adaptive ratio $D/A$ can grow without bound across general multi-type boxes.
+Adding a single arbitrarily uncertain pivot among exchangeable straddling boxes is strictly insufficient to create unbounded deterministic loss:
+
+\begin{theorem}[Constant Competitive Ratio for One Pivot Among Straddlers]
+\label{thm:single-pivot-190}
+Consider an independent star with $n \ge 1$ exchangeable ordinary spokes having interval $[l, h]$ ($0 < l \le 1 \le h$) and one arbitrary independent pivot spoke $[u, v]$ ($0 < u \le v$), under either floor $F = 0$ or $F = 1$ (including censored observations below the floor). Then the optimal fixed-permutation ratio $D$ and optimal deterministic adaptive ratio $A$ satisfy
+\[
+  D \;\le\; 190\, A.
+\]
+Across a $76$-box four-type test family evaluated exactly over the continuous box corners for $4 \le m \le 8$, the maximum observed gap remains tiny ($D/A \le 664/657 \approx 1.011$), whereas fully symmetric boxes $[l, h]^m$ always satisfy $D = A$.
+\end{theorem}

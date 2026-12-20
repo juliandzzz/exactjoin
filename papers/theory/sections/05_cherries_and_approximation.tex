@@ -1,0 +1,295 @@
+\section{Fixed-Cherry Complexity, Approximability, and Distribution-Free Transfer}
+\label{sec:fixed-h-approx}
+
+Sections~\ref{sec:fixed-h-approx:cliff}--\ref{sec:fixed-h-approx:approx} work on floor-free factorized trees ($F=0$) with nonnegative rational base cardinalities and edge selectivities.
+We first pin down exact and approximate complexity at a fixed cherry count $h$, then drop the cherry bound and classify unrestricted approximability by directional edge multipliers.
+Finally, \cref{sec:fixed-h-approx:reduced} drops multiplicative estimators altogether and transfers our recursive minimax decomposition to \emph{actual} intermediate join sizes on real acyclic databases after full semijoin reduction.
+The exact Lean~4 mechanization status of each clause is summarized in \cref{tab:main-results} and \cref{sec:conclusion}.
+
+\subsection{The two-to-three cherry threshold}
+\label{sec:fixed-h-approx:cliff}
+
+Even with two fixed seed edges and a junction bridge, $m$ optional attachments hanging off the two branches yield up to $2^m$ candidate wing supports, and \cref{prop:release-obstruction} rules out ordering them by a single global rank prefix.
+Two-cherry plans still admit an exact polynomial algorithm because we can compare candidate joint words as functions of two positive arm scales $(X, Y)$ rather than tracking raw supports.
+At three cherries, pairwise interactions across three arms already encode \textsc{Partition}.
+
+\begin{theorem}[The threshold for exact optimization]
+\label{thm:fixed-h-cliff}
+On floor-free factorized trees the following statements hold.
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item Computing an exact optimum restricted to $h(T) = 2$ (or reporting infeasibility, e.g., for $n \le 3$ or stars) and computing an exact optimum restricted to $h(T) \le 2$ (including the $n = 1$ singleton) both take polynomial time. For $n \ge 3$ and any cap $U$ with $h_D(V, U) \le 2$, deciding whether \emph{any} valid plan satisfies $\Cout(T) < U$ also takes polynomial time (and $n \le 2$ is decided directly).
+\item Deciding whether a valid plan satisfies $\Cout(T) < U$ is $\mathrm{NP}$-complete even on trees of maximum degree three with $h_D(V, U) = 3$, positive integer bases, and all edge selectivities $f_e \in (0, 1)$. The construction forces every qualifying plan to have exactly three cherries, and hardness persists when an explicit feasible incumbent of cost $U$ is supplied and the delivery order of the three arms into the hub is fixed.
+\end{enumerate}
+\end{theorem}
+
+The cap in part~(1) restricts cherries only among strict improvements below $U$ (\cref{cor:cherry-trichotomy}); in part~(2), the construction itself forces three cherries because $h_D = 3$ alone would still permit one- or two-cherry plans.
+Setting $h_D = 3$ immediately rules out any $\XP(h_D)$ algorithm on floor-free trees unless $\mathrm{P}=\mathrm{NP}$.
+
+\begin{proof}[Proof outline for two cherries]
+Guess the two vertex-disjoint seed edges $e_1, e_2$ and the bridge edge $e^*$ separating them (checking feasibility); by \cref{prop:tree-split}, there are $O(n^3)$ legal ordered seed/bridge triples.
+Fixing $(e_1, e_2, e^*)$ determines the mandatory trunk paths from $e_1$ and $e_2$ to the endpoints of $e^*$, leaving optional side subtrees hanging off each trunk and a single residual linear schedule above $e^*$.
+Choosing which optional attachments run before $e^*$ cannot be reduced to raw $(\text{cost}, \text{output size})$ Pareto pruning, because distinct masks leave different remaining tasks whose future bills multiply the emitted output.
+
+Assume first that all primitive factors are strictly positive.
+For each legal seed/bridge key and pair of arm cutoffs, classical \textsc{IKKBZ} pooling of mandatory inversions and rank-sorted independent child streams yield a \emph{canonical} optimal completion (while arbitrary tied optima need not share one order).
+Classify every normalized compound job by its net multiplier $t$: contracting jobs ($t < 1$) form the negative-rank stage and non-contracting jobs ($t \ge 1$, including $t = 1$) form the nonnegative-rank stage.
+After stripping out common external contributions, let $X, Y > 0$ denote the two positive continuation arm scales seen by a joint negative-stage word.
+Any candidate joint word prices as
+\[
+  a X + b Y + c X Y = X Y\bigl(a/Y + b/X + c\bigr),
+\]
+and inserting the next job $(\text{arm } i, t, c_{\mathrm{job}}, s)$ offers two choices: \emph{pre-junction} (scaling coordinate $X_i$ by $t$ and adding normalized shift $s X_i$) or \emph{defer} (leaving $(X, Y)$ unchanged and adding $K c_{\mathrm{job}} X Y$, where $K$ is the current mask-independent output mass).
+Both transitions evaluate the previous layer at a strictly positive point; breaking exact ties deterministically (defer before pre, more significant decision first) ensures that a canonical optimum survives every pruning step.
+
+Processing negative-rank jobs in rank order preserves Monge supermodularity of the \emph{rank-corrected} optimal value function $F(X, Y) + a K X Y$ (where $a := c_{\mathrm{job}}/(1 - t) > 0$ is the reciprocal rank; adding this bilinear correction is essential to supermodularity).
+Propagating opposite-order bit monotonicity and strict corrected slope differences backward shows that no two \emph{canonical winning words} can realize both $101$ and $010$ on any three coordinates of the same arm $i \in \{1, 2\}$.
+Hence the family of canonical winning bit-patterns on arm~$i$ has VC dimension at most~$2$, leaving at most $1 + m_i + \binom{m_i}{2} \le (m_i + 1)^2$ patterns per arm (for $m_i$ blocks) and at most $(m + 1)^4$ joint surviving candidates per layer.
+Testing survival of a candidate against rivals reduces, after dividing by $XY > 0$, homogenizing $(1/Y, 1/X, 1)$ with positive coordinates, and scaling strict slacks to at least~$1$ (while keeping non-strict inequalities non-strict), to a three-variable rational linear feasibility test.
+
+Once the negative stage is compressed, the remaining nonnegative-rank choices do not finish automatically: eliminating one arm by projected replay reduces the residual positive stage to a polynomial-dimensional epigraph linear program (at most $n + 2$ variables) over a deformed ideal domain that has polynomially many domain constraints but potentially exponentially many chain-epigraph inequalities.
+A weighted-square support check combined with a located ideal walk separates all epigraph inequalities using at most $n + 1$ value queries, and the cheapest queried ideal rounds any feasible fractional point without increasing cost.
+Solving these separation-oracle LPs over all pruned keys (at most $n^6 (n+1)^6 (2n+1)$ LPs overall, with polynomial bit length after clearing denominators of normalized prices) runs in polynomial time by standard rational equivalence of separation and optimization.
+
+To handle zero primitive factors without losing accuracy to magnification, write every nonzero reduced primitive as $a_j / d_j$, set $D := \prod d_j$ and $H := \prod \max(a_j, d_j)$ (so every original plan cost lies on the grid $D^{-1}\mathbb{Z}$), and replace every zero factor by $\delta := 1/(2nH)$.
+Every formerly zero intermediate term increases to at most $\delta H / D$ while nonzero terms stay unchanged, keeping total cost drift strictly below $1/(2D)$.
+Optimizing the positive perturbed instance and rounding down onto $D^{-1}\mathbb{Z}$ recovers the exact original optimum (and strict decision below $U$ tests against grid index $\lceil D U \rceil - 1$).
+Finally, comparing the best $2$-cherry plan (when feasible) against the $O(n^2)$ $1$-cherry optimum settles both $h \le 2$ and strict decision under $h_D(V, U) \le 2$.
+\end{proof}
+
+\begin{proof}[Proof outline for three cherries]
+We reduce from \textsc{Partition} on positive integer weights $w_1, \dots, w_m$ ($m \ge 1$, $W := \sum_{i=1}^m w_i$) using a $(9m + 7)$-vertex subcubic tree ($m + 2$ items in the attained-incumbent variant) built from a central hub with three arms, each seeded by one cheap cherry edge.
+The gadget has positive integer bases and selectivities in $(0, 1)$ built directly into its parameters; the joint seed bill plus $C(V)$ lies strictly below $U$, every non-seed edge costs above the residual budget, and cheap plans are forced to form all three seeds, certifying $h_D(V, U) = 3$.
+Along each arm $r \in \{1, 2, 3\}$, item $i \in \{0, \dots, m - 1\}$ contributes a two-step pendant $j = (i, r)$ that a canonical plan either completes privately on arm~$r$ ($\sigma_{i, r} = +1$) or defers until after arm delivery at the hub ($\sigma_{i, r} = -1$).
+Giving pendant~$j$'s two steps multipliers $(c_j - t_j,\; t_j/(c_j - t_j))$ (with $0 < t_j < c_j$) makes incoming product $P$ pay $P c_j$ in total while outputting $P t_j$; domination by canonical whole-pendant masks (allowing equality) is then proved directly.
+
+Set geometric guard scales $L_i := 100 W \cdot 1024^i$ and $K_i := 100 W \cdot 1024^{m-1-i}$ ($i = 0, \dots, m-1$), and define unsigned row parameter vectors
+\[
+  x_i := (L_i + w_i,\; 2 L_i,\; 3 L_i + w_i/7), \qquad c_i := (9 K_i/2 - 4 w_i,\; K_i - w_i,\; K_i/2).
+\]
+Put $t_j := 1 - \varepsilon x_j$ and calibrate each pendant's release price to $1 + \varepsilon d_j$, where (in row-major order, with $X, C$ suffix sums of $x, c$ and primed sums excluding the same arm) $d_j := (x_j/c_j)(D_j + C_{>j} - C'_{>j}/2) - X_{>j} - X'_{<j}/2$ and $D_j := M + (m - 1 - i) + (11, 3, 1)_r$.
+This input-only calibration cancels all linear unary terms in the mask variables $\sigma_{i,r} \in \{-1, +1\}$.
+Because completing a pendant privately discounts the later delivery of the other two arms whereas deferring it exposes that pendant to earlier off-arm discounts, every cross-arm pair $j < l$ produces an interaction proportional to $x_j c_l$ governed by the off-diagonal bilinear form $B(u', v') := \sum_{r \ne s} u'_r v'_s$.
+Writing $a = (1, -2, 3)$, $b = (9/2, -1, 1/2)$, $u = (1, 0, 1/7)$, and $v = (-4, 1, 0)$, any row using a locked sign pattern $\sigma_i (+1, -1, +1)$ produces signed row vectors $\sigma_i(L_i a + w_i u)$ and $\sigma_i(K_i b + w_i v)$.
+Since $B(a, b) = B(a, v) = B(u, b) = 0$ and $B(u, v) = 4/7$, whenever \emph{every} row is locked all $L_i K_j$ guard terms cancel and every pair $i < j$ collapses to $4 \sigma_i \sigma_j w_i w_j / 7$, giving total canonical energy
+\[
+  E^* + \frac{2}{7}\left(\sum_{i=1}^m \sigma_i w_i\right)^2.
+\]
+Every inconsistent (unlocked) row incurs a within-row penalty that dominates the geometric cross-row tails, pushing energy to at least $E^* + 10$, whereas any locked imbalanced partition has energy at least $E^* + 2/7$.
+Setting $M := 100(2 + \lfloor \sum x + \sum c \rfloor)^4$ and $\varepsilon := 1/(10000 M^4)$ keeps the exact transfer error between canonical $\Cout$ and $\mathrm{center} + \varepsilon(E - E^*)/4$ strictly below $\varepsilon/56$, so the threshold $U := \mathrm{center} + \varepsilon/28 \in (2M, 4M)$ separates YES ($< \mathrm{center} + \varepsilon/56$) from NO ($> \mathrm{center} + \varepsilon/14 - \varepsilon/56 > U$).
+
+For soundness against arbitrary plans below $4M$, the plan tree defines a laminar family of supports indexed by unique crossing edges (\cref{prop:tree-split}): skipping a predecessor along an arm leaves an uncancelled base/price ratio exceeding $4M$, forcing full prepared deliveries of the three arms.
+As joins advance, the set of completed jobs grows monotonically (while products of $t_j < 1$ decrease); decoding the set of privately completed jobs bounds any plan's cost from below by the canonical cost of that mask (private jobs at release, deliveries $A, B, C$, deferred jobs in reverse index order).
+Finally, to supply an attained feasible incumbent of cost $U$, multiply every $w_i$ by $16$ and append two auxiliary items of weight $8W + 1$: opposite auxiliary signs recover scaled imbalance, while equal auxiliary signs achieve minimum absolute imbalance~$2$ uniquely on the two complementary reference orientations (all original items opposed, every other equal-sign orientation having imbalance $\ge 34$). Taking the \emph{cheaper exact rational} cost of those two reference plans as the incumbent cap $U$ is beaten if and only if the original \textsc{Partition} instance is balanced.
+\end{proof}
+
+\subsection{Deterministic FPTAS for fixed cherry count}
+
+The three-cherry reduction separates exact balance from an exponentially small nonzero imbalance, so a $(1+\varepsilon)$-approximation only needs to distinguish relative gaps of size $\varepsilon$ rather than super-polynomially fine ties.
+
+\begin{theorem}[Approximation at fixed cherry count]
+\label{thm:fixed-h-fptas}
+Fix $h \ge 1$.
+On floor-free factorized trees, optimization restricted to $h(T) = h$ (reporting infeasibility if no $h$-cherry plan exists) or $h(T) \le h$ (including $h = 0$ when $n = 1$) admits a deterministic FPTAS.
+Let $M$ denote the number of distinct subset products formed from the $2n - 1$ indexed primitive factors (all $n$ relation bases $b_v$ and $n - 1$ edge selectivities $f_e$, including the empty product~$1$ and~$0$ if present); the underlying exact dynamic program runs in
+\[
+  (n+1)^{O(h^2)} M^{O(h)}\,\mathrm{poly}(\mathrm{bits})
+\]
+time. In particular, it runs in polynomial time whenever the multiplicative valuation rank $d$ (the $\Q$-dimension spanned by the prime-exponent vectors of the positive primitive factors) is fixed: projecting onto $d$ independent prime coordinates bounds each exponent sum in $[-L, L]$ (for input bit length $L$), giving at most $(2L + 1)^d$ positive subset products and hence $M \le (2L + 1)^d + 1$ without factoring.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+We first describe the exact product-state dynamic program when all primitive factors are positive, then add division-safe zero filling and geometric rounding.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Topology and mandatory-path decomposition:} Guess the $h$ seed edges, the $h - 1$ junction edges, and their merge order ($n^{O(h)}$ choices). Deleting the $h - 1$ junction edges leaves $h$ components, each containing one seed; orient every component away from its seed. Each phase starts at a seed or junction and ends below its parent junction (or at the root), giving $2h - 1$ linear phases. Guess the phase in which each edge along the at most $2h - 2$ mandatory paths to junction endpoints is executed in nondecreasing parent order, respecting delivery deadlines: this gives $(n + 1)^{O(h^2)}$ mandatory schedules and $(n + 1)^{O(h)}$ mandatory ideals per phase. Normalize all off-path hanging forests via \textsc{IKKBZ} pooling into independent compound optional jobs once released.
+  \item \textbf{Largest-rank-first scan and compressed pivot state:} By \cref{thm:bushy-asi} with a stable lexicographic tie-break, in a canonical optimum every already available job of smaller rank executes before any larger-rank optional job on the same operand, recovering the co-released stream order. Actual execution therefore obeys ascending rank, while the DP scans optional jobs in \emph{decreasing} rank order. Within each phase, trace successive suffix-maximum optional jobs as \emph{pivots} (a phase may have arbitrarily many pivots, not just $O(h)$). Between current mandatory ideal $P$ and next ideal $Q$, the interval preceding pivot~$i$ consists of the normalized forest $B$ of $Q \setminus P$ together with all lower-rank local jobs released in $Q \setminus P$ (forced because available at pivot~$i$), plus free jobs already available at phase start in the first interval only, followed by a mandatory-only tail. Because lower-rank jobs are scanned later, a phase's compressed DP memory needs only its first pivot and first ideal, current ideal $P$, a started flag, and a committed multiplier $s$---not the full sequence of earlier pivots.
+  \item \textbf{Residual-product transitions:} Guess each phase's total optional product $A$ and free optional product $R$ ($M^{O(h)}$ choices), which fixes every phase entry scale $x$ (seed price or bridge factor times child outputs) and exit scale $x A \prod q_{\mathrm{core}}$; initialize total cost to $\sum x$. Store unscanned residual products $(a, u)$ initialized to $(A, R)$ and committed multiplier $s = 1$. When scanning optional job $e$ with multiplier $t_e$ and cost $c_e$, try assigning $e$ to its home phase or any ancestor phase, dividing $a$ by $t_e$ (and $u$ by $t_e$ if free at that phase). A local job whose release is already covered is forced there at no extra charge; a free job entering a phase that already has a pivot is forced into its first interval $B$ immediately after the prefix $W$ of rank $\le \rank(e)$, mapping continuation factor $F$ to $t_e F + d_e$ with $d_e := c_e t(W) - (t_e - 1)c(W)$, which adds $x u d_e$ (using $u$ after division). Otherwise $e$ either defers to an ancestor phase (forbidden past the root) or opens a new pivot at ideal $Q$, paying $x m'(c_B + t_B c_e)$ (with $m' = u$ at the first pivot and $m' = s$ later) and updating $s \leftarrow m' t_B t_e$, $P \leftarrow Q$. At termination require all residuals $(a, u) = (1, 1)$ and add each phase's tail $x s c_{\mathrm{tail}}$. Because the DP is a layered DAG ordered by descending rank, keeping minimum cost labels works even though $d_e$ can be negative; each numerical field uses a constant number of subset products/quotients per phase, yielding the claimed time bound and backtracking a physical plan.
+  \item \textbf{Division-safe zero filling and FPTAS rounding:} Because the residual transitions divide by $t_e$, zero cannot simply be treated as an absorbing state. For exact optimization, replace every zero primitive by $\delta := 1/(2nH)$ as in \cref{thm:fixed-h-cliff}(1) (multiplying $M$ by at most $2n$ choices for the count of replaced zeros) and round the optimum down onto $D^{-1}\mathbb{Z}$. For the FPTAS at accuracy $0 < \eta \le 1$ (capping requests $> 1$ at $1$), fill zeros with $\delta := \eta/(8nH)$ and round every resulting positive primitive upward to an integral power of $r := 1 + \eta/(8n)$. For every valid plan $T$, the rounded cost $G(T)$ satisfies $C(T) \le G(T) \le r^{2n}(C(T) + \eta/(8D)) \le (1 + \eta/2)(C(T) + \eta/(8D))$. If $\mathrm{OPT} > 0$, then $\mathrm{OPT} \ge 1/D$ gives $C(T_{\mathrm{alg}}) \le (1 + \eta)\mathrm{OPT}$; if $\mathrm{OPT} = 0$, then $C(T_{\mathrm{alg}}) < 1/D$ forces $C(T_{\mathrm{alg}}) = 0$. Rounded exponents span $O(n^2(L + \log n)/\eta)$ integers (negative exponents allowed), so exact integer exponents and rational powers run in polynomial time for every fixed~$h$.
+\end{enumerate}
+\end{proof}
+
+\paragraph{Using an incumbent.}
+For $n \ge 3$, given an explicit feasible plan of cost $U$ with $h_D(V, U) \le h$, returning the cheaper of this incumbent and the at-most-$h$-cherry $(1+\varepsilon)$-approximation yields a $(1+\varepsilon)$-approximation to the unrestricted optimum (though not an exact strict-improvement test): either $U$ is already optimal, or every optimum beats $U$ and therefore has at most $h$ cherries.
+
+\subsection{Three cherries with unary primitives}
+
+The FPTAS rounds individual factors. Even a product of small rational factors can distinguish plans whose relative cost gap is smaller than any inverse polynomial in the unary input length.
+
+\begin{theorem}[Uniform unary reduction]
+\label{thm:unary-three}
+Given a $3$-\textup{\textsc{SAT}} formula $\varphi$ with $n$ variables and $m$ clauses ($m=O(n)$), a deterministic algorithm running in time $2^{O(\log^4(n+2))}$ outputs a floor-free subcubic tree query with $h_D(V,1322)=3$ and threshold $1322$ such that:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item $\varphi$ is satisfiable if and only if some valid plan has $\Cout(T)<1322$;
+\item every base cardinality $b_v$ and every denominator $d_e$ of the reciprocal-integer selectivities $f_e = 1/d_e$ is a positive integer bounded by a fixed polynomial in $n$;
+\item the tree has $2^{O(\log^4(n+2))}$ vertices, so the total unary encoding length is $2^{O(\log^4(n+2))}$.
+\end{enumerate}
+\end{theorem}
+
+The proof in \cref{app:unary} replaces the exponential weights of the three-cherry reduction with short balanced products of small integers (using the sign-change discrepancy bound of Belov and Konyagin~\cite{belov1996free}).
+Soundness against arbitrary plans survives replacing each scalar multiplier by a product word because pre-hub nonsingletons must still contain a seed, fragmented words fuse back into whole jobs by rank descents after release, and private versus deferred jobs still collapse to the canonical mask with transfer error below $g/112$ against midpoint slack $g/28$.
+A quasipolynomial-time exact algorithm in unary length, in particular a pseudo-polynomial one, would imply $\mathrm{NP}\subseteq\mathrm{QP}$.
+Indeed the same map applies to arbitrary $3$-\textsc{SAT} formulas with formula size $N$ in place of $n$, and a composition of quasipolynomial time bounds is quasipolynomial. Neither advice nor a hardness hypothesis for sparse SAT is needed; however, this is a quasipolynomial reduction and is not known to run in polynomial time.
+
+\subsection{Approximability trichotomy for unrestricted plans}
+\label{sec:fixed-h-approx:approx}
+
+Once $h$ is unbounded, the inverse-polynomial relative gap of \cref{thm:strong-np} excludes an FPTAS unless $\mathrm{P} = \mathrm{NP}$.
+To determine what multiplicative approximation remains possible on floor-free trees ($n = 1$ is trivial), we classify instances by the directed attachment multipliers $q_{v \to u} = b_v f_{\{u, v\}}$ in both directions of every edge $\{u, v\}$ (with a harmless overlap between uniform contraction and uniform expansion on all-neutral instances where $q_{v\to u} = 1$ everywhere; call an instance \emph{mixed-drift} when both $q < 1$ and $q > 1$ occur, and \emph{polynomial-range} when all primitive bases and selectivity numerators/denominators are polynomially bounded in $n$).
+
+\begin{theorem}[Approximation by direction of size change]
+\label{thm:approx-trichotomy}
+For unrestricted binary plans on floor-free factorized trees, the following guarantees hold.
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item \textbf{Uniformly contracting ($q_{v\to u} \le 1$ in both directions):} An optimal left-deep plan is globally optimal and can be computed in $O(n^2)$ arithmetic operations.
+\item \textbf{Uniformly expanding ($q_{v\to u} \ge 1$ in both directions):} A deterministic $O(n^2)$-operation algorithm achieves a $4/3$-approximation. The same guarantee holds whenever $C$ is monotone on connected nonsingleton supports (after handling $C(V) = 0$ directly, positive pendant-leaf rescaling restores bidirectional expansion without changing any nonsingleton product).
+\item \textbf{Mixed drift:} Unless $\mathrm{P} = \mathrm{NP}$, for every fixed real $d \ge 1$ no polynomial-time $2^{n^d}$-approximation exists on general mixed-drift trees, and no polynomial-time $n^d$-approximation exists even on polynomial-range spiders.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+In the contracting case, take a deepest bushy junction with children $A, B$ ordered so that $C(A) \le C(B)$, keep the subplan for $A$, and append the $|B|$ vertices of $B$ one by one in a connected traversal starting at $B$'s bridge endpoint.
+Because every step in $B$ is contracting, every internal join in the discarded subplan for $B$ paid at least $C(B)$ (no positivity assumption is needed, including zero factors). Each of the $|B| - 1$ nonfinal new linear joins pays at most $C(A) \le C(B)$ and the final root charge is unchanged, so repeating eliminates every bushy junction without increasing $\Cout$.
+
+In the expanding case ($n \ge 2$), if $C(V) = 0$ then monotonicity on charged connected supports forces all nonsingleton charges to be zero, so any valid plan is optimal. Otherwise all primitives are strictly positive.
+Whenever $u$ has a second neighbor $w \neq v$, monotonicity gives $q_{v \to u} = C(\{w, u, v\})/C(\{w, u\}) \ge 1$; for every degree-$1$ vertex $u$ set $c_u := \min(1, q_{v \to u}) > 0$ (and $c_u := 1$ for internal vertices), then rescale $b'_u := c_u b_u$ and $f'_{uv} := f_{uv}/(c_u c_v)$.
+This internal gauge preserves every nonsingleton connected product and enforces $q'_{v \to u} = q_{v \to u}/c_u \ge 1$ everywhere (including $n = 2$, where both endpoints are leaves; the rescaled selectivities need not stay $\le 1$).
+Recursively split each nonsingleton support $S$ at a legal cut $e = \{u, v\}$ into $(A, B)$ minimizing $\max_{\mathrm{lex}}\{(C'(A), |A|), (C'(B), |B|)\}$ using the \emph{normalized} singleton products $C'(\{w\}) := b'_w$ (raw pre-gauge singletons can fail) and deterministic tie-breaking by edge index.
+Two directed subtree-product sweeps per recursive node compute all candidate cuts in $O(|S|)$ operations, giving $\sum |S| = O(n^2)$ operations overall.
+
+To prove the $4/3$ ratio, orient the minimizing split so that $\mathrm{key}(A) \le \mathrm{key}(B)$, and write $a := C'(A)$, $b := C'(B)$, $c := C'(S)$, and $d := C'(\{u, v\})$.
+For any competitor plan $T$ on $S$, let $T_A, T_B$ be its projections onto $A, B$ (deleting leaves outside each side and suppressing unary nodes). For every $e$-spanning subtree $R$ of $T$, let $D_R := \Cout(R) - \Cout(R_A) - \Cout(R_B)$ be the projection deficit.
+We induct upward along the $e$-spanning chain of $T$ to show $D_R \ge d$ and, whenever $A \subseteq R$, $D_R \ge C'(R) - [a - d]_+$.
+At the deepest separating join $R$ (whose children lie inside $A$ and $B$), $R_A$ and $R_B$ omit the root of $R$, so $D_R = C'(R) \ge d$ (and if $A \subseteq R$, $C'(R) - [a - d]_+ \le C'(R)$). Merging with a sibling wholly in $A$ adds nonnegative loss $C'(R) - C'(R \cap A)$, establishing the second invariant once $A$ is complete.
+Finally, when $A \subseteq R$ and $R$ merges with a sibling $Y \subseteq B$, let $X := (R \cap B) \setminus Y$ and extend the $X$--$Y$ cut edge $f$ to all of $B$ with sides $L \supseteq X$ and $H \supseteq Y$. Because $H \subsetneq B$ has strictly smaller key than $B$, the minimax choice of $(A, B)$ forces $C'(A \cup L) \ge b = C'(L) C'(H) f'_f$, whence $C'(A) f'_e \ge C'(Y) f'_f$ and therefore $C'(A \cup X) \ge C'(X \cup Y)$; thus the prior bound on $R \setminus Y$ pays for the newly projected charge $C'(X \cup Y)$ in $T_B$, preserving $D_R \ge C'(R) - [a - d]_+$.
+At the root $R = S$, bidirectional expansion across $e$ gives $d c = C'(\{u,v\}) C'(S) \ge a b \ge a^2$, so $[a - d]_+ \le a - a^2/c \le c/4$ and hence
+\[
+  \Cout(T) - \Cout(T_A) - \Cout(T_B) \;\ge\; c - \tfrac{c}{4} \;=\; \tfrac{3}{4} C(S).
+\]
+By induction on $T_A$ and $T_B$, the greedy split pays $C(S) + \tfrac{4}{3}(\Cout(T_A) + \Cout(T_B)) \le \tfrac{4}{3}\Cout(T)$.
+
+In the mixed-drift case, reduce from an $\mathrm{NP}$-hard integer-exponent \textsc{Exact 3-Cover} (X3C) tree-bottleneck decision instance: in YES instances some valid plan keeps every internal exponent at most $K$, whereas in NO instances every valid plan incurs some internal exponent at least $K + 1$ (with both positive and negative directed increments, ensuring mixed drift).
+Shifting every vertex log-weight by $+M$ and every edge log-weight by $-M$ shifts every connected support uniformly by $+M$ (since $|E(S)| = |S| - 1$) without altering directed increments, yielding integer bases and selectivities in $(0, 1]$ upon exponentiating in base $B$.
+Taking $B > (n - 1)\rho$ separates $(n - 1) B^{M+K}\rho < B^{M+K+1}$; setting $B := 2^{n^{\lceil d \rceil + 1}}$ with $M := 11m + 8$ rules out any polynomial-time $2^{n^d}$-approximation.
+To obtain the polynomial-range $n^d$-inapproximability (where polynomial $B$ alone would not bound polynomial exponents), we use a longer constant-exponent unary bottleneck spider whose vertex logs lie in $[0, 2]$, edge logs lie in $[-3, 0]$, and directed increments are $\pm 1$: shifting by $4$ and taking $B := n^{\lceil d \rceil + 2}$ keeps all base cardinalities and selectivity denominators at most $B^7 = \mathrm{poly}(n)$ while preserving the $n^d$ gap.
+\end{proof}
+
+On a four-vertex path with unit selectivities and bases $(2, 1, 1, 2)$, the minimax split costs $8$ against the optimum $7$, attaining equality in the local projection deficit ($7 - 2 - 2 = 3 = \tfrac{3}{4} \cdot 4$) with global ratio $8/7$ (a tight local bound, not a $4/3$ global lower bound).
+
+\subsection{Beyond multiplicative models: tight 4-approximation on reduced acyclic databases}
+\label{sec:fixed-h-approx:reduced}
+
+Up to this point, every result has used the classical multiplicative estimator~\eqref{eq:factorized}, where \cref{thm:approx-trichotomy}(3) warns that worst-case mixed drift destroys all polynomial-time approximation.
+Yet \cref{ex:bushy-gap} already illustrates why such non-monotone behavior is an artifact of unreduced joins: its connected triples have size $M$ while the full join has size~$1$.
+In real relational engines, acyclic queries are routinely preprocessed by exact semijoin reduction~\cite{yannakakis1981} (or approximate Bloom-filter variants such as Robust Predicate Transfer~\cite{zhao2025rpt}) precisely to eliminate dangling tuples before join execution.
+We now drop the multiplicative estimator completely and show that our recursive minimax splitter transfers directly to \emph{actual} intermediate join sizes on any fully reduced acyclic database---pinning down the exact approximation constant~$4$.
+
+\paragraph{Distribution-free relational model.}
+Let $G = (V, E)$ be a tree of $n = |V| \ge 1$ relation occurrences, with one equality join predicate (possibly on composite keys) per edge $e \in E$, and no extra cycle predicates, projections, duplicate elimination, mid-join filters, or cross products.
+A finite database $D = (D_v)_{v \in V}$ assigns to each vertex $v$ a finite relation $D_v$ of rows identified by distinct private row IDs (allowing repeated join keys under set semantics).
+For every nonempty connected subset $S \subseteq V$, let $C_D(S) \in \mathbb{Z}_{\ge 0}$ be the \emph{actual} cardinality of the equijoin $\Join_{v \in S} D_v$ along the induced subtree edges $E(S)$.
+For any valid binary join plan $T$ on $G$, write $W(T) := \Cout(T) = \sum_{u \text{ internal}} C_D(\supp(u))$ for its exact flat root-inclusive join-output work after reduction (excluding base scan and reduction costs), $\mathrm{OPT} := \min_T W(T)$ over all valid binary plans, and $\mathrm{OPT}_{\mathrm{LD}} := \min_{T \text{ LD}} W(T)$ over left-deep plans.
+Call $D$ \emph{fully reduced} (no dangling tuples) if for every $v \in V$, every row $r \in D_v$, and every incident edge $\{v, u\} \in E$, there exists a matching row in $D_u$.
+
+\begin{theorem}[Distribution-free post-reduction optimality and tight 4-approximation]
+\label{thm:reduced-approx}
+Let $G = (V, E)$ be a tree query on $n \ge 1$ relation occurrences.
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+  \item \textbf{Structural law of reduced databases:} Exact two-pass semijoin reduction~\cite{yannakakis1981} removes all dangling tuples without altering the full join answer, making $C_D$ nonnegative, \emph{connected-monotone} ($C_D(A) \le C_D(B)$ for all connected $A \subseteq B$), and \emph{overlap-supermodular}:
+  \begin{equation}
+    C_D(A \cup B) + C_D(A \cap B) \;\ge\; C_D(A) + C_D(B)
+    \label{eq:overlap-supermod}
+  \end{equation}
+  for all connected $A, B \subseteq V$ with $A \cap B \neq \emptyset$. No independence or uniformity assumption is needed.
+  \item \textbf{Tight left-deep loss:} For every nonnegative connected-monotone cost function $C$, $\mathrm{OPT}_{\mathrm{LD}} \le \lfloor n / 2 \rfloor\,\mathrm{OPT}$. Conversely, for every $n \ge 2$, the supremum of $\mathrm{OPT}_{\mathrm{LD}} / \mathrm{OPT}$ over positive-answer reduced databases is exactly $\lfloor n / 2 \rfloor$, already realized in the limit on $n$-vertex paths.
+  \item \textbf{Strict $4$-approximation by minimax splitting:} For every nonnegative connected-monotone overlap-supermodular cost function $C$, every recursive minimax split---cutting each connected nonsingleton support $S$ at an edge minimizing $\max_{\mathrm{lex}}\{(C(A), |A|), (C(B), |B|)\}$ using actual singleton counts $C(\{v\})$---produces a valid plan $T_{\mathrm{mm}}$ with
+  \begin{equation*}
+    W(T_{\mathrm{mm}}) \;\le\; 4\,\mathrm{OPT},
+  \end{equation*}
+  with strict inequality $W(T_{\mathrm{mm}}) < 4\,\mathrm{OPT}$ whenever $n \ge 2$ and $C(V) > 0$. The algorithm makes $O(n^2)$ connected-count oracle calls and runs in polynomial time in the explicit database size without materializing intermediate joins.
+  \item \textbf{Matching inapproximability:} For every fixed $\varepsilon \in (0, 3)$, computing a $(4 - \varepsilon)$-approximation to $W$ is $\mathrm{NP}$-hard even on explicitly listed reduced star databases.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(1).} A semijoin removes from its recipient only rows lacking a current match at the sender, so every full join assignment supplies its own witnesses and survives. Rooting $G$ arbitrarily, a bottom-up postorder pass ensures every surviving parent row matches at least one row in every child subtree; a subsequent top-down preorder pass retains only rows matching a surviving parent without destroying any downward witness. Hence every surviving row matches across every incident edge.
+By induction on a tree, any valid assignment on a connected subset $S$ extends one adjacent vertex at a time (each new vertex has a unique inward edge to the current subtree, hence a matching row) to a full assignment on $V$.
+Therefore the valid assignments on $S$ are precisely the restrictions of the full join answer, so restriction from any larger connected support $B \supseteq A$ is surjective, proving $C_D(A) \le C_D(B)$.
+Now let $A, B \subseteq V$ be connected with nonempty intersection $I := A \cap B$. Because $G$ is a tree, $I$ is connected and there is no edge between $A \setminus B$ and $B \setminus A$.
+Condition on each valid assignment $\tau$ on $I$, and let $a_\tau, b_\tau$ be its numbers of extensions to $A$ and $B$. Since every assignment on $I$ extends to $V$, we have $a_\tau, b_\tau \ge 1$, and gluing independent extensions across $I$ yields exactly $a_\tau b_\tau$ extensions of $\tau$ to $A \cup B$. Summing $(a_\tau - 1)(b_\tau - 1) = a_\tau b_\tau + 1 - a_\tau - b_\tau \ge 0$ over all $\tau$ on $I$ (including the empty sum when $C_D(I) = 0$) gives~\eqref{eq:overlap-supermod}.
+
+\emph{Part~(2).} Write $r := \lfloor n / 2 \rfloor$. For $n = 1$, $W = 0$; for $n = 2$, every plan is left-deep with ratio~$1$. For $n \ge 3$, let $T^*$ be any optimal plan and let $A$ be the root child of $T^*$ with more vertices, so $|A| \ge n - r \ge 2$.
+Grow a left-deep prefix of $n - r$ connected vertices inside $A$ (yielding $n - r - 1 \le r$ internal joins, each costing at most $C(A)$ by monotonicity), then append the remaining $r$ vertices one by one in connected order (yielding $r$ internal joins, each costing at most $C(V)$). Because $T^*$ pays $C(A)$ and $C(V)$ at distinct internal nodes ($|A| \ge 2$), $\mathrm{OPT}_{\mathrm{LD}} \le r C(A) + r C(V) \le r\,\mathrm{OPT}$.
+For the lower bound on $n \ge 2$, take the $n$-vertex path $1 - 2 - \dots - n$ with two colors $\{0, 1\}$, placing $N \ge 1$ rows per color (with distinct private IDs) at vertices $r$ and $r + 1$ and one row per color at every other vertex, with every edge matching colors.
+Every row extends across all edges, and any connected interval containing $j \in \{0, 1, 2\}$ heavy vertices has cardinality $2 N^j$.
+Any interval omitting at least one of $\{r, r + 1\}$ has length at most $\max(r, n - r) = n - r$, so the last $r$ joins of every left-deep plan contain both $r$ and $r + 1$ and pay $2 N^2$ each ($\mathrm{OPT}_{\mathrm{LD}} \ge 2 r N^2$).
+By contrast, splitting between $r$ and $r + 1$ yields two subpaths of $r$ and $n - r$ vertices, costing at most $2 N^2 + 2(n - 2)N$ in total, so $\mathrm{OPT}_{\mathrm{LD}} / \mathrm{OPT} \ge r N / (N + n - 2) \to r$ as $N \to \infty$.
+
+\emph{Part~(3).} Fix a greedy minimax split of $S = A \sqcup B$ across cut edge $e$, and write $c := C(S)$ and $b := \max(C(A), C(B))$.
+For any competitor plan $T$ on $V$ and any node of $T$ with support $Q$, define the reserve $\Phi_S(Q) := [C(S \cap Q) - c/2]_+$ if $Q$ intersects both $A$ and $B$ (equivalently, $e \subseteq Q$), and $\Phi_S(Q) := 0$ otherwise.
+At each internal join $Q = L \sqcup R$ of $T$ (with bridge edge $f$), charge the reserve drop $\Delta_S(Q) := \Phi_S(Q) - \Phi_S(L) - \Phi_S(R)$: at the root of $T$ we have $\Phi_S(V) = c/2$, at every leaf $\Phi_S = 0$, and at most one child of $Q$ can contain $e$ and hold positive reserve, so $\sum_{Q \in T} \Delta_S(Q) = c/2$.
+If $f \notin E(S)$, then $S \cap Q$ lies inside one child and $\Delta_S(Q) = 0$.
+If $f \in E(S) \setminus \{e\}$, write $P := S \cap Q$ and let $U$ be the component of $S \setminus \{f\}$ retaining $e$; its opposite component $S \setminus U$ is a proper subset of $A$ or $B$, hence has strictly smaller lexicographic key $(C, |\cdot|)$ than the greedy maximum (even on equal counts), so minimax forces $C(U) \ge b$.
+Because $P$ and $U$ are connected and share $e$, overlap-supermodularity~\eqref{eq:overlap-supermod} gives
+\[
+  C(P) - C(P \cap U) \;\le\; C(P \cup U) - C(U) \;\le\; c - b,
+\]
+bounding $\Delta_S(Q) \le c - b$. When $f = e$, both children have zero reserve, so $\Delta_S(Q) = \Phi_S(Q) \le c/2$ (and $\le c$).
+
+Conversely, fix an internal node $Q$ of $T$ with bridge edge $f$. A greedy split $S$ can have $\Delta_S(Q) > 0$ only if $S$ lies on the unique greedy ancestor chain down to the split $S_f$ that cuts $f$, and only when $C(Q) \ge C(S \cap Q) > c_S / 2$ (where $c_S := C(S)$).
+Starting from the highest (first) ancestor $S_1$ on that chain with positive payment, each strict ancestor $S_i$ along the chain pays at most $c_{S_i} - b_{S_i} \le c_{S_i} - c_{S_{i+1}}$ (since the next greedy child has count at most $b_{S_i}$), skipped nodes pay $0$, and the terminal split $S_f$ pays at most $c_{S_f}$.
+These bounds telescope to at most $c_{S_1}$, which satisfies $c_{S_1} < 2 C(Q)$ (and if no ancestor pays, the sum is $0 < 2 C(Q)$ whenever $C(Q) > 0$).
+Summing over all internal greedy splits $S$ and competitor nodes $Q$ yields
+\[
+  \frac{1}{2} W(T_{\mathrm{mm}}) \;=\; \sum_{S \in T_{\mathrm{mm}}} \frac{c_S}{2} \;=\; \sum_{Q \in T} \sum_{S \in T_{\mathrm{mm}}} \Delta_S(Q) \;\le\; 2 W(T),
+\]
+with strict inequality already at the root $Q = V$ whenever $n \ge 2$ and $C(V) > 0$. Minimizing over $T$ gives $W(T_{\mathrm{mm}}) \le 4\,\mathrm{OPT}$ (strictly $< 4\,\mathrm{OPT}$ for $n \ge 2, C(V) > 0$).
+
+At each recursive support $S$, evaluating all $2(|S| - 1)$ candidate sides over the $n - 1$ internal splits makes $O(n^2)$ connected-count oracle calls.
+On an explicit database $D$, each connected count $C_D(S)$ is computed in polynomial time without materializing intermediate joins by rooting $G[S]$ arbitrarily and running bottom-up dynamic programming: each row's conditional extension count is the product over child vertices of the sums of conditional counts of matching child rows ($1$ at leaves), summed over the root table (each count has $O(1 + \sum_v \log(1 + |D_v|))$ bits).
+
+\emph{Part~(4).} We reduce from \textsc{Min-Sum Set Cover} on uniform hypergraphs: given $m \ge 1$ elements and $L \ge 1$ sets such that every element belongs to exactly $k \ge 1$ sets ($k$ unbounded), find a permutation $\pi$ of the $L$ sets minimizing $F(\pi) := \sum_{e=1}^m \tau_e(\pi)$, where $\tau_e(\pi) \in \{1, \dots, L\}$ is the $1$-indexed position of the first set covering element~$e$.
+By Feige, Lov{\'a}sz, and Tetali~\cite[Thm.~13 (author version)]{feige2004mssc}, for every fixed $\varepsilon > 0$ it is $\mathrm{NP}$-hard to approximate uniform \textsc{Min-Sum Set Cover} within ratio $4 - \varepsilon$.
+Set $M := 1 + \lceil 8 L / \varepsilon \rceil$ and construct an $(L + 1)$-vertex star with hub $h$ and leaves $1, \dots, L$ (one edge-specific key column per leaf).
+For each element $e \in [m]$, give the hub one row with color~$e$ in every key column; give leaf~$i$ exactly $M$ rows of color~$e$ if set~$i$ contains~$e$ and $1$ row of color~$e$ otherwise (all with distinct private row IDs).
+Every color appears at every vertex, so $D$ is fully reduced, and the explicit table size is $m[1 + L + k(M - 1)] \le m(1 + L M)$ rows ($O((mL + mkM)\log(2 + mLM))$ data bits), polynomial for every fixed $\varepsilon > 0$ (the exponential full-join size $m M^k$ is never written).
+On a star, every nonsingleton connected support contains hub~$h$, so every internal split detaches one singleton leaf; reading the $L$ detached leaves \emph{from the root down} (opposite to execution order) maps valid join plans bijectively (up to child swaps) to permutations $\pi$ of $\{1, \dots, L\}$.
+At the $j$-th internal node from the root, the leaf cut at position~$j$ still participates in that node's support, so element~$e$ contributes $M^k$ at every step $j \le \tau_e(\pi)$ (including the root at $j = 1$) and at most $M^{k - 1}$ at every step $j > \tau_e(\pi)$.
+Summing over all $m$ elements and $L$ internal nodes (since $F(\pi) \ge m$) gives
+\[
+  M^k F(\pi) \;\le\; W(\pi) \;\le\; M^k F(\pi) + m L M^{k-1} \;\le\; M^k F(\pi)\bigl(1 + L/M\bigr).
+\]
+A polynomial-time $(4 - \varepsilon)$-approximation to $W$ would therefore return a permutation $\pi_{\mathrm{alg}}$ with $F(\pi_{\mathrm{alg}}) \le (4 - \varepsilon)(1 + L/M) F^* < (4 - \varepsilon/2) F^*$, a contradiction unless $\mathrm{P} = \mathrm{NP}$.
+\end{proof}
+
+\begin{remark}[Boundary cases, root convention, and formal coverage]
+\label{rem:reduced-boundaries}
+At $n = 1$, $W = 0$ and the ratio is vacuous; at $n = 2$, $W = C_D(V)$ and the sole plan is optimal; at $n = 3$, every plan is left-deep ($\lfloor 3/2 \rfloor = 1$). When $C_D(V) = 0$, global extension (and abstract nonnegative monotonicity) forces every connected count to vanish, so the non-strict inequality $W \le 4\,\mathrm{OPT}$ still holds.
+Crucially, for $n \ge 4$, neither the $\lfloor n/2 \rfloor$ left-deep bound nor the $4$-approximation transfers to root-excluding $\Cprop$ by subtracting $C_D(V)$: on the two-color path of part~(2), left-deep proper cost is at least $2(r - 1)N^2$ while the balanced split pays at most $2(n - 2)N$ proper cost, already unbounded at $n = 4$. Conversely, because adding $C_D(V) \ge 0$ preserves any multiplicative factor, part~(4) also rules out a polynomial-time $(4 - \varepsilon)$-approximation for $\Cprop$.
+Finally, note that part~(4) establishes tightness of the constant~$4$ conditionally on $\mathrm{P} \neq \mathrm{NP}$ (and we remark that an unconditional reduced-star family also drives the worst-case ratio of recursive minimax splitting arbitrarily close to~$4$).
+In Lean~4 (\texttt{Wave13/SIP.lean}, \texttt{Wave16/ReducedApprox.lean}, \texttt{Wave16/TwoColor.lean}), we formalize the global no-dangling extension/overlap-supermodularity properties, the exact $\lfloor n/2 \rfloor$ left-deep factor, and both $W(T_{\mathrm{mm}}) \le 4\,\mathrm{OPT}$ and strict $W(T_{\mathrm{mm}}) < 4\,\mathrm{OPT}$; the two-pass semijoin procedure, the $O(n^2)$-query count DP, and the uniform MSSC hardness reduction are paper proofs.
+\end{remark}
+
+\Cref{tab:fixed-h-approx} summarizes the fixed-cherry, unrestricted factorized, and post-reduction regimes proved in this section.
+
+\begin{table}[!htbp]
+\centering
+\caption{Fixed-cherry complexity, unrestricted factorized approximability, and post-reduction transfer (\cref{thm:fixed-h-cliff,thm:fixed-h-fptas,thm:unary-three,thm:approx-trichotomy,thm:reduced-approx}).}
+\label{tab:fixed-h-approx}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.35cm} >{\raggedright\arraybackslash}p{4.15cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Regime (trees)} & \textbf{Exact / Decision} & \textbf{Approximation and mechanism} \\
+\midrule
+Left-deep ($h = 1$, $F = 0$) & $\mathrm{P}$ ($O(n^2)$ ops) & Exact (\textsc{IKKBZ} / ASI) \\
+Exact $h = 2$, $h \le 2$; or strict cap $h_D \le 2$ ($F = 0$) & $\mathrm{P}$ (\cref{thm:fixed-h-cliff}(1)) & Exact (rank-corrected $(X,Y)$ envelope, separation LP, zero fill) \\
+Fixed $h = h_D = 3$ (mixed, $F = 0$) & $\mathrm{NP}$-c; no $\XP(h_D)$ unless $\mathrm{P}=\mathrm{NP}$ (\cref{thm:fixed-h-cliff}(2)) & No unary exact algorithm in $\mathrm{QP}$ unless $\mathrm{NP}\subseteq\mathrm{QP}$ (\cref{thm:unary-three}) \\
+Any fixed $h \ge 1$ ($F = 0$) & $\mathrm{P}$ at fixed rank $d$ (\cref{thm:fixed-h-fptas}) & Deterministic FPTAS via descending-rank product-state DP \\
+Unbounded $h$, contracting ($q \le 1$, $F = 0$) & $\mathrm{P}$ ($O(n^2)$ ops) & Exact left-deep optimum (\cref{thm:approx-trichotomy}(1)) \\
+Unbounded $h$, expanding ($q \ge 1$, $F = 0$) & $\mathrm{NP}$-hard (\cref{rem:tree-search-bridge}) & Deterministic $4/3$-approx in $O(n^2)$ ops (\cref{thm:approx-trichotomy}(2)) \\
+Unbounded $h$, mixed drift ($F = 0$) & Strongly $\mathrm{NP}$-c (\cref{thm:strong-np}) & No $2^{n^d}$-approx $\forall d \ge 1$ unless $\mathrm{P}=\mathrm{NP}$ (\cref{thm:approx-trichotomy}(3)) \\
+\midrule
+\emph{Reduced acyclic DBs} (no factorization, actual $C_D$) & $\mathrm{NP}$-hard on stars (\cref{thm:reduced-approx}(4)) & Tight $<4$-approx in $O(n^2)$ count queries (poly in $|D|$); LD loses $\lfloor n/2\rfloor$; no $(4-\varepsilon)$-approx unless $\mathrm{P}=\mathrm{NP}$ \\
+\bottomrule
+\end{tabularx}
+\end{table}

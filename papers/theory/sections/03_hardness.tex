@@ -1,0 +1,290 @@
+\section{Hardness of Bushy Join Ordering}
+\label{sec:complexity}
+
+Under multiplicative $\Cout$, balancing local intermediate charges on a branch against the output cardinality delivered to its merge encodes \textsc{Subset Sum} and \textsc{3-Partition} directly on trees.
+
+\subsection{NP-completeness and \texorpdfstring{$\Wone$}{W[1]}-hardness in the cherry budget}
+\label{sec:complexity:w1}
+When $k$ branches feed a central hub $u_0$, advancing along a branch incurs extra local intermediate charges while shrinking the cardinality delivered to $u_0$. \Cref{fig:w1-gadget} balances these two terms so that minimum-cost branch prefixes solve a prescribed target sum.
+
+Here the number $k$ of selector branches fixes the cherry budget at $k + 1$, independently of the lengths of the choice lists.
+The $\Wone$-hardness below rules out fixed-parameter tractable ($\FPT$) running time $g(k)N^c$ unless $\FPT=\Wone$~\cite{cygan2015parameterized}; \cref{sec:fixed-h-approx} later establishes the stronger obstruction that even $\XP(h_D)$ fails at $h_D=3$ unless $\mathrm{P}=\mathrm{NP}$.
+
+\begin{theorem}[Hardness with a cherry budget]
+\label{thm:w1-hard}
+Consider floor-free trees ($F=0$, $n \ge 3$) with binary-encoded integer bases $b_v\ge 1$, rational selectivities $f_e\in(0,1]$, and rational threshold $U$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Deciding whether there exists a valid full plan $T$ with $\Cout(T)<U$ is $\mathrm{NP}$-complete.
+\item The bounded decision problem---asking whether there exists a valid full plan $T$ with $\Cout(T)<U$ and $h(T) \le h_{\mathrm{out}}$---is $\Wone$-hard even for the joint parameter $(h_D(V,U), h_{\mathrm{out}})$.
+\item Computing an optimal plan remains $\Wone$-hard even when an explicit feasible incumbent $T_{\mathrm{inc}}$ with $\Cout(T_{\mathrm{inc}})=U_{\mathrm{inc}} \in (U, 2L)$ (and $U_{\mathrm{inc}} < 2U$, where $L \in \mathbb{Z}_{\ge 1}$ is the instance's unit-selectivity rescaling factor, sharing the same affordable budget $h_D$) is supplied and the merge order of the $k = h_D - 1$ labeled selector components into the already seeded hub is prescribed.
+\end{enumerate}
+\end{theorem}
+
+In the reduction from \textsc{$k$-Multiple-Choice Sum} (select one integer $x_i \in L_i$ from each of $k$ lists to hit target $T$), two-element lists $L_i=\{0,w_i\}$ already encode \textsc{Subset Sum} for ordinary $\mathrm{NP}$-hardness, while the number of lists $k$ fixes the cherry budget at $k+1$ for $\Wone$-hardness.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  xscale=.84,yscale=.95, every node/.style={font=\footnotesize},
+  anc/.style={circle, draw=oiGray, fill=black!6, inner sep=1.6pt, minimum size=16pt},
+  seed/.style={circle, draw=oiBlue, very thick, fill=oiBlue!14, inner sep=1.4pt, minimum size=15pt},
+  blk/.style={rectangle, draw=oiOrange!85!black, thick, rounded corners=2.2pt, fill=oiOrange!18, inner sep=2.4pt, font=\scriptsize},
+  gate/.style={rectangle, draw=oiVermilion, thick, double, double distance=1.0pt, rounded corners=2.2pt, fill=oiVermilion!12, inner sep=2.2pt, font=\scriptsize}
+]
+  % --- Panel (a): Tree gadget ---
+  \node[font=\footnotesize\bfseries] at (1.10, 2.95) {(a) Hub-and-selector tree gadget};
+  \node[anc] (hub) at (0.0, 0.25) {$u_0$};
+  \node[seed] (hseed) at (-1.65, 1.25) {$s_0$};
+  \draw[oiBlue, very thick] (hub) -- node[above, sloped, font=\scriptsize, text=oiBlue] {$H$} (hseed);
+  \node[gate] (g1) at (-1.55, -0.65) {$g_1\,(Q)$};
+  \node[gate] (g2) at (-3.35, -0.65) {$g_2\,(\gamma)$};
+  \draw[thick] (hub) -- (g1) -- (g2);
+  \node[anc] (u1) at (1.85, 1.20) {$u_1$};
+  \node[seed] (s1) at (1.85, 2.25) {$s_1$};
+  \draw[oiBlue, very thick] (u1) -- node[right, font=\scriptsize, text=oiBlue] {$x$} (s1);
+  \node[blk] (b11) at (3.45, 1.20) {$a_{1,1}, b_{1,1}$};
+  \node[blk] (b12) at (5.30, 1.20) {$a_{1,2}, b_{1,2}$};
+  \draw[thick] (hub) -- node[above, sloped, font=\scriptsize] {$r/x$} (u1) -- (b11) -- (b12);
+  \node at (3.45, 0.25) {$\vdots$};
+  \node[anc] (uk) at (1.85, -0.70) {$u_k$};
+  \node[seed] (sk) at (1.85, -1.75) {$s_k$};
+  \draw[oiBlue, very thick] (uk) -- node[right, font=\scriptsize, text=oiBlue] {$x$} (sk);
+  \node[blk] (bk1) at (3.45, -0.70) {$a_{k,1}, b_{k,1}$};
+  \node[blk] (bk2) at (5.30, -0.70) {$a_{k,2}, b_{k,2}$};
+  \draw[thick] (hub) -- node[below, sloped, font=\scriptsize] {$r/x$} (uk) -- (bk1) -- (bk2);
+  \node[font=\scriptsize, text=black!75, align=center] at (1.10, -2.35) {Prefix $x_i \in L_i$: block bill $\alpha x_i$, output $\approx e^{-\varepsilon x_i}$};
+
+  % Vertical divider
+  \draw[dashed, oiGray!60] (6.40, -2.50) -- (6.40, 3.05);
+
+  % --- Panel (b): Quadratic potential well ---
+  \begin{scope}[shift={(7.45, -1.45)}]
+    \node[font=\footnotesize\bfseries] at (3.05, 4.40) {(b) Gate $g_1$ quadratic potential well};
+    % Axes
+    \draw[-{Latex[length=2mm]}, thick, oiGray] (0, 0) -- (5.95, 0) node[right, font=\scriptsize] {$A = \sum_i x_i$};
+    \draw[-{Latex[length=2mm]}, thick, oiGray] (0, 0) -- (0, 3.55) node[left=1pt, font=\scriptsize] {cost};
+    % Threshold U
+    \draw[oiVermilion, dashed, thick] (0, 1.50) -- (2.35, 1.50) (3.75, 1.50) -- (5.65, 1.50);
+    \node[left, font=\scriptsize\bfseries, text=oiVermilion] at (0, 1.50) {$U$};
+    % Parabola y = 0.80 + 0.50*(x - 3.05)^2
+    \draw[oiBlue, very thick, domain=1.05:5.05, smooth, samples=50] plot (\x, {0.80 + 0.50*(\x - 3.05)*(\x - 3.05)});
+    % Vertical dashed at A=T, T-1, T+1
+    \draw[dotted, oiGray] (3.05, 0) -- (3.05, 0.80);
+    \draw[dotted, oiGray] (1.65, 0) -- (1.65, 1.78);
+    \draw[dotted, oiGray] (4.45, 0) -- (4.45, 1.78);
+    \node[below, font=\scriptsize] at (1.65, -0.05) {$T{-}1$};
+    \node[below, font=\scriptsize\bfseries, text=oiGreen!75!black] at (3.05, -0.05) {$T$};
+    \node[below, font=\scriptsize] at (4.45, -0.05) {$T{+}1$};
+    % Points
+    \fill[oiGreen!80!black] (3.05, 0.80) circle (3.0pt);
+    \draw[oiVermilion, very thick, fill=white] (1.65, 1.78) circle (2.8pt);
+    \draw[oiVermilion, very thick, fill=white] (4.45, 1.78) circle (2.8pt);
+    % Labels
+    \node[font=\scriptsize\bfseries, text=oiGreen!75!black, above=3pt] at (3.05, 0.84) {YES};
+    \node[font=\scriptsize, text=oiVermilion, left=2pt] at (1.58, 1.92) {NO};
+    \node[font=\scriptsize, text=oiVermilion, right=2pt] at (4.52, 1.92) {NO};
+    \node[font=\scriptsize, text=oiBlue] at (3.35, 3.65) {$\alpha A + \prod P_i \approx 1 - \tfrac{\varepsilon^2 T^2}{2} + \tfrac{\varepsilon^2(A - T)^2}{2}$};
+    \node[font=\scriptsize, text=black!75] at (3.05, -0.90) {Only integer $A = T$ falls inside the well};
+  \end{scope}
+\end{tikzpicture}
+\caption{Proof mechanism of \cref{thm:w1-hard} (shown in unscaled coordinates). (a)~Hub-and-selector tree gadget: blue thick edges are the $k+1$ unique affordable seeds ($h_D = k+1$); orange difference blocks trade linear block bill $\alpha x_i$ (separate from the branch seed charge) for approximate attenuation $P_i \approx e^{-\varepsilon x_i}$. (b)~After all $k$ selectors synchronize at $u_0$, gate $g_1$ charges $P = \prod_i P_i \approx e^{-\varepsilon A}$, creating a convex quadratic well $\alpha A + P$ whose unique integer minimum below unscaled cap~$U_0$ occurs at $A = T$.}
+\label{fig:w1-gadget}
+\end{figure}
+
+\begin{proof}[Proof overview]
+Membership in $\mathrm{NP}$ is immediate because any valid join tree has $n - 1$ internal merges whose exact rational cardinalities have polynomial bit length.
+For $\mathrm{NP}$-hardness and simultaneous $\Wone$-hardness in $(h_D, h_{\mathrm{out}})$, we reduce from \textsc{$k$-Multiple-Choice Sum} ($k$-MC-SUM: pick one integer $x_i \in L_i$ from each of $k$ lists to sum to $T$, itself $\Wone$-hard in $k$ from \textsc{Multicolored Clique} with equal padded color classes and radix $2m+1$~\cite{cygan2015parameterized}). After sorting and deduplicating each list and subtracting $\min L_i$ from $L_i$ and $T$ (disposing of empty lists or trivial targets $T \le 0$ or $T > W := \sum_i \max L_i$ via fixed valid YES/NO instances), we may assume $k \ge 1$, $0 \in L_i$, and $1 \le T \le W$. The construction has three steps in unscaled coordinates followed by uniform rescaling (complete parameter choices and bit-length checks appear in \cref{app:w1}):
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Hub-and-selector tree and seed budget:} Build the tree of \cref{fig:w1-gadget} with hub $u_0$, $k$ selector anchors $u_1, \dots, u_k$, one cheap private seed leaf $s_i$ per anchor (seed sizes $H$ at $u_0$ and $x$ at each $u_i$), and a two-vertex gate $g_1 - g_2$ at $u_0$. Before final rescaling, the $k+1$ disjoint seed pairs sum to $H + kx \le \varepsilon^2/1000 < U_0 - \gamma \le U_0 - C(V)$ (with unscaled cap $U_0 < 2$), whereas every non-seed pair costs $> 2$ by our choice of common base $B$, prohibiting any other cherry below~$2$ and fixing $h_D(V, U_0) = h_{\mathrm{out}} = k + 1$.
+  \item \textbf{Difference blocks (linear cost + approximate exponential decay):} To each selector $u_i$, attach $|L_i| - 1$ two-vertex blocks encoding consecutive list gaps $\delta > 0$. For incoming branch product $z$, choosing the block's two multipliers $(a, b)$ so that $ab = t := 1 - \varepsilon\delta + \tfrac{1}{2}(\varepsilon\delta)^2$ and $a + ab = \alpha\delta / z$ makes the two vertices pay total charge $z(a+ab) = \alpha\delta$, so completing a prefix up to $x_i \in L_i$ pays the \emph{linear} block bill $\alpha x_i$ while attenuating the branch product by $P_i = \prod t \approx e^{-\varepsilon x_i}$.
+  \item \textbf{Gate synchronization, quadratic well, and rescaling:} In unscaled coordinates, only seeds can be cherries below~$2$. Every completed subproduct exceeds~$1/2$, every unfinished first block step satisfies $a \ge 50Q - 1$, and $Q H r^k = 1$ with $r = 1/4$: consequently, an unseeded first hub/selector join costs at least $Br/2$ or $B/(2Qx)$ (both $>2$), firing gate $g_1$ before all $k$ selectors merge into $u_0$ costs at least~$2$, and any pre-gate \emph{hub} support containing an unfinished block costs at least $(50Q - 1)/(2Q) > 2$. Every valid plan below~$2$ therefore reaches $g_1$ with product $P = \prod_{i=1}^k P_i$ for some valid choice sum $A = \sum_{i=1}^k x_i$, yielding the soundness lower bound $\Cout \ge \alpha A + P$. Taking $\varepsilon := 1/[1000(1+W)^3]$ and $\alpha := \varepsilon(1 - \varepsilon T)$ centers this bound as
+  \begin{equation*}
+    \alpha A + P \;=\; 1 - \frac{\varepsilon^2 T^2}{2} + \frac{\varepsilon^2 (A - T)^2}{2} + \mathrm{err}, \qquad |\mathrm{err}| \le \frac{\varepsilon^3 W^3}{3} < \frac{\varepsilon^2}{1000}.
+  \end{equation*}
+  Conversely, for any choice with $A = T$, the canonical schedule (firing $g_2$ immediately after $g_1$ and then completing each remaining block consecutively) incurs total non-main overhead $< \varepsilon^2/100$. Since integer displacement for $A \neq T$ is at least $\varepsilon^2/2$, setting $U_0 := 1 - \varepsilon^2 T^2/2 + \varepsilon^2/4$ guarantees that any plan costing $< U_0$ has $A = T$, and for every choice with $A = T$ there exists a plan costing $< U_0$. Selecting empty prefixes ($A = 0$) produces an explicit incumbent of cost $U_{\mathrm{inc},0} \in [1, 1 + \varepsilon^2/100) \subset (U_0, 2)$ (with $U_{\mathrm{inc},0} < 2U_0$ since $U_0 > 3/4$) and identical $h_D = k + 1$; fixing the merge order of the $k$ selectors into the seeded hub preserves this completeness witness. Finally, let $L := \lceil\max(1, \max_e f_e)\rceil$, multiply every base cardinality by $L$, and divide every edge selectivity by $L$. Since $|E(S)| = |S| - 1$ on every connected tree support and $F = 0$, every connected product and both caps $U := L U_0$ and $U_{\mathrm{inc}} := L U_{\mathrm{inc},0} \in (U, 2L)$ scale uniformly by $L$, preserving $h_D$ and all cost comparisons while achieving $b_v \in \mathbb{Z}_{\ge 1}$, $f_e \in (0, 1]$, and polynomial bit length.
+\end{enumerate}
+\end{proof}
+
+\begin{corollary}[Hardness on trees of maximum degree three]
+\label{cor:subcubic-w1}
+All three conclusions of \cref{thm:w1-hard}---$\mathrm{NP}$-completeness, simultaneous $\Wone$-hardness in $h_D$ and $h_{\mathrm{out}}$, and incumbent/fixed-order robustness with $b_v \in \mathbb{Z}_{\ge 1}$ and $f_e \in (0, 1]$---hold even on \emph{subcubic} trees ($\Delta(G) \le 3$), yielding a sharp degree dichotomy against chains ($\Delta \le 2$, solvable in $O(n^3)$ time~\cite{ono1990}).
+\end{corollary}
+\begin{proof}[Proof overview]
+Replace the high-degree hub $u_0$ in \cref{fig:w1-gadget} by a $k$-port chain $u_0 - v_1 - \dots - v_k$ whose directed attachment multipliers equal~$1$ (multiplicatively neutral), keeping seed $s_0$ at $u_0$, moving gate $g_1 - g_2$ to $v_k$, reattaching each selector $u_i$ to its port $v_i$, and replacing $n$ by $n+k$ in $Q$ and $\gamma$ before defining $H, x, B, L$.
+Every vertex now has degree at most~$3$. Internal port pairs cost $> 2$ (preventing port cherries), and in any plan below unscaled cap~$2$, the earliest port merged off the seeded hub would either form a forbidden non-seed cherry or attach to a seeded selector branch at cost $\ge B r / 2 > 2$. Ports therefore attach to the seeded hub spine in path order (possibly interleaved with selectors) at total completeness overhead $\le kH$, still absorbed into the $\varepsilon^2/100$ slack (full check in \cref{app:w1}).
+\end{proof}
+
+\subsection{Strong NP-completeness on length-2 spiders and subcubic trees}
+\label{sec:complexity:strong}
+The preceding reduction uses exponentially large weights to encode prefix choices. With polynomially bounded weights, even the binary choice on each two-edge leg of a spider---bundling the leg into a cherry or attaching its two vertices separately to hub $o$---suffices to match a prescribed histogram of job weights at the hub (\cref{fig:strong-np-proof}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  xscale=.95,yscale=.99, every node/.style={font=\footnotesize},
+  nd/.style={circle, draw=oiGray, fill=black!6, inner sep=1.4pt, minimum size=15pt},
+  hub/.style={circle, draw=oiVermilion, thick, fill=oiVermilion!12, inner sep=1.4pt, minimum size=15pt},
+  lf/.style={circle, draw=oiGray, fill=white, inner sep=1.2pt, minimum size=14pt}
+]
+  % --- Panel (a): 3-Partition -> 3-step flow ---
+  \node[font=\footnotesize\bfseries] at (2.15, 3.50) {(a) Three-step flow};
+  \node[nd, draw=oiBlue, thick, fill=oiBlue!14] (f0) at (0.25, 1.45) {$0$};
+  \node[nd] (f1) at (1.55, 2.15) {$y_1$};
+  \node[nd] (f2) at (2.90, 2.15) {$y_2$};
+  \node[nd] (g1) at (1.55, 0.75) {$y'_1$};
+  \node[nd] (g2) at (2.90, 0.75) {$y'_2$};
+  \node[nd, draw=oiGreen!80!black, thick, fill=oiGreen!14] (fB) at (4.15, 1.45) {$B$};
+  \draw[-{Latex[length=1.8mm]}, thick, oiBlue] (f0) -- node[above left, font=\scriptsize, inner sep=1pt] {$p_1$} (f1);
+  \draw[-{Latex[length=1.8mm]}, thick, oiBlue] (f1) -- node[above, font=\scriptsize, inner sep=1.5pt] {$p_2$} (f2);
+  \draw[-{Latex[length=1.8mm]}, thick, oiBlue] (f2) -- node[above right, font=\scriptsize, inner sep=1pt] {$p_3$} (fB);
+  \draw[-{Latex[length=1.8mm]}, thick, oiOrange!85!black] (f0) -- node[below left, font=\scriptsize, inner sep=1pt] {$p_4$} (g1);
+  \draw[-{Latex[length=1.8mm]}, thick, oiOrange!85!black] (g1) -- node[below, font=\scriptsize, inner sep=1.5pt] {$p_5$} (g2);
+  \draw[-{Latex[length=1.8mm]}, thick, oiOrange!85!black] (g2) -- node[below right, font=\scriptsize, inner sep=1pt] {$p_6$} (fB);
+  \node[font=\scriptsize, text=black!75, align=center] at (2.20, -0.45) {$p_j \in (B/4, B/2) \Rightarrow$ every\\$0\to B$ path is a triple};
+
+  \draw[dashed, oiGray!55] (4.70, -0.85) -- (4.70, 3.15);
+
+  % --- Panel (b): Spider leg dichotomy ---
+  \begin{scope}[shift={(5.15, 0)}]
+    \node[font=\footnotesize\bfseries] at (2.40, 3.50) {(b) Length-$2$ leg choice};
+    % Mode 1: split
+    \node[hub] (o1) at (0.30, 2.15) {$o$};
+    \node[lf] (x1) at (1.35, 2.15) {$X_i$};
+    \node[lf] (y1) at (2.40, 2.15) {$Y_j$};
+    \draw[thick] (o1) -- (x1) -- (y1);
+    \node[right=3pt of y1, font=\scriptsize, text=oiGray] {split};
+    % Mode 2: cherry
+    \node[hub] (o2) at (0.30, 0.85) {$o$};
+    \node[lf, draw=oiBlue, thick, fill=oiBlue!12] (x2) at (1.35, 0.85) {$X_i$};
+    \node[lf, draw=oiBlue, thick, fill=oiBlue!12] (y2) at (2.40, 0.85) {$Y_j$};
+    \draw[thick] (o2) -- (x2);
+    \draw[oiBlue, very thick] (x2) -- (y2);
+    \draw[oiBlue, dashed, rounded corners=3.5pt] (0.94, 0.44) rectangle (2.81, 1.26);
+    \node[right=4pt of y2, font=\scriptsize, text=oiBlue] {cherry};
+    \node[font=\scriptsize, text=black!75, align=center] at (2.40, -0.45) {Bundling replaces $X_i, Y_j$\\by $X_i + Y_j$ (target $W_\ell$)};
+  \end{scope}
+
+  \draw[dashed, oiGray!55] (10.15, -0.85) -- (10.15, 3.15);
+
+  % --- Panel (c): Convex quadratic spine ---
+  \begin{scope}[shift={(11.20, 0.38)}]
+    \node[font=\footnotesize\bfseries] at (2.15, 3.12) {(c) Convex spine well};
+    \draw[-{Latex[length=1.8mm]}, thick, oiGray] (0, 0) -- (4.35, 0) node[right, font=\scriptsize] {$c$};
+    \draw[-{Latex[length=1.8mm]}, thick, oiGray] (0, 0) -- (0, 2.25) node[above=1pt, font=\scriptsize] {$A(T)$};
+    \draw[oiBlue, very thick, domain=0.55:3.75, smooth, samples=40] plot (\x, {0.55 + 0.55*(\x - 2.15)*(\x - 2.15)});
+    \draw[dotted, oiGray] (2.15, 0) -- (2.15, 0.55);
+    \node[below, font=\scriptsize\bfseries, text=oiGreen!75!black] at (2.15, -0.02) {$c^*$};
+    \fill[oiGreen!80!black] (2.15, 0.55) circle (2.6pt);
+    \draw[oiVermilion, very thick, fill=white] (3.30, 1.28) circle (2.4pt);
+    \draw[{Latex[length=1.5mm]}-{Latex[length=1.5mm]}, oiVermilion, thick] (3.30, 0.55) -- (3.30, 1.28);
+    \draw[dotted, oiGray] (2.15, 0.55) -- (3.48, 0.55);
+    \node[right, font=\scriptsize, text=oiVermilion] at (3.35, 0.92) {$\ge 1$};
+    \node[font=\scriptsize, text=oiBlue] at (2.15, 2.10) {$A^* + \tfrac{1}{2}\|c - c^*\|_2^2$};
+    \node[font=\scriptsize, text=black!75, align=center] at (2.15, -1.10) {Near-$1$ error $< 1/4$\\preserves unit gap};
+  \end{scope}
+\end{tikzpicture}
+\caption{Three-step proof pipeline of strong $\mathrm{NP}$-completeness at $F = 0$ (\cref{thm:strong-np}). (a)~Unary \textsc{3-Partition} becomes a $k$-unit flow on $\{0,\dots,B\}$ where $p_j \in (B/4, B/2)$ forces every $0 \to B$ path to take three steps. (b)~On a pure length-$2$ spider (diameter~$4$, contrasting with $O(n^2)$ diameter-$3$ double-stars), each leg either attaches singly or bundles into one cherry of weight $X_i + Y_j$, with the convex spine well enforcing the target matching condition $W_\ell = X_i + Y_j$. (c)~The additive spine cost satisfies $A(T) \ge A^* + \tfrac{1}{2}\|c - c^*\|_2^2$, separating $c = c^*$ (YES) from $c \neq c^*$ (NO) by at least~$1$, preserved under near-$1$ multiplicative encoding (error $< 3/16 < 1/4$).}
+\label{fig:strong-np-proof}
+\end{figure}
+
+A \emph{fully polynomial-time approximation scheme} (FPTAS) returns a plan within a factor $1+\varepsilon$ of optimal in time polynomial in the input bit length and $1/\varepsilon$.
+In \cref{thm:strong-np} below, the unary encoding separates YES and NO instances by an inverse-polynomial relative margin, ruling out any FPTAS.
+
+\begin{theorem}[Strong hardness and the diameter threshold]
+\label{thm:strong-np}
+Deciding whether a valid cross-product-free binary plan beats a strict rational cap $U$ on floor-free multiplicative trees ($F = 0$, $b_v \in \mathbb{Z}_{\ge 1}$, $f_e \in (0, 1]$) is \emph{strongly} $\mathrm{NP}$-complete---with all base cardinalities and all numerators and denominators of the selectivities $f_e$ and threshold $U$ bounded by a polynomial in the output vertex count---even when restricted to either:
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item pure length-$2$ spiders (diameter~$4$, every leg having exactly $2$ vertices), or
+  \item subcubic trees of maximum degree at most~$3$.
+\end{enumerate}
+Consequently, unless $\mathrm{P} = \mathrm{NP}$, bushy join ordering on trees admits no FPTAS under either root-inclusive $\Cout$ or root-excluding $\Cprop$.
+By contrast, every tree of diameter at most~$3$ (including $n \in \{1, 2\}$, stars, and double-stars, having at most $2$ non-leaf vertices) is solvable in $O(n^2)$ arithmetic operations ($O(n^2) \cdot \mathrm{poly}(\mathrm{bitlen})$ bit complexity, via $q$-sorted pendant prefixes at the at most two non-leaf anchors) under arbitrary factorized weights and any floor $F \ge 0$ (\cref{thm:leaf-quotient}(3)).
+\end{theorem}
+\begin{proof}[Proof overview]
+Three modular ingredients eliminate super-polynomial weights completely (full parameter construction and error bounds in \cref{app:strong}):
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Flow reformulation of 3-Partition:} Encode unary \textsc{3-Partition} ($3k$ items $p_j \in (B/4, B/2)$ summing to $kB$) as Numerical Matching with Target Sums on $m := kB$ positions. Form three $m$-element multisets: $x$ (the $3k$ steps $p_j$ padded with $m - 3k$ zeros), $y$ ($k$ copies of starts $\{0, \dots, B-1\}$), and $b$ ($k$ copies of ends $\{1, \dots, B\}$). Setting $K := B + 1$ and shifting into disjoint value bands $X = K + x$, $Y = 3K + y$, $W = 4K + b$, a bijection matching $X_i + Y_j = W_\ell$ corresponds to a $k$-unit flow from $0$ to $B$ whose nonzero flow decomposes into $k$ three-step paths while unused internal slots pair as zero loops.
+  \item \textbf{Additive spider and convex-quadratic spine:} Attach one two-edge leg of weights $(X_i, Y_j)$ to hub $o$ for every pair $(i, j) \in [m]^2$ (\cref{fig:strong-np-proof}(b)). Each leg either sends two singleton jobs $(X_i, Y_j)$ to the hub or bundles into a cherry of whole cherry charge $D_{ij}$ replacing them by one bundled job $X_i + Y_j$. Write $\chi_z(t) := [t \le z]$, $c_0 := m(\sum \chi_{X_i} + \sum \chi_{Y_j})$, and $c^* := (m-1)(\sum \chi_{X_i} + \sum \chi_{Y_j}) + \sum \chi_{W_\ell}$. In the additive hub model, sorting hub jobs in nondecreasing order (feasible because $X_i < Y_j$ on every unbundled leg) charges each job of weight $\ge t$ a running~$1$ at every subsequent prefix inclusive, giving sorted hub cost $H(c) := \sum_t c(t)(c(t) + 1)/2$. Bundling leg $(i, j)$ subtracts $\Delta_{ij} := \chi_{X_i} + \chi_{Y_j} - \chi_{X_i + Y_j}$ from $c_0$; setting its whole cherry charge to $D_{ij} := \langle c^* + \tfrac{1}{2}, \Delta_{ij} \rangle$ (realized via proximal top penalty $a_{\mathrm{prox}} = D_{ij} - Y_j > 0$ and $a_{\mathrm{dist}} = 0$, integral since $\sum_t \Delta_{ij}(t) = 0$ and $D_{ij} \ge m(m-1)K > Y_j$) cancels the linear term in $H(c) - H(c^*) = \langle c^* + \tfrac{1}{2}, c - c^* \rangle + \tfrac{1}{2}\|c - c^*\|_2^2$. Hence $A(T) \ge A^* + \tfrac{1}{2}\|c - c^*\|_2^2$, with equality $A(T) = A^*$ if and only if $c = c^*$ \emph{and} the hub jobs are sorted. Disjoint value bands recover the three multisets from $c = c^*$ (up to relabeling duplicates), while integrality gives $A(T) \ge A^* + 1$ on every NO instance (\cref{fig:strong-np-proof}(c)).
+  \item \textbf{Signed subcubic port chain and uniform near-one embedding:} To reach maximum degree~$3$ in the additive model before embedding, replace hub $o$ by a chain of $s = m^2$ ports rooted at $p_1$ with $P := A^* + 1$, $a_p := (s - 1)P$ for every port, $w_{p_1} := 0$, and $w_p := -P$ for every other port $p$. Any connected support containing $\ell \ge 1$ ports then pays $(s - \ell)P$ plus its leg weights. Restricting any plan to the $s$-port path yields $s - 1$ internal port-subtree sizes whose $i$-th smallest value is at most $i + 1$ (since a node of size $t$ has $t - 2$ internal descendants), so port joins alone cost at least $A_{\mathrm{port}} := (s - 1)(s - 2)P/2$ (attained by a chain); attaching a leg to any incomplete port interval adds at least $P = A^* + 1$, excluding it below $A_{\mathrm{port}} + A^* + 1$ (independent off-center leg cherries may still form earlier). Finally, on either rooted additive tree on $r$ vertices with $Z := \sum_v (a_v + |w_v|)$ and $M := 16r(Z + 1)^2$, set $b_v := M + a_v$ and $f_{\{\mathrm{par}(v),v\}} := (M + w_v)/(M(M + a_v)) \in (0, 1]$. Every connected support $S$ with shallowest vertex $t$ satisfies $C(S) = (M + a_t)\prod_{v \in S \setminus \{t\}}(1 + w_v/M) = M + A(S) + R_S$ with $|R_S| \le 3Z^2/M$ (uniformly valid for signed $w_v$), so $|\sum R_S| < 3/16 < 1/4$. Letting $D := (r-1)M + A_{\mathrm{target}}$ (for $A_{\mathrm{target}} = A^*$ or $A_{\mathrm{port}} + A^*$), the strict threshold $U := D + 1/2$ separates YES ($< D + 1/4$) from NO ($> D + 3/4$), and invoking an FPTAS at $\eta := 1/[8(D+1)]$ decides \textsc{3-Partition} under $\Cout$ (and also under $\Cprop$, since adding back $C(V) \ge 0$ converts any $(1+\eta)$-approximate proper plan into a $(1+\eta)$-approximate inclusive plan).
+\end{enumerate}
+\end{proof}
+
+\begin{remark}[Near-One Bridge to Average-Case Tree Search]
+\label{rem:tree-search-bridge}
+Setting $a_v = w_v \ge 0$ (nonnegative integer search weights, or after clearing denominators) in the near-one encoding of \cref{thm:strong-np} ($b_v = M + w_v$, $f_e = 1/M$) yields $A(S) = \sum_{v \in S} w_v$ and $\Cout(T) = (n-1)M + \sum_{v \in V} w_v \mathrm{depth}_T(v) + R$ (root depth~$0$, one charged ancestor per edge test) with $0 \le R < 1/4$ and $q_{v \to u} = 1 + w_v/M \ge 1$, translating an integer search-cost bound $\le K$ to the strict threshold $(n-1)M + K + 1/2$ (with polynomial bit length for $M$ under binary weights).
+Thus the binary-weighted reductions of Jacobs et al.~\cite{jacobs2010treesearch} for average-case tree-edge search transfer directly to establish $\mathrm{NP}$-hardness of bushy $\Cout$ on \emph{uniformly expanding} ($q_{v \to u} \ge 1$, $f_e \le 1$) trees of maximum degree at most~$16$ and (separately) of diameter at most~$4$.
+\end{remark}
+
+\subsection{The unit-floor phase transition}
+\label{sec:complexity:floor}
+Clamping intermediate charges to $F = 1$ introduces a second source of hardness even at $h_D = 1$, where every strict improver is left-deep. A prefix with raw product $P < 1$ pays $1$, yet the next attachment still multiplies $P$; arranging products to cross $1$ at prescribed thresholds makes the total cost depend on the exact arrival order of arms (\cref{fig:floor-phase-proof}).
+
+\begin{theorem}[A unit floor at $h_D=h=1$]
+\label{thm:floor-phase}
+With $F=1$, the strict-cap decision problem is strongly $\mathrm{NP}$-complete even on length-$2$ spiders with equal integer bases $b_v=M\ge 1$, rational selectivities $f_e\in(0,1]$, and $h_D=1$.
+Every qualifying plan is left-deep.
+There is no FPTAS unless $\mathrm{P}=\mathrm{NP}$.
+\end{theorem}
+
+\begin{proof}[Proof overview]
+We reduce from unary \textsc{3-Partition} on a pure length-$2$ spider with $3k$ item arms, $k - 1$ marker arms, and one seed arm (full verification in \cref{app:floor}):
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Forced left-deep whole-arm schedules:} Let $T := \sum p_i = kB$ ($k \ge 2$), $N := 4k - 1$, $\varepsilon := 1/[128k(T+1)^2]$, $\alpha := 128k^2/\varepsilon$, $H := 128k^2 T$, and $M := 16(N+2)(H+1)^2$. Give every vertex base $M$, the seed edge selectivity $1/(2M^2)$ (raw product $1/2$, floor charge $1$), its dummy tip selectivity $1/M$ (neutral), and each ordinary arm $r$ top selectivity $a_r/M$ and tip selectivity $t_r/(a_r M)$ with net $t_r > 1$ but tip multiplier $t_r/a_r < 1$. Since $\sum (t_r - 1) \le \varepsilon(T+1) < 1/4$, the full raw product is $X_{\mathrm{fin}} := \frac{1}{2}\prod t_r < 1$ (so $C(V) = 1$). Every non-seed pair costs $> M/H > 2 + N(1 + H)$, exceeding the cost of every normalized whole-arm order; for $2 < U < M/H$, the seed edge is uniquely active ($h_D = 1$), forcing every qualifying plan (and every global optimum on NO instances) to be left-deep (up to child swaps). Appending the neutral dummy tip first cannot increase cost; inductively, after any completed prefix of running price $X$, moving the tip of the \emph{next top} directly behind it yields $X t_r \le X_{\mathrm{fin}} < 1$ (so the tip pays the minimum~$1$) and shrinks every bypassed raw product, normalizing any seeded left-deep plan to whole length-$2$ arms.
+  \item \textbf{Telescoping item arms:} Give item arm $i$ net multiplier $t_i := 1 + \varepsilon p_i$ and top multiplier $a_i := \alpha \varepsilon p_i = 128k^2 p_i > 2$ (so $a_i X > 1$ is unclamped since $X \ge 1/2$, paying $\alpha(t_i - 1)X = \alpha(X t_i - X)$). Give marker $j$ net multiplier $t_j := 1 + 1/\alpha$ and top multiplier $1/Y_j$, where $Y_j := (1 + \varepsilon j B)/2 \in (1/2, 2/3)$: marker $j$ adds $X_j / \alpha$ to $X$---hence $+X_j$ to $\alpha X$---where $X_j$ is the running price immediately before marker~$j$ (indexed by marker identity). Summing all item tops telescopes to $\alpha(X_{\mathrm{fin}} - 1/2) - \sum_{j=1}^{k-1} X_j$, so including the seed, dummy, and all $N$ tips (the last being the root), the exact total cost is $2 + N + \alpha(X_{\mathrm{fin}} - 1/2) + \sum_{j=1}^{k-1} [\max(1, X_j/Y_j) - X_j]$.
+  \item \textbf{Floor-induced hinge penalties:} Because $Y_j \in (1/2, 2/3)$, the hinge $\max(1, X_j/Y_j) - X_j$ (\cref{fig:floor-phase-proof}(b)) has excess above $1 - Y_j$ between $\tfrac{1}{2}|X_j - Y_j|$ and $|X_j - Y_j|$. Writing $A_j$ for the item sum before marker~$j$, we have $0 \le X_j - (1 + \varepsilon A_j)/2 \le [k/\alpha + \varepsilon^2(T+1)^2]/2 \le \varepsilon/(128k)$. Thus a valid 3-partition yields total excess $< \varepsilon/128$, whereas any missed milestone incurs excess $> \varepsilon/5$ (and $A_j = jB$ for all $j$ forces increasing marker order and $k$ balanced triples by positivity and size bounds). Rounding the exact baseline $C_0 := 2 + N + \alpha(X_{\mathrm{fin}} - 1/2) + \sum_{j=1}^{k-1}(1 - Y_j)$ upward onto the $\varepsilon/64$ grid and adding $\varepsilon/8$ produces a polynomial-numerator/denominator cap $U$ satisfying $U + \varepsilon/20 \le C_0 + (9/64 + 1/20)\varepsilon < C_0 + \varepsilon/5$ and $U + \varepsilon/20 < M/H$, giving strong $\mathrm{NP}$-completeness and ruling out an FPTAS via $\varepsilon_{\mathrm{app}} := \varepsilon/[40(U+1)]$.
+\end{enumerate}
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  xscale=.96,yscale=1.13, every node/.style={font=\footnotesize},
+  sbox/.style={rectangle, draw=oiBlue, very thick, fill=oiBlue!14, rounded corners=2.5pt, inner sep=3.0pt, font=\scriptsize, align=center},
+  ibox/.style={rectangle, draw=oiOrange!85!black, thick, fill=oiOrange!16, rounded corners=2.5pt, inner sep=3.0pt, font=\scriptsize, align=center},
+  mbox/.style={rectangle, draw=oiVermilion, very thick, fill=oiVermilion!12, rounded corners=2.5pt, inner sep=3.0pt, font=\scriptsize, align=center}
+]
+  % --- Panel (a): Left-deep whole-arm schedule ---
+  \node[font=\footnotesize\bfseries] at (4.35, 3.00) {(a) Normalized YES whole-arm order ($h_D = 1$)};
+  \node[sbox] (sd) at (0.55, 1.65) {seed\\$1/2$};
+  \node[ibox] (g1) at (2.25, 1.65) {items\\grp $1$};
+  \node[mbox] (m1) at (4.05, 1.65) {marker $1$\\at $X_1$};
+  \node[ibox] (g2) at (5.80, 1.65) {items\\grp $2$};
+  \node[mbox] (m2) at (7.52, 1.65) {marker $2$\\at $X_2$};
+  \node[font=\footnotesize] (dots) at (9.14, 1.65) {$\cdots$};
+  \draw[-{Latex[length=1.8mm]}, thick] (sd) -- (g1);
+  \draw[-{Latex[length=1.8mm]}, thick] (g1) -- (m1);
+  \draw[-{Latex[length=1.8mm]}, thick] (m1) -- (g2);
+  \draw[-{Latex[length=1.8mm]}, thick] (g2) -- (m2);
+  \draw[-{Latex[length=1.8mm]}, thick] (m2) -- (dots);
+  % Top/tip annotation below
+  \node[rectangle, draw=oiGray!70, fill=black!3, rounded corners=2.5pt, font=\scriptsize, align=center, inner sep=3.2pt] at (4.35, 0.28) {
+    Each arm: top $\times a_i$, tip hits $F = 1$ (pays $1$, net $\times t_i$).\\
+    Marker top: $\max(1, X_j/Y_j)$; item tops telescope to $-X_j$.
+  };
+
+  \draw[dashed, oiGray!55] (9.45, -0.45) -- (9.45, 3.10);
+
+  % --- Panel (b): F=1 Hinge Penalty ---
+  \begin{scope}[shift={(10.90, 0.18)}]
+    \node[font=\footnotesize\bfseries] at (2.45, 2.82) {(b) Marker $j$ hinge penalty};
+    \draw[-{Latex[length=2mm]}, thick, oiGray] (0, 0) -- (4.95, 0) node[right, font=\scriptsize] {$X_j$};
+    \draw[-{Latex[length=2mm]}, thick, oiGray] (0, 0) -- (0, 2.35) node[left=1pt, font=\scriptsize] {cost};
+    % Dashed linear F=0 reference
+    \draw[dashed, oiBlue, thick] (0, 0) -- (2.00, 0.90) -- (4.35, 1.96);
+    \node[font=\scriptsize, text=oiBlue] at (1.58,.23) {$X_j/Y_j - X_j$};
+    % Bold vermilion V-shaped hinge
+    \draw[oiVermilion, very thick] (0, 1.90) -- (2.00, 0.90) -- (4.35, 1.96);
+    \fill[oiVermilion] (2.00, 0.90) circle (2.2pt);
+    \draw[dotted, thick, oiGray] (2.00, 0) -- (2.00, 0.90);
+    \node[below, font=\scriptsize] at (2.00, -0.04) {$Y_j = \frac{1+\varepsilon j B}{2}$};
+    \draw[dotted, oiGray] (0, 0.90) -- (2.00, 0.90);
+    \node[left, font=\scriptsize] at (0, 0.90) {$1-Y_j$};
+    \node[font=\scriptsize, text=oiVermilion] at (2.60, 2.29) {$\max(1, X_j/Y_j) - X_j$};
+    \node[font=\scriptsize, text=black!75] at (3.46,.46) {kink at $Y_j$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Proof mechanism of the floor phase transition at $F = 1, h_D = 1$ (\cref{thm:floor-phase}). (a)~The unique affordable seed forces a left-deep schedule that normalizes without loss of generality to whole length-$2$ arms whose tips all pay~$1$ (shown for a normalized YES order); item top charges telescope, leaving $-X_j$ at cumulative prefix products $X_1, \dots, X_{k-1}$. (b)~Clamping each marker top at $F = 1$ combines $\max(1, X_j/Y_j)$ with the telescoped $-X_j$ term to form a V-shaped hinge (blue dashed line: unclamped marker term $X_j/Y_j - X_j$ alone) whose minimum occurs at $Y_j$ (approached within $O(\varepsilon/k)$ on YES instances).}
+\label{fig:floor-phase-proof}
+\end{figure}
+
+In the next two sections we return to the floor-free setting ($F=0$) unless noted otherwise, and test whether the many-branch hardness of \cref{thm:strong-np} already appears with only two independent branches.

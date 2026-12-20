@@ -1,0 +1,227 @@
+\section{Telescoping Potentials and Quotient Charts}
+\label{sec:charts}
+
+We now return to arbitrary connected query graphs and support tables $C : 2^V \to \Q$ (specializing to trees or factorized inputs only when stated).
+A solver holding an incumbent of cost $U$ can prune a search branch whenever a certified lower bound proves that every plan in that branch costs at least $U$.
+The cherry matching bound retained only the root and base pairs; we now keep every internal join inside a coarse dynamic program that forgets part of each support.
+Such a quotient gives a valid lower bound whenever every concrete plan maps to an abstract derivation of no greater weight, and gives exact optimality whenever an optimal abstract derivation replays to a valid plan $T$ of equal cost after undoing the root potential.
+Reweighting local merge costs \emph{before} forgetting support details is essential: any telescoping potential shifts every exact plan by the same constant, yet changes which local minima a relaxed chart can splice together.
+
+\subsection{Telescoping potentials and min-plus quotient charts}
+
+\begin{definition}[Support Potential and Reweighted Cost]
+A \emph{support potential} is any function $\psi : 2^V \to \Q$ that vanishes on singletons ($\psi(\{a\}) = 0$ for all $a \in V$).
+Its \emph{reweighted local join cost} for merging disjoint supports $L, R \subseteq V$ is
+\begin{equation}
+  \Delta_\psi(L, R) := C(L \cup R) + \psi(L \cup R) - \psi(L) - \psi(R).
+  \label{eq:local-weight}
+\end{equation}
+The reweighted tree cost $\Cout^{\psi}(T)$ sums $\Delta_\psi(\supp(L), \supp(R))$ over all internal nodes $\mathrm{join}(L, R)$ of $T$ (zero on leaves).
+\end{definition}
+
+Because every internal node's support appears once as a parent ($+\psi$) and once as a child ($-\psi$), all interior potentials cancel identically, leaving only the root potential:
+
+\begin{lemma}[Telescoping Reweighting]
+\label{thm:telescoping}
+For every query instance, every support potential $\psi$, and every binary join tree $T$ over $V$,
+\begin{equation}
+  \Cout^{\psi}(T) = \Cout(T) + \psi(\supp(T)).
+  \label{eq:telescoping}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Structural induction on $T$: for a leaf $v$, both sides are $0 = 0 + \psi(\{v\})$; at $\mathrm{join}(L, R)$, the terms $\psi(\supp(L))$ and $\psi(\supp(R))$ cancel between $\Delta_\psi$ and the induction hypotheses for $L$ and $R$.
+\end{proof}
+
+As a warm-up, imagine compressing every concrete join tree $T$ to its leaf count $\alpha(T) = |\supp(T)| \in \{1, \dots, n\}$. Leaves get base cost~$0$, each merge $(i, j \to i + j)$ pays the minimum reweighted charge over all valid cuts of sizes $(i, j)$, and the Bellman minimum at state $n$ lower-bounds every valid full plan even though spurious derivations may combine incompatible subsets.
+In general, let $\alpha$ map join trees to a coarse state space $\Sigma$. A \emph{min-plus quotient chart} on $\Sigma$ specifies allowed base entries $(s, z)$ for leaves and binary transitions $(s_1, s_2 \to s, w)$ for merges. The \emph{derivable costs} of state $s$ are all sums built recursively from these transitions, and a table $\ell : \Sigma \to \Q$ is a \emph{Bellman lower bound} if $\ell(s) \le z$ on every base entry and $\ell(s) \le \ell(s_1) + \ell(s_2) + w$ on every transition.
+If every concrete merge in a tree $T$ is covered by a transition of weight at most $\Delta_\psi$, then telescoping transfers $b = \ell(\alpha(T))$ (or $\min_s \ell(s)$ over all possible root states $s$ when $\alpha(T)$ is unknown) into a certified lower bound on $\Cout(T)$:
+
+\begin{lemma}[Quotient Chart Soundness]
+\label{thm:chart-sound}
+Let $\psi$ be a support potential, $\alpha$ a map from join trees to a state space $\Sigma$, and $\mathcal{I}$ a tree property inherited by children.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Bellman Certification:} Any table $\ell : \Sigma \to \Q$ satisfying the Bellman inequalities above satisfies $\ell(s) \le z$ for every derivable cost $z$ of state $s$.
+  \item \textbf{Projection and Lower Bound:} Suppose every leaf $v$ satisfying $\mathcal{I}$ has a base entry $(\alpha(\mathrm{leaf}(v)), z)$ with $z \le 0$ (resp.\ $z = 0$), and every internal join $\mathrm{join}(L, R)$ satisfying $\mathcal{I}$ has a chart transition $(\alpha(L), \alpha(R) \to \alpha(\mathrm{join}(L, R)), w)$ with $w \le \Delta_\psi(\supp(L), \supp(R))$ (resp.\ $=$).
+    Then every tree $T$ satisfying $\mathcal{I}$ projects to a derivable cost $z$ of $\alpha(T)$ with $z \le \Cout(T) + \psi(\supp(T))$ (resp.\ $=$).
+    In particular, any Bellman lower bound $b$ for state $\alpha(T)$ certifies
+    \begin{equation}
+      b - \psi(\supp(T)) \le \Cout(T).
+      \label{eq:chart-lb}
+    \end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}[Proof idea]
+Part~(1) inducts on derivation depth; part~(2) inducts on $T$ to compare $z$ against $\Cout^\psi(T)$ and applies \cref{thm:telescoping}; full proof in \cref{app:charts}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  xscale=.94,yscale=1.15, every node/.style={font=\footnotesize},
+  jn/.style={rectangle, draw=oiGray, fill=white, rounded corners=2.5pt, inner sep=3pt},
+  lf/.style={circle, draw=oiGray, fill=black!6, inner sep=1.4pt, minimum size=15pt},
+  st/.style={ellipse, draw=oiBlue, thick, fill=oiBlue!10, inner sep=2.0pt, minimum width=26pt}
+]
+  % --- Left panel: Telescoping on T ---
+  \node[font=\footnotesize\bfseries] at (2.85, 3.70) {(a) Telescoping on $T$ (\cref{thm:telescoping})};
+  \node[jn, draw=oiVermilion, thick, fill=oiVermilion!8] (root) at (2.85, 2.85) {$C(V) + \textcolor{oiVermilion}{\psi(V)} - \textcolor{oiBlue}{\psi(L)} - \textcolor{oiOrange!85!black}{\psi(R)}$};
+  \node[jn, draw=oiBlue, thick, fill=oiBlue!8] (left) at (0.85, 1.40) {$C(L) + \textcolor{oiBlue}{\psi(L)}$};
+  \node[jn, draw=oiOrange!85!black, thick, fill=oiOrange!10] (right) at (4.85, 1.40) {$C(R) + \textcolor{oiOrange!85!black}{\psi(R)}$};
+  \node[lf] (v1) at (0.05, 0.20) {$v_1$};
+  \node[lf] (v2) at (1.65, 0.20) {$v_2$};
+  \node[lf] (v3) at (4.05, 0.20) {$v_3$};
+  \node[lf] (v4) at (5.65, 0.20) {$v_4$};
+  \draw[thick] (root) -- (left) -- (v1); \draw[thick] (left) -- (v2);
+  \draw[thick] (root) -- (right) -- (v3); \draw[thick] (right) -- (v4);
+  % Cancellation annotations
+  \draw[{Latex[length=1.8mm]}-{Latex[length=1.8mm]}, oiBlue, dashed, thick, bend left=22] (left.north west) to node[left, font=\scriptsize, text=oiBlue] {} (root.west);
+  \draw[{Latex[length=1.8mm]}-{Latex[length=1.8mm]}, oiOrange!85!black, dashed, thick, bend right=22] (right.north east) to node[right, font=\scriptsize, text=oiOrange!85!black] {} (root.east);
+  \node[font=\scriptsize, text=black!80, align=center] at (2.85, -0.52) {Total: $\Cout^{\psi}(T) = \Cout(T) + \textcolor{oiVermilion}{\psi(V)}$\\(leaves satisfy $\psi(\{v_i\}) = 0$)};
+
+  % --- Projection arrow ---
+  \draw[-{Latex[length=2.4mm]}, very thick, oiGreen!75!black] (7.25, 1.75) -- (8.75, 1.75);
+  \node[font=\scriptsize\bfseries, text=oiGreen!75!black, above=2pt] at (8.00, 1.75) {project $\alpha$};
+  \node[font=\scriptsize, text=black!75, below=2pt] at (8.00, 1.75) {$w \le \Delta_\psi$};
+
+  % --- Right panel: Quotient chart ---
+  \begin{scope}[shift={(9.30, 0)}]
+    \node[font=\footnotesize\bfseries] at (2.35, 3.70) {(b) Quotient chart on $\Sigma$ (\cref{thm:chart-sound})};
+    \node[st, draw=oiVermilion, fill=oiVermilion!10] (sV) at (2.35, 2.85) {$s = \alpha(T)$};
+    \node[st] (sL) at (0.85, 1.35) {$s_1 = \alpha(L)$};
+    \node[st, draw=oiOrange!85!black, fill=oiOrange!12] (sR) at (3.85, 1.35) {$s_2 = \alpha(R)$};
+    \node[font=\scriptsize, text=oiGray] (baseL) at (0.85, 0.25) {base $z \le 0$};
+    \node[font=\scriptsize, text=oiGray] (baseR) at (3.85, 0.25) {base $z \le 0$};
+    \draw[-{Latex[length=2mm]}, thick] (sL) -- (sV);
+    \draw[-{Latex[length=2mm]}, thick] (sR) -- (sV);
+    \draw[-{Latex[length=1.8mm]}, dashed, oiGray] (baseL) -- (sL);
+    \draw[-{Latex[length=1.8mm]}, dashed, oiGray] (baseR) -- (sR);
+    \node[font=\scriptsize, text=black!85, fill=white, inner sep=1.2pt] at (2.35, 1.98) {$+w$};
+    \node[font=\scriptsize, text=oiGreen!75!black, align=center] at (2.35, -0.52) {Bellman table $\ell$ on $\Sigma$:\\$\ell(\alpha(T)) - \psi(V) \le \Cout(T)$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Unified potential-chart mechanism (\cref{thm:telescoping,thm:chart-sound}). (a)~Shifting each local merge by $\psi(L\cup R) - \psi(L) - \psi(R)$ cancels identically along every interior parent--child edge, leaving only $+\psi(V)$ at the root. (b)~Projecting concrete join trees onto a coarse state space $\Sigma$ with transition weights $w \le \Delta_\psi$ converts any Bellman table $\ell$ on $\Sigma$ into a certified lower bound $\ell(\alpha(T)) - \psi(V) \le \Cout(T)$.}
+\label{fig:telescoping-chart}
+\end{figure}
+
+\Cref{fig:telescoping-chart,tab:potentials} illustrate how the choice of potential affects the information retained.
+
+\begin{table}[t]
+\centering
+\caption{Unification of lower-bound and quotient DPs via \cref{thm:telescoping,thm:chart-sound}, writing $X := L \cup R$ and $r(X)$ for the root charge ($r(X)=0$ on singletons). The last two rows require a tree with unique bridge edge $e$ separating $L$ and $R$; the proper size envelope shifts each internal charge to its parent, while $\pi_e$ and $s_k$ are introduced in \cref{sec:charts:colored}.}
+\label{tab:potentials}
+\footnotesize
+\renewcommand{\arraystretch}{1.20}
+\setlength{\tabcolsep}{0pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l l l @{}}
+\toprule
+\textbf{Family} & \textbf{Potential $\psi(X)$} & \textbf{Local weight $\Delta_\psi(L, R)$} \\
+\midrule
+Support-BnB / Leaf quotient & $0$ & $C(L \cup R)$ \\
+Proper size envelope & $-r(X)$ & $r(L) + r(R)$ \\
+Tree edge-bijection ($\lambda$) & $-\sum_{e \in E(X)} \lambda_e$ & $C(L \cup R) - \lambda_e$ \\
+Repriced colored chart & $-s_{|X|} r(X) + \sum_{e \in E(X)} \pi_e$ & $(1 - s_{|X|}) r(X) + s_{|L|} r(L) + s_{|R|} r(R) + \pi_e$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Edge-covering lower bounds}
+
+On a tree with edges $E$, assign each edge $e$ any lower bound $\lambda_e \le C(U)$ valid over all supports $U \supseteq e$ (for example, $\lambda_e = C(e)$ whenever nonsingleton charges are monotone, or any certified support lower bound computed once per edge), and choose $\psi(X) := -\sum_{e \in E(X)} \lambda_e$.
+Because every join across unique bridge $e$ adds precisely $e$ to the induced edge set ($E(L \cup R) = \{e\} \sqcup E(L) \sqcup E(R)$), the local weight collapses to $\Delta_\psi(L, R) = C(L \cup R) - \lambda_e \ge 0$, immediately proving $\sum_{e \in E(S)} \lambda_e \le \Cout(T)$.
+Better still, whenever $|S| \ge 3$, every valid tree contains at least one cherry whose support is an actual edge $e_c$, contributing an extra nonnegative residual $C(e_c) - \lambda_{e_c}$ beyond $\lambda_{e_c}$ (with no double charging, since $\lambda_{e_c}$ was subtracted in $\Delta_\psi$):
+
+\begin{corollary}[Combined Edge-Bijection + Cherry Lower Bound]
+\label{cor:edge-bij}
+For any valid plan $T$ on a tree support $S$ ($|S| \ge 3$) with the unique-bridge property and $\lambda_e \le C(U)$ for all $U \supseteq e$,
+\begin{equation*}
+  \sum_{e \in E(S)} \lambda_e + \min_{e_c \in E(S)} \bigl(C(e_c) - \lambda_{e_c}\bigr) \le \Cout(T).
+\end{equation*}
+\end{corollary}
+\begin{proof}
+Since $|S| \ge 3$, the root has a non-leaf child, which descends to a cherry $\mathrm{join}(\mathrm{leaf}(a), \mathrm{leaf}(b))$ whose bridge edge is $e_c = \{a, b\}$ with local weight $C(e_c) - \lambda_{e_c}$.
+Every other join has $\Delta_\psi \ge 0$, so $\Cout^\psi(T) \ge C(e_c) - \lambda_{e_c}$, and \cref{thm:telescoping} concludes.
+\end{proof}
+
+\subsection{Cherry-tracked quotients and signed edge prices}
+\label{sec:charts:colored}
+
+Size-only charts forget both where subtrees sit inside the query tree and how many cherries they contain.
+Root the tree $G$ arbitrarily and fix any family of vertex subsets (\emph{colors}) $\{C_\gamma\}_{\gamma \in \Gamma}$ (for instance, indicator subsets marking heavy hubs or branches) plus a cherry cap $h_{\max}$.
+Every connected subtree $X$ has a unique shallowest vertex $a(X)$; summarize any subplan $T$ by its \emph{colored shape} $\sigma(X) := (a(X), |X|, (|X \cap C_\gamma|)_{\gamma \in \Gamma})$ and capped cherry count $h = \min(h_{\max}, |\cherries(T)|)$.
+When two disjoint subplans merge across their unique bridge edge $e$, their color counts add, the parent's shallowest vertex is the shallower of the two child anchors, and the cherry count adds (incrementing by~$1$ only when two singletons form a cherry, then saturating at $h_{\max}$).
+
+A relaxed chart can reuse or omit tree edges that a concrete tree visits exactly once. To penalize reused edges and reward omitted ones, we introduce arbitrary \emph{signed} rational edge prices $\pi \in \Q^E$. We also include rational charge-splitting weights $s_k \in [0, 1] \cap \Q$ ($s_n = 1$) that split each intermediate cardinality $r(Y)$ between $Y$'s own join (share $1 - s_{|Y|}$) and $Y$'s parent join (share $s_{|Y|}$).
+Taking $\psi_q(X) := -s_{|X|} r(X) + \sum_{e \in E(X)} \pi_e$ makes every cut $(L, R) \to X$ across unique bridge $e$ have local weight
+\begin{equation*}
+  \Delta_{\psi_q}(L, R) = s_{|L|} r(L) + s_{|R|} r(R) + (1 - s_{|X|}) r(X) + \pi_e.
+\end{equation*}
+Since $s_{|L|}, s_{|R|}, 1 - s_{|X|} \ge 0$, we may replace each of $r(L), r(R), r(X)$ independently by any lower bound valid for that coarse shape (and take the minimum of $\pi_e$ over bridges compatible with the transition).
+
+\begin{theorem}[Repriced Colored Cherry-Chart Lower Bound]
+\label{thm:colored-chart}
+Let $E$ satisfy \cref{prop:tree-split}, let $q = (\pi, s)$ have $\pi \in \Q^E$, $s_k \in [0, 1] \cap \Q$, and $s_n = 1$, and let a chart have zero-cost leaf bases and cover every legal tree cut $(L, R)$ (including its cherry-bucket update) with componentwise lower charges.
+Then for every valid full plan $T$ with cherry bucket $h = \min(h_{\max}, |\cherries(T)|)$, any Bellman lower bound $b_h$ for state $(\sigma(V), h)$ satisfies
+\begin{equation}
+  r(V) + b_h - \sum_{e \in E} \pi_e \le \Cout(T).
+  \label{eq:repriced-lb}
+\end{equation}
+In particular, if $r(V) + b_h - \sum_{e \in E} \pi_e \ge U$ for all $k \le h \le h_{\max}$ ($1 \le k \le h_{\max}$), then every strictly improving plan below $U$ has fewer than $k$ cherries (so at $k = 2$, combined with a left-deep incumbent of cost $U$, this certifies left-deep optimality).
+\end{theorem}
+\begin{proof}[Proof idea]
+Apply \cref{thm:chart-sound} with potential $\psi_q$ and the tree edge-split bijection of \cref{prop:tree-split}, taking quotient state $\alpha(T) = (\sigma(\supp(T)),\allowbreak\, \min(h_{\max}, |\cherries(T)|))$. Disjoint merges add color counts, and $s_n = 1$ gives $-\psi_q(V) = r(V) - \sum_e \pi_e$. Full proof in \cref{app:charts}.
+\end{proof}
+
+Because $\pi \in \Q^E$ carries no feasibility constraint, every choice of $\pi$ yields a sound bound and can be tuned freely to tighten the relaxation.
+The state table has at most $n^2(h_{\max} + 1)\prod_{\gamma}(|C_\gamma| + 1)$ states (polynomial in $n$ for fixed $|\Gamma|$ and $h_{\max}$), and rounding local transition lower bounds downward before running the Bellman DP preserves soundness monotonically.
+
+\subsection{Per-anchor leaf quotients}
+
+Finally, return to an arbitrary connected query graph $G$ (possibly cyclic) consisting of a connected core $K$ surrounded by degree-$1$ pendant leaves $H = V \setminus K$, each attached to an anchor $a(v) \in K$ and assigned a single color $c(v) \in \Gamma$.
+Call a connected support $S$ \emph{anchored} if $A(S) := S \cap K \ne \emptyset$ (every included leaf's anchor then lies in $A(S)$, while a lone pendant enters only via an append to its anchor).
+Instead of tracking \emph{which exact subset} of $H$ has been joined (up to $2^{|H|}$ subsets), we record only $A(S)$ and the \emph{leaf-inventory vector} $m_S(\gamma) := |\{v \in S \cap H : c(v) = \gamma\}|$, bounded by the capacity $\mathrm{cap}_A(\gamma)$ of color-$\gamma$ leaves anchored in $A$.
+
+For factorized instances~\eqref{eq:factorized} with arbitrary floor $F \ge 0$, sorting the multipliers of eligible leaves $\{v \in H : c(v) = \gamma,\; a(v) \in A\}$ as $q_{(1)} \le q_{(2)} \le \dots$ defines the \emph{order-statistic quotient charge}
+\begin{equation*}
+  \underline{C}(A, m) := \max\!\Bigl(F,\; P(A) \prod_{\gamma \in \Gamma} \prod_{i=1}^{m(\gamma)} q_{(i)}(A, \gamma)\Bigr),
+\end{equation*}
+which lower-bounds $C(S)$ by choosing the $m(\gamma)$ smallest eligible multipliers independently at each support without requiring leaf identities to agree across steps.
+Running a quotient DP over states $(A, m, \mathrm{profile})$---where $\mathrm{profile}$ tracks singleton status, cherry count, and bushiness---with transitions for core singletons, pendant appends ($m(\gamma) \mapsto m(\gamma) + 1$ when $m(\gamma) < \mathrm{cap}_A(\gamma)$), and binary merges of disjoint adjacent core subsets obeys a three-tier exactness theorem:
+
+\begin{theorem}[Cross-Anchor Pendant Leaf-Inventory Quotient]
+\label{thm:leaf-quotient}
+Let $(K, H, a, c)$ be a pendant-leaf layout of a factorized instance with arbitrary floor $F \ge 0$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Heterogeneous Admissibility:} For every anchored support $S$, $\underline{C}(A(S), m_S) \le C(S)$, so every valid full plan $T$ projects to a quotient derivation of $(K, \mathrm{cap}_K, \mathrm{profile}(T))$ costing at most $\Cout(T)$.
+  \item \textbf{Homogeneous Exactness:} If every leaf of color $\gamma$ shares the same multiplier $q_\gamma$, then $\underline{C}(A(S), m_S) = C(S)$ identically and every quotient derivation lifts back to a concrete valid plan of identical profile and exact cost.
+  \item \textbf{Per-Anchor Heterogeneous Exactness:} If each color class is confined to a single anchor ($c(u) = c(v) \implies a(u) = a(v)$, e.g., $c = a$), then---even for completely heterogeneous multipliers $q_v \ge 0$, zero factors, cyclic cores $K$, and any floor $F \ge 0$---every quotient derivation lifts to a concrete valid plan using the $m(\gamma)$ smallest-$q$ leaves of each color, with identical profile and exact cost. Hence the minimum quotient cost equals the exact optimal cost of the instance.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof idea]
+Any anchored support multiplies $P(A(S))$ by $m_S(\gamma)$ eligible multipliers per color, bounded below by the $m_S(\gamma)$ smallest ones, giving~(1).
+For~(2), disjoint core merges combine disjoint subsets of anchors and therefore draw from disjoint eligible leaf pools. Each append step's capacity check $m(\gamma) < \mathrm{cap}_A(\gamma)$ guarantees an unused anchored leaf of color $\gamma$, and homogeneity ensures every legal choice has identical cost.
+For~(3), when each color belongs to a single anchor, every color's count grows monotonically along a single chain and is never split across disjoint core merges. Its eligible pool therefore never changes, so every prefix is realized simultaneously by the ascending-$q$ prefix (full proof in \cref{app:charts}).
+\end{proof}
+
+Consequently, $m_a$ completely heterogeneous pendant leaves at each anchor $a$ collapse from $2^{m_a}$ subsets to $m_a + 1$ counts with zero loss of exactness (under arbitrary floors and cyclic cores), while pooling homogeneous leaves of a single shared color across anchors collapses all $m$ leaves into one count.
+
+\paragraph{Revisiting the release obstruction.}
+On the seven-vertex tree in \cref{fig:release-obstruction}, pooling only $A$ and $B$ into one color across their two anchors drops the optimum to $223/8$. After joining $\{a, b\}$ and attaching $A$ (cost $1/2$), adding $m$ expands the eligible pool to $\{A, B\}$. The quotient then reprices the $1$-leaf slot at $\min(q_A, q_B) = 1/4$ and pays $25$ instead of $50$ for the $4$-vertex support.
+Forgetting leaf identity and enforcing a global prefix thus err in opposite directions:
+
+\begin{center}
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{5.8cm} r >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Rule on the $7$-vertex tree (\cref{fig:release-obstruction})} & \textbf{Opt.\ $\Cout$} & \textbf{Source of deviation} \\
+\midrule
+Pool $A, B$ across anchors (\cref{thm:leaf-quotient}(1)) & $223/8$ & Uses $A$ early, then reprices that $1$-leaf slot as $B$ once $m$ arrives \\
+Exact problem (preserve leaf identities) & $425/8$ & Joins $A$ below $\{m, r\}$ and defers $B$ until after merging with $\{r, s\}$ \\
+Enforce global rank prefix $[B, A]$ (\cref{prop:release-obstruction}) & $521/8$ & Excludes the optimal subset $\{A\}$ below the bushy cut \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The pooled solution uses two different identities for a single leaf.
+When can we choose representatives that are consistent throughout the plan?

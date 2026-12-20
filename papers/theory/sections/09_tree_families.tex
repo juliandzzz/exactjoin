@@ -1,0 +1,428 @@
+\section{Classification of Tree Families}
+\label{sec:tree-classification}
+
+Attaching one pendant leaf to each vertex of an $m$-vertex path produces the \emph{regular comb} $B_m$, which has $m$ disjoint tooth edges and $2^m$ possible leaf inventories across its spine.
+Lengthening every tooth by one edge yields the \emph{double comb} $D_m$ used in \cref{thm:strong-np} (\cref{fig:obstructions}).
+Deleting all original leaves once separates the two families: $B_m$ collapses to a path with only two endpoints, whereas $D_m$ leaves a tree with $m$ leaves, explaining why $B_m$ remains compressible despite its growing matching number.
+Throughout this section we classify tree classes closed under topological minors, both for floor-free multiplicative costs ($F=0$, $b_v\in\mathbb{Z}_{\ge 1}$, $f_e\in(0,1]$) and for the signed-additive objective from the proof of \cref{thm:strong-np}.
+
+\subsection{Tree cores and excluded obstructions}
+\label{sec:tree-classification:wqo}
+% ----------------------------------------------------------------------------
+
+A finite tree $H$ is a \emph{topological minor} of a finite tree $G$, written $H \preceq_{\mathrm{top}} G$, if $G$ contains a subtree isomorphic to a subdivision of $H$ (equivalently, $H$ is obtained from a connected subtree of $G$ by suppressing degree-$2$ vertices).
+A class $\mathcal{C}$ of finite trees is \emph{downward-closed under topological minors} if $G \in \mathcal{C}$ and $H \preceq_{\mathrm{top}} G$ imply $H \in \mathcal{C}$.
+For a family $\mathcal{F}$ of trees, write $\downarrow\!\mathcal{F} := \{H : \exists G \in \mathcal{F},\; H \preceq_{\mathrm{top}} G\}$ for its downward closure.
+
+\begin{definition}[Tree Core, Core-Leaf Count, Anchor Count, and Obstruction Families]
+\label{def:core-families}
+Let $G = (V, E)$ be a finite tree on $N = |V|$ vertices.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item Its \emph{core} $K(G)$ is the empty graph if $N \le 2$, and otherwise the tree induced by all vertices of degree at least~$2$ in $G$ (obtained by deleting all original leaves of $G$ simultaneously, \emph{once}).
+  \item Its \emph{core-leaf count} $c(G)$ is the number of degree-$1$ vertices of $K(G)$ when $|V(K(G))| \ge 2$, and $c(G) := 0$ when $|V(K(G))| \le 1$ (so stars and paths satisfy $c(G) \le 2$).
+  \item For each $v \in V(K(G))$, let $m_v$ denote the number of original degree-$1$ leaves of $G$ adjacent to $v$. Its \emph{anchor count} is $a(G) := |\{v \in V(K(G)) : m_v \ge 1\}|$.
+  \item For $m \ge 2$, define three canonical tree families (\cref{fig:obstructions}):
+    \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+      \item the \emph{length-$2$ spider} $S_m$ ($2m + 1$ vertices): one hub with $m$ vertex-disjoint two-edge legs ($c(S_m) = m$);
+      \item the \emph{double-comb} $D_m$ ($3m$ vertices): an $m$-vertex path with one vertex-disjoint two-edge leg attached to each path vertex ($c(D_m) = m$);
+      \item the \emph{regular comb} $B_m$ ($2m$ vertices): an $m$-vertex path with one single-edge pendant leaf attached to each path vertex ($c(B_m) = 2$, $a(B_m) = m$).
+    \end{itemize}
+\end{enumerate}
+\end{definition}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  xscale=.96,yscale=1.02, every node/.style={font=\scriptsize},
+  core/.style={circle, draw=oiBlue, thick, fill=oiBlue!14, inner sep=1.3pt, minimum size=11pt},
+  leaf/.style={circle, draw=oiGray, fill=black!8, inner sep=1.2pt, minimum size=9pt}
+]
+  % Panel (a): S_4
+  \node[font=\footnotesize\bfseries] at (0, 1.95) {(a) Length-$2$ spider $S_4$};
+  \node[core] (sh) at (0, 1.25) {};
+  \foreach \i/\x in {1/-1.35, 2/-0.45, 3/0.45, 4/1.35} {
+    \node[core] (sm\i) at (\x, 0.55) {};
+    \node[leaf] (st\i) at (\x, -0.15) {};
+    \draw[thick, oiBlue] (sh) -- (sm\i);
+    \draw[thick, oiGray] (sm\i) -- (st\i);
+  }
+  \node[align=center, text=black!75] at (0, -1.05) {$c(S_m)=m$, $a(S_m)=m$\\strongly $\mathrm{NP}$-c; $d=1$ hard};
+
+  % Panel (b): D_4
+  \node[font=\footnotesize\bfseries] at (5.3, 1.95) {(b) Double-comb $D_4$};
+  \foreach \i/\x in {1/3.95, 2/4.85, 3/5.75, 4/6.65} {
+    \node[core] (dp\i) at (\x, 1.25) {};
+    \node[core] (dm\i) at (\x, 0.55) {};
+    \node[leaf] (dt\i) at (\x, -0.15) {};
+    \draw[thick, oiBlue] (dp\i) -- (dm\i);
+    \draw[thick, oiGray] (dm\i) -- (dt\i);
+  }
+  \draw[thick, oiBlue] (dp1) -- (dp2) -- (dp3) -- (dp4);
+  \node[align=center, text=black!75] at (5.3, -1.05) {$c(D_m)=m$, $a(D_m)=m$\\strongly $\mathrm{NP}$-c; $d=1$ hard};
+
+  % Panel (c): B_4
+  \node[font=\footnotesize\bfseries] at (10.6, 1.95) {(c) Regular comb $B_4$};
+  \foreach \i/\x in {1/9.25, 2/10.15, 3/11.05, 4/11.95} {
+    \node[core] (bp\i) at (\x, 1.25) {};
+    \node[leaf] (bl\i) at (\x, 0.40) {};
+    \draw[thick, oiGray] (bp\i) -- (bl\i);
+  }
+  \draw[thick, oiBlue] (bp1) -- (bp2) -- (bp3) -- (bp4);
+  \node[align=center, text=black!75] at (10.6, -1.05) {$c(B_m)=2$, $a(B_m)=m$\\FPTAS; signed/fixed-$d$ $\mathrm{P}$; LQ exp.};
+\end{tikzpicture}
+\caption{The three canonical tree families (core $K(G)$ in blue, original degree-$1$ leaves in gray). Excluding some $S_s$ and $D_t$ is equivalent to bounded core-leaf count $c(G) = O(1)$, whereas excluding some $S_s$ and $B_t$ is equivalent to bounded anchor count $a(G) = O(1)$ (polynomial Per-Anchor Leaf Quotient state space).}
+\label{fig:obstructions}
+\end{figure}
+
+By Nash-Williams's better-quasi-ordering theorem for trees~\cite{kruskal1960,nashwilliams1963,nashwilliams1965}, topological-minor downward-closed classes of finite trees are well-quasi-ordered under inclusion, so every upward-closed algorithmic or complexity barrier has finitely many minimal hard classes.
+We first pinpoint the exact boundary of Per-Anchor Leaf Quotient DP (\cref{thm:leaf-quotient}(3)), whose unpruned state table on a tree $G$ with core $K(G)$ has cardinality
+\[
+  N_{\mathrm{LQ}}(G) \;:=\; \sum_{\varnothing \neq A \subseteq V(K(G)),\; K[A] \text{ connected}} \;\prod_{v \in A} (m_v + 1).
+\]
+
+\begin{proposition}[Per-Anchor Leaf Quotient Polynomiality Boundary]
+\label{prop:leaf-quotient-poly}
+For every topological-minor downward-closed class $\mathcal{C}$ of finite trees, the following are equivalent:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item $N_{\mathrm{LQ}}(G) = N^{O(1)}$ uniformly over $G \in \mathcal{C}$;
+  \item $\sup_{G \in \mathcal{C}} a(G) < \infty$ (bounded anchor count);
+  \item there exist $s, t \ge 2$ such that $S_s \notin \mathcal{C}$ and $B_t \notin \mathcal{C}$.
+\end{enumerate}
+Otherwise $\mathcal{C}$ contains either $\{S_m\}$ or $\{B_m\}$ and exhibits $N_{\mathrm{LQ}}(G) = 2^{\Omega(N)}$ (at least $3^m$ states on $S_m$ and at least $2^m$ states on $B_m$).
+\end{proposition}
+
+\begin{proof}
+$(2) \Rightarrow (1)$: Every leaf of $K(G)$ has $m_v \ge 1$, so $c(G) \le a(G)$.
+Any connected subset $A \subseteq V(K(G))$ with $|A| \ge 2$ has at most $c(G) \le a(G)$ leaves (each extends outward to a distinct leaf of $K(G)$) and is uniquely determined by its leaves, giving at most $\sum_{i=1}^{a(G)} \binom{N}{i}$ connected core subsets.
+Since at most $a(G)$ factors $(m_v + 1)$ exceed~$1$, $N_{\mathrm{LQ}}(G) \le N^{O(a(G))}$.
+$(1) \Rightarrow (3)$: On $S_m$, supports containing the hub already give $3^m$ quotient states; on $B_m$, the full spine $A = V(K(B_m))$ gives $2^m$ leaf-count vectors.
+$(3) \Rightarrow (2)$: If some $u \in V(K(G))$ had $s$ neighbors $w_1, \dots, w_s$ in $K(G)$, then each $w_i$ has degree at least~$2$ in $G$ and thus a second neighbor $z_i \neq u$ in $G$, forming $S_s \preceq_{\mathrm{top}} G$; hence $\Delta(K(G)) < s$.
+Suppress all degree-$2$ non-anchor vertices of $K(G)$ to obtain a reduced tree $R$ with $\Delta(R) < s$ containing every anchor.
+Every internal vertex of any path in $R$ either carries an original pendant leaf or has an off-path neighbor in $K(G)$, so a path of $t$ internal vertices in $R$ yields $B_t \preceq_{\mathrm{top}} G$.
+Hence $R$ has bounded maximum degree and bounded diameter, bounding $|V(R)|$ and therefore $a(G)$.
+\end{proof}
+
+\Cref{prop:leaf-quotient-poly} exposes a sharp structural gap between where Per-Anchor Leaf Quotient DP breaks ($\{S_m, B_m\}$) and where \cref{thm:strong-np} establishes strong $\mathrm{NP}$-hardness ($\{S_m, D_m\}$).
+The next theorem shows that this gap coincides precisely with bounded core-leaf count $c(G) = O(1)$, with $\{B_m\}$ as its unique minimal separating family.
+
+\begin{theorem}[Structural Core-Leaf Equivalence]
+\label{thm:core-leaf-obstruction}
+Let $\mathcal{C}$ be any topological-minor downward-closed class of finite trees.
+Then
+\begin{equation}
+  \sup_{G \in \mathcal{C}} c(G) < \infty \quad\Longleftrightarrow\quad \exists\, s, t \ge 2 \text{ such that } S_s \notin \mathcal{C} \text{ and } D_t \notin \mathcal{C}.
+  \label{eq:core-leaf-iff}
+\end{equation}
+Quantitatively, whenever a tree $G$ contains neither $S_s$ ($s \ge 4$) nor $D_t$ ($t \ge 2$) as a topological minor, its core-leaf count satisfies $c(G) \le (s - 1)(s - 2)^{t - 1}$.
+By Kruskal's tree theorem~\cite{kruskal1960,nashwilliams1963}, every such class $\mathcal{C}$ is characterized by finitely many minimal excluded topological minors and is recognizable in polynomial time.
+\end{theorem}
+
+\begin{proof}
+For all $m \ge 2$, $K(S_m)$ is an $m$-leaf star and $K(D_m)$ is an $m$-vertex spine with one leaf attached to each spine vertex (its two end ports have degree~$2$, not~$1$), so $c(S_m) = c(D_m) = m$.
+Hence bounded $c(G)$ on $\mathcal{C}$ excludes $S_s$ and $D_t$ for $s = t = \max\bigl(2,\, \sup_{G \in \mathcal{C}} c(G) + 1\bigr)$.
+
+Conversely, suppose $S_s, D_t \notin \mathcal{C}$ (increasing $s, t$ if needed so $s \ge 4$ and $t \ge 2$), and let $G \in \mathcal{C}$.
+If $|V(K(G))| \le 1$ or $K(G)$ is a path, then $c(G) \le 2 \le (s - 1)(s - 2)^{t - 1}$.
+Otherwise, $\Delta(K(G)) \le s - 1$ as in \cref{prop:leaf-quotient-poly}.
+Root $K(G)$ at any non-leaf vertex $r$.
+Suppose some root-to-leaf path in $K(G)$ contained $t$ non-root branching vertices $v_1, \dots, v_t$ (each having at least two children in $K(G)$).
+For each $v_i$, choose a child $w_i \in V(K(G))$ lying off the path. Since $\deg_G(w_i) \ge 2$, vertex $w_i$ has a child $z_i$ in $G$, and the two-edge legs $v_i - w_i - z_i$ lie in pairwise disjoint off-path subtrees of $G$.
+Suppressing degree-$2$ vertices along the path between consecutive $v_i$ produces $D_t \preceq_{\mathrm{top}} G$, contradicting $D_t \notin \mathcal{C}$.
+Thus every root-to-leaf path in $K(G)$ contains at most $t - 1$ non-root branching vertices.
+Since $r$ has at most $s - 1$ children and each branching descendant has at most $s - 2$ children, suppressing unary stretches yields $c(G) \le (s - 1)(s - 2)^{t - 1}$.
+\end{proof}
+
+% ----------------------------------------------------------------------------
+
+\subsection{Maximum-Touch decomposition}
+\label{sec:tree-classification:mt}
+% ----------------------------------------------------------------------------
+
+Because a comb $B_m$ has $m$ anchors, storing one counter per anchor explodes exponentially. Our \emph{Maximum-Touch} (MT) decomposition instead peels a sorted suffix of heavy leaves, splits the remaining low branch in one of two dual directions, and passes only scalar boundary prices across the cut. On a tree with $c(G) \le c$ core leaves, at most $c$ boundary ports stay open simultaneously: additive weights require only integer slope counts, whereas multiplicative weights admit either geometric rounding (an FPTAS) or exact polynomial memoization at fixed valuation rank.
+
+Fix a tree $G$ on $N$ vertices with core-leaf count $c(G) \le c$ ($c \ge 2$).
+We consider two root-inclusive objectives over unrestricted cross-product-free bushy join trees (no cherry-count restriction):
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \emph{Signed-additive (vertex + edge) model:} arbitrary binary-encoded rational (or integer) weights $a_v$ on vertices and $g_e$ on edges, with support charge $W(S) := \sum_{v \in S} a_v + \sum_{e \in E(S)} g_e$ and plan cost $\sum_{u \text{ internal}} W(\supp(u))$.
+  \item \emph{Floor-free multiplicative model ($F = 0$):} integer bases $b_v \in \mathbb{Z}_{\ge 1}$ and rational selectivities $f_e \in (0, 1] \cap \Q$, with total input bit length $L$, $C(S) = \prod_{v \in S} b_v \prod_{e \in E(S)} f_e$, and pendant multipliers $q_u := b_u f_{\{u, \mathrm{par}(u)\}}$ for each original leaf $u \in V \setminus V(K(G))$.
+\end{itemize}
+
+\begin{theorem}[Bounded-Core-Leaf Exact and FPTAS Algorithms]
+\label{thm:bounded-core-leaf-mt}
+Let $G$ be a tree on $N$ vertices with core-leaf count $c(G) \le c$ ($c \ge 2$).
+Over unrestricted cross-product-free bushy join trees:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Signed-additive exact $\mathrm{P}$:} Under arbitrary binary-encoded signed vertex and edge weights, an exact optimal plan is computed in $N^{O(c)}$ arithmetic operations (and polynomial bit complexity).
+  \item \textbf{Multiplicative FPTAS:} Under floor-free factorized cardinalities ($F = 0$, input bit length $L$), for every $\varepsilon \in (0, 1]$, a valid join tree of cost at most $(1 + \varepsilon)\,\mathrm{OPT}$ is computed in $N^{O(c)}\bigl((1 + L)N / \varepsilon\bigr)^{c + 1}$ arithmetic operations (and polynomial bit complexity for fixed $c$).
+  \item \textbf{Bounded pendant valuation rank exact $\mathrm{P}$:} In the same multiplicative model, let $P$ be the number of distinct subset products of the pendant multipliers $\{q_u\}_{u \notin V(K(G))}$. An exact optimal plan is computed in $N^{O(c)} P^{c + 1}$ arithmetic operations. Whenever the prime-valuation vectors of $\{q_u\}$ span a $\Q$-subspace of dimension at most $d$ (for instance, if every pendant multiplier is an integer power of $1/2$, recording the exponent sum suffices and $d = 1$), one has $P \le (2L + 1)^d$, yielding exact polynomial time for every fixed $(c, d)$ without factoring.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof overview (full proof in \cref{app:classification})]
+For $N \le 2$, optimality is trivial; for $|V(K(G))| = 1$ (a star), sorting pendants by nondecreasing increment or multiplier solves the instance in $O(N \log N)$ time. Assume $K = K(G)$ has $|V(K)| \ge 2$ and root $K$ at an arbitrary core vertex $r$.
+
+\paragraph{1. Multi-child PAV interleaving.} At any pivot $v \in V(K)$, tracing an optimal join tree from singleton $v$ to the root decomposes the plan into a sequence of sibling attachments from the components of $G - v$.
+Attaching a component with one boundary edge updates the running spine value $z$ to $z + M_X$ (additive) or $z T_X$ (multiplicative), so a fixed sequence (\emph{task word}) $X$ maps $z \mapsto z + M_X$ at cost $d_X z + \text{const}$ (rank $\rho_+(X) = M_X / d_X$) or $z \mapsto z T_X$ at cost $s_X z + \text{const}$ (rank $\rho_\times(X) = (T_X - 1)/s_X$).
+Comparing $XY$ against $YX$ changes cost by $(\rho(X) - \rho(Y))$ times a positive factor ($d_X d_Y$ or $z s_X s_Y$), and concatenating words yields a positively weighted average rank.
+Consequently, some optimal interleaving of independent child chains is obtained by normalizing each chain via Pool-Adjacent-Violators (pooling adjacent strict rank descents into indivisible blocks) and merging all child queues in nondecreasing rank order simultaneously---regardless of $\deg_K(v)$.
+At every non-root core vertex $i$, the tasks attached before the parent edge crosses form a prefix of whole blocks from the merged child queues and local pendants (\emph{collapse}), after which the resulting atom plus unconsumed suffix is normalized by front-pooling for $\mathrm{par}(i)$.
+
+\paragraph{2. Rank-free Maximum-Touch grammar.} \Cref{sec:algebra} ruled out enforcing one global rank prefix below a prescribed junction.
+Here we ask a different question: can we identify a \emph{suffix} of leaves that an optimal plan can execute last, and split what remains into two smaller subproblems?
+Order all original leaves globally by nondecreasing pendant increment or multiplier $q_u$ (breaking ties deterministically; infinitesimal tie-separating perturbations justify the structural decomposition while the algorithm runs on original weights).
+The maximum-touch argument below uses the exchange rank $\rho$ to prove that a suitable cutoff and split always exist, while the dynamic program itself is \emph{rank-free}: it simply tries the cutoff and the split, without comparing ranks of unknown compound blocks.
+Each split takes one of two dual actions on a descendant subtree: \emph{Collapse~(C)} assembles a result inside the subtree first and hands it outward as a single prepared dummy; \emph{Postpone~(P)} finishes the outside region first and hands the combined result inward to the subtree.
+
+To track the boundary values passed across these splits, define a state $S = (W, J, H, \tau)$. Here $W \subseteq K$ is a nonempty connected core subset with highest vertex (terminal) $t$ and real sites $U = W \setminus \{t\}$, and $J$ is a set of downward exterior boundary edges (identified with their child endpoints $j$) representing pre-assembled dummy tasks. The index $H$ is a global pendant cutoff fixing the active leaf set $L_S$ of leaves with index $\le H$, and $\tau \in \{0, 1\}$ records whether active pendants at $t$ are still present.
+Given an incoming terminal charge $B$ at $t$ and pre-assembled dummy charges $A_J = (A_j)_{j \in J}$ (already incorporating their crossing edge factors, excluding past internal costs), the value $V_S(B, A_J)$ minimizes the remaining additional cost inside $S$. The root call is $S = (K, \varnothing, H_{\max}, 1)$ at $B = a_r$ or $b_r$, and base states with $U = J = \varnothing$ simply attach remaining active pendants at $t$ in sorted order.
+At any non-base state, guess a cutoff index $m \le H$, pay the final sorted suffix $E$ of active pendants above $m$, and split the remaining low instance via one of two rules (\cref{fig:mt-pass}):
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+  \item \textbf{Collapse (C) at $i \in U$:} recursively assemble the entire low descendant cone $X$ rooted at singleton $i$, pass its resulting effective charge $A_{\mathrm{new}}$ as a single prepared dummy at $i$ into the outside remainder $Z$, and sum the two subproblem costs plus the suffix $E$.
+  \item \textbf{Postpone (P) at $i \in U \cup J$:} execute the outside low region $Z$ first, pass its resulting charge at $\mathrm{par}(i)$ as the new terminal charge $B'$ into the intact low cone $X$, and sum both subproblem costs plus $E$. The call on $X$ restarts at $\mathrm{par}(i)$ with terminal bit $\tau = 0$ so pendants at $\mathrm{par}(i)$ are not double-counted, and we exclude $i$ when it is the sole direct item at $t$ to prevent self-calls.
+\end{itemize}
+Both rules strictly decrease $\mu(S) := 2|U| + |J| + |L_S| \le 2N - 2$ (making the grammar acyclic of depth at most $2N$) and replay directly to valid join trees.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+ site/.style={circle,draw=oiBlue,thick,fill=oiBlue!6,minimum size=5.5mm,inner sep=0pt},
+ term/.style={site,double,double distance=1pt},
+ leaf/.style={draw,minimum size=5mm,inner sep=1pt},
+ high/.style={leaf,fill=black!13,draw=black!45,text=black!60},
+ dummy/.style={diamond,draw=oiVermilion,thick,inner sep=1.6pt},
+ pass/.style={-{Latex[length=2mm]},very thick,oiVermilion!85!black}]
+\foreach \dx/\title/\style in {0/{(a) Original state}/leaf,8.2/{(b) Cutoff $m=1$}/high}{
+ \begin{scope}[xshift=\dx cm]
+ \node[font=\small\bfseries] at (3.6,3.8) {\title};
+ \node[term] (t) at (3.6,3) {$t$};
+ \node[site] (i) at (1.25,1.8) {$i$};
+ \node[site] (k) at (4.5,1.8) {$k$};
+ \node[dummy] (j) at (2.9,1.8) {$j$};
+ \node[leaf] (a) at (.6,.8) {1};
+ \node[\style] (b) at (1.9,.8) {10};
+ \node[\style] (c) at (6,1.8) {15};
+ \node[\style] (d) at (4.5,.8) {20};
+ \draw (t)--(i)--(a) (i)--(b) (t)--(k)--(d) (t)--(j) (t)--(c);
+ \end{scope}}
+\node at (3.6,.05) {$W=\{t,i,k\},\ J=\{j\},\ H=4,\ \tau=1$};
+\node at (11.8,.05) {$E=(10,15,20)$ in global order};
+\draw[black!25] (0,-.38)--(15.4,-.38);
+\foreach \dx/\title in {0/{(c) Collapse: $X$ first},8.2/{(d) Postpone: $Z$ first}}{
+ \begin{scope}[xshift=\dx cm]
+ \node[font=\small\bfseries] at (3.6,-.9) {\title};
+ \node[term] (t) at (5.6,-1.7) {$t$};
+ \node[site] (k) at (6.4,-2.8) {$k$};
+ \node[dummy] (j) at (5.3,-2.8) {$j$};
+ \draw (t)--(k) (t)--(j);
+ \node[leaf] (a) at (.8,-3.15) {1};
+ \ifdim \dx pt=0pt
+  \node[term] (i) at (1.25,-2.1) {$i$};
+  \node[dummy] (new) at (4.15,-2.8) {$i$};
+  \draw (t)--(new);
+  \draw[pass] (i.east) -- node[above,sloped] {$A_{\rm new}$} (new.west);
+  \node at (3.6,-3.95) {Send a dummy to $Z$ at $t$.};
+ \else
+  \node[term] (p) at (1.8,-1.7) {$t$};
+  \node[site] (i) at (1.25,-2.48) {$i$};
+  \draw (p)--(i);
+  \draw[pass] (t.west) -- node[above] {$B_{\rm new}$} (p.east);
+  \node at (3.6,-3.95) {Restart $X$ at $t=\mathrm{par}(i)$ with $\tau=0$.};
+ \fi
+ \draw (i)--(a);
+ \end{scope}}
+\draw[black!25] (7.7,4.1)--(7.7,-4.25);
+\end{tikzpicture}
+\caption{One cutoff, two possible calls at $i$. Double circles mark terminals, single circles other core sites, squares pendants (labeled by increment), and diamonds prepared dummies. The low cone $X$ is on the left in both bottom panels. Only the result crosses the cut; the gray suffix $E$ runs once, after both calls.}
+\label{fig:mt-pass}
+\end{figure}
+
+Completeness follows by induction on $\mu$ via the \emph{last maximum touch}.
+In the bottom-up PAV normalization of an optimal tree, every counted event carries a rank key: a dummy introduction carries its rank, a nonempty collapse at $i$ carries the rank of its last consumed block, and a counted front-pooling at $i$ (omitting final pooling on a sole terminal child chain) carries the rank of its newly formed first block.
+If no counted event occurs, all active items are already sorted at $t$ (the base case). Otherwise, pick the last event in bottom-up order attaining the maximum rank key $R$ and cut pendants at $m$ just above $R$.
+Because no event has rank $> R$, every pendant above $m$ stays an unabsorbed singleton in the final suffix $E$.
+If the last maximum is a collapse at $i$, every low block across \emph{all} children and local pendants of $i$ has key $\le R$ and is consumed into $i$'s atom (dispatched to rule C).
+If the last maximum is a dummy introduction $j \in J$ or a front-pooling creation at $i \in U$, that block absorbs the entire low cone of $i$, survives intact without later absorption, and comes last in every remaining low merge (dispatched to rule P).
+
+\Cref{fig:mt-pass,fig:mt-trace} trace one additive example. Take $B=5$, $A_j=4$, vertex tops $a_i=6$, $a_k=30$, and entering increments $w_i = a_i + g_{\mathrm{par}(i),i} = 3$, $w_k = a_k + g_{\mathrm{par}(k),k} = 2$. Preparing pendant~$1$ at $i$ costs $6+1$ locally and produces task $i^*$ with entering increment $3+1=4$ (rank~$4$) at $t$. The terminal takes $k,j,i^*$ in order (paying $7,11,15$) and then the three heavy pendants $10,15,20$ (paying $25,40,60$), for total cost $165$; the cutoff $m=1$ counts pendants below $R=4$, leaving only pendant~$1$ in the low subproblem.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize,x=1cm,y=.64cm]
+\draw[->] (.6,0)--(.6,5.7) node[above]{rank};
+\draw[->] (.6,0)--(9.7,0);
+\foreach \y in {1,2,3,4,5}{\draw (.5,\y)--(.6,\y) node[left=3pt]{\y};}
+\draw[densely dashed,oiVermilion,thick] (.6,4)--(9.5,4);
+\foreach \x/\y/\tag in {1.65/4/{dummy $j$},3.85/1/{collapse $i$},6.15/4/{front-pool $i$},8.45/2/{front-pool $k$}}{
+ \draw[oiBlue,thick] (\x,0)--(\x,\y);
+ \fill[oiBlue] (\x,\y) circle(2.4pt);
+ \node[below] at (\x,0){\tag};}
+\draw[oiVermilion,very thick] (6.15,4) circle(4.6pt);
+\node[above=4pt,oiVermilion!80!black] at (6.15,4) {last maximum $R$};
+\node[below] at (5.1,-.8) {Bottom-up event order $\longrightarrow$};
+\draw[black!25] (10,-1.2)--(10,5.7);
+\node[font=\footnotesize\bfseries] at (12.95,5.1) {Final terminal queue};
+\foreach \x/\v in {10.95/{$k$},11.75/{$j$},12.55/{$i^*$},13.55/10,14.35/15,15.15/20}{
+ \ifdim \x pt>13pt \node[draw,fill=black!12,minimum size=7mm] at (\x,3.35){\v};
+ \else \node[draw=oiBlue,minimum size=7mm] at (\x,3.35){\v};\fi}
+\draw[dashed] (13.05,2.4)--(13.05,4.25);
+\node at (11.75,2.1){low: $2,4,4$};
+\node at (14.35,2.1){suffix $E$};
+\node[align=center] at (13,.35){$i^*$ contains pendant 1.\\No counted event reaches 10.};
+\end{tikzpicture}
+\caption{Last maximum touch for the signed-additive state of \cref{fig:mt-pass}. The horizontal axis orders proof events, not joins executed by the DP. The two rank-4 events differ in their serial tags: $j$ crosses before the prepared $i$. The last maximum selects Postpone at $i$. Absorbing a high pendant would require a collapse ending at least that high or a descending pool whose average exceeds that pendant.}
+\label{fig:mt-trace}
+\end{figure}
+
+\paragraph{3. State count, signed affine DP, product-potential FPTAS, and rank bound.} Since $c(G) \le c$, every exterior component of $K - W$ contains a leaf of $K$, so every connected $W \subseteq K$ has at most $c$ leaves and at most $c$ boundary dummy edges ($|J| \le c$), yielding $O(2^c N^{c + 1})$ structural states.
+In the signed-additive model, every derivation evaluates to an affine form $u + d B + \sum_{j \in J} p_j A_j$ whose integer slopes $d, p_j \in \{0, \dots, N\}$ count how many internal merges charge each input; keeping only the smallest intercept $u$ per slope tuple gives $(N + 1)^{c + 1}$ entries per state and $N^{O(c)}$ total work.
+In the multiplicative model, each derivation is a nonnegative multilinear form in $(B, A_J)$ with the \emph{single-use property}: within either child call of C or P, each parent port variable appears linearly in at most one child argument, so relative rounding errors along distinct ports never square at a merge.
+Set $K_0 = \lceil 4(c + 1)N / \varepsilon \rceil$ and $\alpha = 1 + 1/K_0$. Upon entry to each call, down-round every positive port argument to $R(x) = 2^j \lfloor K_0 x / 2^j \rfloor / K_0$ where $2^j \le x < 2^{j + 1}$, so $R(x) \le x \le \alpha R(x)$. This preserves $R \le x$ and ensures that the \emph{product} of exact-to-rounded ratios across all $\le c + 1$ active ports grows by at most $\alpha^{c + 1}$ per recursion level (a naive per-coordinate argument fails when a branch multiplies several already-rounded ports).
+Over recursion depth $\le 2N$, every derivation $D$ satisfies $\widehat{C}(D) \le C(D) \le \alpha^{2(c + 1)N} \widehat{C}(D) \le e^{\varepsilon / 2} \widehat{C}(D) \le (1 + \varepsilon)\widehat{C}(D)$. Since bit length $L$ bounds all exponents, each port takes $O((1 + L)N / \varepsilon)$ grid values. Replaying the rounded minimizer on original weights therefore yields a valid plan within $1 + \varepsilon$ of $\mathrm{OPT}$ in $N^{O(c)}((1 + L)N/\varepsilon)^{c + 1}$ time.
+Finally, in exact multiplicative memoization, the $k \le c + 1$ active ports represent pairwise disjoint connected core regions $R_1, \dots, R_k \subseteq K$. Their combined edge boundary satisfies $\sum_{j=1}^k |\delta_K(R_j)| = 2k + \sum_{v \in \bigcup_j R_j}(\deg_K(v) - 2) \le 2k + c - 2$ (avoiding an $N^{O(c^2)}$ blowup), leaving only $N^{O(c)}$ core-factor tuples times at most $P^{c + 1}$ pendant-product tuples. When pendant valuations have $\Q$-rank $\le d$, projecting onto $d$ independent prime coordinates bounds every integer coordinate sum in $[-L, L]^d$ and hence $P \le (2L + 1)^d$ while memoizing products directly without factoring.
+\end{proof}
+
+% ----------------------------------------------------------------------------
+
+\subsection{Hardness and the classification of tree families}
+\label{sec:tree-classification:dichotomy}
+% ----------------------------------------------------------------------------
+
+Inspecting the unary reduction of \cref{thm:strong-np} (\cref{app:strong}, Steps~1--2) reveals that its two target topologies are \emph{exact} $S_{n^2}$ and \emph{exact} $D_{n^2}$ (an $n^2$-vertex port spine with one two-edge leg per port).
+Its rooted additive support charge $A(S) = a_{\mathrm{top}(S)} + \sum_{v \in S \setminus \{\mathrm{top}(S)\}} w_v$ coincides identically with our signed vertex-and-edge charge $W(S)$ via $g_{\{\mathrm{par}(v), v\}} := w_v - a_v$, directly supplying unit-gap strong $\mathrm{NP}$-hardness for the signed-additive model and inverse-polynomial no-FPTAS strong $\mathrm{NP}$-hardness for the floor-free multiplicative model on both $\{S_m\}$ and $\{D_m\}$.
+
+However, the near-one linearization of \cref{thm:strong-np} supplies no bound on the pendant valuation rank across legs.
+The next proposition closes the third dichotomy by encoding the exact same $S_{n^2}$ and $D_{n^2}$ additive charges as exponents of a single near-one rational $\lambda$ (pendant valuation rank $d = 1$), keeping total curvature below the unit integer gap and clearing denominators with $M$.
+
+\begin{proposition}[Rank-$1$ Exponential Lift on Exact $S_{n^2}$ and $D_{n^2}$]
+\label{prop:rank1-lift}
+Floor-free multiplicative ($F = 0$) bushy join ordering on exact $S_{n^2}$ and on exact $D_{n^2}$ is $\mathrm{NP}$-complete and admits no FPTAS (unless $\mathrm{P} = \mathrm{NP}$) even when all pendant multipliers $\{q_u\}$ lie in a single cyclic subgroup $\langle \lambda \rangle$ (pendant valuation rank $d = 1$; in fact every directed attachment multiplier is an integer power of $\lambda$).
+Exact $\mathrm{NP}$-hardness also persists when every base cardinality $b_v$ and edge selectivity $f_e$ is $\{2, 3\}$-smooth.
+\end{proposition}
+
+\begin{proof}
+Take the rooted additive instance on $G \in \{S_{n^2}, D_{n^2}\}$ from \cref{app:strong} ($n_0$ vertices, nonnegative vertex tops $a_v \in \mathbb{Z}_{\ge 0}$, integer non-top increments $w_v \in \mathbb{Z}$, nonnegative connected support charges $A(S) \in [0, Z]$ where $Z := \sum_v (a_v + |w_v|)$, and unit integer gap at target $A^*$).
+Set $H_0 := 16 n_0 (Z + 1)^2$, $\lambda := 1 + 1/H_0 = (H_0 + 1)/H_0$, and $M := H_0^{Z + 1}$.
+Define for every vertex $v$ and every non-root edge $\{\mathrm{par}(v), v\}$:
+\[
+  b_v := M \lambda^{a_v}, \qquad f_{\{\mathrm{par}(v), v\}} := \frac{\lambda^{w_v - a_v}}{M}.
+\]
+Since $0 \le a_v \le Z$, every $b_v = H_0^{Z + 1 - a_v} (H_0 + 1)^{a_v}$ is a positive integer.
+Since $w_v - a_v \le Z$ and $\lambda^Z < e^{Z/H_0} < 2 \le M$, every selectivity $f_e$ lies in $(0, 1] \cap \Q$. All bit lengths are $O((Z + 1) \log H_0)$, polynomial in the unary source size.
+On any connected support $S$ with highest vertex $r_S = \mathrm{top}(S)$, the factors of $M$ and $\lambda^{a_v}$ telescope identically:
+\[
+  C(S) = \prod_{v \in S} M \lambda^{a_v} \prod_{v \in S \setminus \{r_S\}} \frac{\lambda^{w_v - a_v}}{M} = M \lambda^{a_{r_S} + \sum_{v \in S \setminus \{r_S\}} w_v} = M \lambda^{A(S)}.
+\]
+Every pendant leaf $u$ has attachment multiplier $q_u = b_u f_{\{\mathrm{par}(u), u\}} = \lambda^{w_u} \in \langle \lambda \rangle$ (valuation rank $d = 1$; reverse attachments give $\lambda^{a_{\mathrm{par}(u)} + w_u - a_u}$).
+Using $0 \le (1 + 1/H_0)^A - 1 - A/H_0 \le Z^2 / H_0^2$ for $A \in [0, Z]$ and summing over the $n_0 - 1$ internal nodes of any valid plan $T$ gives
+\[
+  0 \;\le\; \frac{\Cout(T)}{M} - (n_0 - 1) - \frac{A(T)}{H_0} \;\le\; \frac{n_0 Z^2}{H_0^2} \;<\; \frac{1}{8 H_0}.
+\]
+Hence threshold $M\bigl((n_0 - 1) + (A^* + 1/2)/H_0\bigr)$ decides the source instance with inverse-polynomial relative accuracy $\varepsilon = 1 / \bigl(8 H_0(n_0 + A^* + 1)\bigr)$, ruling out an FPTAS.
+For the $\{2, 3\}$-smooth variant, pigeonhole on $\{i \log_2 3 \bmod 1 : 0 \le i \le 4 H_0\}$ yields integers $u \le 8 H_0$ and $1 \le v \le 4 H_0$ with $\lambda \in \{2^u / 3^v, 3^v / 2^u\}$ satisfying $0 < \delta := \lambda - 1 \le 1/H_0$. Setting $M := (\mathrm{den}\,\lambda)^{Z + 1}$ makes every $b_v$ and $f_e$ $\{2, 3\}$-smooth while preserving exact decision equivalence (details in \cref{app:classification}).
+\end{proof}
+
+Combining \cref{thm:core-leaf-obstruction,thm:bounded-core-leaf-mt,thm:strong-np,prop:rank1-lift} yields our complete classification of topological-minor downward-closed tree classes (summarized in \cref{tab:tree-classification}).
+
+\begin{theorem}[Complete Classification of Topological-Minor-Closed Tree Classes]
+\label{thm:tree-class-dichotomy}
+Assume $\mathrm{P} \neq \mathrm{NP}$.
+For every topological-minor downward-closed class $\mathcal{C}$ of finite trees, the following five statements are equivalent:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item there exist $s, t \ge 2$ such that $S_s \notin \mathcal{C}$ and $D_t \notin \mathcal{C}$;
+  \item $\mathcal{C}$ has bounded core-leaf count, $\sup_{G \in \mathcal{C}} c(G) < \infty$;
+  \item floor-free multiplicative ($F = 0$) bushy join ordering on $\mathcal{C}$ admits an FPTAS;
+  \item signed-additive (vertex + edge weights) bushy join ordering on $\mathcal{C}$ is solvable in exact polynomial time;
+  \item for every fixed pendant multiplicative valuation rank $d \ge 1$, floor-free multiplicative ($F = 0$) bushy join ordering on $\mathcal{C}$ is solvable in exact polynomial time.
+\end{enumerate}
+Conversely, whenever (1)--(5) fail, $\mathcal{C}$ contains either $\{S_m\}_{m \ge 2}$ or $\{D_m\}_{m \ge 2}$; then (3) and (4) are strongly $\mathrm{NP}$-complete (with no FPTAS for (3)), and (5) is $\mathrm{NP}$-complete with no FPTAS already at $d = 1$.
+\end{theorem}
+
+\begin{proof}
+$(1) \Leftrightarrow (2)$ is \cref{thm:core-leaf-obstruction}.
+$(2) \Rightarrow (3), (4), (5)$ is \cref{thm:bounded-core-leaf-mt}.
+If $(1)$ fails, downward closure implies $\{S_m\}_{m \ge 2} \subseteq \mathcal{C}$ or $\{D_m\}_{m \ge 2} \subseteq \mathcal{C}$.
+Then \cref{thm:strong-np} (Steps~1--3 of \cref{app:strong}) gives strong $\mathrm{NP}$-completeness and no FPTAS on $\mathcal{C}$ for both (3) and (4), while \cref{prop:rank1-lift} gives $\mathrm{NP}$-completeness and no FPTAS at $d = 1$ for (5), contradicting (3), (4), or (5) under $\mathrm{P} \neq \mathrm{NP}$.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Complexity classification of topological-minor downward-closed tree classes $\mathcal{C}$ by core-leaf count $c(G)$ under floor-free bushy join ordering (\cref{thm:core-leaf-obstruction,thm:bounded-core-leaf-mt,prop:rank1-lift,thm:tree-class-dichotomy}).}
+\label{tab:tree-classification}
+\footnotesize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.35cm} >{\raggedright\arraybackslash}p{4.35cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Regime / Objective} & \textbf{Bounded $c(G)$ ($S_s, D_t \notin \mathcal{C}$)} & \textbf{Unbounded $c(G)$ ($\{S_m\}$ or $\{D_m\} \subseteq \mathcal{C}$)} \\
+\midrule
+Multiplicative $F = 0$, FPTAS & \textbf{FPTAS} ($N^{O(c)}((1+L)N/\varepsilon)^{c+1}$) & \textbf{Strongly $\mathrm{NP}$-c; no FPTAS} (\cref{thm:strong-np}) \\
+Signed-additive (vertex + edge) & \textbf{Exact $\mathrm{P}$} ($N^{O(c)}$) & \textbf{Strongly $\mathrm{NP}$-c} (\cref{thm:strong-np}) \\
+Multiplicative $F = 0$, fixed rank $d \ge 1$ & \textbf{Exact $\mathrm{P}$} ($N^{O(c)}(2L+1)^{d(c+1)}$) & \textbf{$\mathrm{NP}$-c; no FPTAS} even at $d=1$ (\cref{prop:rank1-lift}) \\
+Multiplicative $F = 0$, unrestricted $d$ & \textbf{FPTAS}; exact $\mathrm{P}$ if $B_t \notin \mathcal{C}$; \emph{open weak $\mathrm{NP}$ vs.\ $\mathrm{P}$ on $B_m$} & \textbf{Strongly $\mathrm{NP}$-c; no FPTAS} (\cref{thm:strong-np}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Two adjacent boundaries lie outside the $c(G)$ split of \cref{tab:tree-classification}. First, Per-Anchor Leaf Quotient DP stays polynomial ($N^{O(a)}$) if and only if $\mathcal{C}$ excludes both $S_s$ and the regular comb $B_t$ (\cref{prop:leaf-quotient-poly}), blowing up to $2^{\Omega(N)}$ already on $B_m$ ($c = 2$). Conversely, fixing the cherry count $h = O(1)$ removes the $\{S_m, D_m\}$ barrier altogether, since caterpillars, $\downarrow\!\{S_m\}$, and $\downarrow\!\{D_m\}$ all lie in $\XP(h)$ (\cref{prop:comb-frontier}).
+
+% ----------------------------------------------------------------------------
+
+\subsection{The regular-comb frontier}
+\label{sec:tree-classification:frontier}
+% ----------------------------------------------------------------------------
+
+Because a regular comb $B_m$ has core-leaf count $c(B_m) = 2$, \cref{thm:tree-class-dichotomy} already gives both an FPTAS and an exact polynomial algorithm at every fixed pendant valuation rank, leaving only unrestricted rank open (and the block expansion in \cref{app:classification} reduces arbitrary caterpillars to regular combs with polynomial bit length).
+Notice also how the two hardness constructions diverge under fixed $h$: \cref{thm:fixed-h-cliff} uses general subcubic trees, whereas the specific subcubic family $D_m$ behind \cref{thm:strong-np} becomes tractable at every fixed cherry count.
+
+\begin{proposition}[Fixed cherry counts on restricted families]
+\label{prop:comb-frontier}
+The following examples separate the restrictions.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Fixed-$h$ non-transfer of $\{S_m, D_m\}$:} Exact floor-free multiplicative optimization restricted to at most (or exactly) $h$ cherries lies in $\XP(h)$ on all caterpillars, on $\downarrow\!\{S_m\}$ (by \cref{thm:leaf-quotient}(3) and selecting $\le h$ bundled legs), and on $\downarrow\!\{D_m\}$ (by contracting $\le h$ off-spine whole-tooth cherries into synthetic pendants). Hence $\{S_m, D_m\}$ is strictly an unbounded-$h$ obstruction basis.
+  \item \textbf{$h = 3$ global pointwise frustration on equal-$q$ $B_6$:} Unlike $h = 2$ (where two-cherry plans are frustration-free), moving to $h = 3$ already triggers global pointwise antiferromagnetic frustration on an equal-multiplier regular comb $B_6$ with $q = (1/4, 1/4, 1/4)$. Index each choice of private versus deferred placement of the three optional leaves by a $3$-bit mask $m \in \{0, 1\}^3$, and minimize pointwise over both join skeletons $((12)3)$ and $(1(23))$ and all valid interleavings. The resulting mask function $f : \{0, 1\}^3 \to \Q_{>0}$ has all three bits strictly live and all six pairwise discrete mixed differences $f(m \cup \{i, j\}) - f(m \cup \{i\}) - f(m \cup \{j\}) + f(m)$ strictly positive, ruling out any variable negation that makes the pairwise interactions submodular (explicit parameters, $8$-entry rational vector, and all six mixed differences appear in \cref{app:classification}).
+  \item \textbf{Failure of naive exact-$h$ MT at $c = 3$:} Augmenting the unrestricted Maximum-Touch grammar of \cref{thm:bounded-core-leaf-mt} with an exact cherry counter is unsound at $c = 3$. On a $9$-vertex power-of-two tree with $c(G) = 3$, the exact $h = 4$ optimum is $43/4 = 688/64$, whereas the exact-$h$ MT grammar returns $691/64$ (both agree on the unrestricted optimum $27/64$).
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[Exact optimization on a regular comb]
+\label{rem:comb-narrowing}
+On a uniformly expanding comb, interval dynamic programming (via \cref{thm:cross-anchor-fpt}) runs in $O(m^5)$ time, matching the bound for nonnegative additive charges (and strengthening to $O(m^4)$ via prefix structure under two-sided domain bounds below). The open multiplicative case is therefore the mixed-drift regime with unbounded pendant valuation rank.
+At any one-boundary cut of $B_m$, each candidate sub-comb behaves as an affine cost line $u + vB$ in the incoming terminal scale $B > 0$.
+Before lower-envelope pruning, exponential growth appears in two ways. On $B_{k+3}$ with distinct prime reciprocals $q_i=1/p_i$, the MT program visits $2^k$ distinct port scales. Similarly, a one-boundary table on $B_{2k+1}$ can hold $2^k$ componentwise undominated pairs $(u, v)$, yet an undominated pair need not minimize $u + vB$ for any $B > 0$.
+
+Even on the strict lower envelope over $B > 0$, a continuation can regain optimality across disjoint scale intervals: explicit families on $B_{k+8}$ and $B_{k+13}$ force $2k$ distinct envelope pieces.
+Bounding the number $\kappa$ of affordable deviations from spine contraction yields an $N^{O(\kappa+1)}$-time exact algorithm and an $N^{O((K+1)\log N)}$ bound on the one-port lower envelope whenever $\kappa \le K$.
+Finally, consider primary-key/foreign-key selectivities $f_e=1/d_e$ with $b_v, d_e \in \mathbb{Z}_{\ge 1}$ (rescaling $b'_v = L b_v$ and $f'_e = f_e / L$ multiplies every connected support price by $L$ and puts any positive rational instance into this form).
+One-sided divisibility $d_e \mid b_u$ alone still preserves both multi-piece comb families (with integral connected prices) and $h = h_D = 3$ hardness on general trees. Enforcing the two-sided domain bound $b_u, b_v \ge d_e$ makes every direction expanding, collapsing $B_m$ to an $O(m^4)$ prefix algorithm (with an $m^{O(\log m)}$ lower envelope) and placing fixed-$h$ tree optimization in $n^{O(h)}\mathrm{poly}(\mathrm{bits})$ time.
+\end{remark}
+
+\paragraph{What a comb can transmit.}
+A completed subcomb forgets which teeth joined early. Crossing before completion can transmit that choice. The following results are unmechanized; see \cref{app:comb-refinements} for proofs.
+
+\begin{proposition}[A conditional clause and a live bridge]
+\label{prop:comb-bridge}
+For $n\ge3$, group consecutive spine vertices into pairs called sites. A designated tooth per site is private if it joins before that site meets another. Minimize over all skeletons and timings for each private set. The following costs, up to a common shift and positive scale, occur on polynomial-bit reciprocal instances with $d_e\mid b_u$ at one endpoint per edge and full pendant valuation rank.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item On $B_{2n}$ we can program a \textup{\textsc{One-in-}$n$} clause: for $f=1/(100n)$, $t=2^{-4n-16}$ and any rational fields $|h_i|\le ft/4$, singleton $\{i\}$ costs $C+h_i$. Every other mask costs at least $t/2$ more than every singleton. The singleton optima force $n-1$ distinct projected spine skeletons.
+\item On $B_{4n}$ two mirrored clauses, numbered from their common bridge, have singleton-pair costs
+\[
+ F(i,j)=C_A+h_i^A+C_B+h_j^B+\min\{H_i^A,H_j^B\}.
+\]
+The adjacent mixed differences have ordinary matrix rank $n-1$. Fields can make $(1,2)$ and $(2,1)$ the only unrestricted minimizers. In the $24$-vertex $B_{12}$ example (Z54), one side finishes while the other crosses at site~$1$ before absorbing tooth~$2$. The sides exchange roles between the two XOR assignments.
+\end{enumerate}
+\end{proposition}
+
+\paragraph{Screening across a single cut.}
+Suppose on each side of an edge of factor $g$, every connected support $U$ containing the endpoint has $C(U)\ge C(\text{full side})$, and $gC(U)>1$ for every proper such $U$. For labels determined separately by each projected plan (delete the opposite side and suppress unary nodes), the optimized table is the minimum of at most two additive tables.
+Indeed if proper supports $U,V$ meet, replay subsequent siblings separately on their own sides until one side finishes, then cross. Each intermediate replay is cheaper because the opposite side was proper. The new crossing reproduces the old last charge; finishing, say, the left side costs at most $C(U)<gC(U)C(V)$, the removed initial charge. This preserves both projections. In each remaining orientation the finished side presents a fixed price to its neighbor, so the two costs separate.
+Thus even with arbitrary unary fields the minimizers are a union of at most two Cartesian products, excluding three isolated diagonal choices. Private bits need not be projection invariant; the construction rules out raw endpoint crossings separately.
+
+\begin{theorem}[A polynomial strict one-port hull]
+\label{thm:comb-hull}
+Vary the left endpoint base of $B_m$ over a positive interval where all directed gains are at least one. Require rightward spine gains and tooth insertions to lie in $\{1\}\cup[2,\infty)$; reverse gains need no gap. The number of distinct affine pieces winning on open intervals is polynomial in binary input length, without a rank or branching-depth restriction. Specifically, let $L$ be one plus the sum of binary numerator lengths of nonneutral tooth multipliers and $R=13+\lceil\log_{6/5}L\rceil$. The count is at most
+\[
+ \bigl(1+(m+1)m(m-1)\bigr)\,2^{5R}\sum_{r=0}^4\binom{2m}{r}.
+\]
+\end{theorem}
+
+The gap is used to order prefix slopes and to bound how many times a tooth can compete with a spine split. Without it, even strictly expanding combs can reverse prefix slope order ($B_3$, Z51) or violate the interval Monge inequality ($B_4$, Z52). These examples do not give a superpolynomial hull.

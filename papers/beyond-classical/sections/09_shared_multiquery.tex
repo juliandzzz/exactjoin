@@ -1,0 +1,649 @@
+\section{Shared-subplan multi-query DAGs}\label{sec:shared}
+A workload specifies connected targets $Q_1,\ldots,Q_k$. A directed acyclic graph
+(DAG) records their shared computation. Each node delivers one support,
+and any number of consumers can read it free of charge. We minimize the sum of
+charges over the nodes built, with no storage or lifetime constraints. Write $W(Q)$
+for the standalone optimum and $W(Q_1,\ldots,Q_k)$ for joint work. Delete duplicate
+outputs; let $r$ be the largest pairwise intersection size, $d$ the maximum number
+of targets containing an edge, and $N$ the input bit length.
+
+\begin{table}[htbp]
+\caption{Shared work for positive weights. In the last column $k$ is input.
+The two-path time bound omits a polynomial in $N$; the faster expanding
+regimes are specified in \cref{thm:growth}.}\label{tab:shared}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}l l Y Y@{}}\toprule
+Family & One target & Two targets & Many targets \\\midrule
+Star & Sort & P: common prefix & S-NP-c; FPT in $k$; P for $d\le2$ \\
+Path & Interval DP & $2^{O(\sqrt{r\log(r+1)})}$; P for contracting overlap & S-NP-c; FPT in $r$ \\
+Contracting tree & LD & S-NP-c; FPT in $r$ & S-NP-c \\
+\quad homogeneous & LD & P: share overlap & S-NP-c \\
+General tree & NP-hard & NP-c & NP-c \\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{What survives a fork}
+Choose one recipe (child pair) for each repeated support, redirect all consumers to it,
+and prune unreachable nodes. Dependencies decrease support size, so this cannot create
+a cycle or increase work. Each target unfolds to a tree: repeated supports would be
+strictly nested on one branch or disjoint on separate branches. Thus at most
+$\sum_i(|Q_i|-1)$ joins suffice, giving NP membership. Equivalently, minimize the
+cost of the union of the internal support lists of independent trees: conflicting
+recipes can always be reconciled as above. An exact oracle starts with the set of
+nonsingleton demands, pays for a largest one, and replaces it by the nonsingletons
+of a chosen valid cut, taking the minimum recursively. A paid demand cannot recur.
+
+\begin{lemma}[Contraction identity]\label{lem:contract}
+Let $\mathcal P$ range over partitions of $Q_1\cap Q_2$ into connected blocks,
+including singletons. Write $Q_i/\mathcal P$ for the instance in which each block
+is a free leaf, charging a union by its original support. Then
+\[ W(Q_1,Q_2)=\min_{\mathcal P}\left\{\sum_{U\in\mathcal P} W(U)
+        +W(Q_1/\mathcal P)+W(Q_2/\mathcal P)\right\}. \]
+\end{lemma}
+\begin{proof}
+In an optimal DAG the maximal common internal supports are disjoint, and the
+entire ancestry of each is common. Add singleton blocks on the uncovered overlap.
+Contracting leaves no common charged support, so optimizing the three parts
+separately gives a lower bound. Conversely, expand the blocks in any such solution
+and merge duplicate supports. This costs at most the displayed sum.
+\end{proof}
+
+On a tree, contraction retains the crossing factors and gives each block base $C(U)$.
+A nonempty overlap is a tree, with $2^{r-1}$ edge-cut partitions for two targets.
+Antitonicity under connected inclusion passes to the quotient. Thus on contracting
+trees both the blocks and the quotients admit LD optima, giving FPT in $r$; on
+paths use interval DP instead. The expanded result need not be LD (Z61). Nor can
+one demand a common laminar family of private overlap supports (Z62).
+
+For equal bases and equal contracting factors, the price depends only on size and
+is nonincreasing. Share the entire overlap of size $s\ge1$ as an initial chain.
+Indeed, with $c$ blocks the block plans cost at least one LD chain of $s-c$ steps:
+restarting repeats earlier, dearer steps. At step $j$ in either LD quotient the
+expanded size is at most $1+j+s-c$. Hence sharing an initial chain of $s-c$ steps
+and continuing twice is no dearer, and extending that chain to $s-1$ saves the
+duplicated steps. Connected extensions always exist.
+
+\paragraph{Two valid lower bounds.}
+If $I=\sum_i W(Q_i)$ and joint work is $J>0$, then $1\le I/J\le d\le k$:
+unroll the DAG and count each paid node at most once per target containing an edge
+of the node. Also, removing a pendant $v$ with $q(v\to u)\ge1$ from the entire
+workload saves at least $\min_{S\supseteq\{u,v\}}C(S)$ over connected $S$, if any
+target uses $uv$. Suppress each introduction of $v$, shrink its ancestors and merge
+equal images. The surviving charges cannot increase. This deduction is global, not
+one payment per consumer.
+
+\subsection{Stars: sorting with an audience}
+Discard singleton targets, which require no join. Every remaining target
+contains the center, as does every join, so the DAG is a trie of spoke
+additions. The consumers of a prefix form its \emph{audience}. At any prefix remove finished
+consumers. Either split the audience into two nonempty parts for free or extend by
+the cheapest remaining spoke common to the audience. To justify the latter rule,
+if another common spoke was used next, transpose the two throughout the descendant
+orders. Charges until the second spoke arrives can only decrease. Splitting may
+double-count some later work, but merging realizes a cost no greater, and an optimal
+trie supplies equality. In particular at $k=2$ try every length of the sorted common
+prefix followed by sorted private suffixes, in quadratic time after sorting.
+
+The same exchange sorts pendant leaves with the same anchor and target incidence
+on a general tree: replace the chosen members at every anchor-containing node by the
+cheapest prefix of the same length. Only the next added leaf changes at an attachment.
+Incidence matters. For a unit-base star with multipliers $3/4,1/2$ and targets
+$01,012$ (center 0), sharing $01$ costs $9/8$; imposing the standalone optimum on
+the larger target costs $13/8$ jointly.
+
+\begin{theorem}[Fixed audiences]\label{thm:audience}
+On a star with arbitrary positive multipliers, joint work takes
+$2^{O(k\log(k+1))}\operatorname{poly}(N)$ time. For $d\le2$ it is polynomial
+even with unbounded $k$.
+\end{theorem}
+\begin{proof}
+For $d\le2$, no first join can have three consumers, and sharing a later join
+requires sharing its first join. The saving is therefore a maximum-weight
+matching on targets~\cite{edmonds}, with edge weights
+$W(Q_i)+W(Q_j)-W(Q_i,Q_j)$. Pair solutions can be merged, and an optimal trie
+induces such a matching after omitting unshared targets.
+
+For general $d$, enumerate rooted binary trees whose leaves are the $k$ named
+targets. Each node $v$ carries a possibly empty run common to its descendants;
+concatenating runs along a path must give precisely the requested spokes,
+each once. Empty runs encode both terminals at forks and multiway branching.
+Charge every occurrence, even if supports coincide across branches. Merging
+can only save work, and some such hierarchy realizes an optimum trie exactly.
+We show how to fill a fixed hierarchy in one pass over the sorted spokes.
+
+Normalize the center to one. Order the labels by multiplier, breaking ties by
+identifier. Among minimum bills take the fewest occurrences and then the
+lexicographically first preorder of run lists. Each run is a sorted prefix of
+the remaining labels common to its audience: transposing a later choice with an
+earlier pending one throughout the subtree cannot raise any prefix charge, preserves the
+number of occurrences and wins the last tie. In particular, if a common label
+is postponed, only earlier labels can precede it on any descendant path.
+
+\paragraph{Pricing a deferral.}
+Consider a common run with product $p$ and sum $w>0$ of nonempty prefix
+products, per unit input. A \emph{frontier} meets each path below a fork
+exactly once. Instead of executing the run at entry, copy it to a frontier.
+If the intervening runs cost $A$ in total at unit entry and the sum of input
+products at the stops is $B$, the difference (later minus earlier) is
+\[ (A+wB)-(w+pA)=w\bigl(B-((p-1)/w)A-1\bigr). \]
+Subsequent inputs agree. Telescoping $p-1$ shows that $(p-1)/w$ is the
+average of the individual ranks $1-1/q$, weighted by prefix products. Thus
+a frontier strictly favoring deferral for multiplier $x$ also favors it for
+any whole run of multipliers at least $x$.
+
+Process the next label, of multiplier $x$. Write $P_v,W_v$ for the product and
+prefix sum of the already placed labels at $v$; initially these are $1,0$.
+Compute from the leaves upwards
+\[ S_v=\begin{cases}+\infty&v\text{ a leaf},\\
+                  \sum_{u\text{ child of }v}D_u&\text{otherwise},\end{cases}
+\qquad D_v=(1/x-1)W_v+P_v\min\{1,S_v\}. \]
+Here $D_v$ minimizes $B-(1-1/x)A$ from just before the placed run: traverse
+it, then stop or descend. From just after that run $S_v$ is the best score
+for a strict-descendant frontier. A score can be negative.
+
+\paragraph{Why unseen labels cannot interfere.}
+Assume earlier placements agree with the chosen optimum. By bottom-up induction,
+if $S_v<1$ then $v$ has \emph{no} unplaced suffix in that optimum. Otherwise
+defer its whole suffix along the minimizing frontier, stopping after the placed
+prefix at the first nodes with $S\ge1$. Every internal node passed through
+below $v$ has $S<1$, hence by induction contains only its placed prefix.
+At a stop, insert before any remaining labels. The intervening costs are
+exactly those in the score and the bill strictly decreases. This argument
+does not require the current label itself to be common.
+
+Now descend from the root. Where the pending label is common, take it and
+stop on those paths if $S_v\ge1$; otherwise descend, as also when it is not
+common. Indeed, if a common label were deferred at $S_v\ge1$, its occurrences
+would form a frontier preceded only by placed labels. Advancing it cannot
+increase cost, and replaces at least two occurrences by one. This contradicts
+the tie rule. The negative case was just proved; leaves cannot defer.
+
+On insertion set $P_v\gets P_v x$ and add the new $P_v$ to $W_v$. With
+intersections precomputed this takes two linear tree passes per label. All
+scores expand into polynomially many products of polynomial bit length.
+Binary shapes times leaf permutations give the stated bound.
+\end{proof}
+
+\subsection{Many targets: unit weights and short intersections}
+\begin{theorem}Shared work is strongly NP-complete on stars and on paths with unit data.\end{theorem}
+\begin{proof}
+Reduce from vertex cover on a simple cubic graph $H$~\cite{alimponti}. On a star
+make one spoke per vertex and request the triple of the center and both endpoints
+of each edge. Every triple needs a center--endpoint pair; the purchased pairs
+encode a cover and every cover suffices. The optimum is $|E(H)|+\tau(H)$, with
+$d=3$ and $r\le2$.
+
+On a path index vertices of $H$ from 0, put $x_v=v+2$ and number its edges from
+0 with right boundaries $r_e=|V(H)|+4+2e$. Use path vertices from 0 up to but
+excluding the last boundary. Request the following set $\mathcal A$ of distinct intervals:
+\begin{itemize}[nosep]
+\item $[i,x_v)$ for $1\le i\le x_v-2$;
+\item for each incidence $v\in e$, $[x_v,r_e)$ and $[i,r_e-1)$ for $x_v\le i\le r_e-3$;
+\item $[0,r_e)$ for each edge.
+\end{itemize}
+The first two groups build themselves by peeling the leftmost vertex of a suffix
+chain or the rightmost vertex of $[x_v,r_e)$. Buy $[0,x_v)$ via cut 1 for each
+cover vertex and split each edge output at a chosen endpoint. Conversely select
+every vertex whose $[0,x_v)$ was bought. For an uncovered edge with output cut
+$j=r_e-1$, the extra interval $[0,r_e-1)$ is neither mandatory nor a vertex
+purchase. Otherwise $[j,r_e)$ is a nonsingleton and cannot be mandatory: an
+incidence there would make its endpoint selected. These extras are distinct by the
+spacing of the boundaries, and each buys one more endpoint. Thus the optimum is
+$|\mathcal A|+\tau(H)$.
+
+For strict uniform contraction set all factors to $1-\eta$, or for strict expansion
+set all bases to $1+\eta$, with $\eta=1/(16kn^2)$. Each price moves by at most
+$2n\eta$, hence the total by at most $1/8$; the half-unit decision cut survives.
+\end{proof}
+
+\begin{theorem}On paths, joint work takes $2^{O(r^2)}\operatorname{poly}(n,k)$ arithmetic operations.\end{theorem}
+\begin{proof}
+Mark any set of nonsingleton intervals contained in at least two targets. Require
+each mark to have a split into marks or singletons. Pay for every mark once; solve
+each target independently with marks free. Minimizing over markings is exact: the
+supports actually shared in an optimum satisfy closure, and every closed marking
+can be built, then used by all private trees.
+
+Assume $r\ge2$ (otherwise solve independently). Each mark has length at most $r$.
+Sweep left to right, writing at each vertex the bits for marks ending there.
+Retain the last $2r$ columns. A transition checks closure of the new column and
+pays both for new marks and for the private interval optima of all targets ending
+here of length at most $2r$. All needed bits are present.
+
+For a longer target, index its interval DP also by incoming and outgoing sweep states.
+A singleton costs the transition fee. At a split minimize the sum of both child
+entries over the split and common boundary state, adding the interval charge unless
+marked in the outgoing state. Closure gives a zero-private-work decomposition of
+a mark, so even these cells retain their sweep transitions. Prescribed boundary
+states are enforced at leaf endpoints.
+
+Long targets in left-endpoint order have strictly increasing ends and only neighbors
+can overlap: a middle interval of length $>2r$ cannot fit in two overlaps.
+Guess the states at both ends of each overlap. They fix all intervening transitions
+because the last state remembers the whole overlap. Optimize each long target
+with at most four prescribed states, waiving transition fees on its overlap with
+its predecessor. Combine neighboring tables by minimizing over their common
+boundary guesses, using ordinary transitions in uncovered gaps. This gives one
+consistent sweep and counts each fee once. The state space has size $2^{O(r^2)}$.
+\end{proof}
+
+\subsection{Two intervals: what contraction buys}\label{sub:fold}
+Use half-open intervals and abbreviate $C([i,j))$ and $W([i,j))$ by $C(i,j)$
+and $W(i,j)$. Let the nonempty overlap be $O=[\ell,u)$. In the optimal
+decomposition from \cref{lem:contract}, the quotient trees are individually
+optimal and their internal nodes are unshared. Call a quotient join \emph{pure}
+if its expanded support lies in $O$.
+
+\begin{theorem}[Contracting overlap]\label{thm:fold}
+If both multipliers on every edge inside $O$ are at most one, two path
+targets take $O(n^4)$ arithmetic operations for crossing intervals and
+$O(n^6)$ for containment. Under global contraction the latter needs only
+$O(n^3)$.
+\end{theorem}
+\begin{proof}
+First we show which joins an optimum must share. The remaining private
+joins form chains that can be optimized in opposite directions.
+
+\paragraph{Fold a paid pair into the other tree.}
+Descend from any pure join to a pure cherry with consecutive quotient leaves
+$X,Y$ in that order. Their lowest common ancestor in the other tree has
+children $L,R$ ending in $X$ and starting in $Y$. If $L\subseteq O$, replace
+$X$ in $L$ by the already paid $X\cup Y$, then replace $Y$ in $R$ by the
+result $L\cup Y$. This gives the old ancestor support without its join.
+No leaf is duplicated: the first substitution appends $Y$ to intervals ending
+in $X$ and the second prepends $L$ to intervals starting in $Y$. All added
+factors are overlap multipliers, even if $R$ extends beyond $O$. Thus no
+charge increases, while a positive unshared payment disappears. Reflect if
+$R\subseteq O$. Under global contraction the same argument needs neither
+containment test.
+
+For crossing intervals each target has only one private side. At least one
+of $L,R$ is pure, so neither quotient has a pure join. For containment the
+outer quotient has no pure join, by folding into the inner one. Under global
+contraction the inner quotient also has none: share all of $O$ and solve the
+outer interval with that one free atom.
+
+\paragraph{Crossing intervals.}
+Write the targets as $[a,u),[\ell,e)$, with $a<\ell<u<e$. All first-tree
+joins meeting $O$ contain $\ell-1$ and form a chain. Starting from a private
+interval $[i,\ell)$, attach private intervals on the left or one overlap block
+at a time on the right. The other chain is the mirror image. Traverse the first
+chain forward and the second backward: at a block boundary $x$ the current
+intervals are $[i,x)$ and $[x,j)$, where $a\le i<\ell$ and $u<j\le e$.
+Initialize $(\ell,i,e)$ at $W(i,\ell)$ and relax the following arcs:
+\[\begin{array}{lll}
+ i\to p & a\le p<i & W(p,i)+C(p,x),\\
+ j\to q & u<q<j & W(q,j)+C(x,j),\\
+ x\to y & x<y\le u & W(x,y)+C(i,y)+C(x,j).
+\end{array}\]
+Finish at $(u,a,j)$ with an extra $W(u,j)$, minimizing over $j$. Private
+moves on the two sides commute between successive block moves. Thus every
+pair of chains is represented, and every traversal buys exactly its blocks,
+private trees and chain joins. There are $O(n^3)$ states with linear fan-out,
+ordered by increasing $x$, then decreasing $i,j$.
+
+\paragraph{Containment with arbitrary exterior.}
+Let $[a,e)$ contain $O$. With two wings, the lowest common ancestor of
+$\ell-1,u$ has children $[i,x),[x,j)$ with $i<\ell\le x\le u<j$. Its arms
+are the preceding one-sided chains. Above it only private attachments remain.
+Tabulate their minimum additional cost $L(i,j)$ to reach $[a,e)$, starting
+with $L(a,e)=0$ and minimizing over
+\[ W(p,i)+C(p,j)+L(p,j)\quad(p<i),\qquad
+   W(j,q)+C(i,q)+L(i,q)\quad(q>j). \]
+Read overlap blocks left to right with a weighted acyclic automaton. Left
+states $(x,i)$ start at $(\ell,i)$ with fee $W(i,\ell)$; right states
+$(x,j)$ finish at $(u,j)$ with fee $W(u,j)$. Private moves are silent,
+using the first and second rows above respectively. Reading $[x,y)$ costs
+$W(x,y)$ plus $C(i,y)$ on the left or $C(x,j)$ on the right. Switch once
+from $(x,i)$ to $(x,j)$ silently for $C(i,j)+L(i,j)$. This realizes the
+ancestor, allowing either arm to read no blocks. With only a left wing, omit
+the switch and finish at $(u,a)$ free; with only a right wing start at
+$(\ell,e)$ free. Equal targets need just $W(\ell,u)$.
+
+The inner quotient may be bushy. For states $v,w$ at positions $x_v<x_w$
+initialize $D(v,w)$ by the cheapest single reading edge surrounded by silent
+moves. Also minimize over $t$ with $x_v<x_t<x_w$ the sum
+\[ D(v,t)+D(t,w)+C(x_v,x_w). \]
+Induction on span identifies the path with the segmentation and the binary
+parse with the inner quotient; add start and finish fees only at the outside.
+For $M=O(n^2)$ states, silent closure, initialization by two min-plus products
+and parsing each cost $O(M^3)$ operations.
+\end{proof}
+
+The distinction is necessary. For bases $(2,24,1,1,24,2)$, factors
+$(1,1/4,1/2,1/4,1)$ and targets $[0,6),[2,4)$ the overlap contracts.
+The two possible bills are $235/2$ for one block and $217/2$ for two:
+the two wings favor separate seeds. Even homogeneous expansion can invalidate
+the fold. With five bases 4 and unit factors, targets $[0,4),[1,5)$ have
+bills $592,608,608,576$ for no internal overlap cut, either cut alone and
+both cuts respectively. The balanced trees at 576 require pure joins.
+
+\subsection{Arbitrary weights: separate the trees, not the path}
+\begin{theorem}\label{thm:separator}
+For two path targets with arbitrary positive factors and overlap size $r$,
+joint work takes $2^{O(\sqrt{r\log(r+1)})}\operatorname{poly}(N)$ time.
+\end{theorem}
+\begin{proof}
+Disjoint targets are independent. Otherwise draw the two ordered quotient
+trees on opposite sides of the overlap, matching corresponding block leaves.
+A separator of the resulting planar graph would have to guess $O(\sqrt r)$
+interval labels even after private subtrees are removed. We reduce the
+number of matched leaves by grouping block \emph{starts}, then bound separately
+the number of guessed coordinates outside the overlap.
+
+\paragraph{Markers and intervening strips.}
+Bucket the $r$ possible block starts consecutively in lengths
+$d_0=\max(1,\lceil\log_2 r\rceil)$, truncating the last bucket. Each nonempty
+bucket defines a group $G=(v_0,\ldots,v_s)$: the $s\ge1$ selected starts,
+then the last block endpoint, possibly far beyond the bucket. A bucket,
+a nonempty bit mask and one endpoint give only $\operatorname{poly}(r+1)$
+possibilities. Guess the group count $g\le\lceil r/d_0\rceil$, not the
+occupied buckets. Consecutive groups must touch and increase strictly in
+bucket index, from first start $\ell$ to last endpoint $u$. This encodes
+each segmentation once. Mark only the first block of each group.
+
+On a target $[a,e)$ the allowed boundaries, or knots, before the first
+marker form strip 0: $a,\ldots,\ell$. Strip $t$ after marker $t$ consists of
+$v_1,\ldots,v_s$ of $G_t$, extended by $u+1,\ldots,e$ if $t=g$. Even an
+empty gap has one knot. Parse any interval inside a strip by ordinary interval
+DP on its knots, treating consecutive knots as a free atom. No block-internal
+work is paid here.
+
+Retain nodes containing markers and suppress unary chains. A \emph{delivery}
+specifies consecutive markers $i,\ldots,j$, the bordering descriptors
+$G_{i-1},G_j$ (dummy at zero) and an interval $[x,y)$ with endpoints in
+strips $i-1,j$. A root delivers its target with all markers. At a retained
+node choose a raw interval $[p,q)\subseteq[x,y)$ with endpoints in those same
+strips. Lift it to the delivery by attaching strip intervals on either side,
+paying their DP prices and the extended charges as in \cref{thm:fold}.
+There are two productions before this lift:
+\begin{itemize}[nosep]
+\item For $i=j$ the raw interval is the first block of $G_i$. Validate the
+preceding group boundary or first start, and pay half of
+$\sum_{a=0}^{s-1}W(v_a,v_{a+1})$ for the entire group. Match leaves of
+equal index and group on the two sides.
+\item Otherwise choose $i\le t<j$, a descriptor $G_t$ and a cut $p<z<q$
+in strip $t$. Deliver $[p,z)$ on markers $i,\ldots,t$ and $[z,q)$ on
+$t+1,\ldots,j$, transmitting $G_t$ to both children and inheriting the
+outside descriptors. Pay $C(p,q)$.
+\end{itemize}
+Check the last endpoint in the final descriptor. The descriptors propagate
+unchanged to the leaves on both sides of each boundary. No subtree has to
+assemble an entire group: any marker-free subtree lies in one strip, and every
+suppressed attachment has just this form. Expanding the lifts and strip parses
+therefore realizes exactly the minimization of \cref{lem:contract}.
+
+The matched trees have $4g-2$ vertices. Call a vertex \emph{outer} if its marker
+range contains 1 or $g$. They lie on the two extreme paths of each tree,
+hence on one face, also after deletions. Only outer productions or deliveries
+can mention a private coordinate. They admit $\operatorname{poly}(N)$ choices;
+all others admit $\operatorname{poly}(r+1)$ choices.
+
+\paragraph{A separator with few outer vertices.}
+In a connected plane graph on $s$ vertices with nonnegative weights supported
+on a cofacial set $B$, we can remove $O(\sqrt s)$ vertices, at most six in
+$B$, leaving each component with at most $2s/3$ vertices and half the weight.
+For $B=\varnothing$ use the planar separator theorem~\cite{lipton}. Otherwise
+add an apex in the face adjacent to all of $B$ and form breadth-first levels.
+Delete a sparsest level among $2,\ldots,1+\lceil\sqrt s\rceil$, possibly empty.
+It has at most $\sqrt s$ vertices. Deeper components have no weight; apply
+the ordinary theorem to any one larger than $2s/3$.
+
+In the nearer band with the apex, keep a breadth-first tree and triangulate
+by adding edges (delete a band of fewer than three vertices directly). The
+duals of non-tree edges form a tree: the complement of the embedded spanning
+tree is connected, and Euler's formula gives the edge count.
+Assign each vertex mass to an incident face. Choose a centroid face of this
+dual tree, so each incident branch carries at most half the mass. Delete the
+three tree paths from the apex to its vertices. For each incident branch the
+primal non-tree edge and its tree path form a cycle in the deletion whose
+only crossing dual-tree edge leads into that branch. No remaining component
+can meet two branches. Do this for vertex count (apex mass zero) and again for
+the given weights. Each path has length $O(\sqrt s)$ and meets $B$ at most
+once, proving the claim. Adding the mates of removed leaves at most doubles
+the size and increases the outer count to at most twelve.
+
+\paragraph{Finding the separator without knowing the trees.}
+A residual context demands a root delivery with disjoint proper subtree
+deliveries as holes, excluding the holes' productions. Its exposure is
+the root marker range minus the hole ranges. The context remains connected
+even with empty exposure, since only whole subtrees are removed. Exposures on
+each side partition the unmatched indices. Opposite contexts are adjacent
+exactly when their exposures intersect, so components are known before the
+internal recipes are chosen.
+
+Start with both roots and budget $b=4g$. In a connected problem enumerate
+up to $c\lceil\sqrt b\rceil$ removed deliveries with productions, at most
+twelve outer, including mates of all removed leaves. Here $c$ is a sufficiently
+large absolute constant from the preceding construction. Process in decreasing
+marker-range size. Each selected delivery must belong to a live context,
+avoiding or strictly containing each existing hole. Make it a hole in the
+upper context, omitting that context if its root was selected. Each child
+starts a context inheriting its contained holes; if equal to a hole, check
+equal labels and omit it. Reject crossing ranges, missing owners, inconsistent
+labels, unmatched deleted leaves or unequal remaining exposure unions. Add the
+removed fees and solve components separately with budget $\lfloor2b/3\rfloor$,
+enumerating completions directly at constant budget. Every successful branch
+glues, since a parent needs only the delivery, not its production. For any
+intended completion within budget the separator branch preserves it; other
+feasible branches need not satisfy an aggregate budget.
+
+\paragraph{Counting memo keys.}
+Charge the $h_0$ outer root and hole labels of a component to their live
+roots and live hole-parents, respectively. All owners are outer. Apply the
+separator with these weights on the live outer set. Each new component
+inherits at most $h_0/2$ labels. A new outer interface uses a tree edge
+incident to a deleted outer vertex, since a parent of an outer child is
+outer. Thus $h_0'\le h_0/2+36$ by degree three. Starting
+at two, reject components exceeding 72 outer interfaces. The owners need not
+be guessed: they prove existence, and we test the cap on resulting contexts.
+
+All interfaces together grow by $O(\sqrt b)$ per level, hence total
+$O(\sqrt g)$ along a branch by geometric decay. Memoize the budget and
+context list, using only $O(\sqrt g\log(g+1))$ further bits for order and
+grouping. Both the number of keys and the branching cost per key are at most
+$\operatorname{poly}(N)(r+1)^{O(\sqrt g)}$. Memoization avoids multiplying
+a polynomial in the private length at every level. Sum over $g$ to obtain
+the bound.
+\end{proof}
+
+\subsection{Expansion: bounded turns and copied splits}
+For an edge $e$ let $\mu_e,\nu_e$ be the smaller and larger directional
+multipliers. Strict expansion makes a support more expensive on extension.
+It rules out the fold but constrains how often an optimal tree can turn.
+
+\begin{theorem}\label{thm:growth}
+For two path targets and fixed $\rho>1$, the promise $\mu_e\ge\rho$ on every
+edge gives time $N^{O(\log N)}$. With $\nu_e\le\mu_e^D$ as well, for fixed
+$D\ge1$, the problem is in P. If instead $\lambda\le\mu_e\le\nu_e\le\lambda^D$
+globally for a possibly input-dependent $\lambda>1$, time
+$n^{O(\log n)}\operatorname{poly}(N)$ suffices.
+\end{theorem}
+\begin{proof}
+We first bound changes of direction without assuming comparable multipliers.
+With comparability we can also limit the cuts that must be guessed.
+
+\paragraph{Growth on an ancestor path.}
+In an optimal quotient start at $I$ and follow ancestors, recording whether
+each new subtree attaches on the left or right. Take two consecutive \emph{left}
+attachments $A,B$ in that subsequence, with any number of right steps between.
+If $P$ was the interval before adding $A$, then
+\[ C(B\cup A)\ge C(A\cup P). \]
+Otherwise do the intervening right attachments without $A$, which can only
+lower their costs, build $B\cup A$ instead and join at the unchanged root.
+This rotation works with arbitrary-sized atomic blocks. Reflect for the right.
+
+Write $L(I),R(I)$ for sums of logs of the left-adding and right-adding
+multipliers on internal edges of $I$, in original coordinates. Cancel $C(A)$:
+the leftward growth from adding $B$ is at least $R(I)$ in log units, since
+adding $P$ to $A$ includes those rightward factors. Two steps on each side
+therefore double $L+R$, in particular within four maximal same-side runs.
+After at most one step the mass is positive, bounded below by a constant at
+fixed gap, and the final mass is $O(N)$. This gives $O(\log N)$ runs.
+
+For bounded imbalance put $M(I)=\sum_{e\subset I}\log\mu_e$. In three steps
+two are on the same side. For the resulting interval $I_{+3}$, $D(M(I_{+3})-M(I))\ge M(I)$.
+Depth is then $O(\log N)$ at fixed gap, or $O(\log n)$ under the global
+promise since the ratio of positive masses is at most $Dn$. One can round
+$D$ up to an integer and test mass inequalities with rational products alone.
+
+\paragraph{Parsing with a turn budget.}
+Generate each quotient's atoms from left to right. A task $L(i,j,t)$
+allows $t$ changes of descent direction including a fictitious incoming left
+edge. Emit the leftmost atom $[i,x)$, then while $x<j$ choose $x<y\le j$,
+pay $C(i,y)$, invoke $R(x,y,t-1)$ for the right sibling and advance $x$ to
+$y$. A task $R(i,j,t)$ emits the whole atom or splits at $k$, pays $C(i,j)$,
+calls $L(i,k,t-1)$ and tail-calls $R(k,j,t)$. Disallow negative budgets.
+The first traversal processes a left spine bottom up, the second a right
+spine top down. Induction on these spines gives the claimed turn restriction;
+only a direction change needs a new frame. With the preceding $O(\log N)$
+budget both stacks together have $N^{O(\log N)}$ configurations. Emit only
+silent singletons outside the overlap, and synchronize inside it by identical
+atom endpoints, paying $W$ once. Proper subcalls and advancing endpoints
+give an acyclic shortest-path computation, proving the first bound.
+
+\paragraph{At a fixed gap few cuts need to be guessed.}
+Put $\lambda=\min_e\mu_e$, $H=\lambda/(\lambda-1)$, and choose the least
+positive integer $s$ with $\lambda^s>2H$, constant for fixed $\rho$. A chain
+on original vertices costs at most $H C(I)$ by summing backwards. Call a
+cut $k$ of $[i,j)$ \emph{left-bad} if
+\[ k-i>s\quad\text{and}\quad \lambda^s C(k-s,j)\le C(i,k); \]
+define right-bad symmetrically and call the other cuts good. Moving a left-bad
+cut $s$ positions left makes both child prices at most $C(i,k)/\lambda^s$.
+Rebuilding the two children on \emph{original} vertices thus costs less than
+$C(i,k)/2$ below the unchanged root. This is a feasible DAG comparison, not
+a requirement that the moved cut respect existing atoms.
+
+At most $2s$ cuts are good. Otherwise take two good cuts $k,t$ separated
+by $t-k\ge2s$. The two failed badness tests imply
+\begin{align*}
+ C(i,k+s)&>C(k,j)/\lambda^s\ge C(k+s,j),\\
+ C(t-s,j)&>C(i,t)/\lambda^s\ge C(i,k+s),
+\end{align*}
+contrary to $C(t-s,j)\le C(k+s,j)$.
+
+\paragraph{A bad split is copied.}
+Fix a common atom $[x,y)$ and the two quotient paths from the roots to it.
+Any bad cut on either path, except possibly $x,y$, occurs on the other path
+in a strictly larger containing interval. To see this for a left-bad $k$ at
+$[i,j)$, the left child $V=[i,k)$ has to be shared: otherwise rebuilding
+would save its entire root fee while preserving any shared descendants needed
+elsewhere. Since the parent is unshared, $V$ is a maximal common block. Away
+from $x,y$ this forces $k<x$. In the other tree the split between $k-1$ and
+$k$ is at some $[i',j')$ with left child containing $V$. If
+$j'\le j$, the left-bad test still holds by monotonicity. A larger left
+child would itself be shared, contradicting maximality. For equal left children,
+rebuild below both parents: the sum of the two new bills is less than the one
+removed fee $C(V)$. Thus $j'>j$, as claimed. The other side is symmetric.
+
+\paragraph{Enumerating pairs of paths.}
+For each candidate atom enumerate the two paths together, always splitting
+the longer current interval first (break ties consistently). Try only good
+cuts, the atom endpoints and previously seen opposite cuts. Never split the
+atom; stop at it in both trees. Enforce the three-step mass inequality along
+each path. Every required copy is available since its strictly larger source
+must have been processed earlier.
+
+Although there can be logarithmically many prior cuts, each pair of path
+prefixes has a constant-alphabet encoding per step: tree, side of atom,
+good-cut rank, endpoint or copy, and a flag at each source used for copying.
+Indeed on either tree the cuts to the left increase strictly and those to the
+right decrease strictly. A copy consumes the next flagged source in the
+opposite list on that side. For an unfinished pair flag only copies already
+made. Depth $O(\log N)$ therefore gives polynomially many enumeration nodes.
+With global comparability but no fixed gap, try all cuts subject to the depth
+test instead, giving $n^{O(\log n)}$ lists.
+
+Finally order the atoms by a shortest-path DP. Two successive atoms meeting
+at $z$ are compatible if, on each tree, the common prefix of their lists of
+(interval, cut) pairs ends with a split at $z$. This suffices: the previous
+path closes the rightmost leaf of the left child and the new one opens the
+leftmost leaf of the right child. Keeping the current path as the traversal
+frontier, no closed subtree can be re-entered. Start at $\ell$ and end at $u$;
+outside subtrees are private. Pay $W$ for each atom and, on both paths, charge
+each newly seen split beyond the common prefix (initially all splits) its
+support price plus standalone work for any hanging child wholly outside $O$.
+Each walk now gives two trees at the billed cost and an optimum is included.
+\end{proof}
+
+\subsection{Two strictly contracting targets encode two schedules}
+\begin{theorem}\label{thm:fork}
+Shared work is strongly NP-complete for two incomparable targets on a tree with
+unit bases, strictly contracting factors and star intersection. Unless P${}={}$NP
+there is neither an FPTAS nor an XP algorithm in the target count on this class.
+\end{theorem}
+\begin{proof}
+The common star permits a single shared block. Omitting a spoke lengthens a job
+in \emph{both} private schedules by one step. We arrange for the loss from two
+omissions to detect adjacency in either of two linear forests.
+
+\paragraph{Encode a cubic graph.}
+Subdivide each edge $uv$ of a simple cubic graph $H$ twice, to $u,a,b,v$ in order.
+The resulting graph $J$ has $\alpha(J)=\alpha(H)+|E(H)|$: for original choices
+$S$ the best extension has size $|S|+|E(H)|-|E(H[S])|$, and deleting an endpoint
+of a conflict never decreases this. Color two incident edges at each original vertex
+red and one blue; color $ab$ opposite to $ua$. Each color has degree at most two
+and no cycle, since no subdivided path is monochromatic. On each track $a=1,2$
+list these paths (including isolates), assigning ranks $r_{ai}$ from zero with one
+gap between paths. With $m=|V(J)|$ set
+\[ p=8m,\qquad h_{ai}=4p+3r_{ai}\in[4p,5p),\qquad H_0=6p. \]
+
+For omission bits $t_i$, jobs have duration $p+t_i$ and reward $h_{ai}$ times one
+plus the number of steps after completion. Descending reward per unit duration is
+optimal by interchange, giving total
+\[ R_a(t)=\sum_i h_{ai}+\sum_{i<j}\max\{(p+t_i)h_{aj},(p+t_j)h_{ai}\}. \]
+For a pair write the maximum as $v(t_i,t_j)$, suppressing $a$. Direct subtraction gives
+\[v(1,0)+v(0,1)-v(0,0)-v(1,1)=[\min(h_i,h_j)-p|h_i-h_j|]_+.\]
+This is at least $p$ for consecutive ranks and zero for wider gaps. Consequently
+\[ \tfrac12(R_1+R_2)=R_0+\sum_i g_it_i-\sum_{ij\in E(J)}c_{ij}t_it_j,
+\qquad c_{ij}\ge p/2. \]
+Here $R_0$ is the value at zero. Each one-bit gain $g_i$ is at most $5mp$ and
+at least $p/2$: each vertex lies on an edge, and either one-bit gain on that pair
+is at least its interaction loss. The coefficients are computable half-integers.
+
+\paragraph{Build the fork.}
+Put $L=64m^3(p+2)\cdot5p$, $N=L+(p+1)m$, $w_i=(g_i-1)/L$ and
+$\varepsilon=1/(64N^3H_0^2)$. Give the common star center $o$ and spokes $x_i$
+with factors $1-\varepsilon w_i$. In target $a$ add two kinds of private chains:
+\begin{itemize}[nosep]
+\item a guard of length $L$ from $o$, first factor $d_0=(1+\varepsilon H_0(L-1))/2$,
+      subsequent factors $1-\varepsilon H_0$;
+\item a chain of length $p$ from each $x_i$, neutral except for final factor
+      $1-\varepsilon h_{ai}$.
+\end{itemize}
+Each target has $N+1$ vertices. By \cref{lem:contract} it suffices to build the
+block of $o$ and the spokes with $t_i=0$ (possibly none), then solve two LD quotients.
+In either quotient starting at the first guard edge costs at most $d_0$ per step.
+Any other first step costs at least $1-N\varepsilon H_0$, and subsequent ones at
+least $d_0(1-N\varepsilon H_0)$. The loss is at least $1-d_0-N^2\varepsilon H_0>0$.
+Each remaining guard edge is available in turn and has smallest multiplier, so
+interchange moves the entire guard first. What remains is an interleaving of jobs
+with a spoke prepended precisely when omitted.
+
+\paragraph{Control the approximation uniformly.}
+Leading prices are 1 for the common prefix and $1/2$ for the two private portions,
+totaling $N$. At guard step $j$ the relative first-order coefficient due to guard
+factors is $H_0(L-j)$, zero thereafter. The two guards thus add
+$\varepsilon H_0 L(L-1)/2$ and discount each shared spoke by $\varepsilon Lw_i$.
+All remaining spoke discounts together are at most
+$\varepsilon(p+2)m\sum_i w_i\le\varepsilon/64$. Terminal discounts contribute
+the job rewards at first order. Serializing jobs in completion order makes each
+completion no later; hence the maximum such discount is $\varepsilon(R_1+R_2)/2$.
+No optimality for the ignored terms is required.
+
+After extracting each leading price, the sum of absolute perturbation coefficients
+is at most $2NH_0$. Bounding elementary symmetric sums by powers divided by
+factorials gives a remainder at most $(2N\varepsilon H_0)^2$ per unit leading
+price, since $2N\varepsilon H_0\le1/2$. The total is at most $\varepsilon/16$.
+Finally multiply every factor by $1-\varepsilon/(64N^2)$ to enforce strictness.
+At most $2N$ charges of size at most one with at most $N$ factors each change by
+at most $\varepsilon/32$ in total, uniformly even if the optimizer changes.
+
+As $Lw_i=g_i-1$, the optimum for each mask lies within $7\varepsilon/64$ of
+\[ K-\varepsilon\left(\sum_i t_i-\sum_{ij\in E(J)}c_{ij}t_it_j\right),\qquad
+ K=N+\varepsilon\left(\frac{H_0L(L-1)}2-R_0-L\sum_i w_i\right). \]
+Deleting any conflicted vertex improves the score since $c_{ij}>1$. Its maximum
+is $\alpha(J)$. For the independent-set threshold shifted by $|E(H)|$, say $a$,
+use cut $K-\varepsilon(a-1/2)$. All primitive numerators and denominators, including
+those of this cut, are polynomially bounded by the common denominators above.
+The gap relative to $2N$ is inverse polynomial, proving both exclusions.
+\end{proof}

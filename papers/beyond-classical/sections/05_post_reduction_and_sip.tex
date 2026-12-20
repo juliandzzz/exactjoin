@@ -1,0 +1,278 @@
+\section{Join ordering before and after reduction}
+\label{sec:reduction}
+
+\noindent\emph{Companion cross-reference:} The core distribution-free $<4$-approximation and uniform MSSC $(4 - \varepsilon)$-inapproximability on reduced acyclic databases are also distilled into \S5.5 of our companion single-query monograph~\cite{deng2026exactjoin_theory}; here we present the full finite-database theory together with unconditional approaching-$4$ sharpness, filter-aware SIP boundaries, and workload diagnostics.
+
+Full semijoin reduction buys a guarantee on \emph{each} intermediate. The cost of a plan also depends on \emph{how often} it reaches an expensive size. We first separate these questions for a fixed reduced database, then let the optimizer choose which reductions to perform.
+
+\subsection{The structure of the survivors}
+
+A semijoin $v\to u$ deletes a row of $D_u$ if no current row of $D_v$ matches it. It never removes a full assignment: that assignment supplies its own witness. Root the tree, send from children to parents in postorder, then from parents to children in preorder~\cite{yannakakis1981}. Write $D^*$ for the result. Call a database \emph{reduced} if every row has a match across every incident edge.
+
+\begin{lemma}[Extension and overlap]
+\label{lem:reduced-extension}
+The two passes produce a reduced database. Its assignments on any support $S$ are exactly the distinct row-identity restrictions of the original full answer to $S$. Consequently $C=C_{D^*}$ is nondecreasing under connected inclusion, and for overlapping supports $A,B$,
+\begin{equation}
+  C(A\cup B)+C(A\cap B)\ \ge\ C(A)+C(B).
+  \label{eq:overlap}
+\end{equation}
+\end{lemma}
+\begin{proof}
+After the upward pass every retained row extends through its descendants. During the downward pass a retained parent protects its matching child rows, and every surviving child has a surviving parent. This proves reduction. Grow any connected assignment one neighbor at a time: the new vertex has exactly one neighbor inside, so a matching row suffices. Together with conservation this proves the projection assertion, independently of root or pass order. Restriction from a larger support is therefore surjective.
+
+For each assignment on $A\cap B$, let $a,b$ count its extensions to $A,B$. Both counts are at least one. No edge crosses between the two exclusive parts, so the union has $ab$ extensions. The difference in \eqref{eq:overlap} is $\sum(a-1)(b-1)\ge0$.
+\end{proof}
+
+We call \eqref{eq:overlap} \emph{overlap-supermodularity}. It does not imply factorization. On $A$--$B$--$C$ take $B=[(0,0),(1,1)]$ and $A=C=[0,1,1]$. Both pairs have size 3. The full size is 5, not $3\cdot3/2$; reversing the frequencies in $C$ gives 4. Both databases are reduced. An empty answer, by contrast, forces all reduced counts to vanish. We assume a nonempty answer for the approximation results.
+
+\subsection{The price of a single growing prefix}
+
+Zhao et al. report little benefit from bushy plans in their RPT evaluation and suggest that ``Future optimizers could limit their search space to left-deep plans\textquotedblright{}~\cite[\S1]{zhao2025rpt}. The following bound tests that restriction for flat binary output after exact reduction. It concerns neither their measured workloads nor their fixed-query complexity guarantee.
+
+\begin{theorem}[Sharp left-deep loss]
+\label{thm:reduced-ld}
+Over reduced finite trees on $n\ge2$ vertices with positive answer,
+\[
+  \sup \frac{\opt_{\mathrm{LD}}}{\opt_{\mathrm{bushy}}}
+     =\left\lfloor\frac n2\right\rfloor .
+\]
+The same supremum holds on paths.
+\end{theorem}
+\begin{proof}
+Put $r=\lfloor n/2\rfloor$. For $n\ge3$ let $A$ be the larger root child by vertex count in an optimum tree. Grow a connected prefix of $n-r$ vertices inside $A$, then append adjacent vertices until done. At most $r$ joins in the first part cost at most $C(A)$ each, and the last $r$ cost at most $C(V)$ each. Both charges occur in the optimum. For $n=2$ there is no choice.
+
+For the converse use \cref{ex:two-colors} with the heavy tables at $r,r+1$. An interval containing $j$ heavy tables costs $2N^j$. Every interval of length $n-r+1$ contains both. The last $r$ LD joins therefore cost $2rN^2$ in total, whereas a split between the heavy tables costs at most $2N^2+2(n-2)N$. Let $N$ grow.
+\end{proof}
+
+\subsection{A split rule and its sharp constant}
+
+At a nonsingleton support $S$, assign each side $A$ of a possible cut its lexicographic key $\kappa(A)=(C(A),|A|)$, using actual counts even for singletons. Cut the edge minimizing the larger side key, break remaining ties arbitrarily, and recurse on both sides. The rule uses $O(n^2)$ connected-count queries, not necessarily $O(n^2)$ time on explicit data. Under an exact positive product promise, reduction implies $q_{i\to j}=C(ij)/C(j)\ge1$, so the expanding-product $4/3$ bound applies~\cite{deng2026theory}.
+
+\begin{example}[The product bound fails on seven tables]
+\label{ex:reduced-seven}
+Number the edges of $P_7$ from the left. For each of edges $1,3,5,6$ introduce a disjoint color with 26 rows at every table. Within that color match rows bijectively by index on every edge except its designated edge, where all keys coincide. In one further color put one row per table except two at vertex 5, with common keys. All rows extend. For an interval $I$ containing $d(I)$ designated edges,
+\[
+  C(I)=105+[5\in I]+650d(I).
+\]
+Edges $3,4,5$ tie at maximum count $1{,}406$; the corresponding larger sides have lengths $4,3,5$. The rule cuts edge 4, then edges 2 and 5 in the children, paying $2{,}706+2{,}915+2{,}161=7{,}782$. For comparison, setting $D(i,i)=0$ and minimizing $C([i,j])+D(i,k)+D(k+1,j)$ over $i\le k<j$ gives, by root cut in order,
+\[
+ (6{,}484,\ 7{,}134,\ 5{,}833,\ 7{,}132,\ 5{,}833,\ 6{,}484).
+\]
+Thus $7{,}782/5{,}833>4/3$ even with the size tie-break.
+\end{example}
+
+The proof for general reduced data follows just one edge at a time. We charge a cut to the competing plan only until its surviving count falls by half.
+
+\begin{theorem}[Minimax split]
+\label{thm:reduced-four}
+For any nonnegative, monotone, overlap-supermodular connected counts on a tree with $n\ge2$ and $C(V)>0$, recursive minimax split produces a plan of cost strictly less than $4\opt$.
+\end{theorem}
+\begin{proof}
+Each plan cuts each input edge exactly once. Fix a greedy node $S$ cutting $e$, put $c=C(S)$, and let $b$ be its larger child count. Follow $e$ down a competing plan until it is cut. At competitor node $Q$ the intersection $P=S\cap Q$ is connected and contains $e$. A cut outside $S$ leaves $P$ unchanged.
+
+For a different cut $f$ in $P$, let $U$ be the component of \emph{all of $S$} retaining $e$ after cutting $f$. The opposite component is a proper subset of a greedy child. Its key is strictly smaller than the greedy maximum, even for equal counts. Minimax thus forces $C(U)\ge b$. The next intersection is $P\cap U$, so
+\[
+  C(P)-C(P\cap U)\le C(P\cup U)-C(U)\le c-b.
+\]
+Charge $Q$ the drop in $[C(P)-c/2]_+=\max\{0,C(P)-c/2\}$, setting the potential to zero when $e$ is cut. This distributes $c/2$; every positive payment requires $C(Q)\ge C(P)>c/2$.
+
+Now fix the competitor cut $f$ at $Q$. Its payers lie on the greedy ancestor chain ending at the node cutting $f$. From the first payer onward, each strict ancestor pays at most its count minus the next child count, since that child costs at most $b$ at that step. Skipped ancestors pay zero; the last node pays at most its own count. These differences telescope to at most the first payer's count, strictly below $2C(Q)$. Nodes with no payer take zero. The root has positive count, so summing gives $\Cout(T_{\mathrm{greedy}})/2<2\Cout(T_{\mathrm{competitor}})$.
+\end{proof}
+
+\begin{theorem}[Approximation threshold]
+\label{thm:reduced-mssc}
+For every fixed $0<\varepsilon<3$, obtaining a $(4-\varepsilon)$-approximation is $\NP$-hard even on explicitly listed reduced stars.
+\end{theorem}
+\begin{proof}
+In uniform Min-Sum Set Cover, each of $m$ elements belongs to exactly $k$ of $L$ sets. Order the sets to minimize the sum $F$ of first-cover positions, starting at one. Feige, Lov\'asz and Tetali~\cite[Theorem~13]{feige2004mssc} prove hardness below four for this convention: the sets are the vertices of a uniform hypergraph, the elements its hyperedges.
+
+Give each element one hub row of its own color. At leaf $i$ put $M$ copies of its color if set $i$ contains it, one otherwise. All rows extend. Read a plan \emph{from the root downward}, in the order it cuts off leaves. A color contributes $M^k$ at every cut up to and including its first hit, then at most $M^{k-1}$. Thus for every order
+\[
+  M^kF\le \Cout(T)\le M^k F+mLM^{k-1}\le M^k F(1+L/M).
+\]
+Take $M=1+\lceil 8L/\varepsilon\rceil$. The tables have polynomial explicit size. A $(4-\varepsilon)$-approximation would give a $(4-\varepsilon/2)$-approximation to uniform Min-Sum Set Cover.
+\end{proof}
+
+\begin{proposition}[Sharpness for every tie policy]
+\label{prop:reduced-sharp}
+The ratio of minimax split to optimum approaches four even when each color has fanout greater than one at just two leaves.
+\end{proposition}
+\begin{proof}
+We adapt the greedy coverage example of Feige et al.~\cite[Proposition~8]{feige2004mssc}, making the comparisons strict between the two kinds of leaves. For $t\ge5$ put $k_j=\lfloor j/2\rfloor+2$, $D=4t^4$, $x=3D$. Use column leaves $4\le j\le t$ and row leaves $1\le i\le k_t$. For each pair $(i,j)$ with $i\le k_j$ introduce a color of weight $a_j=\lceil D/j^3\rceil$: put that many rows at the hub, $x+1$ copies on each of its two leaves and one elsewhere. For surviving leaves $S$ the hub join has size
+\[
+  T+x\sum_{v\in S}d_v+x^2 w(S),
+\]
+where $T$ is total weight, $d_v$ the original weighted degree and $w(S)$ the weight of intact pairs.
+
+While all rows remain, let $j$ be the least remaining column. Its intact degree exceeds every row's by at least one, since
+\[
+  k_ja_j\ge\frac{D}{2j^2}+\frac{3D}{2j^3},\qquad
+  \sum_{q=j}^t a_q\le\frac{D}{2j^2}+\frac{D}{j^3}+t.
+\]
+The latter bound follows by integration. Removing a leaf saves $x^2$ times its intact degree plus $x$ times its original degree. Each row has original degree less than $x$, so column $j$ saves strictly more. Its remaining hub side dominates its singleton: each affected color still has its row leaf. Thus minimax cuts a column until none remain.
+
+Each intact pair pays the quadratic term through the position of its column. Even arranging the decreasing lower bounds in the cheapest order gives cost at least $x^2D\sum_{j=4}^t(j-3)/(2j^2)$. Cutting rows in increasing order costs at most
+\[
+  x^2\sum_{j=4}^t a_j k_j(k_j+1)/2+O(txT).
+\]
+Here $T=O(D)$ and rounding adds $O(t^3)$ inside the sum. Dividing by $x^2D$ gives $\tfrac12\log t+O(1)$ below greedy and $\tfrac18\log t+O(1)$ above the competitor. Apply \cref{thm:reduced-four}.
+\end{proof}
+
+\subsection{Which reductions should be bought?}
+\label{sec:selective-sip}
+
+Sideways information passing (SIP) uses keys from one input to avoid work on another. Lookahead filters, reduction-based join plans and output-sensitive execution give different ways of using this information~\cite{zhu2017lip,zhao2025rpt,wang2025yplus,hu2026ttj}. We isolate one decision: buy exact membership passes \emph{before} conventional binary execution. Each direction of an edge may fire at most once, in any order. The pass $v\to u$ costs
+\[
+   \alpha |D_u|+\beta |D_v|,\qquad \alpha,\beta\ge0,
+\]
+using current sizes. Add the binary output cost on the survivors. A \emph{snapshot} pass instead uses the original sender for both support and price. Full reduction requires all upward and then all downward passes, with a choice of root and legal order. Direct execution buys none. We do not interleave passes with joins or reuse builds.
+
+The distinction is between survival and multiplicity. For $u\in S,v\notin S$ let $w(x)$ be the number of extensions of a receiver row $x$ on $S$ and $d(x)$ its number of sender matches. Before the pass, after it, and after joining the sender, the three counts are
+\[
+  \sum_x w(x),\qquad \sum_x w(x)[d(x)>0],\qquad \sum_x w(x)d(x).
+\]
+A receiver survival fraction alone cannot recover the middle sum. Nor is the last downward pass to a leaf ever needed for binary output: every charged support containing that leaf contains its neighbor. For a nonempty answer and positive total scan price, omitting that pass strictly improves the bill.
+
+\begin{proposition}[One pass and two passes]
+\label{prop:selective-gaps}
+At $\alpha=\beta=1$ a single pass on $P_3$ beats both direct execution and full reduction by unbounded factors. On $P_4$ a two-pass cascade beats the best snapshot schedule by an unbounded factor.
+\end{proposition}
+\begin{proof}
+Use superscripts for multiplicities and $t\ge4$. On $L$--$B$--$R$ take
+\[
+ L=[0^t,1],\qquad B=[(0,2)^t,(1,1),(2,0)],\qquad R=[0^{t^2},1].
+\]
+Each pair has $t^2+1$ matches and the answer has one. The first effective pass must be inward, costing at least $2t+3$. Sending $L\to B$ and joining $BR$ first attains the residual lower bound of two. For full reduction put $l=t+1,b=t+2,r=t^2+1$. Rooting at $L$ costs $b+l+2r+6$ in passes, rooting at $R$ costs $b+r+4l+2$, and rooting at $B$ costs at least the first amount (send $R$ first to leave two rows of $B$). Add two to their minimum. At $t=10$ this gives
+\[
+  25\quad(\text{one pass})\ <\ 102\quad(\text{direct})\ <\ 161\quad(\text{full}).
+\]
+Only the one-pass cost grows linearly.
+
+On $A$--$B$--$C$--$D$ take
+\[
+ A=[0^t,1],\qquad B=C=[(0,0)^t,(2,2),(1,1)],\qquad D=[2^{t^2},1].
+\]
+Only $A\to B$ and $D\to C$ can delete from a snapshot. Their fees are $2t+3$ and $t^2+t+3$. Minimizing over the two end-pair joins or a pair followed by a triple gives binary costs
+\[
+  \begin{array}{ccccc}
+    \text{passes}&\text{neither}&\text{left}&\text{right}&\text{both} \\
+    \text{binary cost}&2t^2+3&t^2+3&4&3.
+  \end{array}
+\]
+Thus the best snapshot costs $t^2+t+7$. Instead send $A\to B$, then $B\to C$ using current keys. Key 2 disappears from $C$; $CD,BCD,ABCD$ each have one row. The total is $4t+9$. Starting on the right already costs $t^2+t+3$ before any joins; after starting on the left the only useful next deletion other than that expensive pass is $B\to C$. At $t=10$ the optimum, snapshot and direct costs are $49<117<203$.
+\end{proof}
+
+\subsection{A hard order hidden by a flat cardinality table}
+
+\begin{theorem}[Explicit stars]
+\label{thm:sip-star}
+For any fixed rational $\alpha>0,\beta\ge0$, joint pass selection and join ordering is strongly $\NP$-complete on explicit stars, even with exact unfiltered products and every spoke-to-hub multiplier one. Inbound passes alone suffice. On a different family of already reduced stars, ordering alone is strongly $\NP$-complete. Both statements hold for LD and unrestricted plans.
+\end{theorem}
+\begin{proof}
+For a graph $J$ on $m$ vertices, let $d_i$ be the degrees, $\Delta=\max_i d_i>0$ and $\partial K$ the edge cut of $K$. The sum of $|\partial K|$ over permutation prefixes equals the linear arrangement score $\sum_{ij\in E(J)}|\pi_i-\pi_j|$: each edge is counted between its two positions. Write $L^*$ for the maximum. To see hardness, start from \textsc{Max Cut}~\cite{garey1979} on $r$ vertices and $e$ edges. Add $N=(r-1)e+1$ isolates. Each inserted isolate contributes at most the maximum cut size, and putting all of them between the sides of a maximum cut attains that increment. The original distances sum to less than $N$, so division by $N$ and rounding down recovers the maximum cut.
+
+Use one spoke per vertex, with keys $[1,2,2]$. Specify a hub row by its match counts $x_i\in\{0,1,2\}$, implemented by the keys themselves. Unspecified coordinates are one. Start with one all-ones row. For each edge $ij$ take two copies of each pattern $(x_i,x_j)\in\{0,2\}^2$. For vertex $i$ take $3(\Delta-d_i)$ copies \emph{each} of $x_i=0,2$. Let $B$ count the hub rows. If $S$ is the filtered set and $K$ the joined set, the current hub result has size
+\[
+  F(S\setminus K),\qquad F(T)=B-3\Delta|T|-|\partial T|.
+\]
+Indeed, joining a coordinate averages its multiplicity to one in each varying block, since zeros would contribute nothing anyway. Filtering without joining halves that block. An edge block loses four per endpoint in $T$, adding two back if both lie in $T$. The vertex blocks give the remaining linear term. Both present spoke keys always have witnesses with no zero coordinate, so reverse passes are inert. In particular every unfiltered hub result has size $B$, exactly the product with leaf bases 3 and selectivities $1/3$.
+
+Add $p=1+\lfloor m(\alpha B+3\beta)/(2\Delta)\rfloor$ dummy spokes, each one universally matching row. Since adding a vertex to $T$ decreases $F$ by at least $2\Delta$, dummies may be joined first. Missing a real filter then increases those $p$ charges by at least $2p\Delta$, more than the entire pass bill, and cannot lower the other joins. Thus every real filter is forced. Pass probes sum $F$ on prefixes of lengths $0,\ldots,m-1$; the real joins do the same in reverse join order. These independent permutations give optimum
+\[
+ pF(V(J))+3m\beta+(1+\alpha)\left(mB-3\Delta m(m-1)/2-L^*\right).
+\]
+For the reduced family omit dummies and all zero patterns. Besides the all-ones row take two copies of $x_i=x_j=2$ per edge and $3(\Delta-d_i)$ copies of $x_i=2$ per vertex. Every row extends. With $B$ now the new hub size, expanding products gives $C(\mathrm{hub}+K)=B+3\Delta|K|-|\partial K|$. Thus the optimum is $mB+3\Delta m(m+1)/2-L^*$. Both thresholds have polynomial magnitude after clearing fixed prices. A schedule and a plan can be checked by simulating passes and counting as in \cref{sec:contract}. Every connected star plan is a permutation.
+\end{proof}
+
+\subsection{Propagating information on a path}
+
+\begin{theorem}[Once per direction]
+\label{thm:sip-path}
+On explicit paths the joint optimum with cascading passes takes $O(n^9)$ split transitions, or $O(n^8)$ for LD, with polynomial preprocessing and polynomial-bit arithmetic.
+\end{theorem}
+\begin{proof}
+Number cuts $i=1,\ldots,n-1$. Write $f_i$ for $i\to i+1$ and $g_i$ for its reverse. A label $q_i=(a_i,b_i,o_i)$ records the leftmost source of the increasing-time run $f_{a_i},\ldots,f_i$, the rightmost source of the analogous run $g_{b_i-1},\ldots,g_i$, and the relative order of the two events if both occur. Runs are maximal; events need not be consecutive in time. For absent $f_i$ use $a_i=i+1$, for absent $g_i$ use $b_i=i$. The outer labels are $(1,0,-)$ and $(n+1,n,-)$. There are $O(n^2)$ labels per cut.
+
+At vertex $i$, enumerate the at most 24 local orders on cuts $i-1,i$ respecting the order tags. For active $f_i$ require $a_i=a_{i-1}$ if $f_{i-1}$ fired earlier, and $a_i=i$ otherwise. Impose the reflected condition for $g_{i-1}$. These local tests suffice. Insert each new local order into the gaps of the preceding orders from left to right. The only overlap is the common cut, on which the orders agree. The run recurrences then hold by induction.
+
+Let $L_i(A)$ be the rows at $i$ extendible on the original $[A,i]$, and $R_i(B)$ those extendible on $[i,B]$. Compute these masks by successive support scans. Incoming $f_{i-1}$ intersects the receiver with $L_i(a_{i-1})$. Indeed the sender inherits the preceding run by induction in event time. An earlier reverse pass cannot spoil a match: any current receiver row was present then and protected all its matching senders. The reverse pass still matters for \emph{sender size}. Similarly $g_i$ applies $R_i(b_i)$. For adjacent labels $x,y$ let $w_i(x,y)$ be the minimum local price, charging $\alpha$ times current size on receipt and $\beta$ times current size on sending, updating masks after receipt. Infeasibility costs infinity. The local minima coexist by the gluing argument.
+
+On a realizable chain the final join on $[l,r]$ needs only its two endpoint masks $L_l(a_{l-1}),R_r(b_r)$. Necessity is immediate. Conversely an assignment passing both tests extends on the original interval $[a_{l-1},b_r]$. Both label coordinates are nondecreasing along the path, so every interior row also passes its two masks. Count each inside assignment once, regardless of how many outside extensions exist. Write $C(l,r;A,B)$ for this endpoint-masked count.
+
+For exterior labels $x=q_{l-1},y=q_r$, minimize by
+\begin{align*}
+ D(i,i;x,y)&=w_i(x,y),\\
+ D(l,r;x,y)&=C(l,r;a(x),b(y))
+ +\min_{l\le k<r,\ z=q_k}\bigl(D(l,k;x,z)+D(k+1,r;z,y)\bigr).
+\end{align*}
+The children share just $z$ and their vertex prices are disjoint. At the outer labels every finite solution glues, so induction gives the desired optimum. The $O(n^6)$ entries try $O(n^3)$ split-label pairs each, or $O(n^2)$ for the two end splits. All $O(n^4)$ masked counts are ordinary tree counts.
+\end{proof}
+
+\subsection{Independent coordinates: the representation matters}
+
+The flat unfiltered chart in \cref{thm:sip-star} concealed dependence. Suppose instead that the match counts at a uniform hub row are independent across spokes. Let $H$ count hub rows, $s_i$ the survival probability, $q_i$ the mean match count and $r_i=q_i/s_i$ the mean conditional on survival. Assume positive output; otherwise an identically failing spoke, or an empty hub, permits zero cost immediately. For inbound filters $S$ and joined leaves $K$ the exact result has size
+\begin{equation}
+   H\prod_{i\in K} q_i \prod_{i\in S\setminus K}s_i.
+   \label{eq:sip-independent}
+\end{equation}
+
+\begin{proposition}[Explicit and compact stars]
+\label{prop:sip-encoding}
+With independent match counts, inbound optimization is polynomial on explicit bags for all nonnegative prices. With the hub specified as a Cartesian product of binary-encoded key frequencies and leaf multiplicities also in binary, the decision problem is $\NP$-complete already for build-only pricing $\alpha=0$, $\beta>0$ fixed.
+\end{proposition}
+\begin{proof}
+For fixed $S$, sort passes by increasing $s_i$ and joins by increasing effective multiplier ($r_i$ on $S$, $q_i$ otherwise). An adjacent exchange changes only the second receiver size or the first join output, respectively. Builds are fixed. Passes with $s_i=1$ are useless. For $m$ other spokes all $2^m$ survival patterns have positive probability, so $2^m\le H$. On explicit rows we can afford every subset. On compact inputs \eqref{eq:sip-independent} still verifies a certificate in polynomial bit time.
+
+For hardness choose exactly $k$ of $m\ge k+2$ positive integers $w_i$ to sum to $B$. This includes \textsc{Subset Sum}: increase each weight by one, add as many ones as original weights, and increase the target by the original number of weights, which is also the required count. Put $W=\sum_iw_i$, $1\le B\le W$, and set
+\[
+ \epsilon=\frac1{1000(1+W)^3},\quad \delta=\frac{\epsilon^2}{100(m+1)},
+ \quad q_i=\delta,\quad s_i=\delta(1-\epsilon w_i).
+\]
+Prescribe the build fees by
+\[
+  \frac{\beta|D_i|}{H\delta^{k+1}}=
+  2+\epsilon w_i+\epsilon^2(w_i^2/2-Bw_i).
+\]
+Use leaf keys $[1,2,2]$ and hub-axis probabilities $1-s_i,s_i(2-r_i),s_i(r_i-1)$ for keys $0,1,2$. Clear denominators independently, replicate the hub to make all prescribed leaf sizes integral and at least three, and pad leaves with unmatched rows. These integers have polynomial bit length.
+
+In units of $H\delta^{k+1}$, fewer than $k$ filters make the first output at least $(1-\epsilon W)/\delta$; more than $k$ cost at least $2k+2$ in builds. With exactly $k$, the first output is $\prod_{i\in S}(1-\epsilon w_i)$. At least two unfiltered leaves come first and $\prod_i r_i\le2$, so the remaining outputs sum to at most $\delta(2+2k)$. Expanding the first product and adding fees gives
+\[
+  2k+1-\epsilon^2 B^2/2
+   +\frac{\epsilon^2}{2}\left(\sum_{i\in S}w_i-B\right)^2
+\]
+up to $2\epsilon^3 W^3$ from terms of degree at least three. Both errors together are below $\epsilon^2/4$. The constant part plus $\epsilon^2/4$ is therefore a separating threshold.
+\end{proof}
+
+\subsection{What survives physical execution?}
+\label{sec:reduction-physical}
+
+\paragraph{The heavy edge.}
+On \cref{ex:two-colors} with $N=320$, compare one row-optimal LD plan with the optimal split at the heavy edge. Both receive identical survivors; neither is selected by timing. The Rust joins build on the right, preserve duplicates and write a common flat sink. Materialization buffers nonroot joins; fusion forwards rows but still builds hash tables. PostgreSQL~17.12 uses forced logical trees up to mirrors, warm sequential scans and single-batch hash joins, with parallelism and JIT disabled. We count server execution time, not planning or transfer. Complete sorted payload bags, including duplicates, were checked against independent enumeration, using a companion query in the same snapshot for PostgreSQL.
+
+\begin{table}[!htbp]
+\caption{Post-reduction execution on $P_{12}$. Time and peak process RSS are medians over nine shuffled rounds on an Apple M1 Pro. The last column is the median of paired LD/split time ratios; the common reduction is outside the clock.}
+\label{tab:reduced-physical}
+\centering\small
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Time (ms)} & \multicolumn{2}{c}{RSS (MiB)} & Paired \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Executor & LD & Split & LD & Split & ratio \\
+\midrule
+Rust, materialized & 27.113 & 1.933 & 103.14 & 11.55 & $13.85\times$ \\
+Rust, fused & 25.528 & 1.935 & 11.53 & 11.41 & $13.09\times$ \\
+PostgreSQL & 98.465 & 13.817 & --- & --- & $7.13\times$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The row costs are $1{,}229{,}448$ and $206{,}096$. The Rust probe counts are $1{,}024{,}650$ and $1{,}936$: a single lookup can emit many rows, each probed again higher up. Fusion removes most of the LD space penalty, not those probes. As a control, on an eight-table synthetic retail snowflake a prescribed orders--lines split saved $5.4\%$ of LD rows but gave a paired PostgreSQL ratio of $0.992$ ($1.006$ after shuffling). These measurements compare specific shapes, not all minimax ties.
+
+\paragraph{A redundant scan.}
+In separate materializing Rust trials with fresh hash builds, shuffled inputs and 24 paired rounds, the $P_3$ instance of \cref{prop:selective-gaps} at $t=511$ cost $1{,}027$ for the single pass versus $263{,}687$ for a fixed full schedule. Full won every timing pair (median ratio $0.859$). Both inspect all $261{,}122$ rows of $R$ and emit two binary rows. One probes a duplicate-producing join; the other rejects all but one row by membership first. Adding just $B\to R$ reproduced the reversal despite \emph{more} lookups.
+
+\paragraph{One false-positive key.}
+On a four-spoke star with $25{,}600$ facts, a blocked Bloom filter at 12 nominal bits per sender row occupied $3{,}792$ bytes. Changing one repeated absent key from $2{,}049$ to $2{,}186$ changed the number of admitted absent probes from zero to all $11{,}520$. Each cost 16 extra binary rows before rejection. The final $2{,}560$ rows were unchanged; median time rose from $687$ to $3{,}341\,\mu\mathrm{s}$, nearly fivefold. Exact filtering took $941$ and $956\,\mu\mathrm{s}$. Of $2{,}048$ candidate absent keys, 19 collided. The collision was chosen by inspecting the bit function, not sampled to estimate a typical false-positive rate.
+
+\paragraph{A cascade in SQL.}
+For $P_4$ at $t=701$ we expressed passes as materialized membership subqueries, retaining the final joins. Unlike the forced hash trees above, these SQL rewrites left join methods to the optimizer. We used one warm-up, randomized the order within each round and checked the complete output bags against closed-form answers. In nine paired PostgreSQL~17.12 runs the cascade was $185.8\times$ faster than native SQL and $84.7\times$ faster than two independent passes by median execution-time ratio. Filtering from $D$ left just two rows of $C$, yet $CD$ emitted $491{,}402$ pairs. The cascade left \emph{702} rows of $C$, but deleted key 2. The merge consumed two entries of $D$ and emitted one pair. Predicting this gain requires knowing which key survives and where the scan can stop.

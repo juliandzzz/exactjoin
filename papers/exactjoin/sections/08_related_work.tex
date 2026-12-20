@@ -1,0 +1,33 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Bottom-up exact dynamic programming.}
+System~R introduced size-ordered dynamic programming (\texttt{DPsize}) for left-deep plans~\cite{selinger1979}, and Ono and Lohman bounded connected-subgraph counts across query shapes~\cite{ono1990}.
+Vance and Maier sped up bushy DP with cross products via bitvectors~\cite{vance1996}.
+Moerkotte and Neumann's \dpccp{}~\cite{moerkotte2006dpccp} enumerates connected subgraph--complement pairs without cross products, and \dphyp{}~\cite{moerkotte2008dphyp} extends the same idea to hypergraphs and outer joins.
+\textsc{UnionDP}~\cite{mancini2022uniondp} parallelizes bushy DP across cores.
+\dpconv{}~\cite{stoian2025dpconv} accelerates dense transitions via $O(2^n)$ subset convolution (exact for $C_{\max}$, pseudo-polynomial $O^*(2^n W)$ or $(1+\varepsilon)$-approximate for $\Cout$), and Stoian~\cite{stoian2026sub3n} recently broke $3^n$ for exact bit-polynomial $\Cout$ in $O^*(2.9987^n)$ randomized ($O^*(2.9997^n)$ deterministic) time via min-plus matrix multiplication.
+All of these bottom-up methods materialize either every connected subset or an $\Omega(2^n)$ convolution array, which exhausts RAM on sparse $n = 30\text{--}100$ trees.
+\sys{} targets the complementary regime: exact reductions and certificates avoid materializing the subset lattice on trees and sparse cyclic wings (Sections~\ref{sec:reductions}--\ref{sec:certificates}), while \bfdense{} skips suboptimal subsets on non-monotone tables and small dense cores (\Cref{sec:eng:bf}).
+
+\paragraph{Top-down and heuristic-guided exact search.}
+DeHaan and Tompa framed top-down join enumeration as graph partitioning~\cite{dehaan2007}.
+Haffner and Dittrich's \tdsum{}~\cite{haffner2023tdsum} pairs top-down A* search with admissible lower bounds to avoid filling the full DP table.
+Its lower bound, however, does not use multiplicative spine collapse, cyclic-wing prefix DAGs, signed edge-repriced cherry-class exclusions, or floor-excess certificates.
+As \Cref{sec:eval} demonstrates, this difference in structural pruning translates into large coverage and memory gaps on $n \ge 30$ trees and sparse cyclic wings against our exact-rational \tdsum{} implementation with $O(|S|)$ tree splits.
+
+\paragraph{Polynomial, MILP-hybrid, and structure-restricted optimizers.}
+On unfloored multiplicative trees, Ibaraki and Kameda~\cite{ibaraki1984} and \ikkbz{}~\cite{ikkbz1986} find optimal left-deep plans in $O(n^2)$ time via Adjacent Sequence Interchange.
+Taneja and Marcus~\cite{taneja2026doublestar} gave exact merge-tree counts and specialized solvers for double-star queries ($O(a\log a + b\log b + ab)$ via per-hub prefixes) and helix chains of $d$ four-cycles (via connected-subset DP).
+At larger $n$, production and heuristic planners fall back to \goo{}~\cite{fegaras1998goo}, \geqo{}~\cite{postgresql17}, or \lindp{}~\cite{neumann2018linearized}.
+Two recent large-query lines instead alter the objective or plan class.
+Sch{\"o}nberger, Trummer, and Mauerer's Hybrid MILP~\cite{schonberger2025milp} reaches $n = 100$ on Neumann--Radke trees by discretizing log-cardinalities into finite thresholds, blending partial MILP trees with \lindp{}, and calling the commercial Gurobi solver; \sys{} certifies exact rational $\Cout$ in milliseconds with no discretization and no external MILP solver.
+Jiang, Wang, and Koch~\cite{jiang2026meta} represent all join trees of an $\alpha$-acyclic query in linear space and search for width-1 plans with projection pushdown, requiring one participating relation at each join to cover all boundary join keys.
+On our frozen \textsc{JOB}-113 tables, that width-1 constraint excludes every unrestricted $\Cout$ optimum on 54 of 113 queries (\Cref{sec:eval:heuristics}).
+\sys{} uses \lindp{} only to seed the initial incumbent $U$ inside \texttt{SupportBnB} (\Cref{sec:eng:bnb}).
+
+\paragraph{Companion theoretical foundations.}
+Our companion paper~\cite{companion2026theory} settles the parameterized complexity of cross-product-free bushy join ordering on trees.
+It proves $\mathrm{NP}$-completeness and $\Wone$-hardness in the cherry count on subcubic trees ($\Delta \le 3$), strong $\mathrm{NP}$-completeness and no FPTAS on length-$2$ spiders (diameter~$4$, resolving Moerkotte's open problem~\cite{moerkotte2026bqc}), a unit-floor ($F = 1$) left-deep phase transition, and arbitrary-floor $\XP$ algorithms on trees and edge-dominating graphs.
+It also proves soundness for Bushy ASI Exchange, the seven-vertex Release Obstruction, Pure-Wing Contraction, Signed Edge-Repriced Quotient Charts, structural-twin quotients, floor-excess certificates, and partitioned cyclic-wing prefix DAGs, all mechanized in Lean~4 (zero \texttt{sorry}, standard axioms only).
+This paper builds the concrete four-layer exact solver from those results and tests it on blind OOD workloads, strictly bushy trees, peak RSS, and PostgreSQL~17.

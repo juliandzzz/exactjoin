@@ -1,0 +1,29 @@
+\section{Empirical Reality Check, Related Work, and Open Problems}
+\label{sec:empirical}
+
+\subsection{Why Structural Trimming Beats Cherry-Budget Filtering}
+
+In exact database join ordering under $\Cout$, bounding the affordable cherry matching number $h_D$ from an incumbent $U$ often collapses practical queries to $h_D = 1$ (linear IKKBZ) or shrinks the active core dramatically~\cite{deng2026exactjoin_theory}.
+To test whether this mechanism transfers to tensor contraction, we built an exact prototype (\texttt{tensor\_exactjoin/}) comparing exhaustive connected-split DP, cost-capped DP (using exact connected product min-cut root bounds $r(X)$), and cost-capped DP augmented with exact cherry-count exclusion and active-core trimming on $38$ instances of size $8$--$20$: $2\times 4$ to $2\times 10$ grids, cubic graphs, closed/open random trees, and slices of four networks from the Zenodo Einsum Benchmark~\cite{einsum_benchmark_zenodo}. We also tested the intact $32$-tensor network \texttt{str\_nw\_ftps\_open\_32}.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Matching-budget saturation.} Across the $38$ runs at $n = 8$--$20$, $32/38$ saturate $h_D = \nu$ (the full matching number), all $38$ retain the entire active core, and none triggers the $h_D = 1$ linear shortcut. The intact $32$-tensor benchmark likewise saturates $h_D = 16/16$ with full active core $32/32$.
+  \item \textbf{Zero additional cherry-pruning savings.} Cost capping itself prunes substantial work (for example, on the $32$-tensor benchmark, $868$ supports / $20{,}632$ splits vs.\ $5{,}423$ supports / $84{,}304$ splits uncapped, $58.3\,\mathrm{ms}$ vs.\ $245.6\,\mathrm{ms}$), echoing Pfeifer et al.~\cite{pfeifer2014faster}. Enabling cherry-count exclusion on top of cost capping saved \emph{zero} additional split evaluations on every single one of the $38 + 1$ instances.
+  \item \textbf{Small tree prototype vs.\ linear baselines.} On $12$ exact tree comparisons ($n = 16$--$27$ across spiders, binary trees, and Pr\"ufer trees, \texttt{tensor\_exactjoin/BENCHMARK.md}), \textsc{TensorIKKBZ} missed the bushy optimum on all $12/12$ trees and interval-parenthesized \textsc{LinDP} missed on $5/12$ (gap $417{,}118$ on an optimum of $1{,}455{,}235$ on the $20$-tensor spider). These tests compare plan classes and pruning rules; they do not measure the running time of the fixed-alphabet algorithm.
+\end{itemize}
+
+\subsection{Related Work and Open Problems}
+
+Classical complexity results established $\NP$-completeness of optimal tensor contraction on general graphs~\cite{chi1997optimizing} and connected contraction complexity to line-graph treewidth for maximum intermediate tensor size~\cite{markov2008simulating}.
+Practical exact and heuristic optimizers include branch-and-bound with cost capping~\cite{pfeifer2014faster}, exact tree-search and dynamic programming~\cite{schindler2020algorithms}, hypergraph partitioning~\cite{gray2021hyper}, and linear ASI scheduling via \textsc{TensorIKKBZ}~\cite{stoian2022tensorikkbz}.
+Most closely related to our work, Xu et al.~\cite{xu2023hardness} separated contraction-memory-sum (CMS) from operation-number-sum (OMS) and proved $\NP$-hardness of star OMS; as noted in \cref{sec:intro}, their star construction contracts leaves among themselves first via outer products, whereas every no-outer-product star plan lies in $\Pclass$ (\cref{prop:easy-shapes}).
+Earlier notes in \texttt{tensor\_exactjoin/THEORY.md} also proved $\mathrm{W}[1]$-hardness under an \emph{explicit} output-cherry cap on subcubic TTNs; \cref{thm:spider-np,thm:subcubic-np} remove that cap completely.
+
+\paragraph{Open Problem 1 (fixed bond values): resolved in $\Pclass$.}
+For every fixed finite $\mathcal D\subseteq\{2,3,\ldots\}$, \cref{thm:fixed-alphabet} gives deterministic polynomial bit time on all simple trees, with no bound on output count or open products.
+Composites do not change the result: \eqref{eq:fixed-reciprocal} excludes branching equality even at $4$ and $6$. Equal threshold ranks still require comparing preparations (\cref{ex:threshold-tie}), and the $\{2,5,7\}$ instance of \cref{ex:two-exceptions} rules out a single exceptional arm.
+
+\paragraph{What remains open.}
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{A bounded number of input values.} If only $|\{d_e:e\in E\}|$ is fixed, the binary-encoded values themselves can grow. The exponent in \cref{thm:fixed-alphabet} depends on their maximum. \Cref{thm:uniform-d} covers one input value, but what about two or more? The unbounded-bond reductions on spiders and lobsters (\cref{thm:spider-np,thm:subcubic-np}) do not fix the number of distinct values.
+  \item \textbf{Strong $\NP$-hardness and unit bonds with outputs.} The spider reduction uses binary encoding. Does strong $\NP$-hardness hold for open TTNs? Separately, unit bonds can invalidate Steiner trimming (\cref{rem:trim-sharp}). How far beyond caterpillars (\cref{thm:hetero-caterpillar}) does tractability extend when unit bonds coexist with outputs?
+\end{enumerate}

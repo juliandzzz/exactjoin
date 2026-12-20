@@ -1,0 +1,135 @@
+\section{PostgreSQL 17 Integration Details}
+\label{app:pg}
+
+\pgext{} uses the PostgreSQL~17 \texttt{join\_search\_hook} interface~\cite{postgresql17} to call \texttt{libexactjoin} without modifying the server.
+
+\subsection{C-ABI Boundary and Runtime GUC Controls}
+
+The C ABI exposes separate entry points for binary certification, EC search and reduction, and the scalar probe policy. The pairwise solver has the following signature:
+{\small
+\begin{verbatim}
+int32_t exactjoin_solve_factorized(
+  uint32_t n, uint32_t m,
+  const uint32_t *edge_u, const uint32_t *edge_v,
+  const double *base_cards, const double *edge_sels,
+  double card_floor, uint64_t timeout_ms,
+  int32_t *out_left, int32_t *out_right,
+  double *out_solve_ms, int32_t *out_engine_id);
+\end{verbatim}
+}
+The Rust solver catches unwinding panics at the ABI boundary.
+Inside \texttt{ffi.rs}, each finite nonnegative IEEE-754 \texttt{double} is converted directly to its exact reduced dyadic \texttt{Rational} and dispatched into \texttt{native64} ($n \le 64$) or \texttt{native128} ($65 \le n \le 128$) without intermediate decimal stringification or JSON input serialization.
+On certification (\texttt{rc = 0}), the function writes the optimal binary join tree in flat postorder into \texttt{out\_left[0..n-2]} and \texttt{out\_right[0..n-2]}, where indices $0 \dots n-1$ identify base relations and index $n + k$ identifies the intermediate result of merge $k$.
+On timeout (\texttt{rc = 1}) or unsupported input (\texttt{rc = -1}), the caller invokes fallback search immediately.
+
+\texttt{\_PG\_init} registers the following user-settable parameters (all names have the \texttt{exactjoin.} prefix):
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=3pt]
+  \item \texttt{enabled} (on), \texttt{min\_rels} (3), and \texttt{log\_stats} (off) control interception, minimum search size, and diagnostic notices.
+  \item \texttt{mode} selects practical preprocessing (default), \texttt{exact} logical certification (alias \texttt{research}), or \texttt{off} for native delegation.
+  \item \texttt{dp\_core\_limit} (11) bounds the practical DP input. On eligible oversized all-inner problems, \texttt{practical\_timeout\_ms} (5) budgets a single tied-EC solve on the original input. The exact-mode budget is \texttt{timeout\_ms} (500).
+  \item In exact mode, \texttt{ec\_mode} selects a tied factor per EC, pairwise clique factors, or \texttt{auto} (default: tied for incidence trees, clique otherwise). For tied factors, \texttt{ec\_topk} (1--32, default 1) limits how many tree orbits contribute splits to native path pooling. Practical mode never requests extra orbits.
+  \item \texttt{probe\_guard} (1--10) caps the outer-row multiplier in \Cref{app:probe}. The default of 1 disables the guard.
+  \item \texttt{interior\_guard} and \texttt{filter\_pilot} (both off) enable the post-search and pre-DP checks in \Cref{app:adaptive}.
+\end{itemize}
+
+\subsection{Selectivity Probing and Replay}
+
+The hook requires an empty join cache and probes in a temporary \texttt{MemoryContext}.
+In the pairwise model used in \Cref{tab:pg17}, it calls \texttt{make\_join\_rel} for each relevant pair, clearing the cache between calls, and takes $f_{ij}=\texttt{pair->rows}/(b_i b_j)$ with a unit floor on estimated rows.
+The tied model instead samples compatible variable pairs within each nonconstant EC, using reciprocal referenced-table size for a matching foreign key and native clause selectivity otherwise.
+It takes the lower median as $f_e$. A support containing $t\ge 1$ members of class $e$ contributes a factor $f_e^{t-1}$, avoiding a charge for every transitive pair.
+Before replay the hook clears the probe cache, restores the search level and deletes the temporary context.
+
+For a certified binary tree, \pgext{} replays each merge via \texttt{make\_join\_rel}, generates useful Gather paths and calls \texttt{set\_cheapest}. PostgreSQL chooses physical operators and recomputes row estimates at each merge.
+
+One subtle PostgreSQL hook pitfall is worth noting: inside \texttt{make\_rel\_from\_joinlist}, registering \texttt{join\_search\_hook} bypasses PostgreSQL's built-in \texttt{if (enable\_geqo \&\& levels\_needed >= geqo\_threshold)} check.
+A naive fallback that calls \texttt{standard\_join\_search} directly would therefore silently disable \geqo{} whenever \texttt{exactjoin.enabled = off} or on solver timeout, triggering exponential \texttt{DPsize}.
+\pgext{}'s \texttt{fallback\_search} therefore chains to \texttt{prev\_join\_search\_hook} if present, calls \texttt{geqo()} whenever \texttt{enable\_geqo \&\& levels\_needed >= geqo\_threshold}, and calls \texttt{standard\_join\_search()} otherwise.
+Unsupported searches and inputs with more than 128 aliases delegate. Exact mode also delegates whenever PostgreSQL retains special joins.
+
+\subsection{Conflict-Aware Partial Preprocessing}
+\label{app:conflicts}
+
+Practical mode accepts a single ungrouped search over base relations with no lateral dependencies or placeholders.
+Every remaining \texttt{SpecialJoinInfo} entry must describe a \texttt{LEFT} or \texttt{SEMI} join. PostgreSQL may already have normalized a right join or removed a redundant special join.
+The hook uses the planner representation, not the SQL spelling.
+
+\paragraph{Pin the interfaces.}
+For each entry, exclude all base aliases in \texttt{min\_lefthand}, \texttt{min\_righthand} and the entire \texttt{syn\_righthand}.
+Pin every member of an EC that crosses either syntactic side, i.e., touches both that side and its complement.
+Also pin bases with nonempty \texttt{nulling\_relids}, residual \texttt{joininfo}, outer or delayed restrictions, and members of ECs with outer-join identifiers or such source clauses.
+Pathkey ECs for ordering, grouping, distinctness, windows and set operations remain pinned.
+Every surviving edge now has constant membership in each syntactic side, hence so does each connected component.
+
+\paragraph{Contract only inner trees.}
+Restrict the remaining ECs to free aliases. An EC with one pinned member can still link two free ones if it does not cross a protected boundary.
+A connected component on $s$ aliases qualifies only if $\sum_e(|e|-1)=s-1$.
+The reducer requests just enough merges to reach the core limit, leaving isolates and unsupported components to PostgreSQL.
+If the mixed core remains too large, the hook delegates before replay rather than feeding special joins to the inner solver.
+
+\paragraph{Let PostgreSQL decide legality.}
+Every proposed union avoids every minimum right side, so it cannot implement a special join.
+The hook calls \texttt{make\_join\_rel} for each inner split and rejects overlapping children, missing predicates, dummy or absent joins, new outer-join identifiers and missing paths.
+The forest roots must partition \texttt{all\_baserels}, not \texttt{all\_query\_rels}, which also includes outer-join identifiers.
+The hook temporarily installs these roots as \texttt{initial\_rels} for \texttt{standard\_join\_search}.
+Each cached inner support lies within a single item, so it cannot coincide with a DP union of two items.
+The original constraints and clauses remain intact: PostgreSQL handles all left joins and semijoins, including null extension, commutation and duplicate elimination.
+
+\subsection{A Two-Sided Guard for the Last Indexed Join}
+\label{app:probe}
+
+Only a successful all-inner practical search can invoke the guard.
+It requires a sole complete, unordered, unparameterized root path, no partial alternative, and a full-result objective.
+The path must be an inner Nested Loop with a direct parameterized heap Index Scan whose cheapest independent path is a sequential scan.
+The guard skips index-only scans, Memoize, disabled hash joins and disabled statistics collection.
+
+For each filtered outer base $i$, let $b_i\ge1$ be its estimated qualifying rows, $N_i>b_i$ its table estimate and $d_i>0$ its recorded changes since analysis (\texttt{mod\_since\_analyze}).
+For cap $g$ and nominal probe count $p$, set
+\[
+ u=\max\bigl(\{1\}\cup\{\min(g,N_i/b_i,1+d_i/b_i):i\text{ eligible}\}\bigr),
+ \qquad T=\{\max(1/g,2-u),1,u\}.
+\]
+No comparison runs at $u=1$. The counter has no sign, so we mirror the risk radius around the estimate.
+It is neither a confidence interval nor a bound on output size.
+
+The index may have absorbed the join predicate. The guard therefore retrieves the full split qualifiers from the existing join relation via \texttt{build\_join\_rel} and requires a single hashable clause across the inputs.
+It builds one reverse Hash Join on the original outer and probes it with the sequential scan.
+For each $t\in T$, PostgreSQL costs both paths at its clamped estimate of $pt$ probes or build rows, keeping child access costs and join output estimates fixed.
+Only local copies see the perturbed row counts. The guard adds no \texttt{make\_join\_rel} candidate pool, repeats no search and changes no GUC.
+
+For estimated total cost $c_A(t)$, the guard compares the worst ratios to the cheaper path:
+\[
+  R_A=\max_{t\in T}\frac{c_A(t)}{\min\{c_{\mathrm{loop}}(t),c_{\mathrm{hash}}(t)\}}.
+\]
+Costs must be positive, finite and nondecreasing; the hash must fit in one batch at all three points.
+The guard replaces the loop only if $R_{\mathrm{hash}}<R_{\mathrm{loop}}$ and $c_{\mathrm{hash}}(1)\le1.10\,c_{\mathrm{loop}}(1)$.
+Only the nominal winning path is published. The 10\% budget applies to estimated cost, not latency.
+
+\paragraph{Scope of the regret comparison.}
+This three-point test does not solve global minimax regret.
+Consider a logical star with $m$ spoke multipliers ranging independently over positive intervals. The planner chooses a static distribution over orders to minimize the worst ratio of expected $\Cout$ to the optimum for the realized multipliers.
+For $F\in\{0,1\}$, testing whether this mixed value is at most an input rational is $\mathrm{PP}$-hard, and computing it exactly is $\#\mathrm{P}$-hard.
+A polynomial-time algorithm can nevertheless return one order within a factor $4m^2 2^m$ of the mixed value~\cite{independentboxes}.
+This bound concerns logical orders, not PostgreSQL path costs.
+
+\subsection{When to Read a Filter}
+\label{app:adaptive}
+
+Both opt-in policies require an all-inner \texttt{SELECT} without required ordering, row locks, row security, modifying CTEs, \texttt{LIMIT}, \texttt{OFFSET} or fractional demand.
+Each permits at most two scans under the active snapshot, restricted to local heaps with table-level read permission, at most 32 pages and at most 4,096 estimated tuples. The 4,097th visible tuple invalidates a count.
+A single positive Boolean predicate requires a nonzero change counter to schedule a read. Conjunctions of two to four predicates need no updates because the columns may be correlated.
+
+\paragraph{Interior guard.}
+After practical or exact search, the guard requires one complete root path and no partial alternative. It walks unordered, unparameterized, serial inner joins bottom-up, visiting both hash inputs but only the outer input of a loop.
+It tests an inner-unique indexed loop with at least 256 estimated probes if a filter count indicates at least fourfold growth or a literal selects a verified hot foreign-key value with at least that exposure.
+It compares the same split at nominal and stressed counts (multiplier capped at 16), using the one-batch, regret and 10\% cost tests of \Cref{app:probe}.
+The guard uses copy-on-write: it clones only affected ancestors, propagates cost changes and publishes the new root without mutating shared child paths. The 10\% limit applies per split, not to the whole plan.
+
+\paragraph{Filter pilot.}
+Before unreduced practical DP, the pilot takes precedence over both guards. If a completed Boolean count differs from the estimate by a factor of two or more in either direction, the pilot updates row estimates for the eligible base and its unparameterized paths (minimum one).
+PostgreSQL runs DP once. Base access costs and parameterized estimates stay unchanged.
+
+\paragraph{First rows versus full output.}
+With \texttt{LIMIT}~$k$ and \texttt{tuple\_fraction} $>0$, both policies abstain. PostgreSQL still prices startup on surviving paths, but logical pruning ignores $k$ and can discard a streaming split before replay.
+In a separate six-relation snowflake test, exact replay was $1.266\times$ faster than native for all 81,917 rows but $45.544\times$ slower for the first 100 in fact-key order (paired execution ratios over nine rounds).
+Native stopped after 100 fact rows. Replay read all 81,917 and ran a top-$N$ sort despite correct join cardinalities. Unreduced practical DP retained the native plan.

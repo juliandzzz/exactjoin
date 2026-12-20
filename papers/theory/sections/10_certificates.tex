@@ -1,0 +1,278 @@
+\section{Single-Query Certificates and Beyond-Worst-Case Collapse}
+\label{sec:smoothed}
+
+Worst-case hardness does not determine how quickly an optimizer can certify one given query.
+In \cref{ex:bushy-gap}, lowering the incumbent to $U = 3$ dropped $h_D(V, U)$ from $2$ to $1$ and ruled out every bushy improvement immediately.
+We now separate four distinct beyond-worst-case regimes: inverse-polynomial perturbations of hard instances (\cref{sec:smoothed:barrier}), distributional and deterministic active-core collapse on contracting trees (\cref{sec:smoothed:collapse}), bottleneck join ordering, fixed-scale ($\sigma = 1$ and $\Theta(\sqrt{\log n})$) smoothed hardness, and $n^{-1/2}$ budget phase transitions (\cref{sec:smoothed:bottleneck,sec:smoothed:fixed-scale,sec:smoothed:phase}), and unconditional deterministic certificates needing no noise at all---floor excess, cyclic-wing pruning, and rounded MT bounds (\cref{sec:smoothed:excess,sec:smoothed:wings,sec:smoothed:mt}).
+
+\subsection{Small perturbations of hard instances}
+\label{sec:smoothed:barrier}
+
+Every connected support in an $n$-vertex tree multiplies at most $n$ base cardinalities and $n - 1$ edge selectivities, for at most $m = 2n - 1$ factors in total.
+Perturbing every weight by a relative factor in $[1 - \sigma, 1 + \sigma]$ therefore scales every support cost---and hence every plan cost---by at most $(1 \pm \sigma)^m$, even in the presence of a floor $F \ge 0$.
+Because the unary reductions of \cref{thm:strong-np,thm:floor-phase} maintain an inverse-polynomial relative margin between YES and NO instances, a sufficiently small inverse-polynomial noise radius preserves the decision gap intact:
+
+\begin{theorem}[Gap Transfer and Inverse-Polynomial Smoothed Barrier]
+\label{thm:smoothed-barrier}
+Let $(G, b, f, F)$ be a positive factorized $n$-vertex tree instance ($n \ge 3$, $m := 2n - 1$), and let $(b', f')$ satisfy pointwise relative bounds $(1 - \sigma) b_v \le b'_v \le (1 + \sigma) b_v$ and $(1 - \sigma) f_e \le f'_e \le (1 + \sigma) f_e$ for $0 \le \sigma < 1$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Uniform envelope:} For every connected support $S \subseteq V$ and every valid plan $T$,
+    \[(1 - \sigma)^m C(S) \le C'(S) \le (1 + \sigma)^m C(S) \quad\text{and}\quad (1 - \sigma)^m \Cout(T) \le \Cout'(T) \le (1 + \sigma)^m \Cout(T).\]
+  \item \textbf{Gap preservation:} If $0 < g < U$ and $\sigma \le \sigma_0 := g / [m(U + g)]$, then any plan with $\Cout(T) < U - g$ satisfies $\Cout'(T) < U$, and any lower bound $\Cout(T) > U + g$ implies $\Cout'(T) > U$.
+  \item \textbf{Smoothed complexity barrier:} Applying~(2) to the unary decision margins $g = 1/4$ of \cref{thm:strong-np} ($F = 0$) and $g = \varepsilon/20$ of \cref{thm:floor-phase} ($F = 1$, $h_D = 1$) gives inverse-polynomial radii $\sigma_0 = 1 / \mathrm{poly}(n)$ preserving exact YES/NO separation.
+    Consequently, unless $\mathrm{NP} \subseteq \mathrm{RP}$, no always-correct exact solver runs in expected bit time polynomial in the center encoding length, $n$, and $1/\sigma$ uniformly over centers and efficiently samplable polynomial-bit relative perturbations in $[1 - \sigma, 1 + \sigma]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Every connected support $S$ of size $s \le n$ multiplies $s$ bases and $s - 1$ edge factors, giving $2s - 1 \le m$ factors; since $0 \le 1 - \sigma \le 1 \le 1 + \sigma$ and $F \ge 0$, taking $\max(F, \cdot)$ preserves both envelopes.
+Bernoulli's inequality $(1 - \sigma_0)^m \ge 1 - m\sigma_0 = U/(U+g)$ and $(1 + \sigma_0)^m \le (1 - \sigma_0)^{-m}$ yield~(2).
+For~(3), sampling a perturbed instance within $\sigma_0$ and capping an alleged polynomial-time solver at twice its expected bound yields a one-sided-error $\mathrm{RP}$ decider via Markov's inequality (for an optimizing solver, evaluate the returned plan on the unperturbed center at radius $\sigma_0/4$).
+\end{proof}
+
+\Cref{thm:smoothed-barrier} rules out uniform $1/\mathrm{poly}(n)$ smoothed polynomiality across worst-case centers. Applying the same gap-transfer bound to the inverse-polynomial relative margin of \cref{prop:rank1-lift} rules it out even around rank-$1$ centers on exact $S_{n^2}$ and $D_{n^2}$, while leaving open collapse under realistic selective (contracting) query distributions and structured low-rank or bounded-core-leaf instances.
+
+\subsection{Active-core collapse on contracting trees}
+\label{sec:smoothed:collapse}
+
+On uniformly contracting floor-free trees, some left-deep plan is already optimal (\cref{thm:approx-trichotomy}). Under an incumbent cost $U$ or a positive floor $F > 0$, we instead bound how much of the tree can still host a cherry edge of any strictly cheaper plan.
+\paragraph{The active core.}
+Under a strict cost cap $U$ on a tree support $S$ with at least one active edge (residual budget $D = U - C(S)$), as illustrated in \cref{fig:active-span}, let the \emph{active core} $K_{\mathrm{act}}(S, D) \subseteq S$ be the minimal connected subtree spanning all active edges $e$ with $C(e) < D$ (distinct from the non-leaf core $K(G)$ of \cref{sec:tree-classification}).
+By \cref{thm:cherry-matching}, no cherry of a strictly improving plan below $U$ can lie wholly inside the complement $H = S \setminus K_{\mathrm{act}}(S, D)$, so every vertex in $H$ attaches as a singleton to a growing support that already meets $K_{\mathrm{act}}$.
+Whenever an anchor $u \in K_{\mathrm{act}}$ is guaranteed floor-free (checked in $O(n)$ time via the two-pass tree minimum $m_V(u) \ge F$ of \cref{thm:contracting-collapse}(3)), \cref{thm:bushy-asi} collapses the $2^{|T_u|}$ subsets of $u$'s attached off-core forest $T_u \subseteq H$ into a single rank-sorted chain of at most $|T_u|$ compound \textsc{IKKBZ} blocks.
+Because this core restriction applies only to plans below $\theta := C(S) + \min_{e \in E(S) \setminus E(K_{\mathrm{act}})} C(e) \ge U$ (taking $\min \varnothing = +\infty$), any failed probe returning lower bound $z$ remains unconditionally sound once clamped to $\min(z, \theta) \le \opt(S)$.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+ v/.style={circle,draw=oiGray,fill=white,inner sep=0pt,minimum size=4.5mm},
+ hot/.style={oiBlue,very thick}, link/.style={oiVermilion,thick,dashed}]
+\begin{scope}[xshift=0cm,x=.86cm,y=.69cm]
+\node[font=\footnotesize\bfseries] at (2,3.05) {(a) Input tree};
+\node[v] (A) at (0,0) {$A$};
+\node[v] (B) at (1,0) {$B$};
+\node[v] (C) at (2,0) {$C$};
+\node[v] (D) at (3,0) {$D$};
+\node[v] (E) at (4,0) {$E$};
+\node[v] (a) at (-0.45,1) {$a$};
+\node[v] (b) at (-0.45,2) {$b$};
+\node[v] (c) at (-0.55,-1) {$c$};
+\node[v] (d) at (1.55,1) {$d$};
+\node[v] (e) at (2.45,-1) {$e$};
+\node[v] (f) at (2.45,-2) {$f$};
+\node[v] (g) at (4.5,1) {$g$};
+\node[v] (h) at (4.5,2) {$h$};
+\node[v] (i) at (3.5,2) {$i$};
+\node[v] (j) at (4.55,-1) {$j$};
+\draw[oiGray] (b)--(a)--(A)--(c) (d)--(C)--(e)--(f) (i)--(h)--(g)--(E)--(j);
+\draw[oiGray] (A)--(B) (D)--(E);
+\draw[oiGray] (B)--(C)--(D);
+\node at (2,-2.85) {$|S|=15$, all $b_v=100$};
+\end{scope}
+\begin{scope}[xshift=5.45cm,x=.86cm,y=.69cm]
+\node[font=\footnotesize\bfseries] at (2,3.05) {(b) Eligible cherries};
+\node[v,draw=oiBlue,thick,fill=oiBlue!10] (A) at (0,0) {$A$};
+\node[v,draw=oiBlue,thick,fill=oiBlue!10] (B) at (1,0) {$B$};
+\node[v] (C) at (2,0) {$C$};
+\node[v,draw=oiBlue,thick,fill=oiBlue!10] (D) at (3,0) {$D$};
+\node[v,draw=oiBlue,thick,fill=oiBlue!10] (E) at (4,0) {$E$};
+\node[v] (a) at (-0.45,1) {$a$};
+\node[v] (b) at (-0.45,2) {$b$};
+\node[v] (c) at (-0.55,-1) {$c$};
+\node[v] (d) at (1.55,1) {$d$};
+\node[v] (e) at (2.45,-1) {$e$};
+\node[v] (f) at (2.45,-2) {$f$};
+\node[v] (g) at (4.5,1) {$g$};
+\node[v] (h) at (4.5,2) {$h$};
+\node[v] (i) at (3.5,2) {$i$};
+\node[v] (j) at (4.55,-1) {$j$};
+\draw[oiGray] (b)--(a)--(A)--(c) (d)--(C)--(e)--(f) (i)--(h)--(g)--(E)--(j);
+\draw[hot] (A)--(B) (D)--(E);
+\draw[oiGray] (B)--(C)--(D);
+\node at (2,-2.85) {$C(AB)=2,\ C(DE)=3$};
+\end{scope}
+\begin{scope}[xshift=10.9cm,x=.86cm,y=.69cm]
+\node[font=\footnotesize\bfseries] at (2,3.05) {(c) Connected span};
+\node[v,draw=oiBlue,thick,fill=oiBlue!10] (A) at (0,0) {$A$};
+\node[v,draw=oiBlue,thick,fill=oiBlue!10] (B) at (1,0) {$B$};
+\node[v,draw=oiBlue,thick,fill=oiBlue!10] (C) at (2,0) {$C$};
+\node[v,draw=oiBlue,thick,fill=oiBlue!10] (D) at (3,0) {$D$};
+\node[v,draw=oiBlue,thick,fill=oiBlue!10] (E) at (4,0) {$E$};
+\node[v] (a) at (-0.45,1) {$a$};
+\node[v] (b) at (-0.45,2) {$b$};
+\node[v] (c) at (-0.55,-1) {$c$};
+\node[v] (d) at (1.55,1) {$d$};
+\node[v] (e) at (2.45,-1) {$e$};
+\node[v] (f) at (2.45,-2) {$f$};
+\node[v] (g) at (4.5,1) {$g$};
+\node[v] (h) at (4.5,2) {$h$};
+\node[v] (i) at (3.5,2) {$i$};
+\node[v] (j) at (4.55,-1) {$j$};
+\draw[oiGray] (b)--(a)--(A)--(c) (d)--(C)--(e)--(f) (i)--(h)--(g)--(E)--(j);
+\draw[hot] (A)--(B) (D)--(E);
+\draw[link] (B)--(C)--(D);
+\node at (2,-2.85) {$K=A$--$B$--$C$--$D$--$E$};
+\end{scope}
+\draw[black!25] (-.45,-2.35)--(14.85,-2.35);
+\node[font=\footnotesize\bfseries] at (7.2,-2.8) {(d) Ordered blocks at each anchor};
+\foreach \x/\anchor/\queue in {2/A/{[ab]\,,[c]},7.2/C/{[d]\,,[e]\,,[f]},12.4/E/{[g]\,,[h]\,,[i]\,,[j]}}{
+ \node[draw=oiBlue,rounded corners=2pt,fill=oiBlue!5,minimum width=4.4cm,minimum height=.72cm,font=\footnotesize] at (\x,-3.55) {$\anchor:\quad \queue$};}
+\end{tikzpicture}
+\caption{Active-core collapse at $D=10$. Only the two solid blue edges can be cherries. The dashed connectors belong to $K$ even though neither is eligible. The connectors and unmarked branches have $100f_e=0.2$ except edges entering $b,d,g$ ($0.1$), $c,f,i$ ($0.3$), and $j$ ($0.4$), oriented away from $K$. At $A$ the descent $0.2,0.1$ pools $a,b$ into one block. Each anchor exposes prefixes of its own queue, not of a global order.}
+\label{fig:active-span}
+\end{figure}
+
+Consider a plan that starts with a cheapest edge and then adds neighbors.
+If its proper cost is at most the price $L_2$ of the cheapest two disjoint edges, every strict improvement must be left-deep.
+To keep this certificate valid in a perturbation box, we bound the plan cost from above and the pair charges from below.
+
+Formally, fix any feasible plan on a tree $G$ with proper internal supports $\mathcal{S}$ and cheapest disjoint two-edge matching cost $L_2$ (or $+\infty$ if $\nu(G) < 2$).
+Under relative perturbation radius $\sigma \in [0, 1)$, define the worst-case proper upper bill $d_+ := \sum_{S \in \mathcal{S}} \max(F, P(S)(1+\sigma)^{2|S|-1})$ and discounted pair price $c^-_e := \max(F, P(e)(1-\sigma)^3)$.
+
+\begin{theorem}[Noise-Robust Single-Cherry Certificate and Contracting Collapse]
+\label{thm:contracting-collapse}
+Let $(G, b, f, F)$ be a positive factorized tree instance ($n \ge 4$).
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Deterministic noise-robust linearity:} For every relative perturbation $(b', f')$ in $[1-\sigma, 1+\sigma]$ and any feasible incumbent $U'$ no worse than the perturbed cost of the fixed topology, $h_D'(V, U')$ is bounded by the matching budget under $(c^-_e, d_+)$.
+    In particular, $(1-\sigma)^3 L_2 \ge d_+$ certifies $h_D'(V, U') \le 1$ uniformly over the entire $[-\sigma, +\sigma]$ box.
+  \item \textbf{Contracting-tree tails and active-core collapse (\cref{fig:active-span}):} On any $n$-vertex tree with common base $B > 0$, $F = 0$, and i.i.d.\ $X_e = B f_e \sim \mathrm{Uniform}(0, \rho)$ perturbed arbitrarily within radius $\sigma$ such that $a := \rho(1+\sigma)^2 < 1$, let $r := \bigl(\frac{1+\sigma}{1-\sigma}\bigr)^3 \sum_{i=0}^{n-3} a^i$ and $t_j := r - j + 1$.
+    Starting from the minimum-$X_e$ seed gives $\Pr(h_D \ge j) \le (1 - 1/t_j)^{j-1}$ for $t_j > 1$ (and $0$ for $t_j \le 1$, so $r \le 2$ forces $h_D = 1$ deterministically).
+    For any rooting with child-endpoint depths $\ell_e$, $\mathbb{E}|K| \le \min\bigl(n,\, 1 + \frac{r}{n-1}\sum_e \ell_e\bigr)$; on a random recursive tree this yields $\mathbb{E}|K| = O(\log n)$, compressing the $\exp(\Omega(n))$ connected supports to $\exp(O(\log^3 n))$ canonical per-anchor supports with probability $1 - O(1/\log n)$.
+  \item \textbf{Global vs.\ induced floor-inactivity:} For any connected $S \subseteq V$ and $u \in S$, let $m_S(u) := \min\{P(T) : u \in T \subseteq S,\, G[T] \text{ connected}\}$.
+    Then $m_V(u) \le m_S(u)$, and $G[S]$ is floor-free ($P(T) \ge F$ for all connected $T \subseteq S$) if and only if $\min_{u \in S} m_S(u) \ge F$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Part~(1) applies the support-wise envelope of \cref{thm:smoothed-barrier}(1) strictly to proper internal supports (canceling the common root) and uses monotonicity of maximum affordable matching size in $(c_e, D)$.
+In~(2), seeding at the minimum-$X_e$ edge and appending adjacent vertices yields an incumbent whose proper bill is at most $B(1+\sigma)^3 X_{(1)} \sum_{i=0}^{n-3} a^i$, while any $j$-edge matching ($2 \le j \le \nu$) costs at least $B(1-\sigma)^3 [(j-1)X_{(1)} + X_{(j)}]$. Conditional on the $j$-th order statistic $X_{(j)} = y$, the $j-1$ smaller multipliers are uniform on $(0, y)$, so requiring $\sum_{e \in M} X_e < r X_{(1)}$ forces $X_{(1)} > y / t_j$, yielding $(1 - 1/t_j)^{j-1}$.
+For the active core $K_{\mathrm{act}}$, every active edge satisfies $X_e < r \min_{j \ne e} X_j$, which occurs with probability at most $r/(n-1)$. Summing root-to-edge paths bounds $\mathbb{E}|K_{\mathrm{act}}|$. On $1$-indexed random recursive trees $\mathbb{E}[\ell_v] = H_{v-1}$, giving $\mathbb{E}|K_{\mathrm{act}}| = O(\log n)$ (so $|K_{\mathrm{act}}| = O(\log^2 n)$ with probability $1 - O(1/\log n)$ by Markov's inequality) and at most $n + (n+2)^{|K_{\mathrm{act}}|}$ canonical per-anchor masks via \cref{thm:bushy-asi}.
+Part~(3) follows immediately from $T \subseteq S \subseteq V$ (without requiring acyclicity).
+\end{proof}
+
+Continuous independent base noise also eliminates non-trivial plan ties almost surely via a maximal-monomial anti-concentration bound over the finitely many swap-inequivalent plans (modulo floor-clamped plateaus). As \cref{thm:smoothed-barrier} shows, however, tie isolation alone does not imply polynomial exact search.
+
+\input{sections/10b_fixed_scale_smoothing}
+
+\subsection{Floor-excess prefix certificates}
+\label{sec:smoothed:excess}
+
+Under a positive floor $F > 0$, \cref{thm:floor-phase} rules out polynomial left-deep collapse in the worst case, and on strongly contracting trees nearly every large intermediate hits the floor $F$.
+Yet this clamping property can be turned to the optimizer's advantage: every valid plan on $n$ relations has exactly $n - 2$ proper internal nodes, each paying \emph{at least} $F$.
+Subtracting the unavoidable fixed baseline $B := C(V) + (n - 2)F$ leaves a sum of nonnegative \emph{floor excesses} $x(S) := C(S) - F \ge 0$ that vanish once intermediate products drop below~$F$.
+Because every suffix step contributes at least $0$, combining a $2$-cherry disjoint-pair check with exploring only the \emph{opening prefixes} of left-deep chains (until either accumulated excess exceeds the residual budget or products hit the floor) yields a sound, unconditional global lower bound---with no acyclicity, monotonicity, or floor-freeness assumption (\cref{fig:excess-prefix}):
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.90, every node/.style={font=\footnotesize}]
+  % Axes
+  \draw[-{Latex[length=2.2mm]}, thick, oiGray] (0, 0) -- (11.6, 0) node[right, font=\scriptsize] {prefix step $t = |A_t|$};
+  \draw[-{Latex[length=2.2mm]}, thick, oiGray] (0, 0) -- (0, 3.25) node[above, font=\scriptsize] {cardinality $C(A_t)$};
+
+  % Floor baseline band [0, F]
+  \fill[oiBlue!10] (0.55, 0) rectangle (10.75, 0.85);
+  \draw[oiBlue, dashed, thick] (0, 0.85) -- (11.2, 0.85);
+  \node[left, font=\scriptsize\bfseries, text=oiBlue] at (0, 0.85) {floor $F$};
+  \node[font=\scriptsize, text=oiBlue] at (5.65, 0.42) {unavoidable fixed floor baseline: $(n - 2) F$ (plus root $C(V)$)};
+
+  % Excess bars above F for t = 2, 3, 4, 5
+  \foreach \x/\h/\lbl in {1.15/2.75/A_2, 2.45/2.05/A_3, 3.75/1.38/A_4, 5.05/0.98/A_5} {
+    \fill[oiOrange!32, draw=oiOrange!85!black, thick] (\x-0.42, 0.85) rectangle (\x+0.42, \h);
+    \node[below, font=\scriptsize] at (\x, -0.05) {$\lbl$};
+  }
+  \foreach \x/\lbl in {6.65/A_6, 7.95/\cdots, 9.25/A_{n-2}, 10.35/A_{n-1}} {
+    \draw[oiBlue, thick] (\x-0.38, 0.85) -- (\x+0.38, 0.85);
+    \node[below, font=\scriptsize] at (\x, -0.05) {$\lbl$};
+  }
+
+  % Excess label on first bar
+  \draw[{Latex[length=1.6mm]}-{Latex[length=1.6mm]}, oiVermilion, thick] (1.72, 0.85) -- (1.72, 2.75);
+  \node[right, font=\scriptsize, text=oiVermilion] at (1.75, 2.45) {$x(A_2) = C(A_2) - F$};
+
+  % Stopping frontier line
+  \draw[oiVermilion, densely dashed, very thick] (5.82, 0.85) -- (5.82, 3.18);
+  \node[above, font=\scriptsize\bfseries, text=oiVermilion] at (5.82, 3.18) {stopping frontier $t = k$};
+
+  % Right-hand annotation
+  \node[rectangle, draw=oiGreen!75!black, fill=oiGreen!7, rounded corners=3pt, align=left, font=\scriptsize, inner sep=4.5pt] at (8.95, 2.12) {
+    \textbf{Suffix $t > k$:}\\
+    Every term has $x(A_t) \ge 0$\\
+    ($x(A_t) = 0$ whenever $A_t$ sits at $F$).\\[2pt]
+    $\Longrightarrow \sum_{t=2}^{k} x(A_t) \le \sum_{t=2}^{n-1} x(A_t)$\\
+    gives a sound global lower bound.
+  };
+\end{tikzpicture}
+\caption{Floor-Excess Opening Prefix Certificate (\cref{thm:excess-prefix}). Subtracting the fixed floor baseline $B = C(V) + (n - 2)F$ (blue band) leaves nonnegative floor excesses $x(A_t) = C(A_t) - F \ge 0$ (orange bars). Halting a left-deep prefix search at any stopping frontier $t = k$ omits only nonnegative suffix terms (each contributing zero whenever it sits at the floor), certifying a sound $h = 1$ lower bound; combining this with the disjoint-pair bound for $h \ge 2$ certifies global optimality without assuming acyclicity or floor-freeness.}
+\label{fig:excess-prefix}
+\end{figure}
+
+\begin{theorem}[Floor-Excess Opening Prefix Certificate]
+\label{thm:excess-prefix}
+Let $G = (V, E)$ be any connected graph with $|V| = n \ge 3$ and exact cardinality oracle $C(S) \ge F$ for all connected $S \subseteq V$, with fixed floor baseline $B := C(V) + (n - 2)F$ and floor excess $x(S) := C(S) - F \ge 0$.
+For every valid binary join plan $T$ on $G$ and every real threshold $U \ge B$ with residual excess budget $R := U - B$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Excess decomposition:} $\Cout(T) = B + \sum_{S \in \mathcal{I}_{\mathrm{prop}}(T)} x(S)$, where $\mathcal{I}_{\mathrm{prop}}(T)$ is the multiset of $n - 2$ proper internal supports of $T$, and every term satisfies $x(S) \ge 0$.
+  \item \textbf{Disjoint-pair bound ($h \ge 2$):} If $|\cherries(T)| \ge 2$, then $\sum_{S \in \mathcal{I}_{\mathrm{prop}}(T)} x(S) \ge \mathrm{pair\_lb}(R) := \min\bigl(\{R\} \cup \{x(e_1) + x(e_2) : e_1, e_2 \in E,\, e_1 \cap e_2 = \emptyset,\, x(e_i) \le R\}\bigr)$.
+  \item \textbf{Arbitrary stopping-frontier bound ($h = 1$):} If $|\cherries(T)| = 1$, then $T$ is a connected singleton-append prefix chain $A_2 \subset A_3 \subset \dots \subset A_{n-1}$ with $|A_t| = t$.
+    For \emph{any} covering stopping frontier (halting a prefix chain when its accumulated excess exceeds $R$, at a prefix size $k \le n - 1$, or at a work-budget boundary while retaining all live unexpanded frontier nodes), the minimum accumulated excess $\mathrm{frontier\_lb}$ over all retained frontier prefixes ($+\infty$ if none survive below $R$) satisfies $\sum_{S \in \mathcal{I}_{\mathrm{prop}}(T)} x(S) \ge \min(R, \mathrm{frontier\_lb})$.
+  \item \textbf{Global optimality certificate:} If a valid witness plan $T^*$ satisfies $\Cout(T^*) = B + \mathrm{lb}$ for some $\mathrm{lb} \le \min(R, \mathrm{pair\_lb}(R), \mathrm{frontier\_lb})$, then $T^*$ is globally optimal ($\Cout(T^*) = \opt(V)$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Every full binary tree on $n$ leaves has $n - 1$ internal nodes: one root charging $C(V)$ and $n - 2$ proper internal nodes each charging $F + x(S)$ with $x(S) \ge 0$, proving~(1).
+If $|\cherries(T)| \ge 2$, two disjoint cherry edges appear in $\mathcal{I}_{\mathrm{prop}}(T)$, giving~(2) because all remaining $n - 4$ proper excesses are nonnegative.
+If $|\cherries(T)| = 1$, \cref{prop:euler} implies $T$ is a caterpillar whose proper supports form a strictly increasing connected chain $A_2 \subset \dots \subset A_{n-1}$.
+By nonnegativity of $x(S)$ on all suffix supports $A_j$ ($j > t$), the partial sum $\sum_{i=2}^t x(A_i)$ at any stopping step $t \le n - 1$ never exceeds the full proper excess, proving~(3); combining~(1)--(3) gives~(4).
+\end{proof}
+
+\subsection{Cap-pruned search and partitioned cyclic wings}
+\label{sec:smoothed:wings}
+
+Finally, realistic queries frequently consist of a small cyclic $2$-core $K$ surrounded by attached tree-like wings $W_a$.
+Two exact algebraic principles extend search-space pruning into this regime. First, during best-first enumeration over proper supports, any nonsingleton proper support whose own cardinality (or tentative cost-to-reach $g(S)$) already meets or exceeds $U_{\mathrm{prop}} := U - C(V)$ can be discarded immediately. Second, within each floor-free wing $W_a$ attached to $K$ via bridges, any optimal plan partitions $W_a$ into preassembled connected \emph{atoms} whose internal costs add linearly onto the anchor spine. This enables simultaneous anchor-wise \textsc{ASI} rank normalization across all anchors and merges equal reached wing masks into a prefix DAG:
+
+\begin{theorem}[Cap-Pruned Label Setting and Partitioned Cyclic-Wing Prefix DAGs]
+\label{thm:partitioned-wings}
+Let $G = (V, E)$ be a connected simple graph on $n = |V| \ge 2$ vertices with exact nonnegative charges $C$ ($n = 1$ is trivial).
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Cap-pruned best-first exactness:} Given a valid incumbent plan $T_{\mathrm{inc}}$ of cost $U = \Cout(T_{\mathrm{inc}})$ and proper cap $U_{\mathrm{prop}} := U - C(V)$, let $g(S)$ denote the tentative proper cost-to-reach of $S$ (with $g(\{v\}) = 0$ on singletons). Discarding any \emph{nonsingleton} proper support $S$ ($2 \le |S| < n$) certified to have $C(S) \ge U_{\mathrm{prop}}$ (including, for factorized instances, any conservative integer dyadic log-envelope test certifying $D \cdot P(S) \ge D \cdot U_{\mathrm{prop}}$ for a positive scale $D$), or any tentative state update with $g(S) \ge U_{\mathrm{prop}}$, preserves every strictly improving derivation ($\Cout(T) < U$).
+    Consequently, if best-first enumeration exhausts its queue without reaching $V$ at proper cost $< U_{\mathrm{prop}}$ (excluding the shared root charge $C(V)$), then $T_{\mathrm{inc}}$ is globally optimal.
+  \item \textbf{Partitioned cyclic-wing prefix DAG:} Suppose $C$ is factorized, $V = K \sqcup \bigsqcup_{a \in K} W_a$ where $K \neq \emptyset$ is a core, each $W_a$ is a disjoint wing forest attached to $K$ solely at anchor $a$ (all edges incident to $W_a$ are bridges), every connected product touching an anchor $a \in K$ is positive and floor-free, and $U$ is an incumbent cost.
+    In any valid plan $T$, the maximal subtrees wholly inside $W_a$ partition $W_a$ into connected \emph{preassembled atoms} whose internal costs separate additively from anchor-spine and core merges (attaching an atom multiplies the anchor product by the atom's product times its bridge factor).
+    Let $L$ be the minimum over all legal root splits of the sum of charges of nonsingleton children intersecting $K$. Any wing partition whose internal atom bill $B$ satisfies $L + B \ge U - C(V)$ cannot participate in any strict improver, since $L$ and $B$ count disjoint sets of merges.
+    For each retained partition, fixed atom internal costs commute with spine exchanges, so \textup{\textsc{ASI}} rank normalization (\cref{thm:bushy-asi}) applies simultaneously across all anchors (even when internal off-core atoms experience active floor clamping).
+    Taking the mask-indexed union of normalized atom-append transitions across all retained partitions (merging states that have consumed the same subset of $W_a$, which therefore have identical support and remaining eligibility) yields a prefix DAG whose core dynamic program produces only valid cross-product-free plans and contains a minimum-cost plan whenever any plan beats $U$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Part~(1) follows from nonnegativity of all intermediate charges: any nonsingleton proper support inside a plan with $\Cout(T) < U$ has $C(S) \le g(S) < U_{\mathrm{prop}}$ (whereas singletons pay~$0$ and are never pruned by $C(\{v\})$).
+In~(2), every legal root split separates internal off-core atom merges from the core-intersecting root children, making $L$ and $B$ disjoint.
+Fixing the atoms along an anchor spine yields affine operators $(t, c)$ plus additive fixed atom costs; because external core merges carry fixed crossing predicates independent of wing order, simultaneous anchor-wise normalization preserves exactness.
+Merging equal reached wing masks across retained partitions may splice valid sequences from distinct partitions, preserving legality while containing the normal form of every strict improver.
+\end{proof}
+
+\subsection{Primal--dual certificates from Maximum-Touch DP}
+\label{sec:smoothed:mt}
+
+The Maximum-Touch Acyclic Decomposition of \cref{sec:tree-classification} contributes a complementary beyond-worst-case reduction mechanism for long-core trees---such as combs $B_m$ and $c$-armed trees with $|V(K(G))| = \Theta(n)$ and many anchored leaves---where Per-Anchor Leaf Quotient enumeration (\cref{prop:leaf-quotient-poly}) faces $2^{\Omega(n)}$ states and active-core shrinkage (\cref{thm:contracting-collapse}) need not collapse the tree.
+Because geometric down-rounding $R(x) \le x$ never overestimates any intermediate product, the rounded recurrence simultaneously acts as an unconditional dual lower bound, a tight primal incumbent generator, and a terminal-parameterized exact compressor for discretized-selectivity wings:
+
+\begin{corollary}[Primal--Dual MT Certificate and Discretized-Selectivity Wing Collapse]
+\label{cor:mt-primal-dual}
+Under floor-free factorized cardinalities ($F = 0$, input bit length $L$):
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Unconditional primal--dual certificate:} On any tree $G$ with core-leaf count $c(G) \le c$ ($c \ge 2$) and any $\varepsilon \in (0, 1]$, the geometric down-rounded Maximum-Touch DP of \cref{thm:bounded-core-leaf-mt}(2) outputs in $N^{O(c)}((1+L)N/\varepsilon)^{c+1}$ time both a sound global lower bound $\widehat{C}^* \le \mathrm{OPT}$ and a replayed valid join tree $T_{\mathrm{rep}}$ satisfying
+    \[\widehat{C}^* \;\le\; \mathrm{OPT} \;\le\; \Cout(T_{\mathrm{rep}}) \;\le\; (1 + \varepsilon)\,\widehat{C}^*.\]
+    Whenever $\Cout(T_{\mathrm{rep}}) = \widehat{C}^*$, $T_{\mathrm{rep}}$ is certified globally optimal; otherwise $\widehat{C}^*$ is a sound dual bound and $U = \Cout(T_{\mathrm{rep}})$ supplies a $(1 + \varepsilon)$-tight incumbent for cap-pruned search (\cref{thm:partitioned-wings}(1)).
+  \item \textbf{Discretized-selectivity exact collapse:} Even on combs or caterpillars where Per-Anchor Leaf Quotient DP requires $2^{\Omega(N)}$ states (\cref{prop:leaf-quotient-poly}), whenever pendant multipliers lie in a low-rank discretized grid (for instance, powers of $1/2$ or $1/10$, valuation rank $d = O(1)$), \cref{thm:bounded-core-leaf-mt}(3) collapses exact optimization to $N^{O(c)}(2L + 1)^{d(c + 1)}$ polynomial time without factoring.
+  \item \textbf{Standalone terminal-parameterized wing completion:} Consider any cyclic graph $G$ with a floor-free bridge wing $W_a$ whose augmented rooted tree $W_a^+ := \{a\} \cup W_a$ (retaining terminal $a$ even if $\deg(a) = 1$) has bounded core-leaf count $c(W_a^+) = O(1)$. Evaluating the terminal-parameterized MT recurrence $V_S(B, \varnothing)$ on $W_a^+$ at any incoming terminal cardinality $B > 0$ yields exact wing-completion costs under low-rank selectivities, or $(1 + \varepsilon)$-certified lower and upper envelopes across rounded terminal scales $B$, without enumerating the internal atom partitions of $W_a$ (applicable whenever $W_a$ is completed as a standalone suffix at terminal $a$).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Part~(1) is immediate from the exact chain $\widehat{C}(D) \le C(D) \le (1 + \varepsilon)\widehat{C}(D)$ established in \cref{thm:bounded-core-leaf-mt}(2) for every derivation $D$: minimizing over $D$ gives $\widehat{C}^* \le \mathrm{OPT}$, while replaying the minimizer $D^*$ with original exact weights produces a valid plan $T_{\mathrm{rep}}$ of cost $C(D^*) \le (1 + \varepsilon)\widehat{C}(D^*) = (1 + \varepsilon)\widehat{C}^*$.
+Part~(2) combines \cref{thm:bounded-core-leaf-mt}(3) with \cref{prop:leaf-quotient-poly}.
+Part~(3) follows because \cref{thm:bounded-core-leaf-mt} explicitly parameterizes the root state on the augmented tree $W_a^+$ by an arbitrary prepared terminal cardinality $B > 0$ at $a$.
+\end{proof}

@@ -1,0 +1,127 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\linespread{1.05}
+\emergencystretch=1.5em
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+% Verified Okabe-Ito CVD- and grayscale-safe palette
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiGray}{HTML}{555555}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{aliascnt}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% Clean preprint running headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Bushy Join Ordering Without Cross Products: Complexity and Structure}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Theorem environments
+\newtheorem{theorem}{Theorem}[section]
+\newaliascnt{lemma}{theorem}
+\newtheorem{lemma}[lemma]{Lemma}
+\aliascntresetthe{lemma}
+\crefname{lemma}{Lemma}{Lemmas}
+\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}[proposition]{Proposition}
+\aliascntresetthe{proposition}
+\crefname{proposition}{Proposition}{Propositions}
+\newaliascnt{corollary}{theorem}
+\newtheorem{corollary}[corollary]{Corollary}
+\aliascntresetthe{corollary}
+\crefname{corollary}{Corollary}{Corollaries}
+\theoremstyle{definition}
+\newaliascnt{definition}{theorem}
+\newtheorem{definition}[definition]{Definition}
+\aliascntresetthe{definition}
+\crefname{definition}{Definition}{Definitions}
+\newaliascnt{example}{theorem}
+\newtheorem{example}[example]{Example}
+\aliascntresetthe{example}
+\crefname{example}{Example}{Examples}
+\theoremstyle{remark}
+\newaliascnt{remark}{theorem}
+\newtheorem{remark}[remark]{Remark}
+\aliascntresetthe{remark}
+\crefname{remark}{Remark}{Remarks}
+
+% Math macros
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Cout}{C_{\mathrm{out}}}
+\newcommand{\Cprop}{C_{\mathrm{prop}}}
+\newcommand{\AffOp}{\mathrm{Aff}^+(\Q)}
+\newcommand{\SpineOp}{\mathcal{S}}
+\newcommand{\rank}{\mathrm{rank}}
+\newcommand{\leaves}{\mathrm{leaves}}
+\newcommand{\cherries}{\mathrm{cherries}}
+\newcommand{\junc}{\mathrm{junc}}
+\newcommand{\opt}{\mathrm{opt}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\Wone}{\mathrm{W}[1]}
+\newcommand{\FPT}{\mathrm{FPT}}
+\newcommand{\XP}{\mathrm{XP}}
+
+\begin{document}
+\thispagestyle{plain}
+
+% Title block
+\begin{center}
+  \rule{\linewidth}{1.2pt}\\[0.9em]
+  {\LARGE\bfseries Bushy Join Ordering Without Cross Products:\\[0.25em]
+  Complexity and Structure}\\[0.7em]
+  \rule{\linewidth}{0.5pt}
+\end{center}
+
+\begin{abstract}
+\noindent
+On floor-free multiplicative tree queries without cross products, an optimal left-deep join plan over connected prefixes under the root-inclusive output-cardinality cost $\Cout$ can be computed in $O(n^2)$ arithmetic operations.
+Whether unrestricted binary (bushy) plans also admit a polynomial-time algorithm has remained open.
+We prove that deciding whether a valid binary plan beats a strict rational cost threshold is strongly $\mathrm{NP}$-complete, even when restricted to pure length-$2$ spiders (diameter~$4$) or, separately, to trees of maximum degree three (whereas diameter-$\le 3$ trees remain solvable in $O(n^2)$ arithmetic operations).
+Measuring bushiness by the number of \emph{cherries} (joins of two base relations) exposes a sharp boundary: exact optimization stays polynomial with at most two cherries, becomes $\mathrm{NP}$-complete at three (ruling out $\XP$ in the affordable cherry budget), and admits a deterministic FPTAS for every fixed cherry count.
+For unrestricted plans, multiplicative approximability splits by whether directed edge attachments shrink or grow intermediate sizes, from exact left-deep optimality (always shrinking in both directions) and a quadratic-time $4/3$-approximation (always growing) to no polynomial-time $2^{n^d}$-approximation for any fixed $d\ge 1$ unless $\mathrm{P}=\mathrm{NP}$ (mixed drift).
+Dropping multiplicative independence estimators altogether, our minimax splitting method transfers directly to \emph{actual} intermediate join sizes on real acyclic databases after exact two-pass semijoin reduction: connected cardinalities become monotone and overlap-supermodular, left-deep plans lose a tight factor of $\lfloor n/2\rfloor$, and recursive minimax splitting achieves a strict $<4$-approximation in $O(n^2)$ connected-count oracle calls (polynomial time in explicit database size), matching a $(4-\varepsilon)$-inapproximability barrier unless $\mathrm{P}=\mathrm{NP}$ even on explicitly listed reduced stars.
+Beyond these worst-case boundaries, we classify which topological-minor-closed tree families admit efficient optimization and develop exact state-space reductions and single-query optimality certificates, with the core structural identities, reductions, and algorithms verified in Lean~4.
+\end{abstract}
+
+\input{sections/01_intro}
+\input{sections/02_model}
+\input{sections/03_hardness}
+\input{sections/04_exchange}
+\input{sections/05_cherries_and_approximation}
+\input{sections/06_lower_bounds}
+\input{sections/07_symmetry}
+\input{sections/08_query_structure}
+\input{sections/09_tree_families}
+\input{sections/10_certificates}
+\input{sections/11_related_work}
+\input{sections/12_open_questions}
+
+\AddToHook{env/thebibliography/begin}{\small}
+\bibliographystyle{plain}
+\bibliography{references}
+
+\clearpage
+\appendix
+\crefalias{section}{appendix}
+\input{sections/appendix_proofs}
+
+\end{document}

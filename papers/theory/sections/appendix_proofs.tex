@@ -1,0 +1,802 @@
+\section{Counting cherries and crossing edges}
+\label{app:model}
+
+For the proofs we sometimes write $p$ for a query instance, $G_p=(V,E_p)$ for its graph and $\Cout(p,T)$ for the cost of $T$ in that instance.
+
+\begin{proof}[Proof of \cref{prop:euler}]
+We proceed by structural induction on $T$.
+If $T = \mathrm{leaf}(v)$, then $|\cherries(T)| = \junc(T) = 0$.
+If $T = \mathrm{join}(L, R)$ joins two leaves, then $|\cherries(T)| = 1 = 0 + 1$.
+If exactly one child is a leaf, neither $|\cherries|$ nor $\junc$ changes relative to the non-leaf child.
+If both $L$ and $R$ are non-leaves, then $|\cherries(T)| = |\cherries(L)| + |\cherries(R)| = (\junc(L)+1) + (\junc(R)+1) = (\junc(L)+\junc(R)+1) + 1 = \junc(T) + 1$.
+Consequently $T$ has a bushy junction exactly when $|\cherries(T)| \ge 2$.
+Finally, if $\cherries(T) = [e]$, then at every internal node above the unique leaf--leaf join $e$ at least one child is a leaf; commuting any $\mathrm{join}(\mathrm{leaf}(a), R)$ to $\mathrm{join}(R, \mathrm{leaf}(a))$ preserves validity on $S$ and $\Cout$, producing a left-deep caterpillar seeded by $e$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:cherry-matching}]
+For~(1), induct on $T$.
+A leaf has empty cherry list and cost $0$.
+For $T = \mathrm{join}(\mathrm{leaf}(a), \mathrm{leaf}(b))$, duplicate-freeness gives $a \neq b$ and cross-product-freedom gives adjacency of $a$ and $b$, so $\{a,b\} \in E_p(S)$ with $\Cout(p, T) = C(\{a, b\})$.
+For any other join $T = \mathrm{join}(L, R)$, $\cherries(T) = \cherries(L) \mathbin{\Vert} \cherries(R)$.
+Since $\supp(L)$ and $\supp(R)$ are disjoint by duplicate-freeness and every cherry of $L$ (resp.\ $R$) is contained in $\supp(L)$ (resp.\ $\supp(R)$), the concatenated list remains pairwise disjoint.
+Moreover $\Cout(p, T) = C(S) + \Cout(p, L) + \Cout(p, R) \ge \Cout(p, L) + \Cout(p, R)$ since $C(S) \ge 0$.
+For~(2), $|S| \ge 3$ rules out a leaf--leaf root, so applying~(1) to both children of the root preserves the root charge $C(S)$ separately.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:tree-split}]
+For~(1), at any internal join $\mathrm{join}(L, R)$, both $G_p[\supp(L)]$ and $G_p[\supp(R)]$ are connected and disjoint, and there is at least one crossing edge $e = \{a, b\}$.
+If a second distinct crossing edge $\{x, y\}$ existed, concatenating a path from $a$ to $x$ in $G_p[\supp(L)]$, the edge $xy$, a path from $y$ to $b$ in $G_p[\supp(R)]$, and the edge $ba$ would form a cycle in $G_p$, contradicting acyclicity.
+Hence every edge of $E_p(\supp(L) \cup \supp(R))$ lies in $E_p(\supp(L))$, $E_p(\supp(R))$, or equals $e$.
+For~(2), an induction on $T$ shows $|\supp(T)| \le |E(\supp(T))| + 1$ for every duplicate-free cross-product-free $T$, because every internal join produces at least one new crossing edge outside the disjoint sets $E(\supp(L))$ and $E(\supp(R))$.
+When $T$ is a full plan, $|E(V)| + 1 = |E| + 1 = n = |V|$, so equality holds at the root and therefore forces exact equality $|E(\supp(L) \cup \supp(R))| = |E(\supp(L))| + |E(\supp(R))| + 1$ at every internal join.
+Collecting the unique bridge edge at each internal join in preorder yields a duplicate-free list whose underlying set equals $E$ by induction.
+\end{proof}
+
+\section{Choosing prefixes on independent branches}
+\label{app:w1}
+
+\begin{proof}[Proof of \cref{thm:w1-hard}]
+Membership in $\mathrm{NP}$ is immediate: a candidate join tree $T$ has $n - 1$ internal nodes, cross-product-freedom and duplicate-freeness are checkable in polynomial time, and each intermediate cardinality $C(\supp(u))$ is a product of at most $n$ base cardinalities and $n - 1$ selectivities (hence has polynomial bit length), so $\Cout(T) < U$ is verifiable exactly in polynomial time.
+
+For $\mathrm{NP}$-hardness and $\Wone$-hardness, we reduce from \textsc{$k$-Multiple-Choice Sum} ($k$-MC-SUM): given $k$ finite lists $L_1, \dots, L_k \subset \N$ and a target $T \in \N$, decide whether one can pick one integer $x_i \in L_i$ from each list such that $\sum_{i=1}^k x_i = T$.
+To keep the reduction self-contained, recall why $k$-MC-SUM is both $\mathrm{NP}$-hard and $\Wone$-hard parameterized by $k$ via \textsc{Multicolored Clique}~\cite{cygan2015parameterized}:
+given a graph with $c$ color classes of $m$ vertices each (indexed $1, \dots, m$ per color), create one list per color class and one list per unordered pair of distinct colors ($k = c + \binom{c}{2}$ lists total), using radix $2m + 1$ with one digit position for each ordered pair $(i, j)$ ($i \neq j$).
+In color $i$'s list, vertex $p \in \{1, \dots, m\}$ contributes digit $p$ at every position $(i, j)$ ($j \neq i$); in pair $\{i, j\}$'s list, an edge between vertex $q_i$ of color $i$ and vertex $q_j$ of color $j$ contributes digit $m - q_i$ at $(i, j)$ and $m - q_j$ at $(j, i)$; the target has digit $m$ in every position.
+Each position sums at most two contributions totaling at most $2m < 2m + 1$, so no carry can mask an incidence mismatch, and the bit length is $O(c^2 \log m)$, polynomial in the input size.
+
+Given an instance $(L_1, \dots, L_k, T)$ of $k$-MC-SUM, reject immediately if any $L_i$ is empty.
+Otherwise, sort each $L_i$, deduplicate, and subtract $\min L_i$ from all entries of $L_i$ and from $T$, so $0 \in L_i$ for all $i$.
+Let $W := \sum_{i=1}^k \max L_i$; handle $T \le 0$ ($T = 0$ is a trivial YES since $0 \in L_i$ for all $i$), $T > W$, or $W = 0$ by constant-size YES/NO tree instances, so we assume $1 \le T \le W$ (hence $W \ge 1$ and $k \ge 1$).
+
+\paragraph{Tree Construction and Exact Rational Parameters.}
+We build a star of one hub anchor $u_0$ adjacent to $k$ selector anchors $u_1, \dots, u_k$ (\cref{fig:w1-gadget}).
+Attach a private seed leaf $s_i$ to each anchor $u_i$ ($0 \le i \le k$); attach a $2$-vertex \emph{gate path} $g_1 - g_2$ to $u_0$; and to each selector $u_i$, attach a pendant path of $2(|L_i|-1)$ vertices grouped into $|L_i|-1$ two-vertex \emph{difference blocks} corresponding to consecutive positive gaps $\delta = L_{i,j} - L_{i,j-1} \ge 1$.
+The total vertex count is $n = 2(k+1) + 2 + 2\sum_{i=1}^k (|L_i|-1)$.
+Set exact rational parameters
+\begin{align*}
+  \varepsilon &:= \frac{1}{1000(1+W)^3}, & \alpha &:= \varepsilon(1 - \varepsilon T), & r &:= \frac{1}{4}, \\
+  Q &:= \frac{1000(n+1)\,4^k}{\varepsilon^2}, & H &:= \frac{4^k}{Q}, & x &:= \frac{\varepsilon}{100Q}, & \gamma &:= \frac{\varepsilon^2}{1000(n+1)(1 + 200QW)}.
+\end{align*}
+Assign seed output cardinalities $C(\{u_0, s_0\}) = H$ and $C(\{u_i, s_i\}) = x$ ($1 \le i \le k$), hub--selector selectivities $f_{u_0 u_i} = r/x$, and gate singleton multipliers $q_{g_1} = Q$, $q_{g_2} = \gamma$.
+For a difference block of gap $\delta$ on selector $i$ preceded by complete blocks with multiplier product $P_{\mathrm{prev}}$, set
+\begin{equation*}
+  t := 1 - \varepsilon\delta + \frac{(\varepsilon\delta)^2}{2}, \qquad c := \frac{\alpha\delta}{x P_{\mathrm{prev}}}, \qquad a := c - t, \qquad b := \frac{t}{a}.
+\end{equation*}
+The block's two consecutive vertices receive singleton multipliers $a$ and $b$ in path order: a complete block multiplies incoming cardinality by $ab = t$ and incurs local charge $a + ab = c$ per unit of incoming size.
+Thus executing the seed $\{u_i, s_i\}$ followed by complete blocks up to list value $s \in L_i$ produces output size $x P_i$ and pays $\sum (x P_{\mathrm{prev}})\,c = \alpha s$ across the blocks.
+Since $\sum \delta = W$ across all lists, every block satisfies $0 < t \le 1$ and any subset of complete blocks satisfies $\prod t \ge \prod (1 - \varepsilon\delta) \ge 1 - \varepsilon W > 1/2$.
+Meanwhile $\alpha \ge \varepsilon/2$, $\delta \ge 1$, and $P_{\mathrm{prev}} \le 1$ yield $c \ge 50Q$, while $P_{\mathrm{prev}} > 1/2$ yields $c \le 200QW$; hence an unfinished block's first vertex has $a = c - t \ge 50Q - 1 > 1 > b > 0$.
+
+To realize these parameters with positive integer base cardinalities and selectivities in $(0, 1]$ while keeping every non-seed edge cost $> 2$ (before scaling), assign each seed leaf base~$1$, every other vertex the common integer base $B := \lceil 100(1 + Q + \max q + 1/\min q)\rceil$ (where extrema range over all pendant and gate multipliers $q$), seed edges selectivity $H/B$ or $x/B$, and each pendant/gate edge selectivity $q/B$.
+Every non-seed edge then has pair cost $Bq \ge 100 > 2$ (on pendant/gate paths) or $B^2 r / x > 2$ (on hub--selector edges).
+Finally, set the integer scale $L := \lceil \max(1, \max_e f_e) \rceil$, multiply every base cardinality by $L$, and divide every selectivity by $L$.
+Because every connected support $S$ of a tree has $|E(S)| = |S| - 1$, every cardinality $C(S)$ multiplies uniformly by $L$; scaling the cap $U$ by $L$ preserves all cost comparisons and $h_D$, while guaranteeing $b_v \in \mathbb{Z}_{\ge 1}$ and $f_e \in (0, 1]$.
+We work in unscaled coordinates below.
+
+\paragraph{Structure of Plans Below Cap $2$.}
+Next we verify that any plan costing less than~$2$ is forced to synchronize all $k$ selectors at the hub before firing the gate $g_1$.
+Because every non-seed edge costs $> 2$, in any valid plan with $\Cout < 2$ only the $k+1$ seed edges can be cherries (\cref{thm:cherry-matching}).
+Hence every non-leaf subtree wholly inside a selector branch must contain its seed, and all pendant and gate vertices attach only as singletons in path order.
+Moreover:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \emph{Hub starts with its seed:} If $u_0$'s first join is not $\{u_0, s_0\}$, it is either a non-seed pair ($> 2$) or a join of singleton $u_0$ to a seeded selector operand, which costs $B(r/x)\,x P \ge Br/2 > 2$.
+  \item \emph{No unseeded selector before $g_1$:} Consider the first selector anchor $u_i$ joining the seeded hub component before $g_1$ without its seed $s_i$. Its operand must be singleton $u_i$ (base $B$). If $j \le k - 1$ seeded selectors have already joined, the hub component has size at least $H r^j / 2 \ge H r^{k-1} / 2$ (complete blocks multiply to $\ge 1/2$ and any unfinished block contributes $a > 1$), so adding $u_i$ costs at least $H r^{k-1}(r/x)B/2 = B/(2Qx) = 50B/\varepsilon > 2$.
+  \item \emph{All $k$ selectors join before $g_1$:} If fewer than $k$ seeded selectors have joined the hub when $g_1$ appends as a singleton, $g_1$ pays at least $Q H r^{k-1} / 2 = 2$, which is forbidden.
+  \item \emph{No unfinished selector block on the hub before $g_1$:} Any paid support containing $u_0$ prior to $g_1$ with an unfinished selector block has raw size at least $H r^k (50Q - 1)/2 = (50Q - 1)/(2Q) > 2$. This rules out both merging an unfinished selector operand into $u_0$ and appending a block's first vertex to $u_0$ before $g_1$ (and path order prevents appending the second vertex first).
+\end{itemize}
+Consequently, every plan with $\Cout < 2$ selects a complete prefix $s_i \in L_i$ in each selector branch \emph{before} merging all $k$ seeded selectors into the seeded hub and appending $g_1$.
+Let $A := \sum_{i=1}^k s_i$ and $P := \prod_{i=1}^k P_i$.
+The pre-gate selector blocks pay $\alpha A$ and the append of $g_1$ pays $Q H r^k P = P$, while all remaining charges are nonnegative; hence every valid plan below~$2$ satisfies $\Cout \ge \alpha A + P$.
+
+Conversely, for any list choices $s_i \in L_i$, form the $k+1$ seeds, execute the chosen local prefixes, merge the $k$ selectors into $u_0$ in index order $1, \dots, k$, append $g_1$ and $g_2$, and finish all remaining blocks one complete block at a time.
+Beyond $\alpha A + P$, the seed and hub-merge charges are each at most $H$ (summing to at most $(2k + 1)H < (2n + 1)H < 3\varepsilon^2 / 1000$), while after $g_2$ the hub size is at most $\gamma$, so $g_2$ and all remaining block vertices pay at most $\gamma(1 + n \cdot 200QW) < \varepsilon^2 / 1000$.
+Thus this valid plan (which uses $k + 1$ cherries and merges seed components in fixed index order) has total cost at most $\alpha A + P + \varepsilon^2 / 100$.
+
+\paragraph{Quadratic Well, Threshold, Parameter, and Incumbent.}
+For $u \ge 0$, Taylor's theorem gives $0 \le 1 - u + u^2/2 - e^{-u} \le u^3/6$, with both $1 - u + u^2/2$ and $e^{-u}$ in $[0, 1]$ on our arguments.
+Telescoping the product difference yields $|P - e^{-\varepsilon A}| \le \varepsilon^3 \sum \delta^3 / 6 \le \varepsilon^3 W^3 / 6$, and applying the same Taylor bound at $\varepsilon A$ gives
+\begin{equation*}
+  \Bigl|\alpha A + P - \Bigl(1 - \frac{\varepsilon^2 T^2}{2} + \frac{\varepsilon^2(A - T)^2}{2}\Bigr)\Bigr| \le \frac{\varepsilon^3 W^3}{3} < \frac{\varepsilon^2}{1000}.
+\end{equation*}
+Set the strict cap $U := 1 - \varepsilon^2 T^2 / 2 + \varepsilon^2 / 4 < 2$.
+If $A = T$, the witness above pays $< 1 - \varepsilon^2 T^2/2 + \varepsilon^2/100 + \varepsilon^2/1000 < U$.
+If $A \neq T$, integrality gives $(A - T)^2 \ge 1$, so every valid plan costing $< 2$ with choice sum $A$ pays $> 1 - \varepsilon^2 T^2/2 + \varepsilon^2/2 - \varepsilon^2/1000 > U$ (and plans costing $\ge 2$ already exceed $U$).
+
+For the parameter values, the full root costs $\gamma$ times the product of all complete blocks, hence $C(V) \le \gamma$.
+The $k + 1$ disjoint seeds sum to $H + kx \le (n + 1)H = \varepsilon^2 / 1000 < U - \gamma \le U - C(V)$, while every non-seed edge costs $> 2 > U \ge U - C(V)$; thus $h_D(V, U) = k + 1$.
+Since every plan below $U$ uses only these $k + 1$ seeds and the YES witness uses exactly $k + 1$ cherries, setting $h_{\mathrm{out}} := k + 1$ proves part~(2) simultaneously for $h_D$ and $h_{\mathrm{out}}$.
+For part~(3), supply the optimization problem with the valid witness obtained by choosing all empty prefixes ($A = 0, P = 1$): in unscaled coordinates its $g_1$ charge is~$1$ and its total cost $U_{\mathrm{inc},0}$ lies in $[1, 1 + \varepsilon^2/100) \subset (U_0, 2)$ (with $U_{\mathrm{inc},0} < 2U_0$ since $U_0 > 3/4$), so after uniform rescaling by $L$ we obtain $U_{\mathrm{inc}} = L U_{\mathrm{inc},0} \in (U, 2L)$ with identical affordable cherry budget $h_D(V, U_{\mathrm{inc}}) = k + 1$, and comparing the returned optimal cost against $U$ decides the instance.
+Restricting the merge order of the $k + 1$ seed components to index order preserves the completeness witness and leaves soundness untouched.
+
+Finally, all constructed numbers have polynomial bit length: $4^k$ uses $2k + 1$ bits, $W, T, \delta$ have polynomial bit length in the input, and each $P_{\mathrm{prev}}$ is a product of at most $n$ rational factors of polynomial bit length (so its numerator and denominator lengths sum to at most $O(n \log(W + 1))$).
+Forming each local parameter $c, a, b$ takes $O(1)$ rational operations and computing $B, L$ takes $O(n)$ rational operations overall, completing both the polynomial-time reduction for $\mathrm{NP}$-completeness and the $\FPT$ reduction in $k + 1$ for $\Wone$-hardness.
+(The quadratic-well inequality can also be established purely over $\Q$ without transcendental $\exp$ via the elementary identity $q(x)q(y) - q(x+y) = -\tfrac{1}{4}xy(2(x+y)-xy)$ for $q(u) = 1 - u + u^2/2$, which for nonnegative $u_j$ with small total $S = \sum u_j \le 1$ yields $q(S) - S^3/6 \le \prod q(u_j) \le q(S)$.)
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:subcubic-w1}]
+Replace the hub anchor $u_0$ in \cref{fig:w1-gadget} by a $k$-port path $u_0 - v_1 - \dots - v_k$ of base-$B$ vertices with internal selectivities $f_{u_0 v_1} = f_{v_{j-1} v_j} = 1/B$ (so each port's directed attachment multiplier equals $q = 1$).
+Keep the hub seed $s_0$ at $u_0$, move the gate $g_1 - g_2$ to $v_k$, reattach each selector $u_i$ ($1 \le i \le k$) to its dedicated port $v_i$ via the same selectivity $r/x$, and increment $n$ by $k$ in the parameter definitions of $Q$ and $\gamma$.
+Every vertex now has degree at most~$3$.
+Each internal port edge has pair cost $B \ge 100 > 2$, so no cherry can form on the port path below cap~$2$.
+Consequently, the earliest port vertex merged before entering the seeded hub component $\{u_0, s_0\}$ would have to attach as a singleton to a seeded selector component, paying at least $B r / 2 > 2$ (identical to the unseeded-hub bound in \cref{thm:w1-hard}).
+Hence all $k$ ports must attach sequentially to the seeded hub spine without altering hub cardinality (adding at most $k H$ to the completeness witness, still absorbed into the $(2n + 1)H$ slack), preserving both soundness and completeness with identical $h_D = h_{\mathrm{out}} = k + 1$.
+\end{proof}
+
+\section{Strong hardness on spiders and subcubic trees}
+\label{app:strong}
+
+\begin{proof}[Proof of \cref{thm:strong-np}]
+Membership in $\mathrm{NP}$ is immediate as in \cref{thm:w1-hard}; for any tree of diameter at most~$3$ (at most $2$ non-leaf anchors), sorting each anchor's leaves by $q_v$, precomputing prefix products, and running \cref{thm:leaf-quotient}(3) yields $O(n^2)$ states each with at most two pendant appends and a unique two-core split (leaf counts fixed by the anchors), solving arbitrary factorized instances under any floor $F \ge 0$ in $O(n^2)$ arithmetic operations ($O(n^2) \cdot \mathrm{poly}(\mathrm{bitlen})$ bit complexity).
+For hardness, we reduce from unary \textsc{3-Partition}: given $3k$ positive integers $p_1, \dots, p_{3k}$ and a target bound $B$ polynomial in $k$ such that $B/4 < p_j < B/2$ for all $j$ and $\sum_{j=1}^{3k} p_j = kB$ (with $k \ge 1$, $n := kB \ge 3$), decide whether $\{1, \dots, 3k\}$ partitions into $k$ triples summing to $B$.
+
+\paragraph{Step 0: Three-Line Reduction to Numerical Matching with Target Sums (NMTS).}
+Form three lists of length $n := kB$: let $x = (x_1, \dots, x_n)$ consist of $p_1, \dots, p_{3k}$ followed by $n - 3k$ zeros; let $y = (y_1, \dots, y_n)$ consist of $k$ copies of each integer in $\{0, 1, \dots, B - 1\}$; and let $b = (b_1, \dots, b_n)$ consist of $k$ copies of each integer in $\{1, 2, \dots, B\}$.
+Suppose a bijection matches pairs $(x_i, y_j)$ to targets $b_\ell = y_j + x_i$: interpreting each pair as a directed arc $y_j \to b_\ell$ on $\{0, 1, \dots, B\}$ and discarding the $n - 3k$ zero loops ($x_i = 0$) leaves $3k$ strictly increasing arcs whose net in-degree minus out-degree is $-k$ at $0$, $+k$ at $B$, and $0$ at every interior vertex $1, \dots, B - 1$.
+Flow decomposition splits these $3k$ arcs into $k$ directed paths from $0$ to $B$; since each step $p_j$ lies in $(B/4, B/2)$, every path must have exactly $3$ steps, yielding a valid $3$-partition.
+Conversely, any $3$-partition defines $k$ three-step paths from $0$ to $B$ whose $3k$ arcs use distinct positive steps, and filling every remaining vertex slot $v \in \{1, \dots, B - 1\}$ with a zero loop $v \to v$ produces an exact NMTS matching.
+
+\paragraph{Step 1: Pure Length-$2$ Additive Spider and Convex Spine Decomposition.}
+Set $K := B + 1$, and define shifted integer weights $X_i := K + x_i \in [K, 2K)$, $Y_j := 3K + y_j \in [3K, 4K)$, and $W_\ell := 4K + b_\ell \in (4K, 5K)$ for $i, j, \ell \in \{1, \dots, n\}$.
+Note that $X_i < Y_j$ and $X_i + Y_j = 4K + x_i + y_j \in [4K, 6K)$ for all $i, j$.
+Construct the pure length-$2$ spider $G_{\mathrm{sp}} = S(n^2, 2)$ rooted at hub $o$ by attaching, for every ordered pair $(i, j) \in [n]^2$, a $2$-vertex leg $v_{ij,1} - v_{ij,2}$ (with $v_{ij,1}$ adjacent to $o$) carrying vertex weights $w(v_{ij,1}) := X_i$ and $w(v_{ij,2}) := Y_j$ ($n_{\mathrm{sp}} = 1 + 2n^2$ vertices, diameter~$4$, no marker leaves).
+Define the rooted additive charge $A(S) := a_{\mathrm{top}(S)} + \sum_{v \in S \setminus \{\mathrm{top}(S)\}} w_v$ ($a_o = w_o = 0$) and $A(T) := \sum_{u \text{ internal}} A(\supp(u))$.
+
+For $t \in \{1, \dots, 6K\}$, write $\chi_z(t) := \mathbf{1}_{t \le z}$ for the suffix indicator of $z$.
+Define the baseline singleton suffix vector $c_0 := n \sum_{i=1}^n \chi_{X_i} + n \sum_{j=1}^n \chi_{Y_j}$ (all $2n^2$ leg vertices) and the target suffix vector
+\begin{equation*}
+  c^* := (n - 1)\sum_{i=1}^n \chi_{X_i} + (n - 1)\sum_{j=1}^n \chi_{Y_j} + \sum_{\ell=1}^n \chi_{W_\ell}.
+\end{equation*}
+Notice that $\sum_{t=1}^{6K} (c_0(t) - c^*(t)) = \sum_{i=1}^n X_i + \sum_{j=1}^n Y_j - \sum_{\ell=1}^n W_\ell = \sum_i x_i + \sum_j y_j - \sum_\ell b_\ell = kB + k\binom{B}{2} - k\binom{B+1}{2} = 0$.
+Setting $d(t) := c^*(t) + \tfrac{1}{2}$, define for every leg $(i, j)$ the tangent saving
+\begin{equation*}
+  D_{ij} := \langle d, \Delta_{ij} \rangle, \qquad \Delta_{ij} := \chi_{X_i} + \chi_{Y_j} - \chi_{X_i + Y_j}.
+\end{equation*}
+Because $\sum_t \Delta_{ij}(t) = X_i + Y_j - (X_i + Y_j) = 0$, the $+\tfrac{1}{2}$ term cancels, so $D_{ij}$ is an integer.
+Every job $z$ in $c^*$ contributes $\min(z, X_i) + \min(z, Y_j) - \min(z, X_i + Y_j) \ge 0$, and the $n(n - 1)$ remaining $X$-jobs in $c^*$ each satisfy $z \ge K$ and $X_i, Y_j \ge K$, contributing at least $K$ each; since $n \ge 3$, $D_{ij} \ge n(n - 1)K \ge 6K > Y_j$.
+Assign leg-top penalty $a(v_{ij,1}) := D_{ij} - Y_j \in \mathbb{Z}_{\ge 1}$ and $a(v_{ij,2}) := a(o) := 0$.
+
+In any valid join tree $T$ on $G_{\mathrm{sp}}$, each length-$2$ leg $(i, j)$ has \emph{only two} possible local behaviors: either it remains unbundled (paying local cost $0$ and contributing singleton jobs $X_i, Y_j$ to the hub spine in proximal order $X_i < Y_j$), or it preassembles into the unique off-center cherry $\{v_{ij,1}, v_{ij,2}\}$ (paying exact local cost $a(v_{ij,1}) + Y_j = D_{ij}$ and contributing the single job $X_i + Y_j$).
+There is no partial-preassembly case and no internal reassociation ambiguity.
+Let $I \subseteq [n]^2$ be the set of bundled legs and $c := c_0 - \sum_{(i, j) \in I} \Delta_{ij}$ the resulting hub-spine suffix vector.
+Attaching the hub jobs in nondecreasing weight order (always feasible since $X_i < Y_j$ along every unbundled leg) minimizes the hub-spine cost at $F(c) = \sum_{t=1}^{6K} c(t)(c(t) + 1)/2 = F(c^*) + \langle d, c - c^*\rangle + \tfrac{1}{2}\|c - c^*\|_2^2$.
+Adding the exact local cost $\sum_{(i, j) \in I} D_{ij} = \langle d, c_0 - c \rangle$ yields
+\begin{equation*}
+  A(T) \ge F(c^*) + \langle d, c_0 - c^* \rangle + \tfrac{1}{2}\|c - c^*\|_2^2 =: A^* + \tfrac{1}{2}\|c - c^*\|_2^2,
+\end{equation*}
+where $A^*$ is an integer because $\sum_t (c_0(t) - c^*(t)) = 0$ cancels $+\tfrac{1}{2}$. Moreover, $c_0(t) - c^*(t)$ is nonnegative for $t \le \max_i X_i < 2K$ and nonpositive for $t > 2K$ (since every $W_\ell > 4K > Y_j$) with zero total sum, and $d(t) = c^*(t) + 1/2$ is nonincreasing, so summation by parts gives $\langle d, c_0 - c^* \rangle \ge 0$ and hence $A^* \ge F(c^*) > 0$ even on NO instances.
+Equality $A(T) = A^*$ holds if and only if the hub spine is sorted and $c = c^*$.
+Because the value bands $[K, 2K)$, $[3K, 4K)$, and $[4K, 6K)$ are pairwise disjoint, $c = c^*$ holds if and only if the multiset $\{X_i : (i, j) \in I\}$ matches $\{X_1, \dots, X_n\}$, $\{Y_j : (i, j) \in I\}$ matches $\{Y_1, \dots, Y_n\}$, and $\{X_i + Y_j : (i, j) \in I\}$ matches $\{W_1, \dots, W_n\}$; relabeling identical values yields an exact NMTS matching (and hence a $3$-partition) and conversely.
+Since $A(T)$ and $A^*$ are integers, every NO instance satisfies $A(T) \ge A^* + 1$.
+
+\paragraph{Step 2: Subcubic ($\Delta \le 3$) Hub-Splitting in the Additive Model.}
+To reduce maximum degree to $3$, replace the hub $o$ of $G_{\mathrm{sp}}$ by a path of $s := n^2$ port vertices $p_1 - p_2 - \dots - p_s$ (rooted at $p_1$), attaching one length-$2$ leg to each port (yielding $n_{\mathrm{sub}} = 3n^2$ vertices and $\Delta \le 3$).
+Set $P := A^* + 1$, $a_{p_j} := (s - 1)P$ for all $1 \le j \le s$, $w_{p_1} := 0$, and $w_{p_j} := -P$ for $2 \le j \le s$, leaving all non-port weights $(a_v, w_v)$ unchanged.
+Every connected support $S$ containing $\ell \ge 1$ ports has a port as $\mathrm{top}(S)$, so $A(S) = (s - \ell)P + \sum_{v \in S \text{ non-port}} w_v \ge 0$.
+For any valid full plan $T$ on the port-split tree, restricting $T$ to the $s$-port path (deleting non-port leaves and suppressing unary nodes) preserves connected intersections and maps the $s - 1$ internal port-edge joins bijectively to the internal nodes of a full binary tree on $s$ leaves.
+Listing those $s - 1$ internal port-subtree sizes in nondecreasing order $s_1 \le s_2 \le \dots \le s_{s-1}$, each node of size $s_i$ has $s_i - 2$ strictly smaller internal descendants, so $s_i - 2 \le i - 1$ ($s_i \le i + 1$); hence these $s - 1$ joins alone contribute at least
+\begin{equation*}
+  \sum_{i=1}^{s-1} (s - s_i) P \ge \sum_{i=1}^{s-1} (s - i - 1) P = \frac{(s - 1)(s - 2)}{2} P =: A_{\mathrm{port}},
+\end{equation*}
+with equality attained by preassembling $p_1 - \dots - p_s$ as a chain before touching any non-port vertex.
+Moreover, if any join merges a port-containing subtree with a non-port subtree before all $s$ ports are assembled ($\ell < s$), that single join already incurs $(s - \ell)P \ge P = A^* + 1$ beyond $A_{\mathrm{port}}$, pushing $A(T) \ge A_{\mathrm{port}} + A^* + 1$.
+Thus any plan with $A(T) < A_{\mathrm{port}} + A^* + 1$ must preassemble the entire port path before attaching any non-port vertex to a port (independent off-center leg cherries may form freely without affecting the port path, collapsing the assembled port chain to a single zero-penalty hub $o$), reducing exact optimality directly to Step~1 with threshold $A_{\mathrm{sub}}^* := A_{\mathrm{port}} + A^*$.
+
+\paragraph{Step 3: Near-One Multiplicative Realization and No-FPTAS Corollary.}
+For either rooted additive tree $(G, a, w)$ on $r := |V|$ vertices from Step~1 ($r = n_{\mathrm{sp}} = 1 + 2n^2$, $A_{\mathrm{target}} = A^*$) or Step~2 ($r = n_{\mathrm{sub}} = 3n^2$, $A_{\mathrm{target}} = A_{\mathrm{port}} + A^*$), let $Z := \sum_{v \in V} (a_v + |w_v|)$ and $M := 16 r (Z + 1)^2$.
+Assign integer base cardinalities $b_v := M + a_v \in \mathbb{Z}_{\ge 1}$ and edge selectivities $f_{\{\mathrm{par}(v), v\}} := (M + w_v)/(M(M + a_v)) \in (0, 1]$ for every non-root vertex $v$ (valid since $M > Z \ge |w_v|$ and $M + w_v < 2M < M^2 \le M(M + a_v)$).
+On every connected support $S$ with $t = \mathrm{top}(S)$, telescoping each non-top vertex factor $b_v f_{\{\mathrm{par}(v), v\}} = 1 + w_v/M$ gives
+\begin{equation*}
+  C(S) = (M + a_t) \prod_{v \in S \setminus \{t\}} \left(1 + \frac{w_v}{M}\right) = M + A(S) + R_S.
+\end{equation*}
+Since $0 \le Z/M < 1$, the elementary inequalities $e^x - 1 - x \le x^2$ and $e^x - 1 \le 2x$ on $[0, 1]$ yield
+\begin{equation*}
+  |R_S| \le M\bigl(e^{Z/M} - 1 - Z/M\bigr) + a_t\bigl(e^{Z/M} - 1\bigr) \le \frac{3 Z^2}{M} < \frac{3}{16 r}.
+\end{equation*}
+Summing over the $r - 1$ internal joins of any valid full plan $T$ gives $\Cout(T) = (r - 1)M + A(T) + R$ with $|R| < 3/16 < 1/4$.
+Setting the strict threshold $U := (r - 1)M + A_{\mathrm{target}} + 1/2$, every YES instance admits a plan with $\Cout(T) < (r - 1)M + A_{\mathrm{target}} + 1/4 < U$, while every NO instance satisfies $\Cout(T) > (r - 1)M + A_{\mathrm{target}} + 3/4 > U$.
+Because $n = kB$, $r \in \{1 + 2n^2, 3n^2\}$, $K = B + 1$, $A^* = \mathrm{poly}(k, B)$, and $M = \mathrm{poly}(k, B)$, every base cardinality, selectivity numerator/denominator, and threshold is polynomially bounded in the vertex count and the unary value $B$, establishing strong $\mathrm{NP}$-completeness.
+
+Finally, let $D := (r - 1)M + A_{\mathrm{target}} = \mathrm{poly}(r, B)$.
+An FPTAS invoked with $\varepsilon := 1 / (8(D + 1))$ would run in $\mathrm{poly}(r, B)$ time and return cost $< (1 + \varepsilon)(D + 1/4) < D + 1/2$ on YES instances versus $> D + 3/4$ on NO instances, deciding \textsc{3-Partition} in polynomial time; the same gap holds for $\Cprop(T) = \Cout(T) - C(V)$ since $C(V)$ is plan-independent and $\Cprop(T) \le \Cout(T)$.
+\end{proof}
+
+\section{Hardness with a unit floor}
+\label{app:floor}
+
+\begin{proof}[Proof of \cref{thm:floor-phase}]
+We reduce from unary \textsc{3-Partition}: given $3k$ positive integers $p_1, \dots, p_{3k}$ with $B/4 < p_i < B/2$ and $T := \sum_{i=1}^{3k} p_i = kB$ ($k \ge 2$), decide whether they partition into $k$ triples summing to~$B$.
+Set
+\begin{gather*}
+  \varepsilon := \frac{1}{128 k (T + 1)^2}, \qquad \alpha := \frac{128 k^2}{\varepsilon}, \qquad N := 4k - 1, \\
+  H := 128 k^2 T, \qquad M := 16(N + 2)(H + 1)^2.
+\end{gather*}
+All parameters are polynomially bounded in $k$ and $B$.
+Construct a pure length-$2$ spider $S(N + 1, 2)$ rooted at hub $o$ with all vertex base cardinalities equal to the single positive integer $b_v := M$ and floor $F := 1$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Seed arm:} hub edge selectivity $f_{\mathrm{seed}} := 1 / (2 M^2)$ (so the seed pair has raw cardinality $1/2$ and floored charge $1$) and tip edge selectivity $f_{\mathrm{dummy}} := 1 / M$ (directed multiplier $q = 1$).
+  \item \emph{$3k$ item arms:} for each item $p_i$, set top multiplier $a_i := \alpha \varepsilon p_i = 128 k^2 p_i \le H$ and net arm multiplier $t_i := 1 + \varepsilon p_i$, realized by hub edge selectivity $a_i / M$ and tip edge selectivity $t_i / (a_i M) \in (0, 1]$.
+  \item \emph{$k - 1$ marker arms:} for each $j \in \{1, \dots, k - 1\}$, set $Y_j := (1 + \varepsilon j B) / 2 \in (1/2, 1)$, top multiplier $a_j := 1 / Y_j = 2 / (1 + \varepsilon j B) \in (1, 2)$, and net multiplier $t_j := 1 + 1 / \alpha$, realized by hub edge selectivity $a_j / M$ and tip edge selectivity $t_j / (a_j M) \in (0, 1]$.
+\end{itemize}
+Every edge selectivity lies in $(0, 1]$ since $a_i \le H < M$, $t_i / a_i < 1$, $a_j < 2 < M$, and $t_j / a_j < 1$.
+Because $\sum_{i=1}^{3k} \varepsilon p_i + (k - 1) / \alpha = \varepsilon T + (k - 1)/\alpha \le \varepsilon(T + 1) < 1/4$, the product of all $N$ net arm multipliers satisfies $X_{\mathrm{final}} := \frac{1}{2} \prod_{r=1}^N t_r < 1$, so the root charge is $C(V) = \max(1, X_{\mathrm{final}}) = 1$ and every completed-arm raw product satisfies $X \in [1/2, 1)$.
+Every non-seed edge has pair cost $M a_r$, $M t_r / a_r$, or $M$, all strictly greater than $M / H > 2 + N(1 + H)$, whereas any whole-arm left-deep schedule that attaches the dummy tip immediately after the seed edge pays at most $H$ per arm top and $1$ per tip, totaling at most $2 + N(1 + H) < M / H$.
+For any threshold $U \in (2, M / H)$ (in particular the threshold $U$ chosen below, which satisfies $2 < U < 2 + N(1 + H) < M / H$), the residual budget $D = U - C(V) = U - 1$ satisfies $1 = C(e_{\mathrm{seed}}) < D < M / H$, so the seed edge is the unique active edge ($h_D = 1$) and every qualifying plan is left-deep ($h = 1$) seeded by the seed edge.
+
+\paragraph{Arm-Contiguity Normalization.}
+Consider any left-deep plan starting at the seed edge.
+First, moving the dummy tip (directed multiplier $q = 1$) immediately after the seed edge leaves every bypassed intermediate raw product unchanged while replacing the dummy tip's own charge by $\max(1, 1/2) = 1$, the global minimum under $F = 1$.
+Next, suppose a prefix of $s \in \{0, \dots, N - 1\}$ ordinary arms is already contiguous (completed), with raw product $X \in [1/2, X_{\mathrm{final}}) \subset [1/2, 1)$, and let $u_r$ be the first remaining top vertex appearing immediately after this prefix.
+Because its tip $w_r$ has multiplier $t_r / a_r < 1$, moving $w_r$ immediately after $u_r$ strictly decreases every bypassed intermediate raw product (hence never increases any floored charge) while replacing $w_r$'s own charge by $\max(1, X \cdot t_r) = 1$ (since $X t_r \le X_{\mathrm{final}} < 1$, again the global minimum under $F = 1$).
+Iterating this step $N$ times normalizes any left-deep plan starting at the seed edge without cost increase to a whole-arm permutation $\pi$ of the $N$ arms with dummy first.
+
+\paragraph{Telescoping and Hinge-Penalty Separation.}
+For a permutation $\pi$ of the $N$ arms, let $X_r \in [1/2, 1)$ be the raw product just before arm~$r$.
+Every arm tip pays $\max(1, X_r t_r) = 1$.
+Each item top pays $\max(1, a_i X_r) = a_i X_r = \alpha (t_i - 1) X_r = \alpha (X_r t_i - X_r)$ (since $a_i \ge 128 k^2 > 2$), while each marker top pays $\max(1, X_j / Y_j)$ and shifts the raw product by $X_j / \alpha$.
+Summing $X_r t_r - X_r$ across all $N$ arms telescopes to $X_{\mathrm{final}} - 1/2$, so $\sum_{i \text{ item}} \alpha(X_i t_i - X_i) = \alpha(X_{\mathrm{final}} - 1/2) - \sum_{j=1}^{k-1} X_j$.
+Including the seed ($1$), dummy ($1$), and $N$ tips ($N$), the exact cost of permutation $\pi$ is
+\begin{equation*}
+  \Cout(\pi) = 2 + N + \alpha\Bigl(X_{\mathrm{final}} - \frac{1}{2}\Bigr) + \sum_{j=1}^{k-1} \bigl(\max(1, X_j / Y_j) - X_j\bigr).
+\end{equation*}
+For each $j$, the convex hinge function $g_j(X) := \max(1, X / Y_j) - X$ attains its unique minimum $1 - Y_j$ at $X = Y_j$, with excess $g_j(X) - (1 - Y_j) = (1/Y_j - 1)(X - Y_j)$ for $X \ge Y_j$ and $Y_j - X$ for $X < Y_j$; since $Y_j \in (1/2, 2/3)$, the slope $1/Y_j - 1$ lies in $(1/2, 1)$, so
+\begin{equation*}
+  \frac{1}{2} |X_j - Y_j| \le g_j(X_j) - (1 - Y_j) \le |X_j - Y_j|.
+\end{equation*}
+Let $A_j$ be the sum of item weights $p_i$ preceding marker $j$ in $\pi$. Using $0 \le \prod (1 + z_r) - (1 + \sum z_r) \le (\sum z_r)^2$ for $z_r \ge 0$ with $\sum z_r \le 1$, we obtain
+\begin{equation*}
+  0 \le X_j - \frac{1 + \varepsilon A_j}{2} \le \frac{1}{2}\Bigl(\frac{k}{\alpha} + \varepsilon^2(T + 1)^2\Bigr) \le \frac{\varepsilon}{128 k}.
+\end{equation*}
+Define the shared baseline $C_0 := 2 + N + \alpha(X_{\mathrm{final}} - 1/2) + \sum_{j=1}^{k-1} (1 - Y_j)$.
+Setting $S := \varepsilon T + (k - 1)/\alpha < 1/4$, we have $\alpha(X_{\mathrm{final}} - 1/2) \le \alpha(S + S^2)/2 \le H + k - 1$ and $\sum_{j=1}^{k-1}(1 - Y_j) < (k - 1)/2$, so $C_0 < 2 + N + H + \tfrac{3}{2}(k - 1)$.
+If the \textsc{3-Partition} instance is YES, placing the $k$ triples in blocks separated by markers $1, \dots, k - 1$ gives $A_j = jB$ for every $j$, hence total excess $\Cout(\pi) - C_0 \le (k - 1)\varepsilon / (128k) < \varepsilon / 128$.
+If the instance is NO, then for every permutation (regardless of marker order), at least one marker $j$ satisfies $|A_j - jB| \ge 1$ (indeed, if $A_j = jB$ held for all $j$, positivity $p_i > 0$ would force markers $1, \dots, k - 1$ into strictly increasing order, partitioning the items into $k$ blocks of sum $B$, each necessarily a triple since $B/4 < p_i < B/2$), whence $|X_j - Y_j| \ge \varepsilon / 2 - \varepsilon / (128k)$ and $\Cout(\pi) - C_0 \ge \frac{1}{2}|X_j - Y_j| > \varepsilon / 5$.
+Rounding $C_0$ (an exact product of $O(k)$ rationals with $O(k \log(kB))$ bit length) upward to the nearest multiple $\widehat{C}_0$ of $\varepsilon / 64$ and setting $U := \widehat{C}_0 + \varepsilon / 8$ yields a rational threshold with polynomial numerator and denominator satisfying $2 < U < U + \varepsilon / 20 \le C_0 + (9/64 + 1/20)\varepsilon < 2 + N(1 + H) < M/H$ (so arm-contiguity normalization applies to every plan costing at most $U + \varepsilon / 20$), separating YES ($< U$) from NO ($> U + \varepsilon / 20$), establishing strong $\mathrm{NP}$-completeness, and ruling out an FPTAS via $\varepsilon_{\mathrm{app}} := \varepsilon / (40(U + 1))$.
+\end{proof}
+
+\section{Exchange, deletion and contraction}
+\label{app:algebra}
+
+\begin{proof}[Witness Details for \cref{rem:literal-swap}]
+\emph{Failure of literal swaps across a bushy cut:} Take the seven-vertex floor-free tree on $\{0,\dots,6\}$ with edges $\{(0,1),(1,2),(2,3),(1,4),(1,5),(5,6)\}$, bases $b_1=b_2=b_5=100$, $b_4=3$, $b_0=b_3=b_6=1$, and selectivities $f_{01}=f_{56}=1/100$, $f_{12}=1/25$, $f_{23}=f_{14}=1/2$, $f_{15}=1/10$.
+Let $L_0 = \mathrm{join}(0,1)$, $R_0 = \mathrm{join}(5,6)$, $A = (\text{append } 2 \text{ then } 3)$ (operator $(2, 6)$, $\rank = 1/6$), and $B = (\text{append } 4)$ (operator $(3/2, 3/2)$, $\rank = 1/3$).
+Although $A \preceq_{\rank} B$, the inverted split $((L_0 \bowtie B) \bowtie R_0) \bowtie A$ pays $91/20$, whereas literally swapping $A$ below the cut to $((L_0 \bowtie A) \bowtie R_0) \bowtie B$ raises $\Cout$ to $17/2$; the improving move in \cref{thm:bushy-asi} places both above $L_0 \bowtie R_0$, achieving $\Cout = 3$.
+
+\emph{Distinct release anchors defeat global rank peeling:} On the four-vertex path $B^* - X_1 - X_2 - v$ with $P(X_1) = 1$, $q_{B^* \to X_1} = 2$ ($\rank = 1/2$), $P(X_2) = 1000$, $f_{X_1 X_2} = 1/100$ (multiplier $10$, $\rank = 9/10 > 1/2$), and $q_{v \to X_2} = 3/2$ ($\rank = 1/3$), the pair charges are $2, 10, 1500$, the triple charges are $20, 15$, and the root charge is $30$. Starting from $X_1$, leaf $B^*$ is immediately available whereas $v$ waits for $X_2$ (whose multiplier~$10$ has higher rank than both); peeling $v$ last beats peeling the higher-rank $B^*$ last (proper cost $22$ vs.\ $25$, i.e., root-inclusive cost $52$ vs.\ $55$).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:contraction-functor}]
+Write $p'$ for the instance obtained by contracting the subplans $T_i$.
+For any tree $t$ over $I$, structural induction gives $\supp(\mathrm{expand}(t)) = \bigcup_{i \in \supp(t)} \supp(T_i)$ and
+$\Cout(p, \mathrm{expand}(t)) = \Cout(p', t) + \sum_{i \in \leaves(t)} \Cout(p, T_i)$.
+When $t$ is a full plan over $I$, $\leaves(t)$ is a permutation of $I$, yielding~\eqref{eq:expand-cost}.
+At each join of $t$, the expanded children are adjacent exactly when an edge of the contracted graph joins their two sets of indices.
+Since each $T_i$ is valid and their leaf sets are pairwise disjoint and cover $V$, $\mathrm{expand}(t)$ is a valid full plan of $p$ if and only if $t$ is a valid full plan of $p'$.
+Injectivity on duplicate-free trees follows from disjointness of $\{\supp(T_i)\}$, and surjectivity onto full plans containing every $T_i$ holds by replacing each maximal occurrence of $T_i$ with $\mathrm{leaf}(i)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:expanding-kernel}]
+Define $\mathrm{del}_v(T)$ recursively by returning $\bot$ on $\mathrm{leaf}(v)$, preserving subtrees not containing $v$, and at any join $\mathrm{join}(L, R)$ where $v \in \supp(L)$ replacing $\mathrm{join}(L, R)$ by $R$ if $\mathrm{del}_v(L) = \bot$ (so $L = \mathrm{leaf}(v)$) and by $\mathrm{join}(\mathrm{del}_v(L), R)$ otherwise (and symmetrically if $v \in \supp(R)$).
+Every internal join of $T$ that survives in $T' = \mathrm{del}_v(T)$ either omits $v$ (leaving its support and crossing edge unchanged) or had $v$ inside one child together with $u$; because $v$'s only neighbor in $S$ is $u$, every crossing edge between the two children avoids $v$ (unless the other child was $\mathrm{leaf}(v)$ itself, which is the unique collapsed join $J_v$ whose support contains $\{u, v\}$).
+Hence $T'$ is valid on $S \setminus \{v\}$.
+For every surviving internal node whose support $X$ contained $v$, $u \in X \setminus \{v\}$ and $C(X) = \max(F, q_{v \to u} P(X \setminus \{v\})) \ge \max(F, P(X \setminus \{v\})) = C(X \setminus \{v\})$ because $q_{v \to u} \ge 1$ and $\max(F, \cdot)$ is monotone.
+The collapsed join $J_v$ pays $C(\supp(J_v)) \ge \lambda_V(\{u, v\})$ in $T$ and disappears in $T'$, yielding $\Cout(p, T) \ge \Cout(p, T') + \lambda_V(\{u, v\})$.
+Similarly, for $|S| = 2$ both proper costs vanish, while for $|S| \ge 3$ subtracting the root charge $r(S) = C(S)$ from $\Cout(p, T)$ leaves every surviving non-root node bounded below by its image in $T'$ (and if $J_v$ is the root itself, $C(S)$ cancels $J_v$ directly while $C(S \setminus \{v\}) = r(S \setminus \{v\})$ is the root of $T'$), giving $\Cout(p, T) - r(S) \ge \Cout(p, T') - r(S \setminus \{v\})$.
+For confluence of iterative peeling, observe that in any tree $K$ with $|K| \ge 3$, two distinct leaves $v_1 \neq v_2$ cannot be adjacent (otherwise $\{v_1, v_2\}$ would form a disconnected component); hence deleting $v_1$ leaves $v_2$'s unique neighbor and multiplier $q_{v_2 \to u_2}$ unchanged and vice versa, so the two peeling steps commute to $K \setminus \{v_1, v_2\}$.
+Consequently, identifying all singleton states $|K| = 1$ (which all have empty edge set and identical edge-bill bound $\sum_{e \in E_p(S)} \lambda_V(e)$), peeling is locally confluent and terminating, hence confluent by Newman's lemma: any non-singleton expanding-free kernel $|K_{\mathrm{exp}}(S)| \ge 2$ is unique and independent of peeling order. Finally, for any connected intermediate support $K_{\mathrm{exp}}(S) \subseteq R \subseteq S$, restricting a peeling sequence from $S$ to $K_{\mathrm{exp}}(S)$ to the vertices inside $R$ deletes only leaves of the current subtree of $R$ whose unique surviving neighbor on the path to $K_{\mathrm{exp}}(S)$ also lies in $R$, so the same $q \ge 1$ bound applies at each step; summing the $\lambda_V$ lower bounds and minimizing over plans on $R$ yields $\opt(R) \ge \opt(K_{\mathrm{exp}}(S)) + \sum_{e \in E_p(R) \setminus E_p(K_{\mathrm{exp}}(S))} \lambda_V(e)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:pure-wing}]
+For~(1), because $|\cherries(T)| \ge 2$, walking upward from each cherry leaf--leaf join $e$ until the sibling first contains another cherry uniquely identifies the maximal wing $W_e$ and its junction $\mathrm{join}(W_e, R_e)$.
+Any two subtrees of $T$ are either nested or vertex-disjoint; nesting $W_e \subseteq W_f$ would force $e \in \cherries(W_f) = [f]$, so distinct maximal wings are pairwise vertex-disjoint and each induces a connected subgraph of $G_p$.
+By disjointness of $W_e$ and $R_e$, every cherry $f \in \cherries(R_e)$ has its entire maximal wing $W_f \subseteq R_e \subseteq G_{b_e\mid a_e}$.
+Now fix any root $r \in V$ and choose an index $i$ maximizing the tree distance $\mathrm{dist}_{G_p}(r, W_i) := \min_{w \in W_i} \mathrm{dist}_{G_p}(r, w)$, achieved at $w_i \in W_i$.
+For every $j \neq i$, let $w_j \in W_j$ attain $\mathrm{dist}_{G_p}(r, W_j)$.
+The unique simple path in $G_p$ from $r$ to $w_j$ cannot visit any vertex $u \in W_i$ (if it did, we would have $\mathrm{dist}_{G_p}(r, W_i) \le \mathrm{dist}_{G_p}(r, u) < \mathrm{dist}_{G_p}(r, w_j) = \mathrm{dist}_{G_p}(r, W_j)$, contradicting maximality of $i$); in particular it cannot cross the bridge $\{a_i, b_i\}$ in either direction.
+Hence $r$ and every $w_j$ ($j \neq i$) remain reachable from each other after deleting $\{a_i, b_i\}$.
+Since some $j_0 \neq i$ satisfies $W_{j_0} \subseteq R_i \subseteq G_{b_i\mid a_i}$, $r$ itself lies in $G_{b_i\mid a_i}$, and therefore every connected $W_j$ ($j \neq i$) lies wholly in $G_{b_i\mid a_i}$.
+Thus $W_i$ is pure (and $r \notin W_i$).
+Repeating the exact same argument with root $r' := a_i \in W_i$ yields a second pure wing $W_j$ with $a_i \notin W_j$, hence $j \neq i$.
+
+For~(2), let $\pi : V \to V_{p/L}$ map $\supp(L)$ to $\star$ and act as the identity outside $\supp(L)$.
+Connectivity of $G_{p/L}$ is immediate from connectivity of $G_p$.
+Suppose for contradiction that $G_{p/L}$ contains a simple cycle $C$.
+If $C$ avoids $\star$, it is already a cycle in $G_p$.
+If $C$ visits $\star$ through two distinct neighbors $x, y \notin \supp(L)$, then $x$ and $y$ have neighbors $u, v \in \supp(L)$ in $G_p$; replacing the length-$2$ path $x - \star - y$ by $x - u \leadsto v - y$ through the connected induced subgraph $G_p[\supp(L)]$ yields a cycle in $G_p$, contradicting acyclicity.
+Thus $G_{p/L}$ is a tree.
+
+For~(3), if $T$ is a valid $k$-cherry full plan with $M = \cherries(T) \in \mathcal{K}$, part~(1) gives a pure maximal wing $L = W_{e_1}$ joined at a bushy junction $\mathrm{join}(L, R_{e_1})$ across bridge $\{a_{e_1}, b_{e_1}\}$, so $L$ is a pure operand for $M$.
+Replacing the subtree $L$ by $\mathrm{leaf}(\star)$ produces a valid full plan $m$ of $p / L$ with $\mathrm{expand}(m) = T$ (\cref{thm:contraction-functor}).
+Because $R_{e_1}$ is a non-leaf, $\star$ is not paired with a leaf in $m$, so $m$ is clean.
+Because $\star$ participates in no cherry of $m$ and $\cherries(L) = [e_1]$, expanding $m$ preserves every cherry of $m$ and adds only $e_1$, giving $\cherries(T) = \{e_1\} \cup \cherries(m)$, $|\cherries(m)| = k - 1$, and $\Cout(p, T) = \Cout(p/L, m) + \Cout(p, L)$.
+Conversely, for any valid $1$-cherry subplan $L$ with $\cherries(L) = [e]$ and any clean valid $(k-1)$-cherry plan $m$ of $p / L$ satisfying $M = \{e\} \cup \cherries(m) \in \mathcal{K}$ and with $L$ a pure operand for $M$, $\mathrm{expand}(m)$ is a valid full plan of $p$ with cherry set $M$ of size $k$ and cost $\Cout(p/L, m) + \Cout(p, L)$.
+\end{proof}
+
+\section{Uniform reduction with unary primitives}
+\label{app:unary}
+
+We prove \cref{thm:unary-three}. First we construct a product of small rationals to a prescribed accuracy. We then implement each product on a path, accounting for all intermediate join charges.
+
+\subsection{Approximating a rational by a product}
+
+Given $b\ge1$ and rational $y\in[1/2,2]$, we seek a word of rational steps whose product differs from $y$ by less than $2^{-b}$. Every step and prefix product must belong to $[1/2,2]$.
+Write $\ell(s)=1+\lfloor\log_2 s\rfloor$ and take $d=\max\{3,\lceil b/(4\ell(b)+8)\rceil\}$.
+
+\paragraph{Searching by columns.}
+The bound on $K_{\mathbb Z}^{\downarrow}(d)$ of Belov and Konyagin~\cite{belov1996free} supplies integers $a_1\ge\cdots\ge a_d\ge0$ of sum $d$ and $a_0=O(\log^3 d)$ with $a_0+\sum_{j=1}^d a_j\cos(j\theta)\ge0$ for every real $\theta$. Integrating against $1-\cos\theta$ gives $a_1\le2a_0$. Set
+\[
+ P(z)=\prod_{j=1}^d(1-z^j)^{a_j}=\sum_{i=0}^D p_i z^i,\qquad D=\sum_j j a_j\le d^2,\qquad M_P=\sum_i |p_i|.
+\]
+This product vanishes to order $d$ at $1$. Put $\rho=1-1/d$. Since $|1-e^{it}|\le\rho^{-1/2}|1-\rho e^{it}|$, expanding the logarithm inside the disk gives, away from zeros,
+\[
+ \log |P(e^{i\theta})|\le-\tfrac d2\log\rho-\sum_{r\ge1}\frac{\rho^r}{r}\sum_j a_j\cos(jr\theta)\le 1+a_0\log d.
+\]
+Fourier inversion bounds each coefficient by the supremum, so $M_P\le(D+1)e d^{a_0}$.
+
+At level $t=1,2,\ldots$, enumerate partitions of $d$ into at most $t$ positive Ferrers column lengths. A column of length $l$ contributes $\prod_{j=1}^l(1-z^j)$, so the profile above needs just $a_1$ columns. Accept the first product with $M_P\le2^{2t\ell(d)}$.
+The search stops by $t=O(\log^3 d)$ without knowing the implied constant or testing trigonometric positivity. Each of the $d^{O(t)}$ trials takes $d$ shift-subtractions on arrays of degree at most $d^2$, with intermediate mass at most $2^d$.
+
+\paragraph{A ladder of positive gaps.}
+For the accepted polynomial define $V(s)=\prod_i(s+i)^{p_i}$ and $g_0(s)=1-V(s)$ for $s\ge1$. Since $\sum_i p_i=0$, $V(+\infty)=1$. Moreover,
+\[
+ G(s)=\frac{V'(s)}{V(s)}=\sum_i\frac{p_i}{s+i}=\int_0^1 u^{s-1}P(u)\,du>0,\qquad g_0(x)=\int_x^\infty V(s)G(s)\,ds.
+\]
+Thus $0<V<1$ and $g_0$ decreases strictly. On $[0,1]$ we have $(1-u)^d\le P(u)\le(1-u)^d(D/d)^d$ by the arithmetic--geometric mean inequality. Integration by parts gives $G(s)\le(D/d)^d d!/[s(s+1)\cdots(s+d)]\le D^d/s^{d+1}$. Hence
+\[
+ X=D\,2^{\lceil(b+3)/d\rceil}\quad\Longrightarrow\quad g_0(X)\le(D/X)^d/d<2^{-b-2}.
+\]
+We have $G(1)\le1$ and $G(2)\ge1/(16d^2)$ by restricting the latter integral to $[0,1/(2d)]$, where $P\ge1/2$. The ratio $G(s+1)/G(s)$ is nondecreasing: it is the mean of $u$ under density proportional to $u^{s-1}P(u)$, and reweighting by $u^h$ for $h>0$ cannot decrease the mean, since $(u-v)(u^h-v^h)\ge0$.
+Shifting the integral for $g_0$ by one gives $g_0(x+1)\ge g_0(x)/(16d^2)$. Also $g_0(1)\ge c:=1/(32d^2)$: either $V(1)\le1/2$ or integrate on $[1,2]$ with $V\ge1/2$ and $G\ge G(2)$.
+
+Start at $z=1$. While $\delta=1-\min(z/y,y/z)>2^{-b-2}$, binary-search the least integer $x\in[1,X]$ with $g_0(x)\le\delta$. Then $c\delta\le g_0(x)\le\delta$. Multiply $z$ by $V(x)$ if $z>y$, and by its reciprocal otherwise. This never overshoots, and since $\delta\le1/2$,
+\[
+ \delta_{\rm new}=\frac{\delta-g_0(x)}{1-g_0(x)}\le(1-c/2)\delta.
+\]
+After $O((b+1)d^2)$ iterations $|z-y|\le2\delta<2^{-b}$. Each iteration uses $M_P$ integers at most $X+D$ or their reciprocals. Split them by powers of two into steps in $[1/2,2]$. Reorder the whole word by taking an upward step whenever the running product is at most one and a downward step otherwise. Once one direction runs out, the rest move monotonically to $z$. This keeps every prefix in range.
+
+Here $X+D=O((b+2)^6)$, and the word length is at most $W_b=O((b+1)d^2 M_P\log(X+D))=2^{O(\log^4(b+2))}$. Rational comparisons need $O((W_b+M_P)\log(X+D)+\mathrm{bits}(y))$ bits, so the same time bound holds up to a polynomial in the bit length of $y$.
+
+\paragraph{Elementary alternative.}
+Take the least $k\ge2$ with $k^3\ell(k)\ge b$. Up to a monomial and sign, the Vandermonde determinant $\det[z^{ij}]_{0\le i,j<k}$ equals $\prod_{j=1}^{k-1}(1-z^j)^{k-j}$. Its square, after removing the monomial, has $d=k(k-1)$, $D=O(k^3)$ and $M_P\le(k!)^2$ by expansion. The same ladder now has $\log(X+D)=O(k\log k)$, giving a self-contained $2^{O(b^{1/3}\log^{2/3}(b+2))}$ bound on time and unary length for polynomial-bit targets. This alternative need not keep each integer polynomially bounded.
+
+\subsection{From signs to three arms}
+
+\paragraph{Source and energy.}
+Convert $3$-\textsc{SAT} to positive exact-one triples. A triple $(o,o,p)$ forces $o=0$ and $p=1$. Pair each variable with its complement in a triple with $o$. For each clause make a triple of fresh selectors. Put each selector in a triple with the complement of its literal and fresh slack, so it can be selected precisely when the literal is true.
+For $r$ triples, give each name weight $\sum_i 4^i$ over its occurrences (with multiplicities, $0\le i<r$). The weights sum to $3T$, where $T=(4^r-1)/3$. Append $T$. The side of a balanced partition containing this extra weight must choose original weights summing to $T$, exactly one occurrence per triple since there are no carries. This gives $m$ positive weights $w_i$ of total $W$ with $m+\log(W+1)=O(n)$ for sparse formulas.
+
+For $0\le i<m$, put $L_i=100W\,1024^i$, $K_i=100W\,1024^{m-1-i}$. Each row has three jobs, one per arm $A,B,C$, with parameters
+\[
+ x=(L_i+w_i,2L_i,3L_i+w_i/7),\qquad c=(9K_i/2-4w_i,K_i-w_i,K_i/2).
+\]
+Number the jobs in row order from zero, with arm $a(j)$ given by $j\bmod 3$. For signs $s_j$ set
+\[
+ E(s)=\sum_{j<l:\,a(j)\ne a(l)} x_j c_l s_j s_l,\qquad E_* = \sum_i(-AB_i-BC_i+AC_i)-\tfrac27\sum_i w_i^2,
+\]
+where $AB_i,BC_i,AC_i$ are the respective within-row coefficients. Divided by $P=L_iK_i$ they lie in $[.99,1.01]$, $\{1\}$ and $[.5,.505]$. Repairing a row to $(\sigma_i,-\sigma_i,\sigma_i)$ saves at least $.97P$ internally. Two rows $i,l$ interact by at most $40P\,1024^{-|i-l|}$ in absolute value, so the repair loses at most $160P/1023$ externally.
+For repaired rows the signed vectors use exactly the four directions of \cref{thm:fixed-h-cliff}(2). The off-diagonal form cancels the three guard pairings, leaving $4w_iw_l/7$ between rows. Thus $E=E_*+\tfrac27(\sum_i\sigma_i w_i)^2$. YES instances attain $E_*$ and NO instances have $E\ge E_*+2/7$.
+
+\paragraph{Path jobs.}
+Take the least $k\ge20$ with $N=2^k>3m+\sum_j(x_j+c_j)$ and set
+\[
+ H=N^{-7},\quad \varepsilon=N^{-6},\quad T_0=N^5,\quad g=\varepsilon H T_0=N^{-8},\quad b=12k.
+\]
+Use the preceding product construction at accuracy $2^{-b}=\varepsilon^2$. If any requested word exceeds $N/64$ steps, double $k$ and retry. This stops with $k=O(m+\log(W+1))$ since $W_{12k}=2^{o(k)}$.
+
+A path of steps sends a unit input to the product of its steps and charges the sum of its nonempty prefix products. For job $j$, double up to $2^l$ with $l$ maximal such that $3\cdot2^l\le T_0 c_j$, then halve to $8$. The bill is $3\cdot2^l-10$. Repeat each ascent height at most twice more to reach $T_0c_j$ from below within $2$: two binary strings cover every even increment up to $4(2^l-1)$.
+At height $8$ append the word for $1-\varepsilon x_j$ and a step $1/8$. Every proper nonempty prefix is at least $2$. The multiplier $t_j$ and actual unit charge $R_j$ satisfy
+\[
+ |t_j-(1-\varepsilon x_j)|<\varepsilon^2,\qquad 0<t_j<1,\qquad |R_j-T_0c_j|<N.
+\]
+Indeed each word prefix costs at most $16$ here. The ratios $x_j/c_j$ grow by factors above $2$ in order and above $10$ on each arm, by the row formulas. Hence the ranks $(t_j-1)/R_j$ strictly decrease.
+
+\paragraph{Release prices and deliveries.}
+Each arm starts with a seed pair costing $1$ followed by $7k$ halvings to $H$. Write $X_{>j},C_{>j}$ for sums of $x,c$ after $j$, and use primes to omit jobs on $a(j)$. Define
+\[
+ \begin{aligned}
+ u_j&=x_jC_{>j}-c_jX_{>j}-(x_j C'_{>j}+c_j X'_{<j})/2,\\
+ D_a&=8-4H+(11,3,1)_a+1280-H,\qquad
+ P_j^*=H+\varepsilon(x_jD_{a(j)}+HT_0u_j)/R_j.
+ \end{aligned}
+\]
+Let $V_j$ be the word for $P_j^*/H$ and $P_j=H\prod V_j$. Indeed $|u_j|\le3N^2$, $HT_0=N^{-2}$, $1280<D_a<1300$ and $R_j\ge T_0c_j-2$, so the target lies in $(1,1.01)$ even before the length test. For accepted words $|P_j-P_j^*|<H\varepsilon^2$, and
+\[
+ \frac{1200 x_j}{T_0c_j}<\frac{P_j-H}{\varepsilon}<\frac{1400 x_j}{T_0c_j}.
+\]
+Thus $P_j<1.01H$. Successive same-arm prices differ by more than $1000\varepsilon/(T_0 N)>3\varepsilon H N$. Even after every discount the next price exceeds the preceding undiscounted one, since $\prod_j t_j\ge1-2\varepsilon N>.99$.
+
+On each arm connect successive release sites by steps $8,V_{\rm prev}^{-1},V_j,1/8$, reversing and inverting the preceding word (initially empty). Attach job $j$ as a pendant path at this endpoint. Finish with $8,V_{\rm last}^{-1},1/4$ to reach $2H$, then $7k+1$ doublings to $4$. Without job discounts the connector interiors cost between $4H$ and $16H$ per step. Their total bill $J$, including connector endpoints, is below $HN^2$ by the length test. The final ascent costs $8-4H$.
+Join the terminals to a hub of base $64$ with factors $1/32,1/16,1/8$. In order $A,B,C$ the undiscounted hub prices are $8,2,1$. Attach one further path (the carrier) to terminal $C$: steps $1024,1/8$ and $7+7k$ halvings give multiplier $H$ and charge $1280-H$.
+
+\paragraph{Literal integers.}
+Use base $B=2^{16}$ for both vertices of each seed, with edge factor $1/B^2$. For any ordinary step $q=p/r$ in lowest terms, give the new vertex base $p\lceil B/p\rceil$ and the edge denominator $r\lceil B/p\rceil$. This realizes $q$ exactly. Since $1/8\le q\le1024$, all primitives are at most $\max\{B^2,8B+X+D\}$, where $X,D$ are the ladder parameters. Every nonseed pair costs at least $B/8$ (a hub pair at least $64B/32$). The tree is subcubic and the root price is $H\prod_j t_j$. Thus the three seeds and root cost less than $4$ together and $h_D(V,1322)=3$.
+
+\subsection{Excluding cheaper plans and setting the cap}
+
+\paragraph{Normal form.}
+Below $1323$ only seeds can be cherries. A nonsingleton support off the hub contains the unique seed of its arm, so it grows by singleton appends. If it reaches the hub it contains the whole trunk. Starting the carrier off the hub would cost at least $4(.99)1024>1323$, since a partial job only increases price. Before any singleton delivery or premature carrier, each prepared arm contributes at least its undiminished multiplier $(1/8,1/4,1/2)_a$ times its completed discounts. Thus the hub price is at least $.99$, or $1.98$ with any arm missing. Delivering a singleton terminal costs at least $.99B/32$ and starting the carrier prematurely costs at least $1.98\cdot1024$. Neither is possible. All three arms therefore deliver prepared, forcing exactly three cherries.
+
+For independent words with multipliers $t,u$ and unit charges $R,S$, the cost difference between the two orders at unit input is $RS((t-1)/R-(u-1)/S)$. A composite rank is a weighted average with weights $R,tS$. This also applies along an ancestor chain: a fixed sibling acts as a step of multiplier and charge equal to its price times the bridge factor, with its own preparation cost unchanged.
+A fragmented job has a positive-rank first chunk but negative total rank, so some consecutive chunks $U,V$ have decreasing ranks. In $U\,Z\,V$ move the intervening word $Z$ before $U$ if its rank is at most that of $U$, otherwise after $V$. Neither move raises cost. The job was already released and no other work depends on a pendant prefix; crossing a delivery simply changes which side performs the job. Repeating fuses the job without splitting a fused path. The carrier fuses after deliveries by the same argument: its first chunk has rank at least $-1/1024$ and later chunks at most $-1$.
+
+Mark a job private ($z_j=1$) if it runs before its arm delivers. Move private jobs to their releases in increasing order. Any intervening nonempty word now includes a trunk step and has multiplier greater than one by the connector and release-price bounds, so this exchange improves cost. The remaining hub tasks in increasing rank order are deliveries $A,B,C$, the carrier, then deferred jobs in decreasing index order. Indeed delivery multipliers and charges lie in $[.99\mu_a,\mu_a]$, $\mu=(1/8,1/4,1/2)$, with ranks at most $-1$; the carrier rank $(H-1)/(1280-H)$ lies below every deferred rank. This order is feasible and optimal by exchange. Thus every cheap plan converts without increase to one of these masks, and every mask is feasible.
+
+\paragraph{Cost separation.}
+Before padding write
+\[
+ \begin{aligned}
+ F_0&=3(2-H+8-4H)+J+11+1280-H+H\sum_j R_j,\\
+ L_0&=-\sum_j c_j X_{>j}-E(\mathbf1)/4.
+ \end{aligned}
+\]
+For the normal cost $F(z)$ we claim
+\[
+ \big|F(z)-F_0-g\big(L_0+E(2z-\mathbf1)/4\big)\big|<g/112.
+\]
+Each discount product differs from $1-\varepsilon\sum x_j$ on its subset by at most $4\varepsilon^2N^2$, by telescoping the errors in $t_j$ and bounding the ideal remainder by the sum of pair products. The undiscounted mandatory bill is below $1400$ and all job baselines total at most $1.01H\sum R_j\le2.02/N$, so expansion costs below $8000\varepsilon^2N^2$ in error. Ignoring discounts on $J$ costs at most $2\varepsilon N J$. The remaining mandatory first-order term from ascents, hub and carrier is $-\varepsilon\sum_j z_j x_jD_{a(j)}$. It cancels against the private supplements
+\[
+ R_j(P_j-H)=\varepsilon x_jD_{a(j)}+g u_j\ \pm H\varepsilon^2R_j.
+\]
+Their total approximation error is at most $2H\varepsilon^2N^6$. Ignoring their linear discounts adds at most $2000\varepsilon^2N^2$, since the supplements sum to at most $2000\varepsilon N$. Replacing $HR_j$ by $HT_0c_j$ only in first-order discounts adds at most $\varepsilon HN^3$. These errors total less than $g/112$.
+
+A private job sees earlier same-arm private discounts; a deferred job sees every later job and all earlier private jobs. Thus the remaining correction divided by $g$ is
+\[
+ \sum_j\left[z_j u_j-z_jc_j\!\sum_{i<j:\,a(i)=a(j)}\!x_i z_i-(1-z_j)c_j\left(X_{>j}+\sum_{i<j}x_i z_i\right)\right].
+\]
+Same-arm pairs cancel, other pairs have coefficients $x_i c_j$, and $u_j$ makes each linear coefficient minus half the incident sum. This is $L_0+E(2z-\mathbf1)/4$, proving the claim.
+
+Put $V_*=F_0+g(L_0+E_*/4+1/28)$. It is within $.01$ of $1321$ since $J<HN^2$, $H\sum R_j\le2/N$ and $|L_0|+|E_*|<4N^2$. Replace the initial descent on $A$ by $12k$ halvings followed by $5k$ doublings to $H$. This adds $3H-3\cdot2^{-12k}$ independently of the mask. Up to two further repetitions at each descent height $2^{-1},\ldots,2^{-12k}$ give every multiple of $2^{-12k}$ through $2-2\cdot2^{-12k}$. Choose total added charge $p$ so that $0\le1322-V_*-p<\varepsilon^2$.
+The YES and NO margins before errors are at least $g/28$, and $g/112+\varepsilon^2<g/28$. Thus exactly the YES instances beat $1322$. Every normal mask costs less than $1323$ by the same energy bound. In particular the optimum is within $O(gN^2)$ of $1322$, even though an FPTAS need not distinguish the two cases.
+
+The tree has $v=O(m(k+W_{12k}))$ vertices; its largest primitive is $O((k+2)^6)$. All path charges and plan sums admit common denominators dividing the product of the edge denominators. Their bit lengths are $O(v\log(k+2)+\log v)$, and both rounds of targets and padding require polynomially many bit operations in $v$ and $k$ in addition to the word searches. Including retries, both generation time and literal unary length are $2^{O(\log^4(n+2))}$, as claimed.
+
+\paragraph{Why a direct product lock can fail (Z55).}
+Suppose instead that each row has two distinct private-bit words and switching row $i$ multiplies the three private outputs by $(r_i^{u_A},r_i^{u_B},r_i^{u_C})$ for $r_i>1$ and one common direction $u$. Keep the private jobs in increasing order per arm, the deliveries fixed and deferred jobs in decreasing order, with positive charges and job multipliers below one. If every choice of row words strictly beats the defect obtained by toggling the last differing job in any row, then $r_i>\prod_{l<i}r_l$.
+
+Indeed fix later rows, and let the last such job in row $i$ lie on arm $a$. Divide its private-minus-deferred cost difference by the preceding private product on $a$. The result is
+\[
+ c-\sum_{R\subseteq\{A,B,C\}\setminus\{a\}} c_R\exp\!\left(t\sum_{b\in R}u_b\right),\qquad c_R\ge0,\qquad t=\sum_{l\le i}e_l\log r_l,
+\]
+where $e_l$ selects the word. Later private work on $a$ contributes a constant. Earlier deferred jobs see the discount either way. Hub charges involving $a$, later deferred jobs of fixed membership and the removed deferred payment contribute only negative multiples of the other arms' products. The displayed function is concave, so its strict positive set is an interval. For $p=\sum_{l<i}\log r_l$ and $q=\log r_i$ the signs at $0,p$ agree and must reverse at $q,p+q$. This forces $q>p$. Such labels admit greedy subset-product decoding from the largest down. This obstruction requires both a common direction and stability of every mask; the quadratic construction does not impose them.
+
+For a concrete failure take a hub of base $1920$ and three centers of base $10^6$ with bridge denominators $(2272,144,12)$. Each center has a unit leaf forming a seed of price $(142,24,10)_a$ and two further unit leaves. Row $i$ has gains $(r_i^{-1},r_i^{-2},r_i^{-1})$, $r_1=3/2$, $r_2=4/3$, and private bits $(1-e_i,e_i,1-e_i)$. At $(e_1,e_2)=(1,0)$ the last job on $C$ should be private. Its private-minus-deferred cost is $10(3/4)-(50/3)(1/3)=35/18>0$ in delivery order $A,B,C$, so the lock fails.
+
+\section{Lower bounds and leaf counts}
+\label{app:charts}
+
+\begin{proof}[Proof of \cref{thm:chart-sound}]
+For part~(1), induct on the derivation of state $s$ at cost $z$. The base case uses $\ell(s) \le z$, and the step case combines $\ell(s) \le \ell(s_1) + \ell(s_2) + w$ with the induction hypotheses $\ell(s_1) \le x$ and $\ell(s_2) \le y$.
+For~(2), by \cref{thm:telescoping} it suffices to prove $z \mathrel{\mathcal{R}} \Cout^{\psi}(p, T)$ by induction on $T$.
+For a leaf $v$, the base hypothesis gives $\mathrm{Base}(\alpha(\mathrm{leaf}(v)), z)$ with $z \mathrel{\mathcal{R}} 0 = \Cout^{\psi}(p, \mathrm{leaf}(v))$.
+For $\mathrm{join}(L, R)$, $\mathrm{Inv}$ transfers to $L$ and $R$, yielding derivations $(z_L, z_R)$ with $z_L \mathrel{\mathcal{R}} \Cout^{\psi}(p, L)$ and $z_R \mathrel{\mathcal{R}} \Cout^{\psi}(p, R)$, and a step weight $w \mathrel{\mathcal{R}} \Delta_\psi(\supp(L), \supp(R))$; since both $\le$ and $=$ are compatible with addition, $z_L + z_R + w \mathrel{\mathcal{R}} \Cout^{\psi}(p, \mathrm{join}(L, R))$.
+Inequality~\eqref{eq:chart-lb} follows immediately from $b \le z \le \Cout(p, T) + \psi(\supp(T))$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:colored-chart}]
+Apply \cref{thm:chart-sound} with potential $\psi_q$, state map $\alpha(T) = (\sigma(\supp(T)),\allowbreak \min(h_{\max}, |\cherries(T)|))$, and invariant $\mathcal I(T)$ requiring duplicate-free leaves, no cross products, and $\mathrm{TreeEdgeSplit}_E(T)$.
+Every leaf projects to its singleton shape with cost $0$.
+At every internal join $\mathrm{join}(L, R)$, the shallowest vertex of $\supp(L) \cup \supp(R)$ lies in one child (say $L$, commuting children if necessary), the color counts add because $\supp(L)$ and $\supp(R)$ are disjoint, and the capped cherry count updates via $\min(h_{\max}, h_L + h_R + \mathbf{1}[|L|=|R|=1])$.
+By row coverage and $s_k \in [0, 1]$, the covering row weight satisfies $w \le \Delta_{\psi_q}(\supp(L), \supp(R))$.
+Thus~\eqref{eq:chart-lb} gives $b - \psi_q(V) \le \Cout(p, T)$; since $s_n = 1$ and $E(V) = E$, $-\psi_q(V) = r_p(V) - \sum_{e \in E} \pi_e$, yielding~\eqref{eq:repriced-lb}.
+If the bound reaches $U$ for all buckets $h \ge k$, then any plan $T$ with $|\cherries(T)| \ge k$ has bucket $\min(h_{\max}, |\cherries(T)|) \ge k$ (assuming $k \le h_{\max}$), hence $\Cout(p, T) \ge U$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:leaf-quotient}]
+For any anchored support $S$, every $v \in S \cap H$ has degree $1$ with unique neighbor $a(v) \in A(S)$, so $E_p(S) = E_p(A(S)) \sqcup \{\{v, a(v)\} : v \in S \cap H\}$ and hence $P(S) = P(A(S)) \prod_{\gamma \in \Gamma} \prod_{v \in S \cap H, c(v) = \gamma} q_v$.
+In each color class $\gamma$, the chosen $h_S(\gamma)$ leaves are a subset of the eligible leaves in $A(S)$, so the product of their nonnegative multipliers is at least the product of the $h_S(\gamma)$ smallest eligible multipliers $\prod_{i=1}^{h_S(\gamma)} q_{(i)}(A(S), \gamma)$, giving $\underline{C}(A(S), h_S) \le C(S)$ by monotonicity of $\max(F, \cdot)$.
+By structural induction on any duplicate-free cross-product-free subtree $T$, either $T = \mathrm{leaf}(v)$ with $v \in H$, or $\supp(T)$ is anchored and $T$ projects to a quotient derivation of $(A(\supp(T)), h_{\supp(T)}, \mathrm{profile}(T))$ of cost $\le \Cout(p, T)$: joining an anchored subtree with a pendant leaf $v \in H$ requires $a(v) \in A$, whence $h(c(v)) < \mathrm{cap}_A(c(v))$ and the append rule fires; joining two anchored subtrees yields disjoint crossing cores and adds their inventories.
+Since $K$ is nonempty, no full valid plan is a pendant leaf, proving~(1).
+For~(2), homogeneity makes every $q_{(i)}(A, \gamma) = q_\gamma$, so $\underline{C}(A(S), h_S) = C(S)$ with equality.
+Conversely, induction on a quotient derivation lifts each append rule by picking any fresh eligible leaf $v \in H \setminus S$ of color $\gamma$ with $a(v) \in A$ (which exists because $h(\gamma) < \mathrm{cap}_A(\gamma)$) and each binary split by joining the two lifted subplans across their crossing core edge; homogeneity guarantees exact cost preservation at every step.
+For~(3), assume $c(u) = c(v) \implies a(u) = a(v)$ on $H$, and for each color $\gamma$ with anchor $a_\gamma \in K$, fix a linear ordering $v_{\gamma, 1}, v_{\gamma, 2}, \dots$ of $H_\gamma := \{v \in H : c(v) = \gamma\}$ with nondecreasing multipliers $q_{v_{\gamma, 1}} \le q_{v_{\gamma, 2}} \le \dots$.
+Whenever $a_\gamma \in A$, the eligible set of color $\gamma$ is all of $H_\gamma$, so the prefix $P_\gamma(h(\gamma)) := \{v_{\gamma, 1}, \dots, v_{\gamma, h(\gamma)}\}$ achieves $\prod_{i=1}^{h(\gamma)} q_{(i)}(A, \gamma)$ identically; whenever $a_\gamma \notin A$, $\mathrm{cap}_A(\gamma) = 0$ and hence $h(\gamma) = 0$ and $P_\gamma(0) = \emptyset$.
+Induction on a derivation of $(A, h, s, z)$ realizes $(A, h)$ on the canonical support $S(A, h) := A \cup \bigcup_\gamma P_\gamma(h(\gamma))$: core singletons have $h = 0$; an append step $(A, h) \to (A, h + \mathbf{e}_\gamma)$ requires $h(\gamma) < |H_\gamma|$ and attaches the fresh leaf $v_{\gamma, h(\gamma)+1}$ (which is adjacent to $a_\gamma \in A$ and costs $0$); and at any binary core split $(A_1, h_1) + (A_2, h_2) \to (A_1 \cup A_2, h_1 + h_2)$, disjointness of $A_1$ and $A_2$ implies that $a_\gamma$ lies in at most one of $A_1, A_2$, so one of $h_1(\gamma), h_2(\gamma)$ is zero and the other equals $h(\gamma)$, making $S(A_1, h_1)$ and $S(A_2, h_2)$ disjoint with union $S(A, h)$.
+Every internal node charge equals $\underline{C}(A, h)$ identically, so the lifted tree has profile $s$ and cost $z$. Combined with part~(1), the minimum quotient cost equals the exact optimum both globally and within every profile bin.
+\end{proof}
+
+\section{Symmetry and compatible representatives}
+\label{app:quotients}
+
+\begin{proof}[Proof of \cref{thm:weighted-twin}]
+For~(1), if $L$ and $R$ are disjoint, an edge $\{u, v\}$ with $u \in L, v \in R$ exists iff either $u, v$ lie in the same true-twin class $i \in T$ ($k_i(L), k_i(R) > 0$) or in adjacent classes $\{i, j\} \in E_H$ ($k_i(L), k_j(R) > 0$), matching the crossing predicate.
+For connectivity, if $G_p[S]$ is connected then the class projection $x \mapsto i$ maps $G_p[S]$ onto a connected induced subgraph of $H[\mathrm{act}(\mathbf{k}(S))]$, and if $\mathrm{act}(\mathbf{k}(S)) = \{i\}$ with $|S| \ge 2$ then $C_i$ must be a true-twin class ($i \in T$).
+Conversely, if $\mathbf{k}(S)$ is connected, any two vertices $u, v \in S$ in distinct active classes connect along a path in $H[\mathrm{act}(\mathbf{k}(S))]$; if $u, v$ lie in the same class $i$, then either $i \in T$ (direct edge) or $|\mathrm{act}(\mathbf{k}(S))| \ge 2$, in which case $i$ has an active neighbor $j \in \mathrm{act}(\mathbf{k}(S))$ and any $w \in S \cap C_j$ gives a two-edge path $u - w - v$.
+
+For~(2), induction on any valid join tree $T$ on $S$ shows $D(\mathbf{k}(S)) \le \Cout(p, T)$: leaves satisfy $D(\mathbf{e}_i) = 0 = \Cout(p, \mathrm{leaf}(v))$, and at $\mathrm{join}(L, R)$ the disjoint connected crossing children project by~(1) to a feasible split $\mathbf{k}(L) + \mathbf{k}(R) = \mathbf{k}(S)$, whence $D(\mathbf{k}(S)) \le c(\mathbf{k}(S)) + D(\mathbf{k}(L)) + D(\mathbf{k}(R)) \le C(S) + \Cout(p, L) + \Cout(p, R)$.
+Conversely, we prove by strong induction on $|S|$ that every connected support $S$ admits a valid join tree $T$ on $S$ with $\Cout(p, T) = D(\mathbf{k}(S))$.
+For $|S| = 1$, $T = \mathrm{leaf}(v)$ attains $0$. For $|S| \ge 2$, a spanning tree of $G_p[S]$ has a leaf whose deletion yields a connected crossing split, so the feasible split set of $\mathbf{k}(S)$ is nonempty and attains its finite minimum at some $(\mathbf{a}, \mathbf{b})$ with $\mathbf{a} + \mathbf{b} = \mathbf{k}(S)$.
+Partitioning each $S \cap C_i$ arbitrarily into $a_i$ and $b_i$ vertices produces disjoint supports $L, R$ with $L \cup R = S$, $\mathbf{k}(L) = \mathbf{a}$, $\mathbf{k}(R) = \mathbf{b}$, which are connected and crossing by~(1).
+By the induction hypothesis on $L$ and $R$, joining their realizing trees attains $c(\mathbf{k}(S)) + D(\mathbf{a}) + D(\mathbf{b}) = D(\mathbf{k}(S))$.
+
+For~(3), the box of all vectors $0 \le k_i \le m_i$ has size $S_{\mathrm{box}} = \prod_{i=1}^r (m_i + 1)$, and summing the number of subvectors $\prod_{i=1}^r (k_i + 1)$ over all $\mathbf{k}$ factors as $\prod_{i=1}^r \sum_{k_i=0}^{m_i} (k_i + 1) = \prod_{i=1}^r \binom{m_i + 2}{2} = W$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:sym-spider}]
+Every connected support $S$ of the tree $S(k, \ell)$ either omits the center $v_0$---in which case it is a connected subset of a single leg, hence a contiguous interval $[a, b]$ with $1 \le a \le b \le \ell$---or contains $v_0$, in which case its intersection with each leg $i \in [k]$ is a prefix of length $p_i \in \{0, \dots, \ell\}$, whose multiset of lengths is uniquely recorded by the histogram $\mathbf{h} = (h_0, \dots, h_\ell)$ with $\sum_{t=0}^\ell h_t = k$.
+Because bases and edge selectivities depend only on depth, the support charge $C(S)$ depends only on $(a, b)$ or $\mathbf{h}$.
+Deleting any edge of $S$ yields either a split $[a, b] = [a, c] \sqcup [c+1, b]$ inside an off-center interval, or the detachment of a suffix interval $[j+1, t]$ from a leg of prefix length $t \ge 1$, moving one count from $h_t$ to $h_j$.
+Every valid join tree projects nodewise to a derivation in this orbit DP with identical charges, giving lower-bound soundness; conversely, given any concrete realization $S$ of an interval $(a, b)$ or histogram $\mathbf{h}$, every DP transition cuts an actual edge of $S$ (choosing any leg of current prefix length $t$ when $h_t > 0$), so strong induction on $|S|$ lifts the DP optimum to an exact valid join tree on $S$.
+
+For the state counts, weak compositions of $k$ into $\ell + 1$ nonnegative parts number $\binom{k + \ell}{\ell}$ by stars-and-bars, and pairs $1 \le a \le b \le \ell$ number $\binom{\ell + 1}{2}$.
+For transitions, each center split chooses an occupied length $t \in \{1, \dots, \ell\}$, a cut depth $j \in \{0, \dots, t-1\}$ ($\binom{\ell+1}{2}$ choices of $(j, t)$), and distributes the remaining $k - 1$ legs across $\{0, \dots, \ell\}$ ($\binom{k + \ell - 1}{\ell}$ choices), while off-center interval splits correspond to triples $1 \le a \le c < b \le \ell$, numbering $\binom{\ell + 1}{3}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:twin-iff}]
+\emph{Sufficiency ($\nu(E_{\mathrm{inc}}(C_i)) \le 1$ for all $i$).}
+Fix any class $H = C_i$ with $|H| \ge 2$ and $\nu(E_{\mathrm{inc}}(H)) \le 1$.
+Because $G$ is connected and every two edges in $E_{\mathrm{inc}}(H)$ share an endpoint, $E_{\mathrm{inc}}(H)$ is either a star or a triangle.
+If $H$ is a false-twin class, every vertex in $H$ has the exact same nonempty neighborhood outside $H$; since $E_{\mathrm{inc}}(H)$ has no two disjoint edges, that common neighborhood must be a single vertex $u \notin H$, so $H$ is a set of degree-$1$ pendant leaves anchored at $u$. Moreover, $u$ must lie in a singleton class: any structural twin $u'$ of $u$ would also be adjacent to all of $H$, creating two disjoint edges in $E_{\mathrm{inc}}(H)$.
+If $H$ is a true-twin class, $G[H]$ is a clique; $\nu(E_{\mathrm{inc}}(H)) \le 1$ implies either $G = H \in \{K_2, K_3\}$ (handled directly by picking the cheapest pair of $K_3$), or $|H| = 2$ (say $H = \{x, y\}$) with a single common neighbor $u \notin H$ (a pendant triangle attached solely at $u$, where again $u$ must be a singleton class).
+Every remaining nontrivial class (excluding the handled isolated $K_2/K_3$ cases) therefore attaches to a single singleton anchor $u_i$ (possibly shared across classes; distinct classes sharing an anchor have no edges between them and factor independently even under zero weights or active floors).
+For a pendant triangle $H = \{x, y\}$ attached at $u_i$, fix a deterministic nondecreasing order $q_x \le q_y$ where $q_v := b_v f_{v u_i}$ (ties yield identical raw and floored charges on every support). In any quotient derivation, if a non-leaf node touches $H$ without $u_i$, connectivity forces its support to be $H$ itself ($k_i = 2$, zero outside $H$), whose unique split into two singletons lifts directly to $\mathrm{leaf}(x)$ and $\mathrm{leaf}(y)$ with exact charge $C(\{x, y\})$ and leaves nothing of $H$ outside. Otherwise, every non-leaf node with $k_i = 1$ contains $u_i$, so all such nodes lie along one $u_i$-containing chain and receive $x$, while $y$ is assigned to the singleton sibling at the unique transition $k_i : 1 \to 2$ (at $k_i = 2$ both identities are fixed).
+Since $u_i$ lies on at most one side of any split of disjoint supports, each nontrivial pendant leaf bundle (by \cref{thm:leaf-quotient}(3)) and each pendant triangle lifts independently, attaining exact node charges under arbitrary nonnegative factorized weights and any floor $F \ge 0$.
+
+\smallskip\noindent\emph{Necessity (if $\nu(E_{\mathrm{inc}}(H)) \ge 2$ for some class $H$).}
+Suppose some structural-twin class $H$ has two disjoint edges $e_1, e_2 \in E_{\mathrm{inc}}(H)$.
+If $|H| = 1$, every edge in $E_{\mathrm{inc}}(H)$ shares that vertex, contradicting $\nu \ge 2$; hence $|H| \ge 2$.
+If $H$ is a false-twin class, $e_1, e_2$ must connect distinct $x, y \in H$ to distinct neighbors $u, v \notin H$, which are common neighbors of both $x$ and $y$ by structural twinning.
+If $H$ is a true-twin class, $|H| \ge 2$ and $\nu(E_{\mathrm{inc}}(H)) \ge 2$ implies $|N_G(H) \cup H| \ge 4$, so choosing $x, y \in H$ and two other vertices $u, v \in (H \cup N_G(H)) \setminus \{x, y\}$ likewise yields two distinct common neighbors $u, v$ of $x, y$.
+In either case, $W := \{x, y, u, v\}$ contains the $4$-cycle $x - u - y - v - x$.
+
+Set $n := |V|$ and $B := 8^{n + 1}$.
+Define integer bases $b_x := B$, $b_y = b_u = b_v := 2B$, and $b_w := 8$ for all $w \in V \setminus W$; set selectivity $f_e := 1 / B$ on the four cycle edges $\{x, u\}, \{u, y\}, \{y, v\}, \{v, x\}$, and $f_e := 1$ on all other edges of $G$; take $F \in \{0, 1\}$.
+Every induced subgraph on a proper nonempty subset $S_W \subsetneq W$ contains at most $|S_W| - 1$ cycle edges, so its raw product is at least $B$ (and at least $2B$ for any pair in $W$, or $\ge 4B$ for any triple in $W$ or any pair avoiding $x$).
+Consequently, any mixed support $S$ whose intersection $S_W := S \cap W$ is a proper nonempty subset of $W$ and which contains at least one vertex outside $W$ pays at least $8 B$.
+In any physical full plan $T$ on $G$, either some node is mixed (giving $\Cout(T) \ge 8B$), or $W$ appears as a subtree of $T$: inside $W$, the two non-root internal joins of any $4$-vertex subtree are either two disjoint pairs (at least one avoiding $x$, paying $\ge 2B + 4B = 6B$) or a pair plus a triple (paying $\ge 2B + 4B = 6B$); hence $\opt(G, C) \ge 6B$.
+Conversely, in the count-vector quotient DP (which can only decrease if other classes are also coarsened), project the valid physical plan that forms $((x, u), (y, v))$ and then appends $V \setminus W$ one vertex at a time in connected order: the quotient prices $\{x, u\}$ by at most $C(\{x, u\}) = 2B$, prices $\{y, v\}$ via the same-count-vector pair $\{x, v\}$ (since $x, y \in H$) by at most $C(\{x, v\}) = 2B$, and after $t \in \{0, 1, \dots, n - 4\}$ outside vertices have been appended to $W$, the resulting support pays at most $8 \cdot 8^t = 8^{t + 1}$. Summing the geometric series gives total quotient cost at most $4B + \sum_{t=0}^{n - 4} 8^{t + 1} = 4B + (8^{n - 2} - 8)/7 < 4B + B/512 < 5B < 6B \le \opt(G, C)$ for every $n \ge 4$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:compat-boundary}]
+For~(1), on $A - b - m - B$ with bases $(1, 1, s^2, 1)$, edges $(1, 1/s, 1/s)$, and $F = 0$, note $C(\{b, m, B\}) = 1$, so the five parenthesizations cost: $((A, b), m), B$: $1 + s + 1 = s + 2$; $((A, b), (m, B))$: $1 + s + 1 = s + 2$; $(A, (b, m)), B$: $s + s + 1 = 2s + 1$; $A, ((b, m), B)$: $s + 1 + 1 = s + 2$; and $A, (b, (m, B))$: $s + 1 + 1 = s + 2$. Thus four cost $s + 2$ and one costs $2s + 1$, giving $\opt = s + 2$.
+Pooling $A, B$ lets the quotient derive $((A, b), m)$ and then append $B$ with charges $\underline{C}(\{b\}, 1) = 1$, $\underline{C}(\{b, m\}, 1) = s^2(1/s)(1/s) = 1$ (attained by $\{b, m, B\}$), and $C(V) = 1$, totaling $3$.
+On the seven-vertex tree of \cref{prop:release-obstruction}, projecting the exhibited optimum ($425/8$) when pooling leaves $A, B$ gives internal quotient charges $1, 1/2, 25, 1, 1/4, 1/8$, summing to $223/8 < 425/8$; moreover, $223/8$ is the exact pooled quotient optimum, because any derivation costing $< 28$ can use only cherries $ab$ and $rs$, reaching $m$ costs $100$ unless $ab$ first appends a leaf ($1/2$) and then $m$ at pooled count~$1$ ($25$), after which appending another leaf costs $25/2$ or singleton $r$ costs $2500$, forcing the merge with $rs$ ($1, 1/4$) followed by the final leaf ($1/8$).
+
+For~(2), on the $4$-vertex star centered at $o$ with leaves $H = \{a, b, c\}$, every valid join tree is left-deep and must form a pair $\{o, x\}$ followed by a triple $\{o, x, y\}$ containing $x$; since $a \notin \{b, c\}$, no valid tree can use both $\{o, a\}$ and $\{o, b, c\}$, so $\opt = 101$, while the count DP uses $\underline{C}(1, 1) = 1$ and $\underline{C}(1, 2) = 1$ and pays $2$.
+
+For~(3), on $C_4$ (opposite false-twin classes) or $K_4$ (single true-twin class) with $b = (1, 2, 2, 2), f_e = 1, F = 0$, $C(V) = 8$, the cheapest pair costs $2$, and every triple or pair avoiding the weight-$1$ vertex costs at least $4$, giving $\opt = 2 + 4 + 8 = 14$ vs.\ quotient $2 + 2 + 8 = 12$.
+On the $K_4$ table with $C(\{a, b\}) = C(\{a, c, d\}) = 1$, $C(V) = 0$, and $100$ elsewhere, no two-pair plan costs $< 101$ and $\{a, b\} \not\subset \{a, c, d\}$ forces $\opt = 101$, whereas the cherry-matching count DP at $h = 1$ takes cheapest physical cherry $M_1 = 1$ plus non-cherry orbit price $\underline{C}(3) = 1$, yielding~$2$.
+On the $5$-vertex length-$2$ spider, every support has an integral charge and root cost is $3$; beating $7$ would require all three non-root charges to equal $1$, forcing $\{o, A\}$ first, after which appending $a$ or $B$ costs $3$ or $2$. Hence the physical optimum is left-deep $(((o, A), B), b), a$ costing $1 + 2 + 1 + 3 = 7$, whereas the branch-histogram quotient (writing $(h_1, h_2)$ omitting $h_0$) pays $1$ at $(1, 0)$ (using $A$), $1$ at $(0, 1)$ (using $B, b$), $1$ at $(1, 1)$ (using $A, B, b$), and $3$ at root, totaling~$6$.
+
+Part~(4) follows immediately from \cref{thm:telescoping} applied to the count-level derivation tree: $\psi(\mathbf{a})$ and $\psi(\mathbf{b})$ cancel at every internal transition, shifting every derivation of $\mathbf{k}_{\mathrm{root}}$ by the exact constant $\psi(\mathbf{k}_{\mathrm{root}})$, which is subtracted back.
+\end{proof}
+
+\section{Matching bounds and the two-hub construction}
+\label{app:xp}
+
+\begin{proof}[Proof of \cref{thm:xp-expanding}]
+If $n \le 2$, there is at most one join tree up to child swap and the problem is trivial; assume $n \ge 3$.
+
+\paragraph{Part~(1): General Factorized Trees in $\XP(\nu)$.}
+Let $G_p = (V, E_p)$ be a tree with matching number $\nu := \nu(G_p) \ge 1$, and let $K := \{v \in V : \deg_{G_p}(v) \ge 2\}$ be its non-leaf vertices and $H := V \setminus K$ its degree-$1$ leaves (nonempty and independent since $n \ge 3$, so $K$ is nonempty and connected).
+Because $G_p$ is a tree (hence bipartite), \cref{prop:packing-hitting} at $r = 2$ (König's theorem) gives a minimum vertex cover $A \subseteq V$ of size $|A| = \tau(G_p) = \nu$.
+Every edge of $G_p$ has an endpoint in $A$, so $V \setminus A$ is independent and every $v \in K \setminus A$ has at least two neighbors in $A$.
+Counting edges incident to $K \setminus A$ inside the forest induced by $A \cup (K \setminus A)$ gives $2|K \setminus A| \le |A| + |K \setminus A| - 1$, hence $|K \setminus A| \le |A| - 1 = \nu - 1$ and $|K| = |K \cap A| + |K \setminus A| \le 2\nu - 1$.
+Applying \cref{thm:leaf-quotient}(3) with core $K$, pendant leaves $H$, and per-anchor color $c(v) := a(v)$ (note that every cherry is either a core--core edge or a core singleton joined with one of its leaves, both represented in the quotient) computes the exact optimal cost for arbitrary nonnegative factorized weights and any floor $F \ge 0$.
+Dropping the cherry-profile coordinate for unrestricted optimization, the quotient has at most $2^{|K|} \prod_{u \in K} (m_u + 1) \le 2^{2\nu} n^{2\nu} = n^{O(\nu + 1)}$ states (retaining exact profiles multiplies by $O(n)$) and at most $n^{O(\nu + 1)}$ binary transitions, each evaluating exact rational products of at most $2n$ input numbers in $\mathrm{poly}(\mathrm{bitlen})$ time.
+
+\paragraph{Part~(2): Edge-Dominating Connected Graphs in $\XP(h_D + \mu)$.}
+Suppose $C(S) \ge C(e)$ for every connected support $S \supseteq e \in E_p$, and let $T$ be any valid full plan with $\Cout(p, T) < U$ (residual budget $D := U - C(V)$).
+For each internal join $\mathrm{join}(L, R)$ of $T$, pick one crossing edge $e(L, R) \in E_p$ between $\supp(L)$ and $\supp(R)$.
+By structural induction on $T$, the chosen $n - 1$ edges form a spanning tree $W \subseteq G_p$ in which every node support of $T$ induces a connected subtree and $e(L, R)$ is the unique bridge edge of $W$ between $\supp(L)$ and $\supp(R)$.
+Deleting the root bridge $e^*$ splits $W$ into two disjoint trees $W_1, W_2$ whose edges map injectively to distinct non-root internal joins of $T$.
+For any matching $M_1 \subseteq E(W_1)$ and $M_2 \subseteq E(W_2)$, writing $U_e$ for the support of the non-root join associated with $e$, $M_1 \cup M_2$ is a matching of $G_p$ satisfying $\sum_{e \in M_1 \cup M_2} C(e) \le \sum_{e \in M_1 \cup M_2} C(U_e) \le \Cout(p, T) - C(V) < D$, so $\nu(W_1) + \nu(W_2) \le h_D$.
+By the König bound above, each nonsingleton tree $W_j$ ($j \in \{1, 2\}$) has at most $2\nu(W_j) - 1$ internal vertices, and restoring $e^*$ makes at most one endpoint per nonsingleton $W_j$ newly internal (and zero on a singleton $W_j$), so $W$ has at most $(2\nu(W_1) - 1 + 1) + (2\nu(W_2) - 1 + 1) = 2(\nu(W_1) + \nu(W_2)) \le 2h_D$ non-leaf vertices.
+Restoring the $\mu = |E_p| - (n - 1)$ non-tree edges of $G_p \setminus W$ creates at most $2\mu$ additional non-leaf vertices, so $G_p$ has at most $2h_D + 2\mu$ non-leaf vertices (otherwise no strict improver exists and we reject immediately).
+Notice that $h_D(V, U)$ is itself computable in polynomial time by testing, for each $j \in \{1, \dots, \lfloor n/2 \rfloor\}$, whether the minimum weight of a $j$-edge matching (reduced to minimum-weight perfect matching by adding $n - 2j$ zero-cost dummy vertices adjacent to all original vertices) is strictly less than $D$. Applying \cref{thm:leaf-quotient}(3) to the non-leaf core $K$ ($|K| \le 2h_D + 2\mu$) and all degree-$1$ leaves $H = V \setminus K$ decides and solves exact optimization below $U$ in $n^{O(h_D + \mu + 1)} \cdot \mathrm{poly}(\mathrm{bitlen})$ time.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:k2m-hard}]
+We reduce from equal-cardinality \textsc{Partition}: given $2m$ nonnegative integers $p_1, \dots, p_{2m}$ with even sum $T := \sum_{i=1}^{2m} p_i \ge 2$ and $m \ge 2$ without loss of generality (doubling inputs for an even sum if needed, rejecting trivial $T = 0$, and padding with zero pairs), decide whether $\{1, \dots, 2m\}$ partitions into two subsets of size~$m$ each summing to $T/2$.
+Set $\varepsilon := 1 / (32(T + 1)^3)$, $Q := 128m / \varepsilon^2 \in \mathbb{Z}_{\ge 1}$, and $M := (2Q)^{2m + 1} \in \mathbb{Z}_{\ge 1}$; notice $\log M = O(m \log(mT))$ so $M$, all bases, and the threshold $U$ (including $C(V)$) have polynomial bit length and $\mathrm{NP}$ membership is immediate.
+Construct $G_p = K_{2, 2m}$ with two hubs $u_1, u_2$ of base cardinality $M$ and $2m$ independent item vertices $v_1, \dots, v_{2m}$ of integer base cardinalities $b_i := Q(1 + \varepsilon p_i) = Q + 128 m \varepsilon^{-1} p_i \in \mathbb{Z}_{\ge 1}$, all edge selectivities $f_e := 1$, and floor $F := 0$.
+Set the strict threshold
+\begin{equation*}
+  U := C(V) + M Q^m \Bigl(2 + \varepsilon T + \varepsilon^2\Bigl(\frac{T^2}{4} - \frac{1}{2}\sum_{i=1}^{2m} p_i^2 + \frac{1}{2}\Bigr)\Bigr).
+\end{equation*}
+For $m \ge 2$, the residual budget $D = U - C(V) = \Theta(M Q^m)$ exceeds the sum of any two disjoint edges ($\le 4 M Q$), whereas $\nu(K_{2, 2m}) = 2$, so $h_D(V, U) = 2$ exactly.
+
+In any valid full plan $T_{\mathrm{plan}}$ with $\Cout < U$, the two hubs $u_1, u_2$ cannot meet before the root: otherwise some non-root support contains both $u_1$ and $u_2$ and pays at least $M^2 > M(2Q)^{2m} > D$.
+Hence the root splits $V$ into two disjoint stars $S_1 = \{u_1\} \cup I_1$ and $S_2 = \{u_2\} \cup I_2$ with $I_1 \sqcup I_2 = [2m]$.
+If $|I_1| \neq m$, say $|I_1| \ge m + 1$ (including the degenerate left-deep split $|I_1| = 2m, I_2 = \emptyset$), then $C(S_1) \ge M Q^{m+1} > D$, impossible; thus $|I_1| = |I_2| = m$.
+Since $m \ge 2$, both $S_1$ and $S_2$ have size $m + 1 \ge 3$, so connectivity forces each star $S_r$ into a left-deep caterpillar starting at $u_r$ (contributing one cherry each, hence $h = 2$); sorting items in nondecreasing $b_i$ minimizes its root-inclusive cost $\Cout(T_{\mathrm{plan}}|_{S_r})$ (its total contribution to the full plan's proper cost $\Cout(T_{\mathrm{plan}}) - C(V)$), which equals $M \sum_{r=1}^m \prod_{j=1}^r b_{i_j}$.
+Dividing by $M Q^m$, the $m - 1$ non-final prefix products in each star satisfy $\sum_{r=1}^{m-1} \prod_{j=1}^r (1 + \varepsilon p_{i_j}) Q^{r - m} \le 2m / Q = \varepsilon^2 / 64$, contributing at most $4m / Q = \varepsilon^2 / 32$ across both stars.
+Meanwhile, letting $A := \sum_{i \in I_1} p_i$ (so $\sum_{i \in I_2} p_i = T - A$) and expanding $\prod_{i \in I_r} (1 + \varepsilon p_i) = 1 + \varepsilon \sum_{i \in I_r} p_i + \frac{\varepsilon^2}{2}\bigl((\sum_{i \in I_r} p_i)^2 - \sum_{i \in I_r} p_i^2\bigr) + R_r$ with $|R_r| \le (\varepsilon T)^3$, the sum of the two final star products divided by $M Q^m$ equals
+\begin{equation*}
+  2 + \varepsilon T + \varepsilon^2\Bigl(\frac{T^2}{4} - \frac{1}{2}\sum_{i=1}^{2m} p_i^2 + \Bigl(A - \frac{T}{2}\Bigr)^2\Bigr) + R_1 + R_2,
+\end{equation*}
+where $|R_1 + R_2| \le 2(\varepsilon T)^3 < \varepsilon^2 / 16$.
+If $A = T/2$, total normalized excess over the base constant is at most $\varepsilon^2 / 32 + \varepsilon^2 / 16 < \varepsilon^2 / 2$, giving $\Cout < U$.
+If $A \neq T/2$, then $(A - T/2)^2 \ge 1$, so the normalized excess is at least $\varepsilon^2(1 - 1/16) > \varepsilon^2 / 2$, giving $\Cout > U$.
+\end{proof}
+
+\section{Tree families and comb examples}
+\label{app:classification}
+% ============================================================================
+
+\begin{proof}[Full Proof of \cref{thm:bounded-core-leaf-mt}]
+Assume $N \ge 3$ and $K = K(G)$ is nonempty (for $N \le 2$ or $|V(K)| = 1$ the problem is trivial or reduces to independent singleton tasks). Root $K$ at an arbitrary core vertex $r$; every parent/child relation below refers to this orientation.
+
+\paragraph{Task words, ranks, and multi-child PAV interleaving.}
+Fix a pivot $v \in V(K)$ and trace an optimal plan $T$ from singleton $v$ to the root.
+Each sibling joined along this path is a prepared connected component of $G - v$ attached across its unique crossing edge.
+In the signed-additive model, a task word $X$ has total mass increment $M_X$ and length $d_X \ge 1$, with rank $\rho_+(X) := M_X / d_X$.
+In the floor-free multiplicative model, $X$ has total multiplier $T_X > 0$ and nonempty prefix-product sum $s_X > 0$, with rank $\rho_\times(X) := (T_X - 1)/s_X$ and composition $(T_X, s_X) \cdot (T_Y, s_Y) = (T_X T_Y, s_X + T_X s_Y)$.
+Swapping two independent words $X, Y$ changes total cost by $(\rho_+(X) - \rho_+(Y)) d_X d_Y$ (additive) or $(\rho_\times(X) - \rho_\times(Y)) z s_X s_Y$ (multiplicative, where $z > 0$ is the current cardinality before $X, Y$), and concatenation produces a strictly positively weighted average rank (weights $d_X, d_Y$ or $s_X, T_X s_Y$).
+Singleton pendant ranks increase strictly with $q_u$ (or $w_u$) in both models.
+If two consecutive chain blocks $X, Y$ have $\rho(X) > \rho(Y)$ and are separated in a shuffle by a nonempty outside word $V$, then moving $V$ before $X$ or after $Y$ preserves legality; optimality requires $\rho(X) \le \rho(V) \le \rho(Y)$, a contradiction.
+Hence pooling adjacent strict numerical rank descents in each independent child chain produces indivisible blocks that appear in nondecreasing rank order across all child queues simultaneously, regardless of $\deg_K(v)$.
+
+To break rank ties consistently independently of the optimum, number the edges of $G$ by a bottom-up linear extension of an optimal plan $T^*$ and tag each block with the serial number of its first task's crossing edge (only strict numerical descents are pooled); before running the structural argument, infinitesimally separate equal pendant values in the algorithm's fixed global order (decreasing $f_e$ slightly or perturbing $a_u$). Since finitely many plans exist, sufficiently small perturbations preserve all strict plan inequalities and every optimal plan of the perturbed instance is optimal for the original instance, while the grammar itself executes on the exact unperturbed weights without compound-rank tests.
+
+\paragraph{Rank-free grammar, transitions, and acyclicity.}
+Order all original leaves globally by nondecreasing pendant increment or multiplier $q_u$.
+A state $S = (W, J, H, \tau)$ specifies a nonempty connected core subset $W \subseteq K$ with top vertex (terminal) $t$ and real sites $U := W \setminus \{t\}$, a subset $J$ of downward exterior boundary edges of $W$ (identified by outside child endpoints, each serving as a prepared dummy task at its parent in $W$), a global pendant cutoff $H$, and a bit $\tau \in \{0, 1\}$ selecting whether active pendants ($\le H$) at $t$ are included.
+Let $L_S$ be the resulting active pendant list, $D(S)$ the fixed net increment (additive) or multiplier (multiplicative) of the non-parameter material in $S$ (combining with $\odot$, denoting $+$ or $\times$), and $V_S(B, A_J)$ the minimum additional cost given terminal charge $B$ and dummy charges $A_J$.
+Base cases are $U = J = \varnothing$ (execute $L_S$ in sorted order) and $U = L_S = \varnothing$, $|J| = 1$ (attach the sole dummy directly).
+In any non-base state, choose a cutoff $m \le H$, let $E$ be the active pendants above $m$ (executed last in sorted order, contributing a known toll $s_E + |E| D(S_0)$ or $s_E \cdot B D(S_0) \prod_{j \in J} A_j$ where $S_0$ is the low state), and split $S_0$ via:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Collapse (C) at $i \in U$:} let $U_i := U \cap \mathrm{desc}(i)$, $J_i$ the dummies below $i$, and $J_o := J \setminus J_i$. Form $X$ on $U_i$ (terminal $i$, bit $1$, cutoff $m$, dummies $J_i$) and $Z$ on $W \setminus U_i$ (terminal $t$, bit $\tau$, cutoff $m$, dummies $J_o \cup \{i\}$). Candidate cost before the $E$-toll is
+  \[
+    V_X(b_i^*, A_{J_i}) + V_Z\bigl(B, A_{J_o}, A_{\mathrm{new}} = q_i \odot D(X) \odot A(J_i)\bigr),
+  \]
+  where $b_i^*$ is $a_i$ (additive) or $b_i$ (multiplicative), and $q_i$ charges the entering edge $(\mathrm{par}(i), i)$.
+  \item \textbf{Postpone (P) at $i \in U \cup J$:} allowed unless $i$ is the sole direct item at $t$ in $S$. Form $Z$ on $W \setminus U_i$ (terminal $t$, bit $\tau$, cutoff $m$, dummies $J_o$) and $X$ on $\{\mathrm{par}(i)\} \cup U_i$ (terminal $\mathrm{par}(i)$, bit $0$, cutoff $m$, dummies $J_i$; if $i \in J$, $X$ is the one-dummy base). Candidate cost before the $E$-toll is
+  \[
+    V_Z(B, A_{J_o}) + V_X\bigl(B \odot D(Z) \odot A(J_o), A_{J_i}\bigr).
+  \]
+\end{itemize}
+Every C and P child strictly decreases $\mu(S) := 2|U| + |J| + |L_S| \le 2N - 2$ (in C, $Z$ loses a real site $i$ and gains at most one dummy; in P, $Z$ loses a real site or dummy, and $X$ omits at least one original item because a sole terminal chain was excluded and a proper descendant omits its real parent). Both transitions preserve connectivity and replay directly to valid join trees.
+
+\paragraph{Completeness via Last Maximum Touch.}
+We prove by induction on $\mu(S)$ that every optimal scan trace is generated by the grammar.
+When the terminal $t$'s sole direct item is a real child $x$, omit the final front-pooling at $x$ (executing $x$'s chain verbatim, which changes no task or cost); otherwise count all real-site front-poolings.
+In bottom-up order, record three event types: (1) each dummy introduction (labeled by its key), (2) each nonempty collapse at $i \in U$ (labeled by the key of its last consumed block), and (3) each counted front-pooling at $i \in U$ (labeled by its newly formed first block's key).
+If no events occur in a non-base state, $t$ has a sole real child $x$ with no dummies and no nonempty collapse, matched by C at $x$ with $m = 0$.
+Otherwise take the \emph{last} event attaining the maximum key $R$, and set $m$ immediately after all active pendants of key $\le R$.
+Every pendant above $m$ remains an unabsorbed singleton in the final suffix $E$, since any collapse or counted pooling touching it would produce a key $> R$ (strict averaging).
+If the last maximum is a collapse at $i$, every low incoming block from all children, incident dummies, and local pendants of $i$ has key $\le R$ and is consumed into $i$'s collapsed atom; replacing that low cone by one dummy yields rule C.
+If the last maximum is a creation at $i$ (or a dummy introduction), its first block absorbs the entire low cone of $i$, is never later consumed or pooled (which would yield a later event of key $\ge R$ or strictly larger numerical rank), and appears last in every remaining low merge; deleting it leaves a valid trace of $Z$, giving rule P (and the sole-terminal-chain convention guarantees the forbidden self-call is never needed). Induction completes the proof of exactness.
+
+\paragraph{State count, signed affine DP, product-potential FPTAS, and valuation rank.}
+Every connected $W \subseteq K$ has at most $c$ leaves (each extends to a distinct leaf of $K$) and is uniquely determined by its leaves when $|W| \ge 2$, giving $O(N^c)$ choices of $W$.
+Each component of $K - W$ attaches by one edge and contains a leaf of $K$, so $|J| \le c$ and there are $O(2^c N^{c + 1})$ structural states.
+In the signed model, every derivation evaluates to $u + d B + \sum_{j \in J} p_j A_j$ with integer slopes $d, p_j \in \{0, \dots, N\}$ transforming linearly under C ($u = u_X + d_X a_i + u_Z + p_i^Z(q_i + D(X))$, $d = d_Z$, $p_j = p_j^X + p_i^Z$ for $j \in J_i$, $p_j = p_j^Z$ for $j \in J_o$) and P ($u = u_Z + u_X + d_X D(Z)$, $d = d_Z + d_X$, $p_j = p_j^X$ for $j \in J_i$, $p_j = p_j^Z + d_X$ for $j \in J_o$), yielding at most $(N + 1)^{c + 1}$ slope vectors per state and $N^{O(c)}$ arithmetic work.
+
+In the multiplicative model, every derivation is a nonnegative multilinear polynomial in $(B, A_J)$ of degree $\le |J| + 1$. Crucially, within any single child call of C or P, each parent variable occurs at most once across that child's arguments (in C, dummies in $J_i$ coalesce into the single dummy $A_{\mathrm{new}}$ in $Z$; in P, $B$ and $A_{J_o}$ coalesce into the single terminal of $X$).
+Set $K_0 := \lceil 4(c + 1)N / \varepsilon \rceil$ and $\alpha := 1 + 1/K_0$. At entry to every multiplicative call, down-round each positive port argument $x \in [2^j, 2^{j+1})$ to $R(x) := 2^j \lfloor K_0 x / 2^j \rfloor / K_0$, which satisfies $R(x) \le x \le \alpha R(x)$.
+By induction on recursion depth $\ell \le 2N$, along any fixed derivation $D$, every rounded argument is $\le$ its exact value, and the product of exact-to-rounded ratios across all active ports at depth $\ell$ is at most $\alpha^{(c + 1)\ell}$: before a child's own rounding, single-use linearity ensures the product of ratios cannot increase, and rounding at most $c + 1$ arguments multiplies the product by at most $\alpha^{c + 1}$.
+Since every local toll is a sum of nonnegative square-free port monomials, summing over $D$ gives $\widehat{C}(D) \le C(D) \le \alpha^{2(c + 1)N} \widehat{C}(D) \le e^{\varepsilon / 2} \widehat{C}(D) \le (1 + \varepsilon) \widehat{C}(D)$ for $\varepsilon \in (0, 1]$.
+Replaying the rounded minimizer's transitions with original exact weights returns a valid join tree of cost at most $(1 + \varepsilon)\mathrm{OPT}$ in $N^{O(c)}((1 + L)N / \varepsilon)^{c + 1}$ time.
+
+For exact multiplicative memoization, the $k \le c + 1$ active ports represent pairwise disjoint nonempty connected exterior supports meeting $K$ in disjoint connected core sets $R_1, \dots, R_k \subseteq K$.
+Summing edge boundaries in the tree $K$ gives
+\[
+  \sum_{j=1}^k |\delta_K(R_j)| = 2k + \sum_{v \in \bigcup_{j=1}^k R_j} (\deg_K(v) - 2) \le 2k + c - 2,
+\]
+since $\sum_{v \in V(K)} (\deg_K(v) - 2) = -2$ and at most $c$ leaves contribute $-1$.
+Because the $R_j$ are uniquely determined by their combined edge boundary ($O(N^{3c})$ choices), there are $N^{O(c)}$ possible core-factor tuples across all ports simultaneously, times at most $P^{c + 1}$ tuples of pendant subset products.
+When the prime-valuation vectors of $\{q_u\}$ lie in a $d$-dimensional $\Q$-subspace, pick a basis of $d$ independent coordinates (primes); every subset product's exponent along each basis prime is an integer in $[-L, L]$ (as total input bit length is $L$), forcing $P \le (2L + 1)^d$ without requiring prime factorization at runtime.
+\end{proof}
+
+\begin{proof}[Deferred Details for \cref{prop:rank1-lift} ($\{2, 3\}$-Smooth Variant)]
+Consider the $4 H_0 + 1$ fractional parts $\{i \log_2 3 \bmod 1 : 0 \le i \le 4 H_0\}$ in $[0, 1)$.
+By the pigeonhole principle, two distinct indices $0 \le i_1 < i_2 \le 4 H_0$ fall in the same subinterval of length $1/(4 H_0)$, so $v := i_2 - i_1 \in [1, 4 H_0]$ and $u := \mathrm{round}(v \log_2 3) \in [1, 8 H_0]$ satisfy $0 < |u - v \log_2 3| < 1/(4 H_0)$ (strict positivity holds by irrationality of $\log_2 3$).
+Choose $\lambda \in \{2^u / 3^v, 3^v / 2^u\}$ with $\lambda > 1$.
+Since $e^x - 1 \le 2x$ on $[0, 1/2]$ and $|u - v \log_2 3| \ln 2 < 1/(4 H_0)$, we have $0 < \delta := \lambda - 1 < 1/(2 H_0) \le 1/H_0$.
+Set $M := (\mathrm{den}\,\lambda)^{Z + 1}$, $b_v := M \lambda^{a_v} \in \mathbb{Z}_{\ge 1}$, and $f_{\{\mathrm{par}(v), v\}} := \lambda^{w_v - a_v} / M \in (0, 1]$.
+Every base $b_v$ and selectivity $f_e$ is a $\{2, 3\}$-smooth rational of polynomial bit length, $C(S) = M \lambda^{A(S)}$ identically, and for every valid plan $T$,
+\[
+  0 \le \frac{\Cout(T)}{M} - (n_0 - 1) - \delta A(T) \le n_0 Z^2 \delta^2 < \frac{\delta}{16},
+\]
+so threshold $M\bigl((n_0 - 1) + \delta(A^* + 1/2)\bigr)$ decides the source instance exactly.
+\end{proof}
+
+\begin{proof}[Deferred Details and Exact Witnesses for \cref{prop:comb-frontier}]
+We record the caterpillar-to-$B_m$ block reduction and the explicit witnesses underlying \cref{prop:comb-frontier}.
+\paragraph{Caterpillar-to-$B_m$ block expansion.}
+Given a caterpillar $G$ on $n$ vertices with spine $K(G)$ and $m_v$ original leaves at each spine vertex $v$, leave vertices with $m_v = 1$ unchanged, replace each $v$ with $m_v \ge 2$ by a $k_v := m_v$-vertex path attaching one original leaf per path vertex (and incident spine edges at its endpoints), and replace each $v$ with $m_v = 0$ by a $2$-vertex edge where one endpoint inherits external edges and the other becomes its pendant leaf.
+The result is a regular comb $B_m$ with linearly many vertices.
+For each expanded block ($k_v \ge 2$), choose a common integer $L > 1 + 4(U + 1)/\delta$ where $\delta := \prod_{e \in E(G)} f_e > 0$ and $U := (n - 1)\prod_{v \in V(G)} b_v$, and set $b'_u := b_v L^{k_v - 1}$ and internal edge selectivity $f'_{\mathrm{int}} := 1/(b_v L^{k_v})$ (keeping original edge selectivities unchanged).
+Every connected $t$-vertex subsegment inside the block has cardinality $b_v L^{k_v - t}$ (so the full block has cardinality $b_v$ while every proper subsegment has cardinality $\ge L$).
+Any plan leaving some blocks incomplete pays at least $(\delta / 2) \sum_i C(A_i)$ on minimal block-exiting joins, whereas completing each block monotonically inside its subsegments and running any original plan pays at most $\sum_i C(A_i)/(L - 1) + U < (\delta / 2)\sum_i C(A_i)$ since $\sum_i C(A_i) \ge L$.
+Thus every optimal plan on $B_m$ assembles every block intact, shifting $\mathrm{OPT}$ by the exact constant $\sum_{v : k_v \ge 2} b_v \sum_{j = 0}^{k_v - 2} L^j$.
+
+\paragraph{Part~(1) ($\XP(h)$ on caterpillars, $\downarrow\!\{S_m\}$, and $\downarrow\!\{D_m\}$).}
+On an arbitrary caterpillar (mixed signs, unbounded valuation rank), exact optimization with at most (or exactly) $h$ cherries runs in $N^{O(h)}\cdot\mathrm{poly}(\mathrm{bitlen})$ time via three ingredients.
+First, a deterministic polynomial-bit perturbation $f_e \mapsto f_e(1 - \varepsilon^{\mathrm{index}(e)})$ strictly separates ranks of disjoint edge-supported words while preserving all strict plan gaps.
+Second, for a two-arm merge with an unknown positive left carry scale $X > 0$, $V(A, B; X) = R(B) + X\bigl[L(A) + x(A) y(B)(1 + c(\text{sorted omissions}))\bigr]$: guessing each arm's outer/inner split ($O(N^2)$ choices), uncrossing shows that optimal negative-multiplier mask pairs have $\mathrm{VC}$-dimension $\le 2$ ($O(N^4)$ pairs uniformly over all $X > 0$); fixing a split and negative pair and eliminating $A$ by rooted \textsc{IKKBZ} leaves an objective $H_X(B) = R(B) + X G(B)$ whose co-minimizing right positive ideals are closed under $\cap$ and $\cup$ via deformed chain-product convexity, yielding a nested chain of at most $N + 1$ optimal right masks over all $X \in (0, \infty)$---at most $O(N^7)$ sufficient right masks in total.
+Third, guess the $h$ cherry edges and their ordered binary fork genealogy ($N^{O(h)}$ choices), and eliminate non-root forks bottom-up ($h \to h - 1 \to \dots \to 2$): at a fork $U = L \bowtie R$ whose nearest ancestor fork lies to the right (retaining the leftmost cherry of $L$ and rightmost cherry of $R$), guessing the normalized exterior prefixes through the first unexecuted right block rank $\beta$ and $L$'s last rank-$>\beta$ pre-optional step reduces the local segment to a single $1$-scale two-arm instance; branching over its $O(N^7)$ right masks freezes $R$'s pre-support as one mandatory gate and releases $R$'s deferred leaves into $L$, giving $N^{O(h)}$ states overall.
+On $\downarrow\!\{S_m\}$, guessing at most $h$ legs that form off-hub cherries reduces the remaining leaves to per-anchor prefixes via \cref{thm:leaf-quotient}(3).
+On $\downarrow\!\{D_m\}$, every off-spine cherry is a complete two-vertex tooth; contracting the guessed $\le h$ such teeth into synthetic pendants reduces the instance to a caterpillar with at most $h$ cherries.
+
+\paragraph{Part~(2) ($B_6$ $h = 3$ equal-$q$ global pointwise frustration).}
+On three tooth gadgets with $x = (3, 35/8, 3/10)$, $c_{12} = 5/4$, $c_{23} = 7/2$, $d_{123} = 1$, and equal pendant multipliers $q = (1/4, 1/4, 1/4)$ (lifted to a valid regular comb $B_6$ via $b_{\mathrm{spine}} = 10^{53}$, filler pendants $10^4$, and scale $10^5$, where every optimal plan for all $8$ private-bit masks uses $h_{\min} = h_{\max} = 3$ cherries), pointwise minimization over both skeletons $((12)3)$ and $(1(23))$ and all valid interleavings yields the exact $8$-entry mask vector (indexed by binary mask $m_1 + 2 m_2 + 4 m_3 \in \{0, \dots, 7\}$):
+\[
+  \Bigl[\tfrac{55}{32},\; \tfrac{39}{32},\; \tfrac{25}{16},\; 2,\; \tfrac{399}{320},\; \tfrac{389}{320},\; \tfrac{469}{320},\; \tfrac{161}{80}\Bigr],
+\]
+with unique optimum $389/320$ at mask~$5$ (skeleton $((12)3)$), all three bits strictly live, and all six pairwise mixed differences $f(m \cup \{i, j\}) - f(m \cup \{i\}) - f(m \cup \{j\}) + f(m)$ strictly positive: $(15/16, 37/64)$ for $\{1, 2\}$, $(15/32, 7/64)$ for $\{1, 3\}$, and $(3/8, 1/64)$ for $\{2, 3\}$.
+
+\paragraph{Part~(3) ($9$-vertex $c = 3$ power-of-two exact-$h$ MT counterexample).}
+Consider the $9$-vertex tree on $\{0, 1, \dots, 8\}$ rooted at $0$ with parent array $\mathrm{par} = [-1, 0, 1, 1, 0, 1, 2, 3, 0]$ (core $K = \{0, 1, 2, 3\}$, core leaves $\{0, 2, 3\}$, so $c(G) = 3$), bases $b = [1, 8, 8, 1, 4, 8, 4, 1, 2]$, and parent-edge selectivities $f = [\text{--}, 1/16, 1, 1/2, 1/4, 1/8, 1/16, 1/2, 1/16]$.
+The valid $4$-cherry join tree $\bigl((6, 2), (4, ((7, 3), ((5, 1), (8, 0))))\bigr)$ attains exact $\Cout = 43/4 = 688/64$, whereas adding an exact cherry counter to the C/P grammar of \cref{thm:bounded-core-leaf-mt} yields $691/64 > 43/4$ (while both agree on the unrestricted optimum $27/64$).
+\end{proof}
+
+\subsection{Conditional clauses and one-port hulls}
+\label{app:comb-refinements}
+
+\begin{proof}[Proof of \cref{prop:comb-bridge}]
+First work with reduced sites of price $x_i$, tooth gains $q_i$, and spine factors $w_i$ between sites $i,i+1$. We implement these numbers on the actual comb below. Use the same construction for an isolated clause and for each side $D=A,B$ of the bridge. Start at the portal $i=1$. With $M=1000n(2n)!$ put
+\[
+ q_i^A=t\left(1+\frac{1}{(2i-1)M}\right),\quad q_i^B=t\left(1+\frac{1}{2iM}\right),\quad \rho_i=ft\left(1+\frac{i-1}{n}\right),\quad P_1=t,\quad P_{i+1}=P_i\rho_i.
+\]
+On either side suppress $D$ and set $R_i=P_i(1+1/q_i)$, $L_1=A_1=t$, $x_1=t/q_1$. Recursively set
+\[
+ L_{i+1}=L_i+R_{i+1}+h_{i+1}-h_i,\qquad A_{i+1}=L_{i+1}-\rho_i(x_i+L_i),
+\]
+with $x_{i+1}=A_{i+1}/q_{i+1}$ and $w_i=\rho_i/A_{i+1}$. These rational labels have polynomial bit length: the $P_i$ are products, the $L_i$ are sums, and the recurrence for $x_i$ is affine with polynomial-bit coefficients. The completed prefix price is $P_i$ independently of the fields.
+
+Activate tooth $i$, grow left to $1$, then right through $n$, taking each exposed tooth immediately. Through site $1$ the cost is $L_i$: starting instead at $i+1$ pays $A_{i+1}$, then $\rho_i x_i$, then $\rho_iL_i$. The remaining cost is $T_i=\sum_{j>i}R_j$, so $L_i+T_i=C+h_i$ with $C=L_n-h_n$.
+To check optimality, note that $t<q_i<t(1+f/10)$ and $.99f<R_{i+1}/P_i<2f(1+t)$, so $T_i<3fP_i$ and $1-f/2\le L_i/t<1+3.5f$. Induction gives $1-4f<x_i,A_i/t<1+4f$ since $\rho_i(x_i+L_i)<2.1ft$. Each oriented spine gain across edge $i$ is $f(1+(i-1)/n)$ times a factor within $9f$ of one. Thus gains lie in $(f/3,4f)$ and increase by at least $f/n-36f^2>f/(2n)$ between distinct edge indices.
+
+\paragraph{Forcing an activation.}
+A join of two raw adjacent sites costs more than $f/4$. A nontrivial site subtree without a private tooth must pay such a charge at a bottom pair. Two private teeth already cost at least $2(1-4f)t$, whereas any prescribed singleton above costs less than $(1+5f)t$. Hence every other mask loses by at least $t/2$.
+For a pair of clauses connect the portals by $g=y/P_n$, $y=2t$. Each proper portal support has price at least $P_n/\max_i q_i$ since it lacks a tooth and all remaining insertions contract. Crossing after both singleton plans costs less than $(2+20f)t$ in total, whereas three private teeth cost at least $3(1-4f)t$. A side with no private tooth must pay for a raw pair or cross with just its raw portal. The latter costs at least $y(1-4f)$ in addition to the other side's private fee; two raw portals cost at least $g(1-4f)^2$. These bounds give the same $t/2$ separation and exclude a raw portal even for optimal singleton pairs.
+
+Consequently each singleton side grows from its activation one site or tooth at a time: an independent second subtree would require another activation or raw pair. Both activations are present at first contact, so delaying contact as in the screening argument preserves the bits. One side must finish first. On the other side crossing now acts as a step of gain $y$ available at site~$1$.
+From current price $Y$ the remaining chain costs less than $5fY$ since every step has gain at most $4f$. A pending tooth followed by completion costs at most $t(1+f/10)(1+5f)Y$, less than crossing or adding another site. With no pending tooth, crossing when available beats another site since $y(1+5f)<f/3$. Otherwise, if both directions are available, going left saves at least $fY/(2n)$ immediately, more than the next tooth and all further charges, at most $4ft(1+f/10)(1+5f)Y$. These strict comparisons also apply in isolation without the crossing option. They force the stated order, with first edge $(i-1,i)$ for $i>1$ and $(1,2)$ for $i=1$.
+
+\paragraph{Joint optimum.}
+If $B$ finishes first, $A$ pays $L_i+yP_i+yT_i$ instead of $L_i+T_i$. Thus $H_i^D=yP_i-(1-y)T_i^D$ in the proposition, by minimizing over which side finishes. Consecutive differences are $(1-y)R_{i+1}-y(P_i-P_{i+1})>.9fP_i$. Comparing the two reciprocal tooth gains gives $0<H_i^A-H_i^B<(f/10)T_i^B<.3f^2P_i$ for $i<n$, with equality of the final $H_n$ values. The intervals $[H_i^A,H_{i+1}^A]$ and $[H_j^B,H_{j+1}^B]$ have intersection length equal to
+\[
+ F(i+1,j+1)+F(i,j)-F(i+1,j)-F(i,j+1),
+\]
+by differencing the minimum. The matrix is upper triangular with positive diagonal. Take $h=ft/8$, first fields $h,h+H_1^A-H_1^B$, second fields zero and all others $h$. Subtracting $C_A+C_B+H_1^A$ leaves the leading square
+\[
+ \begin{pmatrix}2h&h\\ h&H_2^B-H_1^A\end{pmatrix},\qquad H_2^B-H_1^A>.89ft.
+\]
+A later slot facing slot~$1$ pays an extra $h$ over slot~$2$; if neither slot is first the bridge term alone exceeds $h$. This proves XOR. A second identical bridge would give a third raw portal gain $y^2$. Entering and finishing without activation then costs at most $(1+4f)(1+5f)y^2$ extra. Added to the two-arm bound $(2+20f)t$, this is below the three-fee floor $3(1-4f)t$.
+
+\paragraph{Realizing the reduced sites.}
+Number the $N=n$ or $2n$ sites in physical order, including $g$ among the $w$ in the second case. Write $q_i=u_i/v_i$ reduced. Let $D$ be the least common multiple of the numerators of $x,w$ and define
+\[
+ \begin{aligned}
+ H&=100N(8/(ft))^N\operatorname{lcm}\{\operatorname{den}(r):r\in w\cup q\},\quad J=100NH^2\prod_i\operatorname{den}(x_i),\\
+ T&=N!J\prod_i u_iv_i,\qquad K_i=J(1+iT).
+ \end{aligned}
+\]
+Use consecutive vertices $U_i,V_i$ of bases $DHK_i,DH$ with tooth (base, denominator) pairs $(1,K_i)$ and $(u_i,v_i)$. Internal and intersite denominators are $DH^2/x_i$ and $D/w_i$. These integers have polynomial bit length and divide the left bases since the ratios are $K_i x_i/H$ and $Hw_i$; tooth denominators divide their anchors.
+
+Divide all charges by $D$. A complete site contributes $x_i$, a partial one $H$, and a present $U_i$ without its tooth an extra $K_i$. All other factors are just the reduced spine and tooth gains. Omitting partial and missing-tooth penalties leaves at least $(ft/8)^N$ on any spine support, since $w_i>f/2$, $x_i>1-4f$ and $q_i>t$. Preparing the $U_i$ pairs and sites, realizing any mask in each arm and crossing last costs less than $3NH$. A spine join with an unpaired $U_i$ alone exceeds this. Subtract the forced $NH$; a premature crossing with any partial site or an early $V_i$--tooth pair now costs at least $H(ft/8)^N\ge100N$ against a feasible remaining bill below $10N$. Subtracting $\sum_i x_i$ leaves exactly the reduced problem.
+Finally the factors $1+iT$ are coprime to one another and to $J$ and the live labels, since index differences divide $T$. In a valuation relation their prime coordinates eliminate the pad coefficients first. The live numerators $1+jM$ likewise avoid all other live numerators and all live denominators, eliminating the remaining coefficients. This gives full rank $2N$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:comb-hull}]
+Number sites $0,\ldots,m-1$ and denote the endpoint base by $S$. A neutral tooth can be paired first and removed for its anchor price: deleting it saves its first charge, at least that price, without changing later charges. Sort remaining teeth by (gain, site). State $(j,h)$ has sites $[0,j]$ and all their teeth of global rank at most $h$. Write its price as $S z_{j,h}$.
+
+\paragraph{Prefix states.}
+Among optima minimize the sum of internal support sizes, then the sum of included tooth ranks over these supports. No support can contain a later tooth but omit an earlier eligible tooth whose anchor it contains. Otherwise, at the lowest common ancestor of the later tooth and earlier anchor, attach the earlier tooth to the anchor side instead of joining the two sides. Replay siblings separately on their incident sides until the earlier tooth originally entered, then reunite across the original edge. Each new intermediate support lies in the old one or in its version with the later tooth replaced by the earlier. Expansion and tooth order prevent any increase, and the first comparison strictly improves the tie-break. This works also within each prescribed prefix.
+Thus after paying the root, a state can split horizontally after $i<j$, keeping cutoff $h$ on both sides, or peel its largest tooth to $(j,h-1)$. Skip absent keys and stop at $j=0$. Only the left child of a split depends on $S$.
+
+Away from breakpoints each nontrivial state's slope lies in $[z_{j,h},2z_{j,h})$ (a bare singleton has slope zero). Indeed choose an optimum of minimum endpoint depth. A neutral step cannot follow another step on the endpoint path. After a spine sibling, join the two consecutive siblings off that path first: this costs just the first sibling's price, at most the earlier endpoint charge. After a tooth, commute the neutral step before the tooth, saving the expansion. Thus all charges after the first at least double and the slope is their sum, including the first, divided by $S$. Slopes are ordered by inclusion: a strict price increase at least doubles, and at equal prices the additional vertices are neutral insertions, each adding a nonnegative affine neighbor price by deletion.
+
+\paragraph{Eliminating balanced peels.}
+For an interval state $U$ write $P$ for its tooth product and $D(U)$ for the sum of bare pair prices on rightward-neutral spine edges. Its optimal cost $A(U)$ satisfies
+\[
+ D(U)\le A(U)<D(U)+2C(U),\qquad A(U)\ge D(U)+C(U)/2\quad(P\ge2).
+\]
+Each edge has one join paying at least its bare pair price. The root adds $C(U)$ less at most one already counted pair, worth at most $C(U)/P$. For the upper bound build maximal neutral runs from right to left without teeth, paying the bare prices. Join the runs left to right and append the teeth. These remaining charges at least double after the first and end at $C(U)$.
+
+Let $q$ be the largest tooth. If a split leaves tooth product at least $8q$ on the left and left price at most $C(U)/(8q)$, its right price is also at most $C(U)/(8q)$ by expansion and insertion of the left teeth. Excluding the common root, the split costs less than $D(U)+C(U)/(2q)$, whereas the peel costs at least that much since its neutral bill is unchanged and $P/q\ge2$. Delete the peel in this case. A surviving peel requires $P<64q^3$: otherwise the first prefix reaching tooth product $8q$ has product at most $8q^2$, leaving at least $8q$ on the right.
+
+\paragraph{Ordering the alternatives.}
+Suppose $q$ lies at $a$. For $a\le i<j$ put $Y_i=z_{j,h}/z_{i,h}=z_{j,h-1}/z_{i,h-1}$. Discard the split if $Y_i\le q-1$: stripping $q$ from its left plan saves strictly more than $(q-1)S z_{i,h-1}$ by deleting its first charge and reducing every ancestor by fraction $1-1/q$. Peeling can use this stripped split for only $S z_{j,h-1}$ extra. This domination holds even if another split already beats peeling.
+Call a remaining split near if $i\ge a$ and $Y_i<2q$; all others are safe, including all splits when toothless. At each state consider two lists ordered by $i$: all remaining splits, and safe splits followed by the surviving peel, if any. Split slopes are ordered by inclusion. The peel slope dominates each safe split's slope by inclusion for $i<a$, and otherwise because $Y_i\ge2q$ makes the peel price at least twice the left price. In either list later-minus-earlier differences are nondecreasing by continuity. The smallest minimizing index can only decrease.
+Partition the window at changes of these indices, ignoring empty lists. There are at most $2j$ changes per state, hence at most $1+(m+1)m(m-1)$ open cells. Within a cell the only possible binary choice is a peel winning the second list against a near split winning the first. Otherwise one fixed option suffices.
+
+\paragraph{Counting choices along an endpoint path.}
+While more than four teeth remain, group successive binary choices, ignoring forced steps. End a group after five choices, loss of its starting maximum $q$, arrival at four or fewer teeth, or termination. If $q$ disappears, $P$ drops to at most $P/q$. When $P>2^{12}$ the inequality $P<64q^3$ implies $\log_2 q>(\log_2 P)/6$, so the new logarithm is at most $5/6$ of the old one. Below that threshold each loss subtracts at least one.
+If $q$ survives five choices, all five were near splits. Each price ratio is at least $\max(2,q/2)$ by the gap and $Y_i>q-1$, so their product is at least $8q$. While $q$ survives no smaller tooth in the remaining prefix can have been peeled. This prefix was therefore a legal left child at the group's start. Its product must be below $8q$ or the initial peel would have been deleted. At most two teeth besides $q$ remain.
+Since initially $\log_2 P\le L$, at most $R$ groups suffice including a final incomplete one, giving at most $2^{5R}$ initial paths. With at most four teeth left, specify the positions where a binary choice takes the peel. There are at most four such positions among at most $2m$ transitions, since each step decreases $j$ or $h$. Each resulting path costs an affine function, as the off-path bills are independent of $S$. A line wins strictly on at most one interval per cell. Multiplying the three bounds proves the theorem.
+\end{proof}
+
+\paragraph{What fails without the gap.}
+For bare interval prices $g_i x_j$ on $[i,j]$, use bases $g_i x_i$, spine factors $1/(x_i g_{i+1})$ and tooth bases $p_i$ with factors $1/x_0$. Include all interval teeth, writing $A_{ij}$ for the optimum. Multiply $g_0$ by $S$ near $1$. All gains in the following examples exceed one. For $x=(4,5,6)$, $g=(9,8,4)$, $p=(6,5,5)$, the slopes of $A_{01}$ and $A_{02}$ at $1$ are $11880/64$ and $11556/64$ respectively (Z51). For $x=(8,10,11,12)$, $g=(13,12,11,8)$, $p=(9,10,11,9)$ one obtains $A_{02}+A_{13}-A_{12}-A_{03}=1800/4096$ at $1$ (Z52). Both calculations follow by minimizing over the last cut edge.

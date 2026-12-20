@@ -1,0 +1,1577 @@
+{
+  "minimum_complexity_control_query_id": "4a_4a1",
+  "pilot_query_count": 49,
+  "queries": [
+    {
+      "connected_support_count": 48,
+      "density_bin": "dense",
+      "m": 7,
+      "n": 7,
+      "query_id": "10a_199175175b5c971182f0063194383f828e4dc6f3",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/10a_199175175b5c971182f0063194383f828e4dc6f3.csv",
+      "source_sha256": "64b3124ec2c88754b140cd411486fb28d29de6642bc29f60e1f028973fb4e527",
+      "strata": [
+        "graph_density_dense"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 3,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 7,
+        "n": 7,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 48,
+      "density_bin": "dense",
+      "m": 7,
+      "n": 7,
+      "query_id": "10a_1af37a20a5bd50336d08e904e4a9b8889841614f",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/10a_1af37a20a5bd50336d08e904e4a9b8889841614f.csv",
+      "source_sha256": "d8cfaac7ec0e315888523abed4bbf073d95e06c197d800585bc313df29b4b8cf",
+      "strata": [
+        "graph_density_dense"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 3,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 7,
+        "n": 7,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 48,
+      "density_bin": "dense",
+      "m": 7,
+      "n": 7,
+      "query_id": "10a_681fcea217cf27bc3e8537cb5d20350d149ee3c3",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/10a_681fcea217cf27bc3e8537cb5d20350d149ee3c3.csv",
+      "source_sha256": "c2d4958bf41aff26bfd57d1c75eac3b59c9b298e52a8675d828c25d584830b22",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 3,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 7,
+        "n": 7,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 48,
+      "density_bin": "dense",
+      "m": 7,
+      "n": 7,
+      "query_id": "10a_ace381ff6e5eed48bcffa002e9da25e3162e7dc7",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/10a_ace381ff6e5eed48bcffa002e9da25e3162e7dc7.csv",
+      "source_sha256": "3e94af32e87d305de82714fbf4000ad58ac97e167229f75f68832059252945f5",
+      "strata": [
+        "graph_density_dense"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 3,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 7,
+        "n": 7,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 48,
+      "density_bin": "dense",
+      "m": 7,
+      "n": 7,
+      "query_id": "10a_f33c42be8454d0e1823e578572022699fb67185d",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/10a_f33c42be8454d0e1823e578572022699fb67185d.csv",
+      "source_sha256": "f3cdc24000a30a765040fb6888e7ee55b4a858129c8300e8f3e00f1e38994dde",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 3,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 7,
+        "n": 7,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 48,
+      "density_bin": "dense",
+      "m": 7,
+      "n": 7,
+      "query_id": "10a_fe466f77ec0cd3dca2c428d45227925db297555a",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/10a_fe466f77ec0cd3dca2c428d45227925db297555a.csv",
+      "source_sha256": "387734fe72fa9182bb4fe040f13dfb706feb4ffeda0cd03a2ed166280655a0bd",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 3,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 7,
+        "n": 7,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 222,
+      "density_bin": "sparse",
+      "m": 11,
+      "n": 10,
+      "query_id": "11a_3926dbe8e4f85e3058785cb3446db5cbec995eff",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/11a_3926dbe8e4f85e3058785cb3446db5cbec995eff.csv",
+      "source_sha256": "002a0fcc3d40f5e588f7bb299c303a74c8bab3289f8d5f5a90bcb156980148b6",
+      "strata": [
+        "graph_density_sparse"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          4,
+          4,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 11,
+        "n": 10,
+        "triangle_count": 2
+      }
+    },
+    {
+      "connected_support_count": 107,
+      "density_bin": "moderate",
+      "m": 9,
+      "n": 9,
+      "query_id": "1a_1a1447",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/1a_1a1447.csv",
+      "source_sha256": "5d043fd21899234cf9612c375e93ecc325dd151064e805b024b23338a1a1f220",
+      "strata": [
+        "graph_density_moderate"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 9,
+        "n": 9,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 107,
+      "density_bin": "moderate",
+      "m": 9,
+      "n": 9,
+      "query_id": "1a_1a1776",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/1a_1a1776.csv",
+      "source_sha256": "9fb0ff283833112b03a9f85ec31f86731cb2967b4d6afaea1d9dc9cbf3fe6863",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 9,
+        "n": 9,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 107,
+      "density_bin": "moderate",
+      "m": 9,
+      "n": 9,
+      "query_id": "1a_1a1994",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/1a_1a1994.csv",
+      "source_sha256": "7b36c9ecdb553372534f31b01194782b50c98e464e7e70f8a87c7879584c2b7c",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 9,
+        "n": 9,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 107,
+      "density_bin": "moderate",
+      "m": 9,
+      "n": 9,
+      "query_id": "1a_1a2914",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/1a_1a2914.csv",
+      "source_sha256": "e947c84d258711ecf96b37e173a935718ea88f8824e7fdb94707818dcf3524ec",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 9,
+        "n": 9,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 290,
+      "density_bin": "sparse",
+      "m": 11,
+      "n": 11,
+      "query_id": "2a_2a232",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/2a_2a232.csv",
+      "source_sha256": "7f87ff0215a0d416ccc005ecf65de90830e9cc1a4cba82a3e25fe0df57dc20ae",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          5,
+          3,
+          3,
+          3,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 11,
+        "n": 11,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 290,
+      "density_bin": "sparse",
+      "m": 11,
+      "n": 11,
+      "query_id": "2a_2a676",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/2a_2a676.csv",
+      "source_sha256": "da713402ee7fdf132e740bc7a4b14ff2762ef4b530e85217a4349a1baa186762",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          5,
+          3,
+          3,
+          3,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 11,
+        "n": 11,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 290,
+      "density_bin": "sparse",
+      "m": 11,
+      "n": 11,
+      "query_id": "2a_2a841",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/2a_2a841.csv",
+      "source_sha256": "e039e695de8c49ba860c6bcef633065b5a34c67581519241ddb2c8d8687c13b3",
+      "strata": [
+        "graph_density_sparse"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          5,
+          3,
+          3,
+          3,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 11,
+        "n": 11,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density_bin": "moderate",
+      "m": 12,
+      "n": 10,
+      "query_id": "3a_3a14",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a14.csv",
+      "source_sha256": "0aadff2fd0aadb5370ab5045ed4313d3a9ca543f04a2cc08a4f19f948dfcd99d",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density_bin": "moderate",
+      "m": 12,
+      "n": 10,
+      "query_id": "3a_3a176",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a176.csv",
+      "source_sha256": "238e15a645dee1475cfeb1d7f3e2ca6ef2e79a1b2fe0505eba5eb467b306ef94",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density_bin": "moderate",
+      "m": 12,
+      "n": 10,
+      "query_id": "3a_3a340",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a340.csv",
+      "source_sha256": "6da5ec97ce7dac08b1baeab5d9cd51abce4564be33a6b45a9bd5f3e16d17a7b5",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density_bin": "moderate",
+      "m": 12,
+      "n": 10,
+      "query_id": "3a_3a442",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a442.csv",
+      "source_sha256": "bd57b27e63f9e598e42335b0999a74f962437ed175d9065196e625596bd8c960",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density_bin": "moderate",
+      "m": 12,
+      "n": 10,
+      "query_id": "3a_3a668",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a668.csv",
+      "source_sha256": "7a1ee9df139784b8cef95488f955228c95c25918f007e4a44bea6a7b3bdbf5e2",
+      "strata": [
+        "graph_density_moderate"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density_bin": "moderate",
+      "m": 12,
+      "n": 10,
+      "query_id": "3a_3a685",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a685.csv",
+      "source_sha256": "a671f77babde9753f8663695de3bbc7766bc909aa573463585ec3147904a5fc6",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density_bin": "moderate",
+      "m": 12,
+      "n": 10,
+      "query_id": "3a_3a721",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a721.csv",
+      "source_sha256": "b1a38b97aae0f299b949d573257b89829e74eb0a9448e13acc4243c1bb52020a",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 230,
+      "density_bin": "moderate",
+      "m": 12,
+      "n": 10,
+      "query_id": "3a_3a933",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/3a_3a933.csv",
+      "source_sha256": "a52cc8b2e94225d3aabb7cce5a1eb20e74fb381b9e891a821f2121158a891406",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 4,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 37,
+      "density_bin": "dense",
+      "m": 8,
+      "n": 6,
+      "query_id": "4a_4a1",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/4a_4a1.csv",
+      "source_sha256": "719b0403d74812b8978ff53bd1fb4df8b011e942f958232aa46e771723fc8bb4",
+      "strata": [
+        "minimum_complexity_real_query_control"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 2,
+        "degree_sequence_desc": [
+          4,
+          4,
+          3,
+          3,
+          1,
+          1
+        ],
+        "m": 8,
+        "n": 6,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 37,
+      "density_bin": "dense",
+      "m": 8,
+      "n": 6,
+      "query_id": "4a_4a161",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/4a_4a161.csv",
+      "source_sha256": "0b52919a35fd4539ea63d8e8ce6f3677fa792c3a60c141876e5d0f09ca32e698",
+      "strata": [
+        "graph_density_dense"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 2,
+        "degree_sequence_desc": [
+          4,
+          4,
+          3,
+          3,
+          1,
+          1
+        ],
+        "m": 8,
+        "n": 6,
+        "triangle_count": 4
+      }
+    },
+    {
+      "connected_support_count": 219,
+      "density_bin": "moderate",
+      "m": 12,
+      "n": 10,
+      "query_id": "5a_5a146",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/5a_5a146.csv",
+      "source_sha256": "47b4bb2a7b38257628b5bf9f3488fbda25aa59fa9ea124e003acb91c8b8b2321",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          5,
+          4,
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 3
+      }
+    },
+    {
+      "connected_support_count": 219,
+      "density_bin": "moderate",
+      "m": 12,
+      "n": 10,
+      "query_id": "5a_5a546",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/5a_5a546.csv",
+      "source_sha256": "3e781105c748711ef9a319687198e2d13d124389d45f7c69f9a54d6d144744a4",
+      "strata": [
+        "graph_density_moderate"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          5,
+          4,
+          4,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 12,
+        "n": 10,
+        "triangle_count": 3
+      }
+    },
+    {
+      "connected_support_count": 1413,
+      "density_bin": "sparse",
+      "m": 18,
+      "n": 14,
+      "query_id": "6a_6a181",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/6a_6a181.csv",
+      "source_sha256": "8350b7946b050411d99ac27f6f3c1bbe8d3327bea44fac949ece196916f0c715",
+      "strata": [
+        "high_relation_count_n=14"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 6,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 18,
+        "n": 14,
+        "triangle_count": 6
+      }
+    },
+    {
+      "connected_support_count": 1413,
+      "density_bin": "sparse",
+      "m": 18,
+      "n": 14,
+      "query_id": "6a_6a297",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/6a_6a297.csv",
+      "source_sha256": "05f6d38320cc4f870792d4ef45137cc0d86c1f4776c88a2d1154a194c11726ec",
+      "strata": [
+        "high_relation_count_n=14"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 6,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 18,
+        "n": 14,
+        "triangle_count": 6
+      }
+    },
+    {
+      "connected_support_count": 1413,
+      "density_bin": "sparse",
+      "m": 18,
+      "n": 14,
+      "query_id": "6a_6a304",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/6a_6a304.csv",
+      "source_sha256": "2548d5b439466200854d1b4181aad4b38f7d5e5f612e2708ab3d78b72cf5ad55",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 6,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 18,
+        "n": 14,
+        "triangle_count": 6
+      }
+    },
+    {
+      "connected_support_count": 1413,
+      "density_bin": "sparse",
+      "m": 18,
+      "n": 14,
+      "query_id": "6a_6a337",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/6a_6a337.csv",
+      "source_sha256": "ccbc27d15d18f8a6be95c1b21161d10af01cae492eb370ce4bd1f2548a020d0c",
+      "strata": [
+        "high_relation_count_n=14"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 6,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 18,
+        "n": 14,
+        "triangle_count": 6
+      }
+    },
+    {
+      "connected_support_count": 1413,
+      "density_bin": "sparse",
+      "m": 18,
+      "n": 14,
+      "query_id": "6a_6a340",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/6a_6a340.csv",
+      "source_sha256": "8e9361edbc67d026d6f7a7a27969e10087f6a8fbfcdf962e0b8a0a1f0ec9c9cd",
+      "strata": [
+        "graph_density_sparse"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 6,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 18,
+        "n": 14,
+        "triangle_count": 6
+      }
+    },
+    {
+      "connected_support_count": 1413,
+      "density_bin": "sparse",
+      "m": 18,
+      "n": 14,
+      "query_id": "6a_6a387",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/6a_6a387.csv",
+      "source_sha256": "503db93058cada02e00ec03f2eaf9a37cbf77c9c5b7050bb2e92e1b0df5d225c",
+      "strata": [
+        "high_relation_count_n=14"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 6,
+        "degree_sequence_desc": [
+          5,
+          5,
+          4,
+          4,
+          3,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 18,
+        "n": 14,
+        "triangle_count": 6
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density_bin": "sparse",
+      "m": 16,
+      "n": 16,
+      "query_id": "7a_7a102",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a102.csv",
+      "source_sha256": "4e186a84dc387c901e2cdf601bd9e7e2653e12e117419a6ac0f80555c76ad2b3",
+      "strata": [
+        "high_relation_count_n=16"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density_bin": "sparse",
+      "m": 16,
+      "n": 16,
+      "query_id": "7a_7a12",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a12.csv",
+      "source_sha256": "bb96de236a1d634b2faed1af30b28cee82b54c2aaf105a8ac20321ecb99cf495",
+      "strata": [
+        "high_relation_count_n=16"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density_bin": "sparse",
+      "m": 16,
+      "n": 16,
+      "query_id": "7a_7a120",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a120.csv",
+      "source_sha256": "8a8eb8b813b4131e6f04eb0c2702adc442512ba5f7db0bb3694717ab636a699a",
+      "strata": [
+        "high_relation_count_n=16"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density_bin": "sparse",
+      "m": 16,
+      "n": 16,
+      "query_id": "7a_7a128",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a128.csv",
+      "source_sha256": "703d53ea52d3ebaba172d436f107ccf55ad9efd1c37a1b443cc960bb53c9d04c",
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density_bin": "sparse",
+      "m": 16,
+      "n": 16,
+      "query_id": "7a_7a139",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a139.csv",
+      "source_sha256": "5a1d8ad8c0f8f37b81ea049cfbe58c45d7015d6dfce14a705541d8582a70e9f6",
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density_bin": "sparse",
+      "m": 16,
+      "n": 16,
+      "query_id": "7a_7a143",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a143.csv",
+      "source_sha256": "19f396aab9b8e73bb98bbe6d62bd8ccba8b34d22820c5c321a37bad4d685a039",
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density_bin": "sparse",
+      "m": 16,
+      "n": 16,
+      "query_id": "7a_7a161",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a161.csv",
+      "source_sha256": "0315252098127bc6d319ef0fed2f49a73742a7232781be8281a2ed5fa4ccc372",
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density_bin": "sparse",
+      "m": 16,
+      "n": 16,
+      "query_id": "7a_7a19",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a19.csv",
+      "source_sha256": "df2e92e7f003120d6c515e53b324b3d80d0eaab86a0448bc51edaac261f1ac27",
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density_bin": "sparse",
+      "m": 16,
+      "n": 16,
+      "query_id": "7a_7a4",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a4.csv",
+      "source_sha256": "6044a66f83701eac2b813997583a57e2c0eddf1ac5772a170100e06569ec64df",
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density_bin": "sparse",
+      "m": 16,
+      "n": 16,
+      "query_id": "7a_7a54",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a54.csv",
+      "source_sha256": "8bff88f307cfa613f4ae58c800f672ac681fea248e0f28ac8936c19ff6707be4",
+      "strata": [
+        "high_relation_count_n=16"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density_bin": "sparse",
+      "m": 16,
+      "n": 16,
+      "query_id": "7a_7a56",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a56.csv",
+      "source_sha256": "f62707c9a73e8b1dba4a59d129daaa4e5f6e2c0be978bed0fbaf0e7908daaaff",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density_bin": "sparse",
+      "m": 16,
+      "n": 16,
+      "query_id": "7a_7a76",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a76.csv",
+      "source_sha256": "186ccaa4defc578f9eb2f5e2160a7bd6aa900937f859928d9d0e46a073977b19",
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 3120,
+      "density_bin": "sparse",
+      "m": 16,
+      "n": 16,
+      "query_id": "7a_7a79",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/7a_7a79.csv",
+      "source_sha256": "40ed6c85390a9d3bc3a61fca1c1a65ffd027dd0682f6cee2e24aa322771a5ff2",
+      "strata": [
+        "high_connected_support_count"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 8,
+        "degree_sequence_desc": [
+          6,
+          4,
+          3,
+          3,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 16,
+        "n": 16,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 469,
+      "density_bin": "sparse",
+      "m": 11,
+      "n": 12,
+      "query_id": "8a_8a379",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/8a_8a379.csv",
+      "source_sha256": "e85c41822bfb1fb3b36ed9beb572ef44640aa627be61cfd732d9b87c9e7560c5",
+      "strata": [
+        "graph_density_sparse"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          5,
+          3,
+          3,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 11,
+        "n": 12,
+        "triangle_count": 0
+      }
+    },
+    {
+      "connected_support_count": 89,
+      "density_bin": "moderate",
+      "m": 9,
+      "n": 9,
+      "query_id": "9a_0b15cf7e548dbbf36ef73638191354fbbf9477ed",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/9a_0b15cf7e548dbbf36ef73638191354fbbf9477ed.csv",
+      "source_sha256": "3e2b0d8191cec51239482a13a51d3732ee8a7f8f6371a3aa0e342ef1358c176f",
+      "strata": [
+        "graph_density_moderate"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 9,
+        "n": 9,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 89,
+      "density_bin": "moderate",
+      "m": 9,
+      "n": 9,
+      "query_id": "9a_9fb1f95d86b3b4ff22f8cbb4d02127750149ae3c",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/9a_9fb1f95d86b3b4ff22f8cbb4d02127750149ae3c.csv",
+      "source_sha256": "939473bb443005be3ab2d28bda88a16dea92aa67a61e661bb9d7958285204959",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 9,
+        "n": 9,
+        "triangle_count": 1
+      }
+    },
+    {
+      "connected_support_count": 89,
+      "density_bin": "moderate",
+      "m": 9,
+      "n": 9,
+      "query_id": "9b_971f248fb4cf0da2522a4c3827768b6cc8976fa0",
+      "source_path": "dpconv-reference/upstream/queries/ceb-imdb-full/9b_971f248fb4cf0da2522a4c3827768b6cc8976fa0.csv",
+      "source_sha256": "b714c66a16ee0928ccdf2855e6e393bf367827291b960b07a7107f4ef70b4264",
+      "strata": [
+        "deterministic_random_sample"
+      ],
+      "topology_profile": {
+        "articulation_vertex_count": 5,
+        "degree_sequence_desc": [
+          4,
+          3,
+          3,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1
+        ],
+        "m": 9,
+        "n": 9,
+        "triangle_count": 1
+      }
+    }
+  ],
+  "random_sample_query_ids": [
+    "9a_9fb1f95d86b3b4ff22f8cbb4d02127750149ae3c",
+    "3a_3a933",
+    "5a_5a146",
+    "9b_971f248fb4cf0da2522a4c3827768b6cc8976fa0",
+    "1a_1a2914",
+    "2a_2a232",
+    "3a_3a685",
+    "3a_3a14",
+    "10a_fe466f77ec0cd3dca2c428d45227925db297555a",
+    "7a_7a56",
+    "6a_6a304",
+    "1a_1a1776",
+    "10a_f33c42be8454d0e1823e578572022699fb67185d",
+    "10a_681fcea217cf27bc3e8537cb5d20350d149ee3c3",
+    "3a_3a176",
+    "3a_3a721",
+    "3a_3a442",
+    "3a_3a340",
+    "1a_1a1994",
+    "2a_2a676"
+  ],
+  "seed": "qj-r166-ceb-pilot-2026-11-07-v1",
+  "top_relation_levels": [
+    16,
+    14
+  ]
+}

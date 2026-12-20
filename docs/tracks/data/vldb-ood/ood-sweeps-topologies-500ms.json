@@ -1,0 +1,174 @@
+[
+  {
+    "suite": "ood-sweeps",
+    "total": 300,
+    "timeout_ms": 500,
+    "algorithms": {
+      "exact-auto": {
+        "solved_on_time": 300,
+        "solved_any": 300,
+        "solve_rate": 1.0,
+        "sgm_all_ms": 2.930007993106556,
+        "p50_solved_ms": 1.868041,
+        "p90_solved_ms": 15.978916,
+        "p99_solved_ms": 109.727751,
+        "sum_solved_ms": 2458.386698,
+        "dispatch_engines": {
+          "tree-bnb-quotient": 200,
+          "bf-dense-cyclic": 73,
+          "cyclic-wings": 27
+        }
+      },
+      "bushy-ikkbz": {
+        "solved_on_time": 297,
+        "solved_any": 297,
+        "solve_rate": 0.99,
+        "sgm_all_ms": 6.527353830188153,
+        "p50_solved_ms": 3.579916,
+        "p90_solved_ms": 69.785042,
+        "p99_solved_ms": 438.270584,
+        "sum_solved_ms": 8715.570007,
+        "dispatch_engines": {
+          "bushy-ikkbz": 300
+        }
+      },
+      "dpccp": {
+        "solved_on_time": 85,
+        "solved_any": 85,
+        "solve_rate": 0.2833333333333333,
+        "sgm_all_ms": 340.88040388405443,
+        "p50_solved_ms": 160.482208,
+        "p90_solved_ms": 366.806376,
+        "p99_solved_ms": 492.974,
+        "sum_solved_ms": 15565.733585000002,
+        "dispatch_engines": {
+          "dpccp": 300
+        }
+      },
+      "partition-tdsum": {
+        "solved_on_time": 147,
+        "solved_any": 147,
+        "solve_rate": 0.49,
+        "sgm_all_ms": 134.86243161669336,
+        "p50_solved_ms": 43.163416,
+        "p90_solved_ms": 301.8665,
+        "p99_solved_ms": 465.81125,
+        "sum_solved_ms": 13935.161665,
+        "dispatch_engines": {
+          "partition-tdsum": 300
+        }
+      }
+    },
+    "vs_exact_auto": {
+      "bushy-ikkbz": {
+        "gained": 3,
+        "lost": 0,
+        "shared": 297,
+        "gmean_speedup_on_shared": 2.0768172520880688,
+        "lost_cases": []
+      },
+      "dpccp": {
+        "gained": 215,
+        "lost": 0,
+        "shared": 85,
+        "gmean_speedup_on_shared": 43.58013701059748,
+        "lost_cases": []
+      },
+      "partition-tdsum": {
+        "gained": 153,
+        "lost": 0,
+        "shared": 147,
+        "gmean_speedup_on_shared": 12.551530648675424,
+        "lost_cases": []
+      }
+    }
+  },
+  {
+    "suite": "ood-topologies",
+    "total": 369,
+    "timeout_ms": 500,
+    "algorithms": {
+      "exact-auto": {
+        "solved_on_time": 355,
+        "solved_any": 355,
+        "solve_rate": 0.962059620596206,
+        "sgm_all_ms": 7.448306153477644,
+        "p50_solved_ms": 3.110875,
+        "p90_solved_ms": 157.989167,
+        "p99_solved_ms": 414.796208,
+        "sum_solved_ms": 13929.481124999998,
+        "dispatch_engines": {
+          "tree-bnb-quotient": 240,
+          "cyclic-wings": 32,
+          "cyclic-wings-bnb": 13,
+          "bf-dense-cyclic": 72,
+          "weighted-twin": 12
+        }
+      },
+      "bushy-ikkbz": {
+        "solved_on_time": 291,
+        "solved_any": 291,
+        "solve_rate": 0.7886178861788617,
+        "sgm_all_ms": 19.722226660993808,
+        "p50_solved_ms": 5.426084,
+        "p90_solved_ms": 122.545541,
+        "p99_solved_ms": 365.89475,
+        "sum_solved_ms": 10702.261582000001,
+        "dispatch_engines": {
+          "bushy-ikkbz": 369
+        }
+      },
+      "dpccp": {
+        "solved_on_time": 70,
+        "solved_any": 70,
+        "solve_rate": 0.1897018970189702,
+        "sgm_all_ms": 384.2747463627726,
+        "p50_solved_ms": 243.109375,
+        "p90_solved_ms": 337.83625,
+        "p99_solved_ms": 497.932042,
+        "sum_solved_ms": 14172.793626,
+        "dispatch_engines": {
+          "dpccp": 369
+        }
+      },
+      "partition-tdsum": {
+        "solved_on_time": 87,
+        "solved_any": 87,
+        "solve_rate": 0.23577235772357724,
+        "sgm_all_ms": 301.14697633221374,
+        "p50_solved_ms": 66.247917,
+        "p90_solved_ms": 371.551208,
+        "p99_solved_ms": 480.240875,
+        "sum_solved_ms": 11275.058043999998,
+        "dispatch_engines": {
+          "partition-tdsum": 369
+        }
+      }
+    },
+    "vs_exact_auto": {
+      "bushy-ikkbz": {
+        "gained": 65,
+        "lost": 1,
+        "shared": 290,
+        "gmean_speedup_on_shared": 2.3004356688624386,
+        "lost_cases": [
+          "ood-caterpillar-n70-pkfk-contracting-3"
+        ]
+      },
+      "dpccp": {
+        "gained": 285,
+        "lost": 0,
+        "shared": 70,
+        "gmean_speedup_on_shared": 237.92700971142543,
+        "lost_cases": []
+      },
+      "partition-tdsum": {
+        "gained": 268,
+        "lost": 0,
+        "shared": 87,
+        "gmean_speedup_on_shared": 44.66826225602251,
+        "lost_cases": []
+      }
+    }
+  }
+]
