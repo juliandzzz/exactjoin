@@ -1,0 +1,177 @@
+\section{Exact model and common preliminaries}
+\label{sec:prelim}
+
+\subsection{Plans, cardinality models, and work}
+\label{sec:contract}
+
+Let $G=(V,E)$ be a connected, simple, undirected query graph on $n=|V|$ relations (a tree unless stated otherwise). Write $P_n$ for an $n$-vertex path and $K_{1,m}$ for a star with $m$ spokes; a \emph{spider} consists of paths meeting at a common hub. A \emph{support} is a nonempty connected vertex set $S \subseteq V$. A binary \emph{plan} $T$ for $S$ is a single leaf when $|S|=1$; otherwise its root joins two disjoint nonempty child supports $L,R$ linked by at least one crossing edge in $E$ and recursively plans $L$ and $R$. This convention forbids cross products, so every intermediate support is connected. A \emph{cherry} joins two leaves; write $h(T)$ (or $h$ when $T$ is clear) for the number of cherries. For $n \ge 2$, a plan is \emph{left-deep} (LD) precisely when $h(T)=1$, equivalently when every internal join has a leaf child (up to child swaps). Bushy optimization permits all legal binary trees; unless build and probe have asymmetric roles, binary plan child order is immaterial.
+
+Given a nonnegative support cost $C(S)$ and the set $\mathcal{I}(T)$ of internal supports of $T$, the classical root-inclusive output work and family optimum are
+\[
+  \Cout(T)=\sum_{S\in\mathcal{I}(T)} C(S),\qquad \opt_{\mathcal{T}}=\min_{T\in\mathcal{T}} \Cout(T).
+\]
+Leaves are free and the root $V$ is charged. We omit the subscript $\mathcal{T}$ for unrestricted bushy optimization and keep the same notation when $\Cout$ is replaced by a physical or multi-query objective. Throughout the monograph, support sizes $C(S)$ arise from two concrete models.
+
+\paragraph{Explicit finite bags.}
+Each relation $D_v$ is a finite list of rows carrying private row identities. Each edge imposes an equality predicate between one key attribute at each endpoint, with no nulls and no independence assumption across attributes of a row. Write $C_D(S)$ (or $C(S)$ when $D$ is fixed) for the number of assignments of one row identity per vertex in $S$ satisfying every internal edge equality; identical payloads count with multiplicity, and projections to fewer row identities deduplicate only when explicitly stated. On a tree, rooting $S$ arbitrarily and propagating per-key child multiplicities bottom up computes $C_D(S)$ in polynomial time without enumerating the join output. If every relation has at most $M$ rows, $C_D(S)$ has $O(1 + n\log(M+1))$ bits.
+
+\paragraph{Factorized multiplicative inputs.}
+Given positive rational base cardinalities $b_v$, edge selectivities $f_e > 0$ (with $0 < f_e \le 1$ in hardness constructions), and a floor $F \ge 0$, define the raw product $P(S)$, clipped cardinality $C(S)$, and directed edge multiplier $q_{v\to u}$ by
+\[
+  P(S)=\prod_{v\in S} b_v\prod_{e\in E[S]} f_e,\qquad C(S)=\max\{F, P(S)\},\qquad q_{v\to u}=b_v f_{uv}.
+\]
+(Keeping $P(S)$ for raw multiplicative products reserves $c(x,y,z)$ exclusively for local physical join cost functions in \cref{sec:cost-models}.) Unless specified, $F=0$; clipping never feeds back into $P(S)$. Attaching vertex $v$ to an existing support through neighbor $u$ multiplies raw size by $q_{v\to u}$. A tree is \emph{contracting} if $q_{v\to u}\le 1$ in both directions on every edge, \emph{expanding} if every $q_{v\to u}\ge 1$, and \emph{strictly} so when all inequalities are strict. On explicit finite bags, an exact product promise means $C_D(S) = P(S)$ on \emph{every} connected support at $F=0$, not merely on singletons and pairs. In the online model (\cref{sec:online}), factor intervals have rational endpoints while realized factors vary continuously between them.
+
+\paragraph{Tied equivalence classes.}
+In \cref{sec:physical} we also consider hypergraphs of tied join equivalence classes (ECs), using the primal graph (two vertices adjacent whenever they share an EC) for plan legality. Each EC $e$ has $|e|\ge 2$ members and contributes $f_e^{\max(0,|e\cap S|-1)}$ to $P(S)$; the \emph{rank} is $\max_e |e|$. A connected hypergraph is \emph{Berge-acyclic} when its vertex--EC incidence graph is a tree. Every join then crosses exactly one EC (two would close an incidence cycle through the connected children), giving $P(L\cup R)=f_e P(L)P(R)$, and each EC crosses exactly $|e|-1$ times.
+
+\paragraph{One-target primitives.}
+Three single-query building blocks recur across Parts~I--III:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \emph{Contracting trees collapse to LD:} at a deepest join of two nonsingleton supports $A,B$ with $C(A)\le C(B)$, keeping $A$ and attaching $B$ vertex-by-vertex in connected order replaces $|B|-1$ charges of at least $C(B)$ with $|B|-1$ charges of at most $C(A)$ while leaving the root unchanged. Repeating yields an LD optimum~\cite{deng2026theory}.
+  \item \emph{Path interval DP:} on a path $P_n$, connected supports are contiguous intervals, so minimizing $C([i,j]) + \min_{i\le k<j}(D(i,k)+D(k+1,j))$ with $D(i,i)=0$ solves $\Cout$ in $O(n^3)$ operations.
+  \item \emph{Tree LD rank sorting (IKKBZ):} fixing a seed edge on a tree orients all remaining attachments outward. Under any linear step law $x\mapsto p_v x$ with charge $q_v x + r_v$ ($p_v>0$, $q_v x+r_v$ independent of the remaining suffix), the adjacent-swap difference between $u$ and $v$ is proportional to $\operatorname{rank}(u)-\operatorname{rank}(v)$ with $\operatorname{rank}(v)=(p_v-1)/q_v$ (for $r_v=0$), yielding the classical polynomial tree-sequencing algorithm~\cite{monma1979sequencing,ibaraki1984,ikkbz1986}. For $\Cout$ on a star, $q_v=p_v$ and $r_v=0$, so LD simply sorts spokes by nondecreasing $q_{v\to 0}$.
+\end{itemize}
+
+\paragraph{Complexity conventions.}
+Work threshold decisions compare the optimum against a binary-encoded rational cap (using explicit rows unless a compact representation is specified); all hardness reductions separate yes and no instances strictly. Write \emph{S-$\NP$-c} for strong $\NP$-completeness (polynomially bounded integer numerators, denominators, and cap); our strong constructions carry inverse-polynomial relative gaps, ruling out an FPTAS unless $\Pclass=\NP$. We count arithmetic operations separately from cardinality evaluation, take competitive or approximation ratios only for positive optima, and denote fixed-parameter tractability in parameter $s$ by $\FPT(s)$ ($f(s)\,\mathrm{poly}(N)$) versus $\XP(s)$ ($N^{f(s)}$). Local parameters such as $k$ carry section-scoped meanings (e.g., number of targets in \cref{sec:shared}, explicit scenarios in \cref{thm:explicit}). Logical work is not physical runtime~(\cref{sec:cost-models}; \cite{deng2026exactjoin}), so each execution check below reports the exact plans compared, measurement protocol, and any ranking reversal.
+
+\subsection{Opening finite witnesses}
+\label{sec:opening-witnesses}
+
+Before developing the general theory, \cref{tab:zoo} collects five compact factorized witnesses that break natural structural shortcuts in Part~III, followed by three explicit finite-database witnesses that drive Part~II.
+
+\begin{table}[htbp]
+\centering
+\caption{Compact floor-free factorized witnesses separating structural shortcuts in Part~III. Digits denote vertices, strings denote supports, and path factors follow vertex order.}
+\label{tab:zoo}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{1.55cm} Y Y @{}}
+\toprule
+\textbf{Witness} & \textbf{Instance} & \textbf{Failed restriction} \\
+\midrule
+\textbf{W1} (\S\ref{sec:shared}) & $P_4$, unit bases, factors $(1/2,1/2,1/10)$; targets $01,0123$ & LD in both targets: $27/40$ instead of $5/8$. \\
+\textbf{W2} (\S\ref{sec:shared}) & $P_5$, bases $(4,16,1,8,2)$, factors $(1/16,1/8,1/4,1/4)$; targets $0123,1234$ & Mutually laminar overlap supports: $9$ instead of $17/2$. \\
+\textbf{W3} (\S\ref{sec:physical}) & ECs $012,03$, unit data, no initial keys, $\sigma=1$, $\gamma=0$ & Equal logical costs, unequal shuffle costs: $5$ vs.\ $6$. \\
+\textbf{W4} (\S\ref{sec:physical}) & Hub size $1$, leaves $2,4$, unit factors and rates; leaves keyed inward, hub keyed to leaf $4$ & Broadcasting only a smaller input: $13$ instead of $12$. \\
+\textbf{W5} (\S\ref{sec:online}) & $P_4$, bases $(1,16,1,16)$, factors $(1,1/8,t)$, $1/32\le t\le 1$ & Endpoints give feedback risks $(16/9,23/16)$ instead of $(11/6,3/2)$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Reading \cref{tab:zoo}.}
+In \textbf{W1}, every LD parenthesization of $0123$ that emits $01$ costs at least $27/40$, whereas the bushy tree $(01)(23)$ pays $1/2 + 1/10 + 1/40 = 5/8$.
+In \textbf{W2}, the two internal support lists $\{12,012,0123\}$ and $\{23,234,1234\}$ cost $7/2$ and $5$ (total $17/2$); their only crossing pair on the overlap is $\{12,23\}$, and forbidding crossing overlap supports raises the minimum union charge over all $5\times 5$ parenthesizations to $9$.
+In \textbf{W4}, broadcasting the larger leaf of size $2$ to the size-$1$ hub preserves the hub's key on leaf $4$ so the final shuffle moves nothing (network cost $2$ plus outputs $2+8=12$); restricting broadcasts to the smaller input costs at least $1$ on the first join and loses the key, raising the minimum to $13$ (starting with leaf $4$ costs at least $4+8+2=14$).
+Witnesses \textbf{W3} and \textbf{W5} are derived directly in \cref{sec:physical,sec:online}.
+
+\begin{example}[A shrinking path under maintenance]
+\label{ex:maintained-path}
+On $P_4$ take unit base sizes and three edge selectivities $3/4$, so every length-$k$ interval has size $(3/4)^{k-1}$. A left-deep plan forms a pair and a triple before the root; the balanced shape forms two pairs. Because $(3/4)^2 < 3/4$, the static optimum is strictly left-deep. Maintaining one fixed plan under equally frequent single-relation updates charges a pair twice and a triple three times. Including the common root $4(3/4)^3$, the two maintenance bills are
+\[
+  \underbrace{2\cdot 2(3/4)+4(3/4)^3}_{\text{two pairs}}
+  =\frac{75}{16}<\frac{39}{8}=
+  \underbrace{2(3/4)+3(3/4)^2+4(3/4)^3}_{\text{pair and triple}}.
+\]
+Even though the triple shrinks intermediate cardinality, three update sources hit it instead of two, reversing the optimum by $3/16$.
+\end{example}
+
+\begin{example}[A path without dangling rows]
+\label{ex:two-colors}
+On $P_{12}$ join adjacent tables by color. Give every table one red and one blue row, except tables $6$ and $7$, which hold $N$ rows of each color. Every row extends to the full $2N^2$-row answer, so no intermediate exceeds $2N^2$ rows. Any LD plan reaches both middle tables by its seventh relation and pays $2N^2$ at least six times, costing $\ge 12N^2$. Joining each six-table half separately and crossing the middle edge at the root pays $2N^2$ once while the ten remaining joins cost at most $2N$ each, giving a ratio approaching $\lfloor 12/2\rfloor = 6$. On $n$ tables the tight LD supremum is $\lfloor n/2\rfloor$, whereas a recursive minimax split guarantees cost strictly below $4\opt$ independently of $n$ (\cref{thm:reduced-four}).
+\end{example}
+
+\begin{example}[Two walks with identical statistics]
+\label{ex:walk-twins}
+On $A(x)\bowtie B(x,y)\bowtie C(y)$, give $A$ and $C$ multiplicities $1,8,64$ at keys $0,1,2$ and $1$ at each of $71$ fresh keys. In $B$ place the cycle $0\to 1\to 2\to 0$, opposite arrows between $1$ and each of $7$ fresh keys, and self-loops on the remaining keys; reverse every arrow in $B$ to obtain the twin database. Every row joins, all column histograms coincide, and all six connected counts match:
+\[
+   (A,B,C,AB,BC,ABC)=(144,81,144,200,200,760).
+\]
+Under Wander Join~\cite{li2016wander} with the reciprocal-probability estimator, the per-attempt second moments from roots $A,B,C$ are $37{,}905{,}408$, $21{,}648{,}384$, and $1{,}327{,}104$ in the first database and the exact reverse in the second. A fair coin over $\{A,C\}$ minimizes the worst-case conditional moment yet still suffers a $473/32$ factor above the informed root. Keeping the exact same walks but dividing by the answer probability \emph{averaged over the coin} drops the second moment to $1{,}327{,}104$ in both databases with zero extra samples.
+\end{example}
+
+\subsection{Unified star meta-theory: local exchange (\texorpdfstring{$U_1$}{U1}) and denominator budgets (\texorpdfstring{$U_2$}{U2})}
+\label{sec:star-meta}
+
+A star $K_{1,m}$ admits no bushy alternative: every cross-product-free join tree is a permutation of its $m$ spokes around the hub. Across cost models, real operators, spills, and distributed execution, two independent questions govern tractability: (1)~when does a two-step local exchange rule determine a globally optimal permutation? and (2)~when sorting fails, does an explicit finite database already pay for enumerating subsets of the product chart?
+
+\subsubsection{Local exchange criterion (\texorpdfstring{$U_1$}{U1}) and log-derivative dichotomy}
+Fix a hub and distinct spoke identities $1, \dots, m$. Executing spoke $i$ from state $s$ pays $c_i(s)$ and transitions $s \leftarrow T_i(s)$; write $J_s(w)$ for the total cost along a word $w$, including its final step. A \emph{residual subproblem} starts from any reachable context $s$ and schedules any subset of the remaining spokes. Set $\Delta_{ij}(s) := J_s(ij) - J_s(ji)$ and place a directed arc $i \to j$ whenever $\Delta_{ij}(s) < 0$ in some reachable context.
+
+\begin{theorem}[Exact local exchange certificate $U_{1a}$]
+\label{thm:u1a}
+There exists a single global order whose restriction solves every residual subproblem, and for which every adjacent swap gap equals its two-step gap against every legal suffix, if and only if:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Future invariance:} $T_j T_i s$ and $T_i T_j s$ assign identical cost to every common remaining suffix word.
+  \item \textbf{Sign consistency:} the preference graph contains no opposite pair of arcs ($i \to j$ and $j \to i$).
+  \item \textbf{Order consistency:} the preference graph contains no simple directed cycle of length at least~$3$.
+\end{enumerate}
+Moreover, deleting any single condition independently admits $\NP$-completeness even on strictly contracting scalar stars (with two identical half-pivots and one state bit for Future; two increasing convex prices $F_A(x) = 2x + x^2$, $F_B(x) = x + 2x^2$ for Sign; and weighted feedback-arc costs for Order).
+\end{theorem}
+\begin{proof}
+\emph{Equivalence.} Suppose (1)--(3) hold. By (2) and (3) the preference graph is a DAG, so it admits a topological ordering $\pi$. For any residual subproblem from reachable state $s$ and any permutation $w$, swapping an adjacent out-of-order pair $(j,i)$ with $i$ preceding $j$ in $\pi$ changes total cost by $J_{s'}(ji) - J_{s'}(ij) = -\Delta_{ij}(s') \ge 0$ because Future invariance cancels the common suffix and $j \not\to i$. Bubble-sorting any word to the restriction of $\pi$ never increases cost, so $\pi$ solves every residual subproblem with suffix-independent swap gaps. Conversely, if a single order $\pi$ satisfies both properties, suffix independence of adjacent swap gaps immediately forces Future invariance on every legal suffix; if $i \to j$ and $j \to i$ both occurred in reachable contexts then swapping $(i,j)$ would strictly beat $\pi$ on one residual pair; and a directed cycle $i_1 \to \dots \to i_k \to i_1$ ($k\ge 3$) would violate $\pi$ on at least one arc's two-spoke residual problem.
+
+\emph{Independent hardness upon deleting one condition.} For positive \textsc{Subset Sum} integers $w_1,\dots,w_n$ with $N=\sum w_i$ and target $1\le T\le N$, set $L:=16N^2$, $q_i:=1-w_i/L$, and $u:=1-T/L$. Any subset of sum $z$ has product $Q=\prod_{i\in S} q_i$ satisfying
+\[
+  0 \le Q - \bigl(1 - z/L\bigr) \le \frac{z^2}{2L^2} \le \frac{1}{32L},
+\]
+by telescoping $1-Q$ as the sum of decrements times prior products and bounding the shortfall by pairwise products. Hence $(Q-u)^2 < 1/(4L^2)$ if and only if $z=T$.
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Drop Future only:} add two identical pivots with multiplier $1/2$. Start at $(x,b)=(1,0)$, set $b\leftarrow 1$ after a pivot and $b\leftarrow 0$ otherwise, and charge $(1-q_i)x + b\varepsilon(2x-u)^2$ with $\varepsilon = \min_i(1-q_i)/8$. The first term telescopes; every two-step local gap prefers regular spokes before pivots by $-\varepsilon(x-u)^2\le 0$, preserving Sign and Order. Yet the first pivot must precede at least one successor, incurring $\varepsilon(Q-u)^2$ where $Q$ is the prefix product before it, while the second pivot goes last with no surcharge; deciding cost below the telescoped baseline plus $\varepsilon/(4L^2)$ solves \textsc{Subset Sum}.
+  \item \emph{Drop Sign only:} charge $F_a(x)-F_a(q_i x)$ using $F_A(x)=2x+x^2$ for regular items and $F_B(x)=x+2x^2$ for a single half-pivot from $x_0=1/(3u)$. Products commute (Future holds) and every arc touches the unique pivot (no $3$-cycle, so Order holds). The bill equals the all-$A$ telescope plus $\tfrac{3}{4}x_0^2((Q-u)^2-u^2)$, again isolating $z=T$.
+  \item \emph{Drop Order only:} maintain the joined subset $S$ (while halving a dummy scalar coordinate) and charge $\sum_{j\in S} a_{ij}$ for a nonnegative directed arc-weight matrix $a$. Future holds (order inside $S$ does not affect later sums) and every pair gap $a_{ji}-a_{ij}$ is state-independent (Sign holds), while minimizing total cost is the $\NP$-complete weighted \textsc{Feedback Arc Set} problem~\cite{garey1979}.\qedhere
+\end{itemize}
+\end{proof}
+
+For smooth scalar resource prices, \cref{thm:u1a} sharpens into a complete polynomial-time versus $\NP$-completeness dichotomy.
+
+\begin{theorem}[Smooth scalar price dichotomy $U_{1b}$]
+\label{thm:u1b}
+Fix a finite menu of nondecreasing rational polynomials $F_a$ on $(0, \infty)$, where spoke $(a, q)$ ($0 < q < 1$) maps $x \mapsto qx$ and pays the resource-loss charge $F_a(x) - F_a(qx)$, with log-derivative operator $D := x\,\mathrm{d}/\mathrm{d}x$.
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item If the log-scale second derivatives $\{D^2 F_a\}$ form a chain in pointwise order on $(0, \infty)$, then sorting by ascending chain rank solves every instance in $O(m \log m)$ comparisons (and the chain test is decidable for any fixed menu by real polynomial sign tests).
+  \item Otherwise, exact decision is $\NP$-complete even with two price types, a single occurrence of the exceptional type, and its multiplier fixed.
+\end{enumerate}
+Similarly, for independent linear counters $x_k \leftarrow q_{ik} x_k$ charging $\sum_k a_{ik}(1 - q_{ik}) x_k$, sorting succeeds if and only if the rate vectors form a coordinatewise chain, and is $\NP$-complete otherwise.
+\end{theorem}
+\begin{proof}
+Writing $(R_q F)(x) := F(qx)$, the adjacent swap gap between $(a, q)$ and $(b, p)$ is the double log-integral
+\[
+  (1 - R_q)(1 - R_p)(F_a - F_b)(x) = \int_{\log q}^0 \int_{\log p}^0 D^2(F_a - F_b)(x e^{s+t})\,\mathrm{d}t\,\mathrm{d}s.
+\]
+If $\{D^2 F_a\}$ is a pointwise chain on $(0,\infty)$, every integrand has fixed sign everywhere, so Sign and Order hold alongside multiplicative commutativity (Future), and \cref{thm:u1a} yields $O(m\log m)$ sorting. Conversely, if $D^2(F_B - F_A)$ crosses zero from negative to positive at $r_* > 0$, choosing a rational $p < 1$ close enough to~$1$ gives $G := (1 - R_p)(F_B - F_A)$ a strict local minimum $r$ with $G'(r) = 0$ and $G''(r) > 0$. Embedding \textsc{Subset Sum} via $q_i = 1 - w_i / L$ ($L = c N^2$) around a single $B$-pivot concentrates the excess $\lambda(x_0 Q - r)^2$ at the target sum $u = 1 - T/L$. For independent linear counters, the swap gap between spokes $i$ and $j$ is $\sum_k (a_{ik}-a_{jk})(1-q_{ik})(1-q_{jk})x_k$; this has fixed sign over all positive $x$ if and only if the vectors $a_i$ are coordinatewise comparable, and otherwise two incomparable coordinates reduce directly from \textsc{Subset Sum}.
+\end{proof}
+
+As a physical corollary, for floor-free scalar charges $c_i(x) = \gamma q_i x + \min(a_i x, B_i)$ ($\gamma \ge 0, a_i > 0, 0 < q_i \le 1$), two-way contraction ($B_i \ge a_i H q_i$ for all $i$) guarantees that an optimal schedule takes the constant branch at \emph{at most one} step and can be found in $O(m \log m)$ arithmetic operations (applying simultaneously to unkeyed-hub broadcast-hybrid stars in \cref{sec:physical} and build--probe stars in \cref{sec:exec}); dropping $B_i \ge a_i H q_i$ makes even $\gamma = 0, a_i = 1$ $\NP$-complete under strict outward contraction.
+
+\subsubsection{Finite-row denominator budgets (\texorpdfstring{$U_2$}{U2}) and the arity-\texorpdfstring{$2$}{2} threshold}
+When local sorting fails, complexity splits sharply between compact binary parameters and explicit finite tables.
+
+\begin{theorem}[Product-chart denominator budget $U_{2a}$ and representation split $U_{2b}$]
+\label{thm:u2a}
+\label{thm:u2b}
+On a finite-row product star with initial hub size $H > 0$ where spoke $i$ has reduced rational multipliers $t_{ia}$ across its available modes $a$ (including idle multiplier $1$) and $d_i := \operatorname{lcm}_a \operatorname{den}(t_{ia})$,
+\[
+  \operatorname{lcm}_{(a_i)} \operatorname{den}\!\Bigl(\prod_{i=1}^m t_{ia_i}\Bigr) = \prod_{i=1}^m d_i,
+\]
+so integrality of all chart counts holds if and only if $\prod_i d_i \mid H$. In particular, on a strictly contracting product chart ($d_i \ge 2$ on every active spoke), the number of subsets $2^m$ is bounded by $H$. Consequently, for membership filtering (\cref{sec:reduction}), eager aggregation (\cref{sec:groupby}), and memory spill (\cref{sec:exec}) on strictly contracting exact raw products ($q_i < 1$):
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item exact optimization runs in polynomial time in the explicit table size;
+  \item threshold decision is $\NP$-complete in compact binary encodings; and
+  \item for any fixed integer $d \ge 1$, decision is strongly $\NP$-complete already on explicit strictly shrinking stars whose cardinalities deviate from exact products by at most an inverse-polynomial relative error $O(m^{-d})$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For the denominator identity, the denominator of every product $\prod_i t_{ia_i}$ clearly divides $\prod_i d_i$. Conversely, fix any prime $p$. On each axis $i$, pick a mode $a_i$ achieving the maximum $p$-adic valuation $v_p(\operatorname{den}(t_{ia_i})) = v_p(d_i)$ (choosing the idle mode $1$ when $v_p(d_i)=0$). Because each $t_{ia_i}$ is in lowest terms, $p$ divides no chosen numerator, so the denominator of $\prod_i t_{ia_i}$ has $p$-adic valuation exactly $\sum_i v_p(d_i) = v_p(\prod_i d_i)$. Taking the $\operatorname{lcm}$ over all mode vectors matches $\prod_i d_i$ at every prime, so integrality of every $H\prod_i t_{ia_i}$ is equivalent to $\prod_i d_i \mid H$.
+
+For~(1), any residual dynamic program over $b$ constant states per active spoke (with $d_i \ge 2$) visits at most $b^m \le H^{\log_2 b}$ states, polynomial in the explicit hub size $H$ (for subset DP, $b=2$ gives $2^m \le H$; for SIP/grouping modes, $b \le 3$ gives $3^m \le H^{\log_2 3}$). For~(2), compact binary encodings represent $\prod d_i$ in $O(\sum \log d_i)$ bits rather than unary row count $H$, admitting the \textsc{Subset Sum} reductions established in \cref{sec:exec,sec:reduction,sec:groupby}. For~(3), start from the hard explicit unit-raw star instance (size $B$, $m$ leaves including inert dummies) for SIP or grouping, replicate the hub $R$ times with fresh tags, and append one private guard row per spoke that fails only that spoke and matches once everywhere else, padding dimensions with fresh unused keys. Every raw prefix of size $|K|$ now has exact cardinality $H - |K|$ (strictly contracting with identical singleton factors $(H-1)/H$). Choosing $R$ so that $H \ge 2m^{d/2+1}$ bounds the relative deviation from exact products by $m^2/H^2 = O(m^{-d})$ while preserving the exact gap of the embedded hard instance.
+\end{proof}
+
+\begin{theorem}[Arity-$2$ dichotomy on reduced flat stars $U_{2c}$]
+\label{thm:u2c}
+In a nonempty fully reduced flat star database where every hub row has multiplicity~$1$ at every spoke except at most $r$ spokes where multiplicity may exceed~$1$: for $r \le 1$, exact optimization runs in $O(m \log m)$ after scanning counts; for every fixed $r \ge 2$, exact decision is strongly $\NP$-complete already with multiplicities in $\{1, 2\}$; and at unbounded arity no polynomial-time $(4 - \varepsilon)$-approximation exists unless $\Pclass = \NP$.
+\end{theorem}
+\begin{proof}
+When $r \le 1$, each hub row exceeds multiplicity~$1$ on at most one spoke, so every prefix cardinality decomposes additively as $C(K) = H + \sum_{i\in K} a_i$, where $a_i \ge 0$ is the total excess on spoke $i$; sorting spokes by nondecreasing $a_i$ solves the star in $O(m\log m)$ time after scanning counts. For $r = 2$, encode \textsc{Maximum Linear Arrangement} on a graph $G=(V,E)$ of maximum degree $\Delta$: take one all-ones hub row, two hub rows doubling the endpoints of each edge $\{i,j\}\in E$ (multiplicity $2$ on $i,j$ and $1$ elsewhere), and $3(\Delta - \deg i)$ hub rows doubling only spoke $i$. Giving each leaf key~$1$ once and key~$2$ twice keeps every row fully reduced. Each edge pair expands to $1 + x_i + x_j + x_i x_j$ in inclusion indicators $x_i \in \{0,1\}$, so summing over all $H$ rows yields $C(K) = H + 3\Delta|K| - |\partial K|$, where $|\partial K|$ is the cut size of $K$. Minimizing $\sum_{t=1}^m C(K_t)$ is therefore equivalent to maximizing $\sum_{t=1}^m |\partial K_t|$ (strongly $\NP$-complete~\cite{garey1979}; any $r > 2$ contains $r=2$). At unbounded arity, the uniform \textsc{Min-Sum Set Cover} reduction of \cref{thm:reduced-mssc} (\cref{sec:reduction}) rules out any $(4-\varepsilon)$-approximation unless $\Pclass = \NP$.
+\end{proof}

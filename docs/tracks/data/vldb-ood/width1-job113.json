@@ -1,0 +1,1676 @@
+{
+  "native_sha256": "8258375bc55fa44364ba7d6233d8096b6876a41b23d238ac48920eb5129cb42f",
+  "objective": "Root-inclusive C_out on frozen connected supports; width1 / opt",
+  "statistics": "All queries for counts; omit 0/0 for gmean, median and nearest-rank tails",
+  "verified_sql_graphs": 113,
+  "alpha_acyclic": 113,
+  "closure_mismatches": [
+    "job_29a",
+    "job_29b",
+    "job_29c",
+    "job_32a",
+    "job_32b"
+  ],
+  "summary": {
+    "closure_matched": {
+      "count": 108,
+      "exact_matches": 57,
+      "strict_losses": 51,
+      "join_only": {
+        "zero_ties": [
+          "job_5a",
+          "job_5b"
+        ],
+        "ratio_count": 106,
+        "suboptimal_gt_1_0001": 51,
+        "suboptimal_pct": 47.22222222222222,
+        "gmean": 1.2022946582050544,
+        "median": 1.0,
+        "p90": 1.6684532924961715,
+        "p95": 2.352091254752852,
+        "p99": 12.035031847133759,
+        "max": 16.436550226958754,
+        "max_queries": [
+          "job_33c"
+        ]
+      },
+      "leaf_inclusive": {
+        "zero_ties": [],
+        "ratio_count": 108,
+        "suboptimal_gt_1_0001": 24,
+        "suboptimal_pct": 22.22222222222222,
+        "gmean": 1.0012958860928831,
+        "median": 1.0,
+        "p90": 1.0012435354809766,
+        "p95": 1.0053353000681895,
+        "p99": 1.0202701697949812,
+        "max": 1.0521433589711195,
+        "max_queries": [
+          "job_9d"
+        ]
+      }
+    },
+    "all_frozen": {
+      "count": 113,
+      "exact_matches": 59,
+      "strict_losses": 54,
+      "join_only": {
+        "zero_ties": [
+          "job_5a",
+          "job_5b"
+        ],
+        "ratio_count": 111,
+        "suboptimal_gt_1_0001": 54,
+        "suboptimal_pct": 47.78761061946903,
+        "gmean": 1.2124212141744888,
+        "median": 1.0,
+        "p90": 1.6684532924961715,
+        "p95": 2.955678670360111,
+        "p99": 12.035031847133759,
+        "max": 16.436550226958754,
+        "max_queries": [
+          "job_33c"
+        ]
+      },
+      "leaf_inclusive": {
+        "zero_ties": [],
+        "ratio_count": 113,
+        "suboptimal_gt_1_0001": 26,
+        "suboptimal_pct": 23.008849557522122,
+        "gmean": 1.0012463749194829,
+        "median": 1.0,
+        "p90": 1.0012234430387195,
+        "p95": 1.0053353000681895,
+        "p99": 1.0202701697949812,
+        "max": 1.0521433589711195,
+        "max_queries": [
+          "job_9d"
+        ]
+      }
+    }
+  },
+  "queries": [
+    {
+      "query": "job_10a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 9638,
+        "width1": 18235,
+        "ratio": "18235/9638"
+      },
+      "leaf_inclusive": {
+        "opt": 6805680,
+        "width1": 6814277,
+        "ratio": "6814277/6805680"
+      }
+    },
+    {
+      "query": "job_10b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 13,
+        "width1": 13,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 7577952,
+        "width1": 7577952,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_10c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 80,
+        "width1": 82,
+        "ratio": "41/40"
+      },
+      "leaf_inclusive": {
+        "opt": 9018878,
+        "width1": 9018880,
+        "ratio": "4509440/4509439"
+      }
+    },
+    {
+      "query": "job_11a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 12491,
+        "width1": 12491,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 6797294,
+        "width1": 6797294,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_11b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 99,
+        "width1": 99,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 5874356,
+        "width1": 5874356,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_11c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 85034,
+        "width1": 85034,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 9535474,
+        "width1": 9535474,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_11d",
+      "closure_match": true,
+      "join_only": {
+        "opt": 101509,
+        "width1": 101509,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 9761891,
+        "width1": 9761891,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_12a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 17039,
+        "width1": 19033,
+        "ratio": "19033/17039"
+      },
+      "leaf_inclusive": {
+        "opt": 3485167,
+        "width1": 3487161,
+        "ratio": "3487161/3485167"
+      }
+    },
+    {
+      "query": "job_12b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 288,
+        "width1": 288,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 18912555,
+        "width1": 18912555,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_12c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 133568,
+        "width1": 210795,
+        "ratio": "210795/133568"
+      },
+      "leaf_inclusive": {
+        "opt": 4391551,
+        "width1": 4468778,
+        "ratio": "4468778/4391551"
+      }
+    },
+    {
+      "query": "job_13a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1016919,
+        "width1": 1016919,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 22379894,
+        "width1": 22379894,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_13b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 3740,
+        "width1": 3740,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 18915689,
+        "width1": 18915689,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_13c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 617,
+        "width1": 617,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 18910642,
+        "width1": 18910642,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_13d",
+      "closure_match": true,
+      "join_only": {
+        "opt": 5962455,
+        "width1": 5962455,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 27400498,
+        "width1": 27400498,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_14a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 47179,
+        "width1": 47388,
+        "ratio": "4308/4289"
+      },
+      "leaf_inclusive": {
+        "opt": 7012341,
+        "width1": 7012550,
+        "ratio": "7012550/7012341"
+      }
+    },
+    {
+      "query": "job_14b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 88,
+        "width1": 125,
+        "ratio": "125/88"
+      },
+      "leaf_inclusive": {
+        "opt": 5607988,
+        "width1": 5608025,
+        "ratio": "5608025/5607988"
+      }
+    },
+    {
+      "query": "job_14c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 82074,
+        "width1": 82752,
+        "ratio": "13792/13679"
+      },
+      "leaf_inclusive": {
+        "opt": 7678027,
+        "width1": 7678705,
+        "ratio": "7678705/7678027"
+      }
+    },
+    {
+      "query": "job_15a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1078,
+        "width1": 1137,
+        "ratio": "1137/1078"
+      },
+      "leaf_inclusive": {
+        "opt": 6550386,
+        "width1": 6550445,
+        "ratio": "6550445/6550386"
+      }
+    },
+    {
+      "query": "job_15b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 278,
+        "width1": 391,
+        "ratio": "391/278"
+      },
+      "leaf_inclusive": {
+        "opt": 5799550,
+        "width1": 5799663,
+        "ratio": "5799663/5799550"
+      }
+    },
+    {
+      "query": "job_15c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 5870,
+        "width1": 5870,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 9470234,
+        "width1": 9470234,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_15d",
+      "closure_match": true,
+      "join_only": {
+        "opt": 28538,
+        "width1": 28538,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 9501929,
+        "width1": 9501929,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_16a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 16911,
+        "width1": 16911,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 48616237,
+        "width1": 48616237,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_16b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 7745038,
+        "width1": 7745038,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 58804431,
+        "width1": 58804431,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_16c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 831860,
+        "width1": 831860,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 50309847,
+        "width1": 50309847,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_16d",
+      "closure_match": true,
+      "join_only": {
+        "opt": 650653,
+        "width1": 650653,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 49874290,
+        "width1": 49874290,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_17a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 2176526,
+        "width1": 2176526,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 48510484,
+        "width1": 48510484,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_17b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 428446,
+        "width1": 428446,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 46605333,
+        "width1": 46605333,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_17c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 58676,
+        "width1": 58676,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 46202053,
+        "width1": 46202053,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_17d",
+      "closure_match": true,
+      "join_only": {
+        "opt": 117150,
+        "width1": 117150,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 46263079,
+        "width1": 46263079,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_17e",
+      "closure_match": true,
+      "join_only": {
+        "opt": 5965658,
+        "width1": 5965658,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 56123708,
+        "width1": 56123708,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_17f",
+      "closure_match": true,
+      "join_only": {
+        "opt": 3497807,
+        "width1": 3497807,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 50175236,
+        "width1": 50175236,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_18a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 103692,
+        "width1": 103692,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 21236094,
+        "width1": 21236094,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_18b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 5592,
+        "width1": 17654,
+        "ratio": "8827/2796"
+      },
+      "leaf_inclusive": {
+        "opt": 3123049,
+        "width1": 3135111,
+        "ratio": "3135111/3123049"
+      }
+    },
+    {
+      "query": "job_18c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 315659,
+        "width1": 465603,
+        "ratio": "465603/315659"
+      },
+      "leaf_inclusive": {
+        "opt": 7397274,
+        "width1": 7547218,
+        "ratio": "3773609/3698637"
+      }
+    },
+    {
+      "query": "job_19a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1587,
+        "width1": 1704,
+        "ratio": "568/529"
+      },
+      "leaf_inclusive": {
+        "opt": 6619013,
+        "width1": 6619130,
+        "ratio": "6619130/6619013"
+      }
+    },
+    {
+      "query": "job_19b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 97,
+        "width1": 119,
+        "ratio": "119/97"
+      },
+      "leaf_inclusive": {
+        "opt": 5113865,
+        "width1": 5113887,
+        "ratio": "5113887/5113865"
+      }
+    },
+    {
+      "query": "job_19c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 32519,
+        "width1": 44164,
+        "ratio": "44164/32519"
+      },
+      "leaf_inclusive": {
+        "opt": 9518220,
+        "width1": 9529865,
+        "ratio": "1905973/1903644"
+      }
+    },
+    {
+      "query": "job_19d",
+      "closure_match": true,
+      "join_only": {
+        "opt": 6096379,
+        "width1": 6665867,
+        "ratio": "6665867/6096379"
+      },
+      "leaf_inclusive": {
+        "opt": 30878240,
+        "width1": 31447728,
+        "ratio": "1965483/1929890"
+      }
+    },
+    {
+      "query": "job_1a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 681,
+        "width1": 681,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 3937919,
+        "width1": 3937919,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_1b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 83,
+        "width1": 83,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 3433467,
+        "width1": 3433467,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_1c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 268,
+        "width1": 268,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 1789787,
+        "width1": 1789787,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_1d",
+      "closure_match": true,
+      "join_only": {
+        "opt": 98,
+        "width1": 98,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 4098676,
+        "width1": 4098676,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_20a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1987,
+        "width1": 2559,
+        "ratio": "2559/1987"
+      },
+      "leaf_inclusive": {
+        "opt": 47360151,
+        "width1": 47360723,
+        "ratio": "47360723/47360151"
+      }
+    },
+    {
+      "query": "job_20b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1237,
+        "width1": 1237,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 42286094,
+        "width1": 42286094,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_20c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 240210,
+        "width1": 244411,
+        "ratio": "244411/240210"
+      },
+      "leaf_inclusive": {
+        "opt": 46872680,
+        "width1": 46876881,
+        "ratio": "46876881/46872680"
+      }
+    },
+    {
+      "query": "job_21a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 13901,
+        "width1": 13901,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 6952601,
+        "width1": 6952601,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_21b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 6246,
+        "width1": 6246,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 7039827,
+        "width1": 7039827,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_21c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 14912,
+        "width1": 14912,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 8725725,
+        "width1": 8725725,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_22a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 67912,
+        "width1": 69724,
+        "ratio": "17431/16978"
+      },
+      "leaf_inclusive": {
+        "opt": 7524659,
+        "width1": 7526471,
+        "ratio": "7526471/7524659"
+      }
+    },
+    {
+      "query": "job_22b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 5932,
+        "width1": 45061,
+        "ratio": "45061/5932"
+      },
+      "leaf_inclusive": {
+        "opt": 7333983,
+        "width1": 7373112,
+        "ratio": "2457704/2444661"
+      }
+    },
+    {
+      "query": "job_22c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 148268,
+        "width1": 148946,
+        "ratio": "74473/74134"
+      },
+      "leaf_inclusive": {
+        "opt": 8173726,
+        "width1": 8174404,
+        "ratio": "4087202/4086863"
+      }
+    },
+    {
+      "query": "job_22d",
+      "closure_match": true,
+      "join_only": {
+        "opt": 239484,
+        "width1": 240162,
+        "ratio": "40027/39914"
+      },
+      "leaf_inclusive": {
+        "opt": 10570800,
+        "width1": 10571478,
+        "ratio": "1761913/1761800"
+      }
+    },
+    {
+      "query": "job_23a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1315,
+        "width1": 3093,
+        "ratio": "3093/1315"
+      },
+      "leaf_inclusive": {
+        "opt": 8871716,
+        "width1": 8873494,
+        "ratio": "633821/633694"
+      }
+    },
+    {
+      "query": "job_23b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 711,
+        "width1": 1231,
+        "ratio": "1231/711"
+      },
+      "leaf_inclusive": {
+        "opt": 8736934,
+        "width1": 8737454,
+        "ratio": "4368727/4368467"
+      }
+    },
+    {
+      "query": "job_23c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1341,
+        "width1": 3118,
+        "ratio": "3118/1341"
+      },
+      "leaf_inclusive": {
+        "opt": 9239324,
+        "width1": 9241101,
+        "ratio": "9241101/9239324"
+      }
+    },
+    {
+      "query": "job_24a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 11900,
+        "width1": 13961,
+        "ratio": "13961/11900"
+      },
+      "leaf_inclusive": {
+        "opt": 12881890,
+        "width1": 12883951,
+        "ratio": "12883951/12881890"
+      }
+    },
+    {
+      "query": "job_24b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 248,
+        "width1": 367,
+        "ratio": "367/248"
+      },
+      "leaf_inclusive": {
+        "opt": 12393738,
+        "width1": 12393857,
+        "ratio": "1770551/1770534"
+      }
+    },
+    {
+      "query": "job_25a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 115568,
+        "width1": 122182,
+        "ratio": "61091/57784"
+      },
+      "leaf_inclusive": {
+        "opt": 11562948,
+        "width1": 11569562,
+        "ratio": "5784781/5781474"
+      }
+    },
+    {
+      "query": "job_25b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 93,
+        "width1": 102,
+        "ratio": "34/31"
+      },
+      "leaf_inclusive": {
+        "opt": 8919234,
+        "width1": 8919243,
+        "ratio": "991027/991026"
+      }
+    },
+    {
+      "query": "job_25c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 313224,
+        "width1": 313224,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 11918776,
+        "width1": 11918776,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_26a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 98699,
+        "width1": 100860,
+        "ratio": "100860/98699"
+      },
+      "leaf_inclusive": {
+        "opt": 46925065,
+        "width1": 46927226,
+        "ratio": "46927226/46925065"
+      }
+    },
+    {
+      "query": "job_26b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 13901,
+        "width1": 13960,
+        "ratio": "13960/13901"
+      },
+      "leaf_inclusive": {
+        "opt": 46331482,
+        "width1": 46331541,
+        "ratio": "46331541/46331482"
+      }
+    },
+    {
+      "query": "job_26c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 245178,
+        "width1": 249385,
+        "ratio": "249385/245178"
+      },
+      "leaf_inclusive": {
+        "opt": 48257684,
+        "width1": 48261891,
+        "ratio": "48261891/48257684"
+      }
+    },
+    {
+      "query": "job_27a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 6372,
+        "width1": 6474,
+        "ratio": "1079/1062"
+      },
+      "leaf_inclusive": {
+        "opt": 7060503,
+        "width1": 7060605,
+        "ratio": "2353535/2353501"
+      }
+    },
+    {
+      "query": "job_27b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1493,
+        "width1": 1553,
+        "ratio": "1553/1493"
+      },
+      "leaf_inclusive": {
+        "opt": 6191626,
+        "width1": 6191686,
+        "ratio": "3095843/3095813"
+      }
+    },
+    {
+      "query": "job_27c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 7799,
+        "width1": 7949,
+        "ratio": "7949/7799"
+      },
+      "leaf_inclusive": {
+        "opt": 8853701,
+        "width1": 8853851,
+        "ratio": "8853851/8853701"
+      }
+    },
+    {
+      "query": "job_28a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 74614,
+        "width1": 85313,
+        "ratio": "85313/74614"
+      },
+      "leaf_inclusive": {
+        "opt": 8603695,
+        "width1": 8614394,
+        "ratio": "8614394/8603695"
+      }
+    },
+    {
+      "query": "job_28b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 24239,
+        "width1": 45478,
+        "ratio": "45478/24239"
+      },
+      "leaf_inclusive": {
+        "opt": 6559906,
+        "width1": 6581145,
+        "ratio": "6581145/6559906"
+      }
+    },
+    {
+      "query": "job_28c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 82316,
+        "width1": 89022,
+        "ratio": "44511/41158"
+      },
+      "leaf_inclusive": {
+        "opt": 8242862,
+        "width1": 8249568,
+        "ratio": "4124784/4121431"
+      }
+    },
+    {
+      "query": "job_29a",
+      "closure_match": false,
+      "join_only": {
+        "opt": 2583,
+        "width1": 4047,
+        "ratio": "1349/861"
+      },
+      "leaf_inclusive": {
+        "opt": 12558404,
+        "width1": 12559868,
+        "ratio": "3139967/3139601"
+      }
+    },
+    {
+      "query": "job_29b",
+      "closure_match": false,
+      "join_only": {
+        "opt": 361,
+        "width1": 1067,
+        "ratio": "1067/361"
+      },
+      "leaf_inclusive": {
+        "opt": 12492760,
+        "width1": 12493466,
+        "ratio": "6246733/6246380"
+      }
+    },
+    {
+      "query": "job_29c",
+      "closure_match": false,
+      "join_only": {
+        "opt": 31912,
+        "width1": 43921,
+        "ratio": "43921/31912"
+      },
+      "leaf_inclusive": {
+        "opt": 16801644,
+        "width1": 16813653,
+        "ratio": "5604551/5600548"
+      }
+    },
+    {
+      "query": "job_2a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 205640,
+        "width1": 205640,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 9876787,
+        "width1": 9876787,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_2b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 108706,
+        "width1": 108706,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 9772418,
+        "width1": 9772418,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_2c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 4,
+        "width1": 4,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 9661377,
+        "width1": 9661377,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_2d",
+      "closure_match": true,
+      "join_only": {
+        "opt": 300548,
+        "width1": 300548,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 10046763,
+        "width1": 10046763,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_30a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 53773,
+        "width1": 66470,
+        "ratio": "66470/53773"
+      },
+      "leaf_inclusive": {
+        "opt": 10531631,
+        "width1": 10544328,
+        "ratio": "10544328/10531631"
+      }
+    },
+    {
+      "query": "job_30b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 419,
+        "width1": 419,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 9097357,
+        "width1": 9097357,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_30c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 171585,
+        "width1": 177140,
+        "ratio": "35428/34317"
+      },
+      "leaf_inclusive": {
+        "opt": 11912225,
+        "width1": 11917780,
+        "ratio": "2383556/2382445"
+      }
+    },
+    {
+      "query": "job_31a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 54816,
+        "width1": 55068,
+        "ratio": "4589/4568"
+      },
+      "leaf_inclusive": {
+        "opt": 14153583,
+        "width1": 14153835,
+        "ratio": "4717945/4717861"
+      }
+    },
+    {
+      "query": "job_31b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1237,
+        "width1": 1237,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 8971059,
+        "width1": 8971059,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_31c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 86079,
+        "width1": 86152,
+        "ratio": "86152/86079"
+      },
+      "leaf_inclusive": {
+        "opt": 16728682,
+        "width1": 16728755,
+        "ratio": "16728755/16728682"
+      }
+    },
+    {
+      "query": "job_32a",
+      "closure_match": false,
+      "join_only": {
+        "opt": 2,
+        "width1": 2,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 9610572,
+        "width1": 9610572,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_32b",
+      "closure_match": false,
+      "join_only": {
+        "opt": 85001,
+        "width1": 85001,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 9695571,
+        "width1": 9695571,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_33a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 2826,
+        "width1": 34011,
+        "ratio": "3779/314"
+      },
+      "leaf_inclusive": {
+        "opt": 10580095,
+        "width1": 10611280,
+        "ratio": "2122256/2116019"
+      }
+    },
+    {
+      "query": "job_33b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1152,
+        "width1": 8570,
+        "ratio": "4285/576"
+      },
+      "leaf_inclusive": {
+        "opt": 10169623,
+        "width1": 10177041,
+        "ratio": "10177041/10169623"
+      }
+    },
+    {
+      "query": "job_33c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 5067,
+        "width1": 83284,
+        "ratio": "83284/5067"
+      },
+      "leaf_inclusive": {
+        "opt": 11269623,
+        "width1": 11347840,
+        "ratio": "667520/662919"
+      }
+    },
+    {
+      "query": "job_3a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 14923,
+        "width1": 14923,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 5705700,
+        "width1": 5705700,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_3b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1152,
+        "width1": 1152,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 4919065,
+        "width1": 4919065,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_3c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 28075,
+        "width1": 28075,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 7007741,
+        "width1": 7007741,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_4a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 17074,
+        "width1": 17074,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 6077274,
+        "width1": 6077274,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_4b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1453,
+        "width1": 1453,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 4925461,
+        "width1": 4925461,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_4c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 34351,
+        "width1": 34351,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 7168800,
+        "width1": 7168800,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_5a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 0,
+        "width1": 0,
+        "ratio": null
+      },
+      "leaf_inclusive": {
+        "opt": 1190956,
+        "width1": 1190956,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_5b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 0,
+        "width1": 0,
+        "ratio": null
+      },
+      "leaf_inclusive": {
+        "opt": 945975,
+        "width1": 945975,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_5c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 2827,
+        "width1": 2827,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 2754275,
+        "width1": 2754275,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_6a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 512,
+        "width1": 512,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 41160455,
+        "width1": 41160455,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_6b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 519,
+        "width1": 519,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 40769241,
+        "width1": 40769241,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_6c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 51,
+        "width1": 51,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 40768766,
+        "width1": 40768766,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_6d",
+      "closure_match": true,
+      "join_only": {
+        "opt": 6082,
+        "width1": 6082,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 42155819,
+        "width1": 42155819,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_6e",
+      "closure_match": true,
+      "join_only": {
+        "opt": 512,
+        "width1": 512,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 42150242,
+        "width1": 42150242,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_6f",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1620667,
+        "width1": 1620667,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 47937893,
+        "width1": 47937893,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_7a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 3145,
+        "width1": 3788,
+        "ratio": "3788/3145"
+      },
+      "leaf_inclusive": {
+        "opt": 37835721,
+        "width1": 37836364,
+        "ratio": "37836364/37835721"
+      }
+    },
+    {
+      "query": "job_7b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 351,
+        "width1": 398,
+        "ratio": "398/351"
+      },
+      "leaf_inclusive": {
+        "opt": 37117491,
+        "width1": 37117538,
+        "ratio": "37117538/37117491"
+      }
+    },
+    {
+      "query": "job_7c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1157152,
+        "width1": 1157152,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 43144475,
+        "width1": 43144475,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_8a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1306,
+        "width1": 2179,
+        "ratio": "2179/1306"
+      },
+      "leaf_inclusive": {
+        "opt": 3600617,
+        "width1": 3601490,
+        "ratio": "3601490/3600617"
+      }
+    },
+    {
+      "query": "job_8b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 126,
+        "width1": 126,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 1030804,
+        "width1": 1030804,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_8c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 10396151,
+        "width1": 10396151,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 56931614,
+        "width1": 56931614,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_8d",
+      "closure_match": true,
+      "join_only": {
+        "opt": 2009125,
+        "width1": 2009125,
+        "ratio": "1"
+      },
+      "leaf_inclusive": {
+        "opt": 48544588,
+        "width1": 48544588,
+        "ratio": "1"
+      }
+    },
+    {
+      "query": "job_9a",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1638,
+        "width1": 1705,
+        "ratio": "1705/1638"
+      },
+      "leaf_inclusive": {
+        "opt": 6701291,
+        "width1": 6701358,
+        "ratio": "6701358/6701291"
+      }
+    },
+    {
+      "query": "job_9b",
+      "closure_match": true,
+      "join_only": {
+        "opt": 701,
+        "width1": 826,
+        "ratio": "826/701"
+      },
+      "leaf_inclusive": {
+        "opt": 5557808,
+        "width1": 5557933,
+        "ratio": "5557933/5557808"
+      }
+    },
+    {
+      "query": "job_9c",
+      "closure_match": true,
+      "join_only": {
+        "opt": 46276,
+        "width1": 57827,
+        "ratio": "57827/46276"
+      },
+      "leaf_inclusive": {
+        "opt": 10227731,
+        "width1": 10239282,
+        "ratio": "10239282/10227731"
+      }
+    },
+    {
+      "query": "job_9d",
+      "closure_match": true,
+      "join_only": {
+        "opt": 1943618,
+        "width1": 2623391,
+        "ratio": "2623391/1943618"
+      },
+      "leaf_inclusive": {
+        "opt": 13036617,
+        "width1": 13716390,
+        "ratio": "4572130/4345539"
+      }
+    }
+  ]
+}

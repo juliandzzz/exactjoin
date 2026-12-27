@@ -1,0 +1,36 @@
+{
+  "cardinalities": "NOT AVAILABLE: the repo ships only SQL. Datasets, per-query cardinalities (DPconv format) and join trees are inside the single 26 GB Google Drive archive downloaded by src/main/scripts/setup.sh.",
+  "description": "JOBLarge IMDb queries from metaDecomp, SQL only.",
+  "files": {
+    "queries": {
+      "compressed_bytes": 22385,
+      "path": "benchmarks/job-large-sql/queries.sql.gz",
+      "sha256": "89a4a9febbd064611febf405ace2eb1a40da6cb3b720dd51022e93d367c2a364",
+      "uncompressed_bytes": 290023
+    }
+  },
+  "n_distribution": {
+    "10": 11,
+    "12": 1,
+    "14": 16,
+    "16": 12,
+    "18": 18,
+    "19": 11,
+    "20": 13,
+    "21": 3,
+    "22": 16,
+    "23": 2,
+    "24": 8,
+    "25": 2,
+    "26": 1,
+    "28": 4,
+    "34": 3,
+    "8": 3
+  },
+  "query_count": 124,
+  "source_commit": "cb535f26fe58fb2d19aa31ec972247cb03d77a27",
+  "source_paths": "JOBLarge/*.sql",
+  "source_repository": "https://github.com/epfldata/metaDecomp",
+  "suite": "job-large-sql",
+  "why_kept": "largest authentic IMDb query set found (n up to 34); needs measured C(S) before it can be frozen as a factorized suite."
+}

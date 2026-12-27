@@ -1,0 +1,64 @@
+\section{Empirical Reality Check, Related Work, and Open Problems}
+\label{sec:empirical}
+
+\subsection{Why Structural Trimming Beats Cherry-Budget Filtering}
+
+In exact relational join ordering under $\Cout$, bounding the affordable cherry matching number $h_D$ from an incumbent $U$ collapses many benchmark queries to $h_D = 1$ (linear IKKBZ) or shrinks the active core sharply~\cite{deng2026theory,deng2026exactjoin}.
+To test whether this cherry-budget mechanism transfers to tensor contraction, we built a pure-Python exact prototype (at the repository URL on page~1) comparing three variants on the connected-subgraph pair domain~\cite{moerkotte2006dpccp}: unpruned DP, cost-capped DP (using exact connected-product min-cut root lower bounds $r(X)$ and a greedy incumbent $U$), and cost-capped DP augmented with exact cherry-count exclusion and active-core trimming.
+All timings below were measured on an Apple M1 Pro (macOS arm64, CPython~3.9.6, without CPU isolation) as descriptive medians of three runs in alternating forward/reverse/forward order with garbage collection before each call (not confidence intervals).
+
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Cherry-budget saturation and zero extra pruning ($38 + 1$ benchmark networks).}
+  We evaluated $38$ instances at $n = 8, 12, 16, 20$ (single topology draw per family and size): nonperiodic grids ($2\times 4$, $3\times 4$, $4\times 4$, $2\times 10$), simple cubic graphs, closed and open random recursive trees, and connected slices ($n \in \{8, 12, 16, 20\}$) of four networks from the Zenodo Einsum Benchmark~\cite{einsum_benchmark_zenodo}, plus the intact $32$-tensor network \texttt{str\_nw\_ftps\_open\_32}.
+  Across the $38$ instances, $32/38$ saturate the full matching number $h_D = \nu$ (and none drops below $h_D = 3$), all $38/38$ retain the entire active core, and none triggers the $h_D = 1$ linear shortcut; the intact $32$-tensor network likewise saturates $h_D = 16/16$ with active core $32/32$.
+  Cost capping alone prunes substantially---on the $32$-tensor network, $868$ supports and $20{,}632$ splits ($58.3\,\mathrm{ms}$) vs.\ $5{,}423$ supports and $84{,}304$ splits ($245.6\,\mathrm{ms}$) uncapped, matching Pfeifer et al.~\cite{pfeifer2014faster}---and runs faster than unpruned DP on $29/38$ instances (median $2.75\times$; $7/12$ Zenodo slices, median $1.12\times$, with regressions such as \texttt{sample-4} at $n=16$: $2.84\,\mathrm{ms}$ vs.\ $1.40\,\mathrm{ms}$ uncapped).
+  Enabling cherry-count exclusion on top of cost capping saved \emph{zero} additional split evaluations on all $38 + 1$ instances.
+
+  \item \textbf{Exact $12$-tree prototype comparison against linear baselines (\cref{tab:empirical-trees}).}
+  We further compared four no-outer-product solvers across $12$ synthetic trees ($n \in \{16, 20, 24, 27\}$: four-arm spiders, breadth-first binary trees, and random Pr\"ufer trees, with uniform bonds in $\{1, \dots, 16\}$; note that size and leg regime are confounded by design: $n \in \{16, 24\}$ are closed and $n \in \{20, 27\}$ are open with $o_v \in \{1, \dots, 4\}$).
+  Linear \textsc{TensorIKKBZ} missed the bushy optimum on all $12/12$ trees, and interval-parenthesized \textsc{LinDP} missed on $5/12$ (gap $417{,}118$ on an optimum of $1{,}455{,}235$ on the $20$-tensor spider).
+  Although our exact branch-and-bound solver (\textsc{EJ}) expanded $2.9\times$--$17{,}917\times$ fewer supports than unpruned \textsc{DP} on every tree, it ran faster on only $6/12$ trees (up to $28.69\times$ on the $27$-tensor binary tree, $51.11\,\mathrm{ms}$ vs.\ $1{,}466.11\,\mathrm{ms}$) and \emph{slower} on all four spiders and two $n=16$ trees (down to $0.11\times$, $43.80\,\mathrm{ms}$ vs.\ $5.01\,\mathrm{ms}$ on the $16$-tensor spider), because initial seeding alone can exceed the unpruned oracle (e.g., $54.67\,\mathrm{ms}$ for \textsc{LinDP} vs.\ $46.58\,\mathrm{ms}$ for \textsc{DP} on the $27$-tensor spider).
+\end{itemize}
+
+\begin{table}[!tbp]
+\centering
+\caption{Exact $12$-tree prototype comparison ($3$-run medians in ms, Apple M1 Pro, CPython~3.9.6). Size and openness are confounded ($n\in\{16,24\}$ closed; $n\in\{20,27\}$ open).}
+\label{tab:empirical-trees}
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l r l r r r r r r r @{}}
+\toprule
+\textbf{Family} & $n$ & \textbf{Legs} & \textbf{OPT} & \textbf{IK $\Delta$} & \textbf{LinDP $\Delta$} & \textbf{DP (ms)} & \textbf{EJ (ms)} & \textbf{Nodes $\times$} & \textbf{Time $\times$} \\
+\midrule
+Spider & 16 & closed & $647$ & $84$ & $0$ & $5.01$ & $43.80$ & $4.48$ & $0.11$ \\
+Spider & 20 & open & $1{,}455{,}235$ & $31{,}532{,}666$ & $417{,}118$ & $11.86$ & $23.73$ & $85.77$ & $0.50$ \\
+Spider & 24 & closed & $4{,}424$ & $445$ & $72$ & $31.55$ & $108.47$ & $2.93$ & $0.29$ \\
+Spider & 27 & open & $671{,}373{,}548$ & $46{,}634{,}858{,}664$ & $0$ & $46.58$ & $58.92$ & $641.40$ & $0.79$ \\
+\addlinespace[3pt]
+Binary & 16 & closed & $4{,}137$ & $1{,}896$ & $20$ & $9.41$ & $26.99$ & $6.50$ & $0.35$ \\
+Binary & 20 & open & $1{,}062{,}284$ & $36{,}247{,}916$ & $0$ & $72.74$ & $22.27$ & $250.20$ & $3.27$ \\
+Binary & 24 & closed & $5{,}541$ & $6{,}335$ & $7$ & $422.16$ & $138.74$ & $17.21$ & $3.04$ \\
+Binary & 27 & open & $2{,}867{,}527{,}062$ & $123{,}874{,}335{,}842$ & $0$ & $1{,}466.11$ & $51.11$ & $17{,}916.60$ & $28.69$ \\
+\addlinespace[3pt]
+Pr\"ufer & 16 & closed & $1{,}342$ & $93$ & $0$ & $6.36$ & $18.61$ & $7.08$ & $0.34$ \\
+Pr\"ufer & 20 & open & $1{,}071{,}514$ & $21{,}252{,}374$ & $0$ & $70.42$ & $20.41$ & $1{,}698.67$ & $3.45$ \\
+Pr\"ufer & 24 & closed & $3{,}866$ & $2{,}843$ & $0$ & $181.94$ & $99.29$ & $22.85$ & $1.83$ \\
+Pr\"ufer & 27 & open & $24{,}888{,}176{,}946$ & $738{,}632{,}967{,}638$ & $30{,}720$ & $885.91$ & $56.71$ & $4{,}643.40$ & $15.62$ \\
+\bottomrule
+\end{tabular*}
+\vspace{5pt}
+\parbox{\linewidth}{\scriptsize \textbf{OPT}: minimum scalar multiplications. \textbf{IK $\Delta$}, \textbf{LinDP $\Delta$}: exact excess work over OPT (integers, not percentages). \textbf{Nodes $\times$}, \textbf{Time $\times$}: unpruned DP divided by EJ (values $< 1$ denote EJ slowdowns from seeding overhead). These timings evaluate plan classes and pruning rules in Python, not the fixed-alphabet algorithm of \cref{thm:fixed-alphabet}.}
+\end{table}
+
+\subsection{Related Work and Open Problems}
+
+Lam, Sadayappan, and Wenger~\cite{chi1997optimizing} established $\NP$-completeness of operation-minimum tensor contraction on general graphs, and Markov and Shi~\cite{markov2008simulating} linked peak intermediate tensor size to line-graph treewidth.
+On the algorithmic side, Pfeifer, Haegeman, and Verstraete~\cite{pfeifer2014faster} introduced exact cost-capped branch-and-bound pruning, Schindler and Jermyn~\cite{schindler2020algorithms} analyzed exact tree-search and dynamic-programming trade-offs, Gray and Kourtis~\cite{gray2021hyper} developed hypergraph-partitioning heuristics for large quantum circuits, and Stoian, Milbradt, and Mendl~\cite{stoian2022tensorikkbz} solved optimal linear TTN contraction in polynomial time via \textsc{TensorIKKBZ}.
+Most directly, Xu et al.~\cite{xu2023hardness} separated contraction-memory-sum (CMS) from operation-number-sum (OMS) and proved $\NP$-hardness of star OMS when outer products merge leaves before the hub; forbidding outer products places stars (and all diameter-$\le 3$ trees) in $\Pclass$ (\cref{prop:easy-shapes}), moving the first $\NP$-completeness threshold to diameter-$4$ spiders (\cref{thm:spider-np}) and subcubic lobsters (\cref{thm:subcubic-np}).
+
+Two structural questions remain open for unrestricted bushy TTN contraction without outer products:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Bounded alphabet cardinality with growing binary values.} In \cref{thm:fixed-alphabet}, the polynomial exponent grows with $K = \max_e d_e$, whereas \cref{thm:uniform-d} handles one binary-encoded bond dimension $d$ of arbitrary magnitude ($|\mathcal{D}| = 1$). Whether two distinct binary-encoded bond dimensions ($|\mathcal{D}| = 2$) remain in $\Pclass$ when their values grow with the input is open: neither the spider nor the lobster reduction (\cref{thm:spider-np,thm:subcubic-np}) bounds $|\{d_e : e \in E\}|$.
+  \item \textbf{Strong $\NP$-hardness and unit bonds on non-caterpillar trees.} The spider reduction of \cref{thm:spider-np} relies on binary-encoded bond dimensions, leaving open whether open TTN OMS is strongly $\NP$-complete (unary bond dimensions). Separately, unit bonds $d_e = 1$ invalidate Steiner trimming (\cref{rem:trim-sharp}), leaving open how far beyond caterpillars (\cref{thm:hetero-caterpillar}) polynomial tractability extends when unit bonds and open legs coexist.
+\end{enumerate}

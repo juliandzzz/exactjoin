@@ -1,0 +1,75 @@
+\section{Physical costs, related work, and open questions}
+\label{sec:discussion}
+
+\subsection{Which information may a planner forget?}
+
+For a materializing binary join with child sizes $x,y$ and output size $z$, charging $x+y+z$ instead of $z$ appears to account for input work.
+Yet on any fixed cardinality chart with $n\ge 2$ and base sizes $b_v=C(\{v\})$, \cref{lem:gauge-sufficiency} gives
+\[
+ \sum_{\text{joins}}(x+y+z)=2\Cout+\sum_{v\in V} b_v-C(V).
+\]
+Because every nonroot intermediate output is consumed exactly once, adding symmetric linear input charges shifts every plan by the same constant $\sum_v b_v - C(V)$ and preserves the complete plan ranking even under arbitrary key correlations.
+Whenever physical execution reverses a $\Cout$-optimal ranking, the reversal must therefore stem from a state variable outside the symmetric gauge group---specifically access-method asymmetry, key-level collision mass, or streaming availability.
+
+\paragraph{Scanning and probing.}
+In \cref{sec:reduction-physical}, full two-pass reduction scans a large input of $261{,}122$ rows for membership before executing a binary join, whereas a single selective pass leaves the join to probe duplicate chains directly; both emit $2$ joined rows, yet full reduction won all $24/24$ timed Rust pairs (median ratio $0.859$) even against an inward sweep with more lookups.
+Distinguishing a membership test from a duplicate-producing probe requires pricing per-lookup fanout rather than adding a flat scan surcharge.
+
+\paragraph{Distinct keys and probe mass.}
+For a fixed Bloom filter admitting a set $F$ of absent keys where absent key $x$ appears $m_x$ times among probes, the false-positive volume is $\sum_{x\in F} m_x$ rather than a function of $|F|$ alone.
+In \cref{sec:reduction-physical}, a $3{,}792$-byte blocked Bloom filter admitted only $19$ of $2{,}048$ candidate absent keys, yet shifting $11{,}520$ repeated absent probes from rejected key $2{,}049$ to colliding key $2{,}186$ added $16\cdot 11{,}520=184{,}320$ intermediate rows and raised median runtime from $687$ to $3{,}341\,\mu\mathrm{s}$ while leaving every exact join count unchanged.
+
+\paragraph{Availability of a stream.}
+The PostgreSQL~17.12 audits in \cref{sec:exec,sec:reduction-physical} isolate two distinct physical mechanisms.
+Under \texttt{ORDER BY f.id LIMIT 100}, restricting logical splits before physical path enumeration pruned the indexed nested-loop pipeline ($0.672\,\mathrm{ms}$ native vs.\ $30.692\,\mathrm{ms}$ replay, a $45.54\times$ gap despite exact join estimates).
+Under \texttt{work\_mem} pressure on the calibrated $5\times$-padded star, raising memory from $768$ to $896\,\mathrm{KiB}$ flipped the fastest forced plan from one multibatch join ($68.67\,\mathrm{ms}$, $1{,}070$ temp blocks) to two ($61.17\,\mathrm{ms}$, $630$ temp blocks) by letting the final build fit in memory and sparing the large probe stream.
+
+\subsection{Relation to earlier work}
+
+\paragraph{Cost-model equivalence, reward shaping, and \textsc{ASI} sequencing.}
+Cluet and Moerkotte~\cite{cluet1995} introduced $\SigmaIR$-equivalence to $\Cout$ (later surveyed in Moerkotte~\cite[\S3.1.3]{moerkotte2026bqc}).
+Our four-relation path in \cref{ex:csm-reversal} and the entropy hardness of \cref{thm:smooth-cliffs}(2) overturn their sort--merge $\SigmaIR$ and left-deep tractability claim, while \cref{thm:gauge-classification,thm:single-cycle,thm:topology-hierarchy} complete the converse characterization on graphs, trees, cycles, stars, and hypergraphs.
+On the algebraic side, potential telescoping $B_\Phi$ connects closely to reward shaping~\cite[Thm.~1]{ng1999shaping} and semigroup coboundary equations~\cite{davison1995cocycles}.
+Here the join-tree setting adds optimal-tie converses, the tree-edge invariant $\Psi(z/(xy))$, and sharp $n_0=4/5$ determinacy thresholds.
+Weak \textsc{ASI} priority indices trace back to Lawler~\cite{lawler1976sequencing}, Monma and Sidney~\cite{monma1979sequencing}, Ibaraki and Kameda~\cite{ibaraki1984}, and Krishnamurthy, Boral, and Zaniolo~\cite{ikkbz1986}, with recent tree-tensor-network extensions by Stoian, Milbradt, and Mendl~\cite{stoian2022tensorikkbz} and our companion monograph~\cite{deng2026ttn}.
+Without assuming separability in advance, \cref{thm:asi-rigidity} derives the common positive ray and linear/exponential dichotomy straight from exact swap signs; \cref{sec:cliffs} then complements the unit-floor cliff of~\cite{deng2026theory} by showing that smooth two-mode curvature alone causes $h=1$ hardness.
+
+\paragraph{Enumeration, reduction, and semijoin filtering.}
+System~R~\cite{selinger1979} and connected-subgraph DP~\cite{moerkotte2006dpccp} index search by joined subsets, the classical baseline analyzed in our companion monographs~\cite{deng2026theory,deng2026exactjoin}.
+Acyclic semijoin reduction---originating with Yannakakis~\cite{yannakakis1981} and revived in Robust Predicate Transfer~\cite{zhao2025rpt}, Yannakakis+~\cite{wang2025yplus}, and TreeTracker Join~\cite{hu2026ttj}---eliminates dangling rows before joining.
+Our \cref{thm:reduced-ld} proves that forcing flat post-reduction trees into left-deep shape still loses a tight factor of $\lfloor n/2\rfloor$, and our matching $(4-\varepsilon)$ hardness for minimax splitting builds on uniform Min-Sum Set Cover~\cite{feige2004mssc}.
+Side-way filtering approaches such as lookahead information passing~\cite{zhu2017lip} and bitvector-aware planning~\cite{ding2020} couple filtering with join order; \cref{sec:reduction} charges both active inputs per semijoin pass and allows arbitrary pre-join cascades on general non-PK stars.
+
+\paragraph{Grouping, IVM, scheduling, inequality joins, and sampling.}
+Eager aggregation and group-by pushdown go back to Yan and Larson~\cite{yan1994eager,yan1995} and Chaudhuri and Shim~\cite{chaudhuri1994}, with modern physical variants in groupjoin~\cite{fent2021group}, guarded aggregation~\cite{lanzinger2025guard}, and width-one representations~\cite{jiang2026width}.
+Even when every ungrouped intermediate support ties, \cref{thm:group-stars} shows that key-forgetting order alone creates strong $\NP$-hardness.
+For incremental view maintenance, DBSP~\cite{budiu2023dbsp}, F-IVM~\cite{nikolic2023fivm}, and heavy-light view trees~\cite{khamis2026hl} maintain general view hierarchies.
+\Cref{sec:ivm} studies a narrower but sharper question: fixing one shared connected binary plan across separately arriving delta streams, together with weighted-star FPTASs and semi-naive recursive plan portfolios.
+In pipelined and parallel execution, any-$k$ ranked enumeration~\cite{tziavelis2025anyk} constrains output order (unlike the fractional work objective \cref{eq:fractional}), Pasta~\cite{liu2024pasta} schedules fixed dataflow DAGs, and parallel acyclic-join algorithms~\cite{hu2019parallel} balance cluster work; \cref{sec:exec} optimizes the binary join tree itself alongside memory spills.
+Similarly, IEJoin~\cite{khayyat2015iejoin} and distributed band partitioning~\cite{band2020} accelerate pairwise inequality operators, while \cref{sec:nonequi} analyzes multi-table intermediate costs.
+Finally, Wander Join~\cite{li2016wander,li2019wander} and cyclic sampling bounds~\cite{chen2020icdt} provide the random-walk mechanics that we pair with the multiple-importance-sampling balance denominator~\cite{veach1995mis,sbert2022} via our rerooting identity, eliminating the $473/32$ summary-only root-selection gap on every tree.
+
+\paragraph{Multi-query DAGs, physical-property exchange, and adaptive execution.}
+Multi-query optimization over shared subplans begins with Sellis~\cite{sellis}.
+In \cref{sec:shared}, two-target sharing sits right on a topological razor: contracting overlapping paths stay in $\Pclass$ (and general two-path graphs admit $2^{O(\sqrt{r\log(r+1)})}$ time via planar separators~\cite{lipton}), yet two contracting trees are already strongly $\NP$-complete.
+Extensible cost-based tracking of physical properties such as sort orders and partition keys dates to Volcano~\cite{volcano}.
+\Cref{sec:physical} separates hash-shuffle key tracking (polynomial on trees in Model~A) from broadcast-hybrid execution (a PTAS on unrestricted stars vs.\ strong $\NP$-completeness under smaller-only broadcast in Model~B).
+Continuously adaptive tuple routing and mid-query re-optimization trace to Eddies~\cite{eddies}.
+Complementing system designs, \cref{sec:online} establishes exact competitive ratios between static orders, irrevocable feedback policies, full resets, and paid partial-cache restarts under both raw and floor-censored observations.
+
+\subsection{Artifact availability and scope}
+
+All mathematical arguments in this monograph are presented in full for human readers; exact-rational Python verifiers together with the Rust and PostgreSQL~17.12 measurement harnesses are publicly available at \url{https://github.com/juliandzzz/exactjoin}.
+Across the empirical diagnostics in \cref{sec:cost-models,sec:exec,sec:reduction-physical,sec:nonequi-sampling}, reported measurements evaluate specific constructed witnesses and controls to test whether theoretical rankings survive real hash-join and SQL execution rather than serving as general-purpose system benchmarks.
+
+\subsection{Open questions}
+
+\begin{enumerate}[leftmargin=*,label=\textbf{\arabic*.},itemsep=4pt]
+  \item \textbf{Compact startup-plan shortlists under physical order constraints.} \Cref{thm:probe-envelope} rules out a uniformly small exact list across $\theta\in(0,1]$, while geometric grid spacing yields a $(1+\varepsilon)$ shortlist of size $O(1+\varepsilon^{-1}\log(1/\theta_0))$ on $[\theta_0,1]$. What lower bound on shortlist size is tight, and how does it change when required physical sort orders can force a blocking sort?
+  \item \textbf{Two-worker scheduling without a contraction margin.} \Cref{prop:parallel-contract} loses polynomial time as the strict contraction margin vanishes. Can the margin hypothesis be removed, or can both work and makespan constraints of \cref{thm:two-workers} be encoded under strict contraction?
+  \item \textbf{Weighted IVM stars and integer-base inequality joins.} For floor-free weighted IVM stars (\cref{thm:ivm-weighted-fptas}), the exact binary-input complexity between our FPTAS and $\NP$-hardness remains open (tied to bounding the number of lower-envelope pieces in incoming load). For non-equi band joins (\cref{sec:nonequi}), it remains open whether integer-base outward spiders are $\NP$-hard and whether unrestricted bushy plans admit a constant-factor approximation.
+  \item \textbf{Time-normalized sampling pilots.} Uniform balance mixtures bound per-attempt second moment; designing a pilot that observes failures, reverse-degree costs, and weight concentration to minimize error per unit wall-clock time with finite-sample guarantees remains open.
+  \item \textbf{Two-target shared paths and multi-query makespan.} Is exact two-target path sharing (\cref{thm:separator}) in $\Pclass$ or $\NP$-hard under weak expansion? (By contrast, under unlimited parallelism with fixed node durations, joint makespan equals the maximum standalone makespan via bottom-up DP over increasing support size, leaving bounded-machine multi-query scheduling open.)
+  \item \textbf{Unrestricted broadcast stars and pure-network mixed keys.} On ordinary stars under unrestricted Model~B broadcast, the exact boundary between pseudopolynomial solvability (or an FPTAS) and strong hardness remains open, as do pure-network ($\gamma=0$) approximation when $\beta > 2\sigma$ with unkeyed spokes, single-EC unrestricted broadcast at $h=1$ with $\gamma>0$, and bushy pure-network ordering with mixed initial keys.
+  \item \textbf{Deterministic feedback on general straddling star boxes and censored cache gaps.} \Cref{thm:single-pivot-190} bounds $D/A \le 190$ for one arbitrary pivot among exchangeable straddlers, leaving open whether $D/A$ stays $O(1)$ across arbitrary multi-type independent boxes or grows toward the $O(\sqrt{m})$ upper bound. For expanding stars under paid partial-cache restart (\cref{tab:cache}), tightening the censored gap between $\Omega(\sqrt{m}/\log m)$ and $m$ (and pinning down the sharp raw constant $\le 2$) remains open.
+\end{enumerate}

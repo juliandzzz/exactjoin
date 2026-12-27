@@ -1,0 +1,73 @@
+{
+  "bitset_note": "nr-trees-n70-100.jsonl.gz requires n > 64 bitsets and is excluded from the primary u64 corpus.",
+  "cardinality_evidence": "base b_v are the post-filter base cardinalities of the source file. f_e are the source selectivity entries (stored as doubles) snapped within 1e-9 relative so that every two-way C({u,v}) = b_u*b_v*f_e is an exact integer, which is what the source derived them from; all 19,500 tree edges are integral after snapping.",
+  "cardinality_model": "C(S) = prod_{v in S} b_v * prod_{e in E(S)} f_e, raw product, no clamp, card_floor omitted.",
+  "case_counts": {
+    "over_64": 400,
+    "primary": 500
+  },
+  "cost_model_verified_from": "base/Scripts/JOUtil.py:73-120 get_costs_for_bushy_tree: sum over 2 <= |S| < n of the raw Decimal product; root plan excluded; no max(1, .) clamp.",
+  "description": "Neumann-Radke random FK trees as shipped by lfd/vldb26, factorized (b_v, f_e).",
+  "files": {
+    "over_64": {
+      "compressed_bytes": 464624,
+      "max_n": 1000,
+      "path": "benchmarks/neumann-radke-trees/nr-trees-n70-100.jsonl.gz",
+      "provenance": {
+        "paths": "base/Experiments/Problems/synthetic/TREE_graph/{70,80,90,100}relations/*",
+        "source": "https://github.com/lfd/vldb26@efbf5e378a0350ee156e1e24e48160c5f2aa6526"
+      },
+      "sha256": "8982e6f99edcffefe76b3779869e47f3ca180852511eed87694d73e2a08940a4",
+      "uncompressed_bytes": 1381736
+    },
+    "primary": {
+      "compressed_bytes": 260342,
+      "max_n": 64,
+      "path": "benchmarks/neumann-radke-trees/nr-trees-n20-60.jsonl.gz",
+      "provenance": {
+        "paths": "base/Experiments/Problems/synthetic/TREE_graph/{20,30,40,50,60}relations/*",
+        "source": "https://github.com/lfd/vldb26@efbf5e378a0350ee156e1e24e48160c5f2aa6526"
+      },
+      "sha256": "d6aaebb11bc0f55211c867f7ca77265ed379142d6fa67e6e088b15b9d00aa8ce",
+      "uncompressed_bytes": 821994
+    }
+  },
+  "n_distribution": {
+    "over_64": {
+      "100": 100,
+      "70": 100,
+      "80": 100,
+      "90": 100
+    },
+    "primary": {
+      "20": 100,
+      "30": 100,
+      "40": 100,
+      "50": 100,
+      "60": 100
+    }
+  },
+  "query_construction": "100 independent instances per tree size; edges are pairs (u,v) with selectivity matrix entry != 1; each graph is a tree (m = n - 1).",
+  "root_cardinality_log10": {
+    "over_64": {
+      "log10_max": 17.71,
+      "log10_median": 6.99,
+      "log10_min": 6.89,
+      "zero_root_cases": 0
+    },
+    "primary": {
+      "log10_max": 14.89,
+      "log10_median": 7.0,
+      "log10_min": 6.94,
+      "zero_root_cases": 0
+    }
+  },
+  "root_cost_convention": "root excluded by the source cost function; including the root shifts every plan by the same constant and does not change the optimum.",
+  "source_commit": "efbf5e378a0350ee156e1e24e48160c5f2aa6526",
+  "source_paths": {
+    "over_64": "base/Experiments/Problems/synthetic/TREE_graph/{70,80,90,100}relations/",
+    "primary": "base/Experiments/Problems/synthetic/TREE_graph/{20,30,40,50,60}relations/"
+  },
+  "source_repository": "https://github.com/lfd/vldb26",
+  "suite": "neumann-radke-trees"
+}

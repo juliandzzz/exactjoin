@@ -1,0 +1,315 @@
+\section{Fractional demand and bounded parallelism}
+\label{sec:exec}
+
+A request for the first hundred rows and a second available worker both change the value of an early join. In the first case a completed build is unavoidable even when the probe stops almost immediately. In the second, a completed branch may have taken no time off the critical path. We separate these effects: first we stream one input of a hash join, then we schedule indivisible, fully materializing operators.
+
+\subsection{The probe path and its complement}
+
+Write $(L,R)$ for a join that builds $L$ and probes from $R$, and abbreviate the cardinality of a subtree by $C(L)$. For nonnegative rational prices $\alpha,\beta,\gamma$ and uniform demand $0<\theta\le1$ let leaves cost zero and set
+\begin{equation}\label{eq:fractional}
+ J_\theta(L,R)=J_1(L)+J_\theta(R)+\alpha C(L)+\theta\beta C(R)+\theta\gamma C(L\cup R).
+\end{equation}
+For \texttt{LIMIT}~$k$ one possible input is $\theta=\min(1,k/C(V))$ when $C(V)>0$. This is a fractional work model, not an assertion about the positions of the first $k$ matches. Startup means the limit as $\theta\downarrow0$, not execution of \texttt{LIMIT 0}.
+
+\begin{proposition}[Affine law and connected partition]\label{prop:startup}
+Every fixed oriented plan $T$ has $J_\theta(T)=A(T)+\theta D(T)$ with $A,D\ge0$. If $F(U)=\min_T J_1(T)$ on $U$, then
+\[
+ \min_T A(T)=\min_{s\in V}\ \min_{\mathcal B\text{ connected partition of }V\setminus\{s\}}
+ \sum_{U\in\mathcal B}\bigl(F(U)+\alpha C(U)\bigr).
+\]
+\end{proposition}
+\begin{proof}
+Follow probe children to a terminal leaf $s$. Exactly the nodes on this path receive demand $\theta$; the siblings are full-demand builds. Their execution and build charges give $A$, and the probe and output charges on the path give $D$. Conversely, contract each proposed block and traverse the connected quotient from $s$, attaching each newly reached block as a build; every such build order is legal and attains the displayed startup cost.
+\end{proof}
+
+The optimum is a nondecreasing concave lower envelope. For a fixed demand it suffices to keep the full and fractional optimum at each connected support and minimize \cref{eq:fractional} over ordered connected cuts. In particular a path takes $O(n^3)$ arithmetic operations. A \emph{comb} is an LD shape with free physical orientation, while a \emph{pipeline} additionally requires every build support to be a singleton.
+
+For the structural results take the floor-free chart $C(S)=\prod_{i\in S} b_i\prod_{e\in E[S]}f_e$ with positive rational bases and $0<f_e\le1$. Put $d=\alpha-\beta$, $h=\beta+\gamma$ and $w_u=\theta$ on the probe path, $1$ elsewhere. Counting each child input once gives the useful identity
+\begin{equation}\label{eq:probe-gauge}
+ J_\theta=\beta\left(\sum_i b_i-(1-\theta)b_s-\theta C(V)\right)
+ +d\sum_u C(L_u)+h\sum_u w_u C(u),
+\end{equation}
+where $u$ ranges over joins and $L_u$ denotes its build; dropping the terminal leaf term $(1-\theta)b_s$ can change the optimal plan.
+
+\begin{theorem}[Symmetric inputs]\label{thm:probe-symmetric}
+For $\alpha=\beta$, optimizing a comb on any query tree, or an unrestricted plan on a contracting tree, lies in $\Pclass$ at every rational demand. Here contraction means $b_v f_{uv}\le1$ in both directions of every edge.
+\end{theorem}
+\begin{proof}
+Fix $s$ and replace $b_s$ by $\theta b_s$. This scales precisely the supports containing $s$, i.e., precisely the probe path in a plan oriented toward $s$. The fractional cost equals the new full cost. At full demand orientation is immaterial by \cref{eq:probe-gauge}, and the only shape-dependent term is $h\Cout$. Thus we can optimize the shape first and then orient it toward $s$, because shrinking $b_s$ preserves contraction.
+
+Under contraction, at a join of two internal children keep the smaller output and attach the $j$ leaves of the other child in connected order. Each of the $j-1$ new proper outputs costs no more than the kept output, and each deleted join cost at least that much. Repeating leaves a comb. On a tree, given the starting leaf of a comb, parent-before-child extensions have fixed multipliers $b_v f_{uv}$. A block of multiplier $Q$ and sum of prefix multipliers $K$ costs $K$ times its incoming size. Interchange puts the larger $(1-Q)/K$ first; a maximum-rank free block can move immediately after its parent, crossing only incomparable blocks of no larger rank. Contract and repeat, trying all starts~\cite{monma1979sequencing,ibaraki1984,ikkbz1986}. Finally minimize over $s$. At startup singleton builds already attain the lower bound in \cref{eq:probe-gauge} by choosing a largest terminal.
+\end{proof}
+
+\begin{example}[A strict separation at every positive demand]\label{ex:probe-comb}
+Take $P_4$ with bases $4,4,4,4$, edge factors $1/16,1,1/16$ and $(\alpha,\beta,\gamma)=(3,1,2)$. The end pairs produce one row each, the middle pair 16, either triple four, and the root one. Joining the end pairs gives $33+9\theta$: the build costs $18+3$, the other pair $12+6\theta$, and the root adds $3\theta$. A comb has startup at least 33 by \cref{prop:startup} (the cheapest pair block costs 21 and a singleton 12; a triple block costs at least 45). At full demand the three joins cost at least $18+15+18=51$. Both bounds are attained together by building an end pair against the third leaf and building the fourth against this probe. Affinity gives the strict comparison
+\[
+ \min_T J_\theta(T)=33+9\theta < 33+18\theta=\min_{T\text{ comb}}J_\theta(T)\qquad(0<\theta\le1).
+\]
+\end{example}
+
+\subsection{Asymmetry on a star}
+
+On a star every plan is a comb. Nevertheless the position at which the center prefix becomes a build can encode a subset. In the next two proofs let $d=\alpha-\beta>0$, $K=\alpha+\gamma=d+h$, and represent a spoke of base $b$ and multiplier $q$ by edge factor $q/b$.
+
+\begin{theorem}[Startup hardness]\label{thm:star-startup}
+For every fixed rational $\alpha>\beta\ge0$ and $\gamma\ge0$, startup decision on stars is $\NP$-complete.
+\end{theorem}
+\begin{proof}
+Reduce from \textsc{Subset Sum}~\cite{garey1979}, with positive integers $x_i$ of total $N$ and target $1\le T\le N$. Put $\epsilon=1/(1000N^3)$ and $M=(1000N)^{10}$. Use center base one and the following spokes:
+\[
+\begin{array}{ccc}
+ \text{spoke}&q&b\\ \midrule
+ i&1+\epsilon x_i+(\epsilon x_i)^2/2&KM\epsilon(1+\epsilon T)x_i/d\\
+ a&M&M^3\\
+ s&M&M^6.
+\end{array}
+\]
+At startup the multiplier of the terminal spoke does not enter. Subtract $L=\beta(\sum b_i-b_s)+d\sum_{i\text{ ordinary}}b_i$. We test whether the remainder is below $KM[1-(\epsilon T)^2/2+\epsilon^2/4]$; scaling items and target together ensures all comparisons hold for sufficiently large $N$ at the fixed prices.
+
+If $\beta>0$, the terminal discount forces $s$: any other choice loses $\Omega(M^6)$, compared with $O(M\epsilon N)$ subtracted for the ordinary spokes. Neither large spoke can occur after the terminal, since a singleton build then pays at least $dM^3$. If $\beta=0$ and both precede it, the prefix built at the terminal costs at least $dM^2$. Thus one large spoke is terminal and the other precedes it, up to interchanging them when $\beta=0$.
+
+Let $P$ be the ordinary spokes preceding the terminal, $z=\sum_{i\in P}x_i$ and $X=\prod_{i\in P}q_i$. The last full output and its use as build together cost $KMX$. Subsequent singleton builds pay $d$ times the omitted bases. Earlier charges are nonnegative and can be kept at $O(N)$ by placing $a$ last before $s$ and building each earlier center prefix, of size at most two. Hence the conditional optimum after subtraction and division by $KM$ is
+\[
+ X-\epsilon(1+\epsilon T)z+O(N/M)
+ =1-\tfrac12(\epsilon T)^2+\tfrac12\epsilon^2(z-T)^2+e,
+\]
+where $0\le e\le(\epsilon N)^3+O(N/M)<\epsilon^2/4$: bound $X$ between the quadratic truncation of $e^{\epsilon z}$ and the exponential itself. This quadratic bound separates exact sums from all others, and both the reduction and rational evaluation of a proposed oriented tree have polynomial bit complexity.
+\end{proof}
+
+\begin{theorem}[Size of the demand profile]\label{thm:probe-envelope}
+If also $h>0$, stars on $4m+3$ vertices can have at least $2^m$ distinct affine pieces of positive length for all sufficiently large $m$. In particular $4m+7$ vertices suffice for at least $2^m$ interior breakpoints.
+\end{theorem}
+\begin{proof}
+Use the same center and two large spokes, now with $R=10^m$, $M=R^{100}$. Put $W=\sum_{i=0}^{m-1}10^i$, $\delta=R^{-30}$, $\eta=R^{-35}$ and
+\begin{align*}
+ y_{i\ell}&=10^i(R^{-18}+\ell\delta+\mathbf1_{\ell=3}\eta),\quad 0\le\ell\le3,\\
+ u_0&=W(2R^{-18}+3\delta),\qquad \tau=u_0+(W+1)\eta.
+\end{align*}
+With $E_4(y)=\sum_{j=0}^4y^j/j!$ give each ordinary spoke multiplier $E_4(y)$ and base $KME_4(\tau)y/d$. For each subset sum $z$ of the distinct powers $10^i$ test the interior demand determined by
+\[
+ \lambda=\theta hM/K=(W+1-z)\eta^2/\delta.
+\]
+All numbers have polynomial bit length. The large spokes are forced as before, since the candidate cost after subtracting the first term of \cref{eq:probe-gauge} and $d$ times all ordinary bases is $O(M)$, and $1-\theta$ is bounded away from zero.
+
+For the ordinary subset $P$ before the terminal put $u=\sum_P y$, $X=\prod_P E_4(y)$. The suffix is sorted by increasing multiplier by interchange. Let $H(P)$ be $X$ times the sum of its prefix products, including the empty product. The conditional optimum, after the stated subtraction and division by $KM$, is
+\begin{equation}\label{eq:profile-tangent}
+ e^u-e^\tau u+\lambda H(P)+o(\eta^2).
+\end{equation}
+Indeed the last full prefix contributes $KMX$, the remaining outputs $\theta hM^2H(P)$, and all earlier charges can be made $O(m)$. Since $\sum y=O(R^{-17})$, fourth-order truncation costs $O(R^{-85})$ after normalization, with errors uniform in $P$.
+
+The first two terms have their minimum at $\tau$ and curvature at least one. We claim each group contributes either $\{0,3\}$ or $\{1,2\}$ to $P$. A wrong count in any group gives $|u-\tau|\ge R^{-18}/2$ by uniqueness of the base-ten count digits. The loss of order $R^{-36}$ exceeds any possible $O(mR^{-39})$ gain in the suffix, while a legal choice has $|u-\tau|=O(R^{-34})$. With counts correct but a wrong pair, the sum of the two $\ell$ digits differs from three somewhere, so $|u-\tau|\ge\delta/2$. Now suffix ranks remain in their groups; each prefix exponent changes by $O(R\delta)$. The gain is at most $O(\lambda mR\delta)=o(\delta^2)$.
+
+Let $z'$ denote the sum of the powers for groups choosing $\{0,3\}$, so $u=u_0+z'\eta$. Relative to choosing $\{1,2\}$ everywhere, the first remaining exponent of such a group rises by $10^i\delta$ and its total remaining exponent falls by $10^i\eta$. Expanding the prefix products to first order yields
+\[
+ H(P)=H_0+z'\delta+O(mR\eta+mR^{-34}).
+\]
+The error times $\lambda$ is $o(\eta^2)$. Expanding \cref{eq:profile-tangent} at $\tau$ therefore leaves a constant plus $\eta^2(z'-z)^2/2+o(\eta^2)$, so only $z'=z$ wins. Each winning subset $z$ fixes the slope and its best earlier order is independent of demand; these strict subset winners therefore require distinct envelope pieces rather than isolated ties.
+\end{proof}
+
+\begin{corollary}[Static regret]\label{cor:probe-regret}
+For any full-demand optimum $T_1$ and positive fractional optimum, $J_\theta(T_1)/\min_T J_\theta(T)\le1/\theta$. The supremum is sharp even on three vertices with prices $(3,1,2)$.
+\end{corollary}
+\begin{proof}
+By affinity and nonnegativity, $J_\theta(T_1)\le J_1(T_1)\le J_1(T_\theta)\le J_\theta(T_\theta)/\theta$. On the path with bases $(M,1,1)$ and factors $(M^{-2},1)$ the full optimum builds the first pair against the last leaf for $M>1$. Its startup is $M+3+5/M$, whereas streaming that pair costs $6+\theta(M+5/M)$. Let $M\to\infty$.
+\end{proof}
+
+\paragraph{A first-page audit in PostgreSQL~17.12.}
+ExactJoin replay~\cite{deng2026exactjoin} restricts logical splits before PostgreSQL compares physical paths. We ran nine shuffled warm-cache rounds (one verified warmup, Homebrew PostgreSQL~17.12 on Apple M1 Pro, $32\,\mathrm{GiB}$ RAM, verifying exact duplicate-preserving output SHA-256 digests across all $2{,}210$ observations and $10$ cursor fetches). On a six-relation snowflake with one forward match per key, exact replay was $1.266\times$ faster than native search for all $81{,}917$ rows ($9/9$ rounds), yet $45.54\times$ slower for \texttt{ORDER BY f.id LIMIT 100} ($9/9$ rounds; execution time ranges $0.646$--$0.724\,\mathrm{ms}$ native, median $0.672\,\mathrm{ms}$, vs.\ $29.906$--$32.974\,\mathrm{ms}$ replay, median $30.692\,\mathrm{ms}$; paired penalty including planning $15.53\times$). Native indexed nested loops stopped after $100$ fact rows, whereas replay scanned all $81{,}917$ rows through hash joins and a top-$N$ heapsort despite exact row estimates on every join under the sort. On a $12$-relation chain exceeding the $11$-relation core limit, \texttt{practical} replay lost $26.70\times$ in execution ($4.00\times$ including planning) at \texttt{LIMIT 10} against native DP (GEQO threshold $16$; at default threshold $12$, GEQO lost the pipeline too), while a small star retained streaming indexed loops under both searches ($1.17$--$20.89$ planner units).
+
+\subsection{Two workers on a path}
+
+We now require full output. Each internal support $U$, including the root, is one job of duration $C(U)$ released when both children finish. Leaves take no time. A job uses one unit-speed worker; we distinguish nonpreemptive execution from costless suspension and migration, never running one job on two workers at once. Let $W(T)$ be total work, $M_P(T)$ minimum makespan on $P$ workers, and $S(T)=M_\infty(T)$ span, with a superscript $*$ minimizing over all plans $T$.
+
+On paths the cases $P=1$ and $P=\infty$ have cubic interval algorithms: minimize $z+W_L+W_R$ or $z+\max(S_L,S_R)$ over split points, with $z=C(U)$, while two preemptive workers ($P=2$) still admit a closed-form makespan once the tree is fixed.
+
+\begin{lemma}[Two-worker recurrence]\label{lem:preemptive}
+For a fixed tree with migratory preemption, $t=M_2$ satisfies $t(\text{leaf})=0$ and
+\[
+ t(u)=z+\max\{t_L,t_R,(W_L+W_R)/2\}.
+\]
+\end{lemma}
+\begin{proof}
+All three terms lower-bound the time before the parent starts. Inductively realize each child by a two-worker busy prefix followed by a one-worker tail of length $s_i=2t_i-W_i$. By ending the busy prefix earlier and serializing remaining work topologically one can realize any tail in $[s_i,W_i]$. If $s_L\ge W_R$, execute the right child serially inside the left tail, and symmetrically for $s_R\ge W_L$. Otherwise lengthen both tails to $\max(s_L,s_R)$, concatenate the busy prefixes and overlap the tails. Appending the parent preserves the invariant and attains the bound.
+\end{proof}
+
+Both work and time must survive an interval cut. Keeping nondominated $(W,t)$ pairs is exact and gives a pseudopolynomial algorithm for integral durations by indexing work, whereas binary encoding of those durations turns the problem $\NP$-complete.
+
+\begin{theorem}[The first finite worker bound]\label{thm:two-workers}
+On positive factorized paths, deciding whether $M_2^*$ meets a deadline is $\NP$-complete for both schedulers.
+\end{theorem}
+\begin{proof}
+For nonpreemption, certify the tree and each worker's job order, then take earliest starts in the resulting precedence graph. For preemption use \cref{lem:preemptive}. To encode a path use positive vectors $x,y$ with $y_i x_{i+1}\ge1$: put $b_i=x_i y_i$, $f_{i,i+1}=1/(y_i x_{i+1})$, so $C([i,j])=x_i y_j$.
+
+Take distinct even \textsc{Subset Sum} items $4\le a_1<\cdots<a_m$ of total $A$ and target $0\le K\le A$. This restriction is harmless: for ordinary items $v_i$ offer $Q3^i,Q3^i+v_i$ with $Q>\sum_i v_i$, adding $Q\sum_i3^i$ to the target. Ternary digits force one choice from each pair; scale by four and sort. Put
+\[
+ B=4A,\qquad T=B+2A-K,\qquad h=T-2K,\qquad r=2h>T.
+\]
+Use the following path of $n=2m+4$ vertices with deadline $r+T$:
+\begin{align*}
+ x&=(1,2r,\ 2,2,\ldots,2,2,\ 1/2,1),\\
+ y&=(1,B,\ a_1,a_1,\ldots,a_m,a_m,\ r,r).
+\end{align*}
+The root takes $r$. Its right child must be the last pair, costing $h$: an earlier split creates a right child costing at least $2r$, a later one a prefix costing $r$. In the main prefix the spine through leaf~1 must start at $[1,2]$, since any first sibling $[2,j]$, $j\ge3$, alone exceeds $T$.
+
+Let $X$ sum $y_i$ over missing spine endpoints $3\le i<n-2$. The spine duration $B+2A-X\le T$ forces $X\ge K$. Each gap $i\mid i+1$ labels exactly one split. A missing endpoint corresponds to an off-spine split on some $[l,j]$ with $l\ge3$, $j\ge i+1$, costing $2y_j\ge2y_i$. Consequently
+\[
+ B+2A+X+h\le \text{work before the root} \le 2T.
+\]
+This gives $X\le K$, forcing equality in every gap charge; because only the first copy of an item can be omitted, $X$ is a subset sum.
+
+Conversely make selected pairs cherries and append all other items singly. One worker follows the spine for $T$ time. The other finishes the selected cherries in $2K\le B$, before they are needed, then executes the right pair in $h$; this two-worker schedule uses no preemption, while both necessary inequalities survive migration.
+\end{proof}
+
+\begin{proposition}[A fixed contraction margin]\label{prop:parallel-contract}
+If each singleton extension on a path multiplies its price by at most a fixed $0<\rho<1$, both two-worker problems lie in $\Pclass$.
+\end{proposition}
+\begin{proof}
+Put $R=\rho/(1-\rho)$ and $w=W^*$. A subtree ending at $I$ extends serially to the whole path for at most $RC(I)$ extra. An optimum makespan plan has work at most $2w$. Call a job cheap if $4RC(I)\le w$. Its subtree already costs at least $3w/4$, so three cheap jobs cannot be incomparable. Cheap jobs are ancestor closed, with at most two minimal jobs and one fork. There are fewer than $8R$ expensive jobs. Mark these, the minimal cheap jobs, the cheap fork if present, and every cheap parent of an expensive job. The remaining jobs form unary chains of singleton extensions.
+
+Precompute by interval dynamic programming the cheapest append sequence between any two nested intervals. With preemption each unmarked chain adds its length to both arguments $W,t$ passed upwards, so replacing it by a cheapest sequence cannot hurt. For nonpreemption cut an optimal schedule at marked starts and finishes. Also retain jobs strictly straddling a cut, at most two per cut. In each open time slab the remaining complete jobs form at most two contiguous append chains, since a fork or a change through a marked job would require a cut. With no marked job running, give each branch a lane between its fixed straddling portions. With one marked job running, the straddlers occupy a prefix or suffix of the free lane, so the complete chains fit serially in the remaining gap. With two there is nothing to replace. Shortening each chain between the same endpoints preserves feasibility; greedy interval coloring assigns the resulting jobs to two workers.
+
+There are $O(1+R)$ retained jobs and serial blocks. Enumerate their tree shapes, endpoint intervals and splits, rejecting illegal cuts. Use the recurrence for preemption or enumerate worker assignments and orders for nonpreemption. Every candidate expands into a legal tree and the compression preserves an optimum, giving $n^{O(1+R)}$ time. The exponent is not uniform as $\rho\uparrow1$.
+\end{proof}
+
+\subsection{One hierarchy for work and time}
+
+Let $p=\min(P,\lfloor n/2\rfloor)$, $k=\min(P,n/\log_2 n)$, allowing $P=\infty$. The simultaneous factor is the worst, over instances with positive optima, of
+\[
+ \min_T\max\left\{W(T)/W^*,\ M_P(T)/M_P^*\right\}.
+\]
+The two ratios must refer to the same tree $T$, whereas neither denominator optimum ($W^*$ or $M_P^*$) is subject to the other constraint.
+
+\begin{theorem}[Simultaneous approximation]\label{thm:work-time}
+For either uncapped scheduler the bounds in \cref{tab:work-time} hold on query trees. The growing lower bounds already hold on factorized paths.
+\end{theorem}
+\begin{table}[htbp]
+\centering
+\caption{Worst simultaneous work and makespan factor across connected-inclusion regimes.}
+\label{tab:work-time}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l l l @{}}
+\toprule
+\textbf{Price regime} & \textbf{Simultaneous factor} & \textbf{Upper-bound construction} \\
+\midrule
+Mixed & $\Theta(\sqrt{p})$ & Choose between the two optima \\
+Contracting & $\Theta(\sqrt{k})$ & Replace small branches by chains \\
+Expanding & $O(1)$ & Overlay two edge decompositions \\
+\bottomrule
+\end{tabular*}
+\end{table}
+\begin{proof}
+Every job lies on a path to some cherry, so $W\le\lfloor n/2\rfloor S$ and $W\le pM_P$. Put $r=W^*/M_P^*$. A work optimum gives factor at most $r$; a time optimum gives at most $p/r$. We also use $M_P\le W/P+(1-1/P)S$: in a non-idling list schedule, trace last-finishing predecessors from the root. All time with an idle worker lies on this path, since the next path job is then ready.
+
+\emph{Mixed prices.} Start with a seed $(x,y)=(1,1)$ followed by $m$ two-vertex blocks with endpoint vectors
+\[
+ (cR^i,1),\ (R^{m+1},R^{-i}),\quad 1\le i\le m,\qquad
+ R=(10m)^4,\quad c=\max(2,\lceil\sqrt p\rceil).
+\]
+A nonsingleton starting at a second vertex, or ending at a first vertex without starting at the seed, costs at least $R$. Below this charge each first vertex must join the seed prefix singly or form its own block's cherry. With $j$ such cherries we have $W\ge m-j+cj$ and $S\ge m-j$. The serial prefix plan costs $m+\sum_i R^{-i}$, while all cherries can run in $\lceil m/P\rceil$ batches (one at infinity) followed by serial glue costing $\sum_i R^{-i}$. Thus $j\ge m/2$ gives work loss $\Omega(c)$, and otherwise time loss $\Omega(p/c)$. For even sizes insert $(R^{m+1},1/R)$ after the seed, forcing one extra cheap initial pair.
+
+\emph{Contracting prices.} Write $s=S^*$. In an $m$-leaf subtree of span at most $s$, descend by larger children until reaching at most $\ell=\lfloor\sqrt m\rfloor$ leaves. This support has more than $\ell/2$ leaves and price $O(s/\log m)$: on a longest descending path all prices are at least its own. Linearize it in connected order and append the rest, for work $O(\ell s+ms/\log m)=O(ms/\log m)$, adjusting bounded sizes directly. The initial chain can start at a cherry of the original subtree, so each initial charge is at most $s$.
+
+Take $L\asymp\sqrt{n/\log n}$ and recurse on a span optimum at supports larger than $L$. If both children are small, replace the whole support by a minimum-work chain. If only one is small, recurse on the large child and append the small side singly. Otherwise keep the split and recurse on both children. Terminal blocks have between $L$ and $2L$ leaves and total work $O(ns/\log L)$ by the preceding estimate. Every other output costs $O(s/\log L)$ by the large-child depth bound. Along a path, terminal work costs at most $2Ls$ and each append sequence costs at most $L$ times its original large child's price. Those children lie on one original path. Thus $W=O(L^2s)$ and $S=O(Ls)$. If $W^*\le LM_P^*$ use a work optimum instead; otherwise the new work is $O(LW^*)$, and list scheduling gives $O(LM_P^*)$. Combine with the general $\sqrt P$ bound.
+
+For sharpness let $d=\max(1,\lfloor\sqrt k\rfloor)$, take unit bases, first edge factor $1/(2d)$ and all others $1-1/n^2$. Prefix jobs cost at least $1/(4d)$, others at least $1/2$. Half the jobs are prefixes, forcing time $\Omega(n/d)$, or at least half are not, forcing work $\Omega(n)$. Compare the prefix chain of work at most $(n-1)/(2d)$ and a balanced list schedule of time at most $(n-1)/P+\lceil\log_2 n\rceil$. This lower bound uses strict contraction, but no fixed margin.
+
+\emph{Expanding prices.} Each split of a query tree cuts a unique edge. Project a hierarchy to a connected subset by intersecting supports and suppressing empty and unary cuts. Intersections remain connected, surviving labels are exactly the edges of the subset, and their prices only decrease. Let $A,B$ minimize work and span respectively. At support $U$ find the root edge $e$ of the projection of $B$. Take the first cut of the projection of $A$; if it misses $e$, cut $e$ next in the component still containing it. Recurse on all resulting components. The extra cut costs no more than the first, and the remaining projected work budgets are disjoint by edge labels. Thus $W\le2W^*$. Each stage costs at most $2C(U)$ on a path, and every recursive component lies on one side of $e$, lowering projected span by at least $C(U)$. Hence $S\le2S^*$, and list scheduling gives $M_P\le(4-2/P)M_P^*$.
+\end{proof}
+
+\subsection{A cap on live outputs}
+
+Reserve an output of size $C(U)$ at first start and keep it through suspension and waiting until its parent first starts. At that instant the parent replaces its inputs atomically. Leaves are free; the root output counts. Simultaneous starts must admit a feasible linear order. Let $M_{P,H}^*$ impose a cap $H$ on the sum of reservations, and let $H^*$ be the least feasible peak.
+
+\begin{theorem}[Integer tensor paths]\label{thm:ttn-cap}
+On closed tree tensor network paths with positive integer bond dimensions and output-size durations, deadline decision is $\NP$-complete for two nonpreemptive workers without a cap and for unlimited workers with a cap. The capped claim also holds with resident migratory preemption. On one family, each fixed constant multiple of minimum peak incurs a $\Theta(n)$ span penalty, and meeting minimum span incurs a $\Theta(n)$ peak penalty.
+\end{theorem}
+\begin{proof}
+At unlimited parallelism, once a reservation is made a job can finish without suspension: earlier completion cannot increase memory if parent starts stay fixed. A total order of starts certifies feasibility by placing each job as early as its children and the preceding start permit. Reservations after a start depend only on this start order, and the uncapped two-worker certificate remains identical.
+
+On a closed path with $d_0=d_n=1$, the size of $[i,j]$ is $d_{i-1}d_j$ (bases $d_{i-1}d_i$, factors $d_i^{-2}$). Start from \textsc{Partition} items $v_i$ of total $V$. Put $B=10V+1$, replace each by $B+2v_i$ and add equally many copies of $B$. The resulting $m$ items $a_i$ have even total $s$ and $2\max a_i<3\min a_i$. The offset forces equal part sizes; conversely pad either part with copies of $B$. Define
+\[
+ D=10(s+m),\qquad A=10D,\qquad E=As+3mD<AD,\qquad T=ADs/2+E.
+\]
+With $U=10T$, append the following six bonds for each item after the initial one:
+\[
+ U,\quad Aa_i,\quad U,\quad D,\quad U,\quad 1.
+\]
+A nonsingleton ending or beginning at a cut marked $U$ exceeds the deadline $T$. Every split there must therefore have two singleton children, so the mandatory cherries of each block cost $Aa_i$, $ADa_i$ (the heavy cherry), and $D$.
+
+Matching the exact $3$-\textsc{Partition} budget therefore holds if and only if the peak-memory or bounded-span threshold is met.
+
+Finally take all $a_i=2$ and set $p_0=2AD$. A serial lane and $m$ parallel lanes give $H^*,S^*\le p_0+E<2p_0$. Either measure below $U$ forces alignment, hence both optima are at least $p_0$. A cap $cH^*$ for fixed $c\ge1$ permits only $O(c)$ heavy jobs at once for large $m$, so time is $\Omega(mp_0)$. Conversely a span-optimal schedule has every heavy job resident throughout $(E,p_0)$, forcing peak at least $mp_0$. For matching upper bounds serialize a minimum-peak start order, or bound each of at most $6m-1$ live outputs by $S^*$. Since $n=6m$, both penalties are linear on this family.
+\end{proof}
+
+\subsection{Spill-aware hash-join ordering on contracting stars}
+\label{sec:spill-ordering}
+
+A second physical resource constraint is local join memory $M > 0$ (in row units) on a strictly contracting independent star (center $c > 0$, leaves $y_i > 0$, $0 < q_i < 1$, $c q_i < y_i$).
+Write $b := \min(x, y)$ (build side), $v := \max(x, y)$ (probe side), $h(t) := (1 - M/t)_+$, and fix a rational spill penalty $\alpha > 0$ (default $2$). Base I/O $\sum(x + y_i)$ shares the exact increasing-$q_i$ optimizers of $\Cout$. Adding a local spill surcharge separates four standard spill models along a sharp complexity boundary (\cref{fig:limit-and-spill,tab:spill-models}).
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[font=\footnotesize, x=0.95cm, y=1cm]
+  \node[font=\small\bfseries, anchor=west] at (-0.1, 3.85) {(a) Fractional-demand envelope $J_\theta(T)$};
+  \draw[-{Stealth[length=2mm]}, line width=0.7pt] (0, 0.3) -- (5.8, 0.3) node[right] {$\theta$};
+  \draw[-{Stealth[length=2mm]}, line width=0.7pt] (0, 0.3) -- (0, 3.05) node[above=1pt, font=\scriptsize] {$J_\theta$};
+  \node[below] at (0, 0.25) {$0$};
+  \node[below] at (5.2, 0.25) {$1$};
+  \draw[dashed, oiGray!60] (5.2, 0.3) -- (5.2, 2.95);
+  \draw[oiVermilion, line width=1.1pt] (0, 2.25) -- (5.2, 2.55) node[pos=0.58, above, sloped, font=\scriptsize] {$T_1$ (best at $\theta=1$)};
+  \draw[oiBlue, line width=1.1pt] (0, 0.52) -- (5.2, 2.90) node[pos=0.45, below, sloped, font=\scriptsize] {$T_{\mathrm{stream}}$ (streaming)};
+  \draw[oiGreen!80!black, line width=1.8pt, opacity=0.45] (0, 0.52) -- (4.26, 2.495) -- (5.2, 2.55);
+  \draw[{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}, oiGray!80!black] (0.55, 0.78) -- (0.55, 2.26) node[midway, right, font=\scriptsize] {regret $\le 1/\theta$};
+
+  \node[font=\small\bfseries, anchor=west] at (7.5, 3.85) {(b) Local spill surcharge vs.\ build size $x/M$};
+  \draw[-{Stealth[length=2mm]}, line width=0.7pt] (7.8, 0.3) -- (14.1, 0.3) node[right] {$x/M$};
+  \draw[-{Stealth[length=2mm]}, line width=0.7pt] (7.8, 0.3) -- (7.8, 3.05) node[above=1pt, font=\scriptsize] {surcharge};
+  \draw[dashed, oiGray!70] (9.5, 0.3) -- (9.5, 2.95);
+  \node[below] at (9.5, 0.25) {$1$};
+  \node[below] at (11.5, 0.25) {$2$};
+  \node[below] at (13.5, 0.25) {$3$};
+  \draw[oiBlue, line width=1.15pt] (7.8, 0.3) -- (9.5, 0.3) -- (13.7, 1.82);
+  \node[anchor=south west, font=\scriptsize, align=left, text=oiBlue!85!black] at (11.55, 0.36) {Build-only ($\lambda=0$):\\[-1pt]$\alpha(x-M)_+$ ($O(n^2)$)};
+  \draw[oiVermilion, line width=1.15pt] (7.8, 0.3) -- (9.5, 0.3) .. controls (10.1, 1.45) and (11.3, 2.20) .. (13.7, 2.65);
+  \node[anchor=south west, font=\scriptsize, align=left, text=oiVermilion!85!black] at (9.65, 2.62) {Hybrid ($\lambda>0$): $\alpha(x+\lambda v)(1-M/x)_+$\\[-1pt]all-spilling $\NP$-c (no FPTAS)};
+\end{tikzpicture}
+\caption{Piecewise-linear demand and spill curvature separate polynomial from $\NP$-hard scheduling. (a)~Under fractional demand $\theta\in[0,1]$, the full-demand optimum $T_1$ loses up to $1/\theta$ at small $\theta$. (b)~Above $x=M$, build-only excess is piecewise-linear ($O(n^2)$), whereas any probe share $\lambda>0$ adds a curved $M/x$ term that makes all-spilling stars $\NP$-complete.}
+\label{fig:limit-and-spill}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Spill-aware star ordering complexity across four local memory-spill laws (all polynomial on explicit independent integral stars by \cref{thm:u2a}).}
+\label{tab:spill-models}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{3.5cm} >{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Spill surcharge} & \textbf{Compact binary decision} & \textbf{Approximation} & \textbf{Sharp logical-order gap} \\
+\midrule
+Step: $\alpha(x + y)\,[b > M]$ & $\NP$-complete & FPTAS & $1 + \alpha$ \\
+Hybrid: $\alpha(b + \lambda v)h(b)$, $0 < \lambda \le 1$ & $\NP$-complete (even all-spilling) & PTAS; no FPTAS unless $\Pclass = \NP$ & $1 + \alpha(1 + \lambda)/2$ \\
+Build-only ($\lambda = 0$): $\alpha(b - M)_+$ & $\Pclass$ ($O(n^2)$ ops) & Exact & $1 + \alpha/2$ \\
+Grace: $\alpha(x+y)\max(0, \lceil\log_f(b/M)\rceil)$ & $\NP$-complete & --- & Unbounded \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{theorem}[Spill-aware star ordering dichotomy]
+\label{thm:spill-models}
+On strictly contracting independent stars with local memory threshold $M > 0$ and fixed rational spill rate $\alpha > 0$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Universal first-leaf exchange:} Under all four spill laws in \cref{tab:spill-models}, every optimal permutation has $x > y$ (leaf builds) on \emph{at most the first join}; enumerating the first leaf and pricing the remaining tail as center-build is exact.
+  \item \textbf{Probe-fraction cliff:} In the continuous hybrid interpolation $\alpha(b + \lambda v)(1 - M/b)_+$, build-only excess ($\lambda = 0$) is solved exactly in $O(n^2)$ arithmetic operations, whereas every fixed $\lambda \in (0, 1]$ is $\NP$-complete even when every join strictly spills ($b > M$ everywhere), admits a PTAS, and admits no FPTAS unless $\Pclass = \NP$. The discontinuous step model lies strictly between them ($\NP$-complete with an FPTAS).
+  \item \textbf{Non-monotone spill count:} Increasing local memory $M$ can strictly increase the number of spilling joins in every optimal permutation while strictly decreasing total cost.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For~(1), suppose consecutive joins $(i, j)$ at incoming center size $t$ satisfy $q_i t > y_j$. Because $q_j < q_i$ and $y_i > q_i t > y_j$, over the interval $[q_i t, t]$ the total price increment of $i$ strictly dominates that of $j$ under all four laws: for step or Grace the surcharge multiplier is at least as large and jumps weakly upward, while for hybrid the slope of $j$ is $1+\alpha\lambda h(y_j)$ whereas $i$ has slope at least as large above $y_i$ and either $1$ (when $h(y_j)=0$) or $1+\alpha+\alpha\lambda M y_i/s^2$ below $y_i$. Swapping $(i,j)$ to $(j,i)$ strictly reduces cost, so only the first join can ever have $x>y$.
+For~(2), fixing the first leaf leaves a center-build tail. At $\lambda = 0$ the tail surcharge is the convex piecewise-linear hinge $\alpha(x-M)_+$, so sorting the tail by nondecreasing $q_i$ and taking the best of $n$ first-leaf choices runs in $O(n^2)$ operations. For fixed $\lambda \in (0,1]$ on an all-spilling prefix, the reciprocal term $\alpha\lambda M y_i / x$ creates a strictly convex interior minimum in the running center size $x$, encoding \textsc{Subset Sum} within a single smooth analytic piece and ruling out an FPTAS via unary partition weights (while bucketing $h(t)$ into $J=\lceil 4\alpha/\varepsilon\rceil$ bands and rounding $q_i$ to powers of $\gamma = 1+\varepsilon/[8(1+\alpha)n]$ gives a PTAS). For the step law, rounding prefix products into geometric bins of factor $1+\varepsilon/[2(n+1)]$ while keeping the smallest exact prefix product per bin preserves post-spill feasibility exactly and yields an FPTAS.
+For~(3), when raising $M$ allows the last build of a rare-last permutation to fit in memory and avoid partitioning a large probe relation, that permutation overtakes a logical-optimal rare-first order that spilled only once, increasing optimal spill count from $1$ to $2$ while reducing total cost.
+\end{proof}
+
+\paragraph{Controlled PostgreSQL~17.12 spill reversal.}
+To test whether the non-monotone spill transition of \cref{thm:spill-models}(3) survives inside a real hash-join engine, we built a private Homebrew PostgreSQL~17.12 cluster (Apple M1 Pro, $8\,\mathrm{KiB}$ blocks, \texttt{shared\_buffers=128MB}, \texttt{hash\_mem\_multiplier=1}, no parallel workers or JIT, join/from collapse limits~$1$, merge and nested loops disabled) on a $65{,}536$-row center with two $1/2$-selective dimensions (\texttt{a}, \texttt{b}, $65{,}536$ rows) and one $1/8$-selective rare dimension (\texttt{r}, padded with nonmatching keys to $5\times$ center $=327{,}680$ rows). Each cell ran one warmup and five rotated warm-cache measurements (maximum SD/median $\approx 10\%$ across all $180$ sweep cells). With effective-NDV calibration so estimated row counts matched actual join sizes, raising \texttt{work\_mem} from $768$ to $896\,\mathrm{KiB}$ flipped the fastest forced order from logical-optimal \texttt{rab} (one multibatch join, $8/1/1$ batches, $1{,}070$ temp blocks, median $68.67\,\mathrm{ms}$, SD $1.30\,\mathrm{ms}$) to rare-last \texttt{abr} (two multibatch joins, $8/4/1$ batches, $630$ temp blocks, median $61.17\,\mathrm{ms}$, SD $1.22\,\mathrm{ms}$, vs.\ \texttt{arb} at $74.46\,\mathrm{ms}$, SD $0.91\,\mathrm{ms}$); each winner's slowest replicate beat every competing replicate at that memory, and raising \texttt{work\_mem} to $4{,}096\,\mathrm{KiB}$ returned \texttt{rab} to first ($42.65$ vs.\ $44.84\,\mathrm{ms}$). Under unadjusted default \texttt{ANALYZE} statistics, estimated outputs stayed flat at $65{,}536$ and the $1\to 2$ spill reversal did not occur.

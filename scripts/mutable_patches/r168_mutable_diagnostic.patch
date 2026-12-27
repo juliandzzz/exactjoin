@@ -1,0 +1,84 @@
+diff --git a/src/mutable.cpp b/src/mutable.cpp
+--- a/src/mutable.cpp
++++ b/src/mutable.cpp
+@@ -1,3 +1,7 @@
+ #include <mutable/mutable.hpp>
+ 
++#if defined(QJ_R167_DIAGNOSTICS)
++#define QJ_R168_DIAGNOSTICS
++#endif
++
+ #include "backend/Interpreter.hpp"
+@@ -75,4 +79,7 @@
+     const auto qj_stream_started = qj_clock::now();
+     std::uint64_t qj_input_parse_ns = 0;
+     std::size_t qj_statement_count = 0;
++#ifdef QJ_R168_DIAGNOSTICS
++    std::uint64_t qj_statement_parse_ns = 0;
++#endif
+ #endif
+@@ -98,8 +105,21 @@
+         auto ast = parser.parse();
+ #ifdef QJ_R167_DIAGNOSTICS
+-        qj_input_parse_ns += std::chrono::duration_cast<std::chrono::nanoseconds>(
++        qj_statement_parse_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+             qj_clock::now() - qj_parse_started).count();
++        qj_input_parse_ns += qj_statement_parse_ns;
+         ++qj_statement_count;
+ #endif
++#ifdef QJ_R168_DIAGNOSTICS
++        const auto qj_autocommit_started = qj_clock::now();
++#endif
+         C.scheduler().autocommit(std::move(ast), diag);
++#ifdef QJ_R168_DIAGNOSTICS
++        const auto qj_autocommit_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
++            qj_clock::now() - qj_autocommit_started).count();
++        std::cerr << "QJ_R168_DIAG event=statement"
++                  << " statement_index=" << qj_statement_count
++                  << " parse_ns=" << qj_statement_parse_ns
++                  << " autocommit_ns=" << qj_autocommit_ns
++                  << '\n';
++#endif
+ 
+diff --git a/src/shell.cpp b/src/shell.cpp
+--- a/src/shell.cpp
++++ b/src/shell.cpp
+@@ -16,4 +16,8 @@
+ #include <replxx.hxx>
+ #include <vector>
+ 
++#if defined(QJ_R167_DIAGNOSTICS)
++#define QJ_R168_DIAGNOSTICS
++#endif
++
+ #if __linux
+@@ -613,4 +617,24 @@
+     rx.set_word_break_characters(" \t.,-%!;:=*~^'\"/?<>|[](){}");
+     rx.set_no_color(not Options::Get().show_prompt);
+ 
++#ifdef QJ_R168_DIAGNOSTICS
++    std::cerr << "QJ_R168_DIAG event=ready main_to_ready_ns="
++              << std::chrono::duration_cast<std::chrono::nanoseconds>(
++                     std::chrono::steady_clock::now() - qj_main_started).count()
++              << '\n';
++    const char *qj_persistent_session = std::getenv("QJ_R168_PERSISTENT_SESSION");
++    if (qj_persistent_session and streq(qj_persistent_session, "1")) {
++        std::string qj_sql_line;
++        std::size_t qj_command_index = 0;
++        while (std::getline(std::cin, qj_sql_line)) {
++            if (qj_sql_line.empty())
++                continue;
++            std::stringstream qj_input(qj_sql_line);
++            process_stream(qj_input, "<qj-r168-persistent>", diag);
++            std::cerr << "QJ_R168_DIAG event=command_end"
++                      << " command_index=" << ++qj_command_index
++                      << '\n';
++        }
++    } else {
++#endif
+     auto args = AP.args();
+@@ -670,1 +694,4 @@
++#ifdef QJ_R168_DIAGNOSTICS
++    }
++#endif
+     Catalog::Destroy();

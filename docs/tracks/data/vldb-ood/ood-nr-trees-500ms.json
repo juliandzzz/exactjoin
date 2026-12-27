@@ -1,0 +1,84 @@
+[
+  {
+    "suite": "ood-nr-trees",
+    "total": 575,
+    "timeout_ms": 500,
+    "algorithms": {
+      "exact-auto": {
+        "solved_on_time": 575,
+        "solved_any": 575,
+        "solve_rate": 1.0,
+        "sgm_all_ms": 0.8676189731333404,
+        "p50_solved_ms": 0.713208,
+        "p90_solved_ms": 2.39825,
+        "p99_solved_ms": 7.508418,
+        "sum_solved_ms": 643.7346649999998,
+        "dispatch_engines": {
+          "tree-bnb-quotient": 575
+        }
+      },
+      "bushy-ikkbz": {
+        "solved_on_time": 554,
+        "solved_any": 554,
+        "solve_rate": 0.9634782608695652,
+        "sgm_all_ms": 1.4234448164778453,
+        "p50_solved_ms": 0.778917,
+        "p90_solved_ms": 2.611875,
+        "p99_solved_ms": 11.473708,
+        "sum_solved_ms": 1217.183335,
+        "dispatch_engines": {
+          "bushy-ikkbz": 575
+        }
+      },
+      "dpccp": {
+        "solved_on_time": 76,
+        "solved_any": 76,
+        "solve_rate": 0.13217391304347825,
+        "sgm_all_ms": 343.8386077447117,
+        "p50_solved_ms": 27.3145,
+        "p90_solved_ms": 53.397501,
+        "p99_solved_ms": 488.634124,
+        "sum_solved_ms": 2805.7454079999993,
+        "dispatch_engines": {
+          "dpccp": 575
+        }
+      },
+      "partition-tdsum": {
+        "solved_on_time": 75,
+        "solved_any": 75,
+        "solve_rate": 0.13043478260869565,
+        "sgm_all_ms": 418.82422915385183,
+        "p50_solved_ms": 113.731125,
+        "p90_solved_ms": 259.405084,
+        "p99_solved_ms": 471.72075,
+        "sum_solved_ms": 11017.676333000003,
+        "dispatch_engines": {
+          "partition-tdsum": 575
+        }
+      }
+    },
+    "vs_exact_auto": {
+      "bushy-ikkbz": {
+        "gained": 21,
+        "lost": 0,
+        "shared": 554,
+        "gmean_speedup_on_shared": 1.1069195189665912,
+        "lost_cases": []
+      },
+      "dpccp": {
+        "gained": 499,
+        "lost": 0,
+        "shared": 76,
+        "gmean_speedup_on_shared": 296.1016588577467,
+        "lost_cases": []
+      },
+      "partition-tdsum": {
+        "gained": 500,
+        "lost": 0,
+        "shared": 75,
+        "gmean_speedup_on_shared": 1350.6769516905442,
+        "lost_cases": []
+      }
+    }
+  }
+]
