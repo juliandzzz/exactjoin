@@ -1,0 +1,133 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\linespread{1.05}
+\emergencystretch=1.5em
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\sisetup{group-separator={,},group-minimum-digits=4,detect-weight=true,mode=text}
+\usepackage{bm}
+\usepackage{tabularx}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiGray}{HTML}{555555}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,decorations.pathreplacing}
+\usepackage{aliascnt}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Beyond Classical Join Ordering}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Shared theorem numbering per section with aliascnt for cleveref
+\newtheorem{theorem}{Theorem}[section]
+\newaliascnt{lemma}{theorem}
+\newtheorem{lemma}[lemma]{Lemma}
+\aliascntresetthe{lemma}
+\crefname{lemma}{Lemma}{Lemmas}
+\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}[proposition]{Proposition}
+\aliascntresetthe{proposition}
+\crefname{proposition}{Proposition}{Propositions}
+\newaliascnt{corollary}{theorem}
+\newtheorem{corollary}[corollary]{Corollary}
+\aliascntresetthe{corollary}
+\crefname{corollary}{Corollary}{Corollaries}
+\theoremstyle{definition}
+\newaliascnt{definition}{theorem}
+\newtheorem{definition}[definition]{Definition}
+\aliascntresetthe{definition}
+\crefname{definition}{Definition}{Definitions}
+\newaliascnt{example}{theorem}
+\newtheorem{example}[example]{Example}
+\aliascntresetthe{example}
+\crefname{example}{Example}{Examples}
+\theoremstyle{remark}
+\newaliascnt{remark}{theorem}
+\newtheorem{remark}[remark]{Remark}
+\aliascntresetthe{remark}
+\crefname{remark}{Remark}{Remarks}
+
+% Unified macros
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Cout}{C_{\mathrm{out}}}
+\newcommand{\Csm}{C_{\mathrm{sm}}}
+\newcommand{\SigmaIR}{\Sigma\mathrm{IR}}
+\newcommand{\AffOp}{\mathrm{Aff}^+(\Q)}
+\newcommand{\opt}{\mathrm{OPT}}
+\newcommand{\Opt}{\mathrm{Opt}}
+\newcommand{\FPT}{\mathrm{FPT}}
+\newcommand{\XP}{\mathrm{XP}}
+\newcommand{\Pclass}{\mathrm{P}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\PP}{\mathrm{PP}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  \rule{\linewidth}{1.2pt}\\[0.9em]
+  {\LARGE\bfseries Beyond Classical Join Ordering:\\[0.25em]
+  Cost Models, Real Operators, and Dynamic Execution}\\[0.7em]
+  \rule{\linewidth}{0.5pt}
+\end{center}
+
+\begin{abstract}
+\noindent
+Classical join-ordering theory optimizes a single static query of inner equijoins under a multiplicative intermediate-cardinality sum $\Cout$.
+This companion monograph asks what a query optimizer must track beyond the set of joined relations once those classical idealizations are dropped.
+A unified star-level meta-theory isolates two structural axes: a local-exchange criterion deciding when pairwise adjacencies determine a global join order, and an explicit row-count denominator budget explaining why filtering, eager aggregation, and memory spill remain polynomial on explicit strict products yet turn $\NP$-complete under compact encodings and strongly $\NP$-complete under weak correlations.
+
+Three parts trace these boundaries across physical costs, real SQL operators, and dynamic execution.
+Part~I classifies local join cost functions---refuting sort--merge equivalence to $\Cout$ already on four relations---and resolves fractional \texttt{LIMIT}, parallel and memory-bounded scheduling, and memory spill, where charging even a fixed probe fraction turns build-only quadratic stars $\NP$-hard with no FPTAS.
+Part~II moves to exact finite databases without multiplicative estimators, mapping post-reduction semijoin filtering, eager \texttt{GROUP BY} pushdown, incremental and recursive view maintenance, non-equi band joins, and online sampling mixtures.
+Part~III extends beyond single static trees to shared-subplan multi-query DAGs, distributed shuffle versus broadcast-hybrid execution (where retaining a partition key can make broadcasting a larger relation optimal), and online adaptive ordering with revealed cardinalities and mid-query cache restarts.
+\end{abstract}
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+
+\input{sections/01_intro}
+\input{sections/02_unified_star_meta}
+\part{Local Cost Models and Execution Resources}
+\input{sections/03_cost_models}
+\input{sections/04_spill_and_scheduling}
+\part{Real SQL Operators and Exact Finite Databases}
+\input{sections/05_post_reduction_and_sip}
+\input{sections/06_eager_groupby}
+\input{sections/07_incremental_and_recursive}
+\input{sections/08_nonequi_and_sampling}
+\part{Multi-Query, Distributed, and Online Execution}
+\input{sections/09_shared_multiquery}
+\input{sections/10_distributed_physical}
+\input{sections/11_online_adaptive}
+\input{sections/12_surrogates_and_open}
+
+\AddToHook{env/thebibliography/begin}{\small}
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

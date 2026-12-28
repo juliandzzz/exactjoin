@@ -1,0 +1,124 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\linespread{1.05}
+\emergencystretch=1.5em
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage{siunitx}
+\sisetup{
+  group-separator = {,},
+  group-minimum-digits = 4,
+  group-digits = integer,
+  detect-weight = true,
+  mode = text
+}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\graphicspath{{../../docs/tracks/data/vldb-ood/figures/}}
+\usepackage{microtype}
+\usepackage{xcolor}
+% Verified Okabe-Ito CVD- and grayscale-safe palette
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiOrange}{HTML}{E69F00}
+\definecolor{oiVermilion}{HTML}{D55E00}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiSky}{HTML}{56B4E9}
+\definecolor{oiPurple}{HTML}{CC79A7}
+\definecolor{oiGray}{HTML}{555555}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% Clean preprint running headers (matching companion theoretical paper)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape ExactJoin: Certifying Optimal Bushy Join Orders with Structural Reductions}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Theorem environments
+\newtheorem{proposition}{Proposition}[section]
+
+% Macros
+\newcommand{\sys}{{\upshape\fontseries{m}\fontshape{sc}\selectfont ExactJoin}}
+\input{generated/metrics}
+\newcommand{\pgext}{\texttt{pg\_exactjoin}}
+\newcommand{\auto}{\texttt{exact-auto}}
+\newcommand{\bfdense}{\texttt{BF Dense}}
+\newcommand{\Cout}{C_{\mathrm{out}}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\opt}{\mathrm{opt}}
+\newcommand{\Wone}{\mathrm{W}[1]}
+\newcommand{\XP}{\mathrm{XP}}
+\newcommand{\dpccp}{\textsc{DPccp}}
+\newcommand{\dphyp}{\textsc{DPhyp}}
+\newcommand{\tdsum}{\textsc{TDsum}}
+\newcommand{\ikkbz}{\textsc{IKKBZ}}
+\newcommand{\goo}{\textsc{GOO}}
+\newcommand{\geqo}{\textsc{GEQO}}
+\newcommand{\lindp}{\textsc{LinearizedDP}}
+\newcommand{\dpconv}{\textsc{DPconv}}
+
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.1}
+\renewcommand{\floatpagefraction}{.65}
+\begin{document}
+\thispagestyle{plain}
+
+% Title block (matching companion theoretical paper)
+\begin{center}
+  \rule{\linewidth}{1.2pt}\\[0.9em]
+  {\LARGE\bfseries ExactJoin: Certifying Optimal Bushy Join Orders\\[0.25em]
+  with Structural Reductions}\\[0.7em]
+  \rule{\linewidth}{0.5pt}\\[1.0em]
+  {\small Code, Benchmarks \& PostgreSQL~17 Extension: \url{https://github.com/juliandzzz/exactjoin}}
+\end{center}
+\vspace{0.5em}
+
+\begin{abstract}
+\noindent
+Exact bushy join ordering without cross products is the classical gold standard for query optimization, yet existing exact planners---bottom-up \dpccp{}/\dphyp{} and top-down \tdsum{}---exhaust time and memory budgets before thirty relations because they enumerate subsets regardless of how tight a feasible plan already is.
+We present \sys{}, an exact optimizer for the sum of intermediate cardinalities $\Cout$ built around one mechanism: \emph{strict-cap probing} $\textsc{Probe}(S, U)$.
+Instead of enumerating all connected subproblems, \sys{} uses the cost ceiling $U$ of an incumbent plan to bound how many independent join branches can still compete, collapsing cheap single-branch subtrees, symmetric twins, and sparse cyclic wings into compact quotient subproblems while falling back to a capped best-first bitmap engine on dense or non-monotone inputs.
+
+Under a single zero-flag binary at a 500\,ms budget, \sys{} certifies \textbf{1,406/1,406 (100\%)} held-out synthetic ($n = 12\text{--}100$) and real-SQL (\textsc{JOB}-113, \textsc{CEB}-49) queries---versus 393 for \dpccp{} and 471 for \tdsum{}---including all 49 large strictly bushy trees ($n \ge 36$) in \texttt{OOD-Topologies} where both baselines solve zero, and 334/400 extreme $n = 70\text{--}100$ mixed-drift stress trees.
+To test how far logical certification transfers into real systems, we integrate \sys{} into PostgreSQL~17 as a non-invasive join-search hook and pair it with a standalone exact solver for cyclic multiway joins.
+In PostgreSQL~17, contracting conflict-free inner subtrees eliminates \geqo{} fallbacks across 15--36-table BI and mixed \texttt{LEFT}/\texttt{SEMI}-join queries (cutting planning time by $2.8\text{--}3.4\times$), while bounded filter scans halve stale-estimate tail latency; on 159 cyclic \textsc{JOB}/\textsc{CEB} graphs, multiway joins beat binary optima on 79 queries only when consuming materialized intermediates, and physical execution exposes where trie-sorting overhead overrides logical cost gains.
+\end{abstract}
+\vspace{0.5em}
+
+\input{sections/01_intro}
+\input{sections/02_foundations}
+\input{sections/03_reductions}
+\input{sections/04_certificates}
+\input{sections/05_engines}
+\input{sections/06_architecture}
+\input{sections/07_evaluation}
+\input{sections/08_related_work}
+\input{sections/09_conclusion}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\clearpage
+\appendix
+\crefalias{section}{appendix}
+\crefalias{subsection}{appendix}
+\input{sections/appendix_pg}
+\input{sections/appendix_eval}
+
+\end{document}

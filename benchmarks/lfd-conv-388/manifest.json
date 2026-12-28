@@ -1,0 +1,66 @@
+{
+  "cardinality_evidence": "b_v come from cardinalities.json (filtered base cardinalities), f_e from pred_sel.json; pred.json gives the edges. The source repo does not publish true cardinalities for these benchmarks: the instance is a factorized reconstruction of the benchmark's joins, not a re-execution.",
+  "cardinality_model": "C(S) = prod_{v in S} b_v * prod_{e in E(S)} f_e, raw product, no clamp, card_floor omitted.",
+  "case_count_total": 388,
+  "case_counts": {
+    "job": 113,
+    "ldbc": 44,
+    "tpcds": 210,
+    "tpch": 21
+  },
+  "cost_model_verified_from": "base/Scripts/JOUtil.py:73-120 get_costs_for_bushy_tree.",
+  "degenerate_cases": {
+    "below_1e-6": 104,
+    "zero_root": [
+      "lfd-job-q15",
+      "lfd-job-q16",
+      "lfd-tpcds-q188",
+      "lfd-tpcds-q189",
+      "lfd-tpcds-q190"
+    ]
+  },
+  "degenerate_note": "A zero root means one stored selectivity is exactly 0, so every plan has cost 0 in the source model; 5 such instances (job q15/q16, tpcds q188-190) are kept for fidelity and should be dropped by any experiment that needs strict cost separation.",
+  "description": "TPC-H / TPC-DS / LDBC / JOB instances as (b_v, f_e) factorized by lfd/vldb26.",
+  "files": {
+    "instances": {
+      "compressed_bytes": 15115,
+      "max_n": 64,
+      "path": "benchmarks/lfd-conv-388/conv-instances.jsonl.gz",
+      "provenance": {
+        "paths": "base/Experiments/Problems/benchmarks/{job,ldbc,tpcds,tpch}/*",
+        "source": "https://github.com/lfd/vldb26@efbf5e378a0350ee156e1e24e48160c5f2aa6526"
+      },
+      "sha256": "5f0b74dd55d13b010c75f48a1d96933aa64e2eb101117abe957064a716ea654c",
+      "uncompressed_bytes": 109500
+    }
+  },
+  "n_distribution": {
+    "10": 7,
+    "11": 11,
+    "12": 11,
+    "14": 6,
+    "17": 3,
+    "18": 1,
+    "2": 91,
+    "3": 72,
+    "4": 53,
+    "5": 52,
+    "6": 21,
+    "7": 20,
+    "8": 26,
+    "9": 14
+  },
+  "naming": "lfd-<benchmark>-<query directory>",
+  "naming_note": "Requested as lfd-conv-282; the repository contains 388 conventional instances (job 113, ldbc 44, tpcds 210, tpch 21). 282 is not reproducible from the artifact and no occurrence of it exists in the repo.",
+  "root_cardinality_log10": {
+    "log10_max": 7.72,
+    "log10_median": 1.61,
+    "log10_min": -80.2,
+    "zero_root_cases": 5
+  },
+  "root_cardinality_note": "C(V) is the raw product the source cost function uses; some TPC-DS instances have tiny roots (down to 1e-80) because their per-edge selectivities are estimates. Exact rationals keep them well defined; f64 consumers must not rely on float range.",
+  "source_commit": "efbf5e378a0350ee156e1e24e48160c5f2aa6526",
+  "source_paths": "base/Experiments/Problems/benchmarks/{job,ldbc,tpcds,tpch}/",
+  "source_repository": "https://github.com/lfd/vldb26",
+  "suite": "lfd-conv-388"
+}

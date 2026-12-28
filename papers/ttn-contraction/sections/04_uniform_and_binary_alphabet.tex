@@ -1,0 +1,194 @@
+\section{Polynomial Algorithms for Uniform Bonds, Fixed Alphabets, and Caterpillars}
+\label{sec:uniform}
+
+When the number of open vertices grows with $n$, \cref{cor:xp-outputs} no longer yields polynomial time.
+We establish three incomparable polynomial regimes: a single binary-encoded uniform bond dimension $d \ge 2$ (\cref{thm:uniform-d}), any fixed finite set of non-unit bond dimensions $2 \le d_e \le K$ (\cref{thm:fixed-alphabet}, previewed via the explicit $O(b^{10})$ binary-alphabet warm-up in \cref{thm:binary-alphabet}), and arbitrary binary bond dimensions $d_e \ge 1$ on all caterpillars (\cref{thm:hetero-caterpillar}).
+
+\subsection{Uniform Bond Dimension \texorpdfstring{$d_e \equiv d \ge 2$}{d >= 2}}
+
+Assume $d_e = d \ge 2$ for every $e \in E$; the proof below holds verbatim even for a single rational $d \ge 2$ with integral open products $o_v \in \Z_{\ge 1}$.
+
+\paragraph{Normalization to a connected product problem.}
+First, while any current leaf $v$ satisfies $o_v < d$, choose a leaf minimizing $o_v$ and contract it into its neighbor $u$, multiplying $o_u$ by $o_v$.
+This contraction is exact: any competing outward operand on $G - v$ either exposes another bond (hence $q \ge d > o_v$) or is a complete side containing a leaf (hence $q \ge o_v$), so $v$ attains the global minimum outward rank and pairs immediately with $u$.
+On the residual tree (where every leaf has $o_v \ge d$), define vertex masses
+\[
+  a_v := o_v d^{\deg(v) - 2} \ge 1, \qquad m(X) := \prod_{v \in X} a_v.
+\]
+By tree edge counting, every connected support $X$ satisfies $S(X) = d^2 m(X)$, and every contraction forming $X$ costs $d^3 m(X)$ \emph{independently of which edge splits $X$}.
+We measure work in units of $d^3$ and denote the minimum normalized work on $X$ by $C(X)$, keeping vertex masses $a_v$ fixed on restrictions.
+Finally, any unit vertex ($a_v = 1$) must have degree $\le 2$; merging it with its lightest neighbor pays that neighbor's mass (the lower bound on its first merge) while preserving connectivity and all surviving masses.
+Iterating this elimination leaves every vertex with $a_v > 1$ and \emph{every vertex of degree $\ge 2$ with $a_v \ge 2$} (by integrality of $o_v$ at degree~$2$, and $d \ge 2$ at degree $\ge 3$).
+
+\begin{lemma}[Uniform-Bond Superadditive Projection]
+\label{lem:uniform-proj}
+For every connected normalized support $S$ split across an edge into adjacent connected sides $A, B$ of masses $a = m(A) > 1$ and $b = m(B) > 1$,
+\begin{equation}
+\label{eq:uniform-proj}
+  C(A \cup B) > C(A) + C(B) + (a - 1)(b - 1) + 1.
+\end{equation}
+In particular, whenever $b \ge 2$, $C(A \cup B) > C(A) + C(B) + a$.
+\end{lemma}
+\begin{proof}
+Project an optimal plan for $A \cup B$ onto $A$ and onto $B$, suppressing unary nodes.
+At the first join crossing the edge between $A$ and $B$, the two partial sides have masses $a_0, b_0 > 1$; that charge $a_0 b_0$ is absent from both projections and satisfies $a_0 b_0 > (a_0 - 1)(b_0 - 1) + 1$.
+Each subsequent ancestor join grows one side, say $(x, y) \mapsto (xz, y)$ with $z > 1$; its excess over the projected charge $xz$ is $xz(y - 1) \ge (xz - x)(y - 1)$, matching or exceeding the increase in $(x - 1)(y - 1)$.
+Summing along the plan path and bounding the projected bills by $C(A)$ and $C(B)$ establishes \eqref{eq:uniform-proj}.
+\end{proof}
+
+\begin{theorem}[Polynomiality for Uniform Bond Dimension]
+\label{thm:uniform-d}
+On any open TTN with uniform bond dimension $d_e \equiv d \ge 2$ (including binary-encoded input $d$), unrestricted bushy OMS contraction without outer products is solvable in polynomial bit time.
+\end{theorem}
+\begin{proof}
+On a normalized connected support $S$, pick a log-mass centroid $c \in S$ so that every branch (connected component $A$ of $S - c$) satisfies $m(A) \le m(S \setminus A)$, found in linear time by exact product comparisons.
+
+\emph{1. Every optimal root cut is incident to $c$.} Suppose a root cut removes $Z$ strictly inside a branch $A = Y \cup Z$ at $c$, leaving $X \cup Y$ where $X = S \setminus A$.
+Because $Y$ contains an internal vertex of degree $\ge 2$ in $S$, we have $y \ge 2$, and the centroid condition gives $x \ge yz$.
+Applying \cref{lem:uniform-proj} yields $C(X \cup Y) + C(Z) > C(X) + C(Y) + C(Z) + x \ge C(X) + C(Y) + C(Z) + yz \ge C(X) + C(A)$, so cutting $A$ at $c$ strictly lowers the normalized bill while keeping the root charge $m(S)$ unchanged.
+
+\emph{2. Branch-mass ratio bound.} If an optimal root cut removes branch $I$ of mass $i$, then every other branch $H$ satisfies $h < 2i$.
+Otherwise let $X = S \setminus (H \cup I)$; since $c \in X$ has at least two neighbors in $S$, $x \ge 2$.
+By \cref{lem:uniform-proj}, the excess of $C(X \cup H)$ over $C(X) + C(H)$ strictly exceeds $(x - 1)(h - 1) + 1 \ge (x - 1)(2i - 1) + 1 = xi + (x - 2)(i - 1) \ge xi$, so cutting $H$ at the root and joining $X, I$ for $xi$ strictly reduces total cost.
+
+\emph{3. Sorted prefix peeling trials and polynomial recursion.} Follow $c$ downward from the root, peeling incident branches until $c$ loses centroid status or no edges remain.
+Swapping consecutive branch removals changes only the intermediate size, forcing removed branch masses to be nonincreasing.
+When $c$ first loses centroid status to a dominant branch $H$, the immediately preceding removal $I$ satisfies $h < 2i$, while every remaining branch $K \neq H$ satisfies $2 m(K) \le m(\text{remainder} \setminus H) < h$, hence $m(K) < i$.
+Therefore the removed branches before centroid loss form a sorted prefix of all branches \emph{excluding} $H$ (or with no exception if $c$ retains centroid status).
+Computing each whole branch once, trying both the unskipped prefix and skipping each candidate $H$ (verifying centroid loss and $h < 2 m(I_1)$), and recursing on the residual captures an optimum.
+
+\emph{4. Polynomial bit complexity.} Set $b = \log_2 m(S)$.
+Each whole branch has log-mass $\le b/2$, summing to at most $b$.
+Each recursive residual at centroid loss to $H$ has mass $y < h^2$ and $y \le m(S)/m(I_1) \le 2m(S)/h$, whence $y^3 \le 4m(S)^2$; for $b \ge 4$ its log-mass is at most $5b/6$, and summing $2\log_2 h$ over held branches bounds the sum of all residual log-masses by $2b$.
+Thus the child log-masses $b_j$ satisfy $\sum_j b_j \le 3b$ and $\max_j b_j \le 5b/6$, giving $\sum_j b_j^8 \le 3(5/6)^7 b^8 < b^8$.
+For $b < 4$, $S$ has constant order ($\le b$ internal vertices and $\le b + 2$ leaves) and is solved directly, bounding total recursive calls by $O(1 + b_{\mathrm{init}}^8)$ using exact integer arithmetic.
+\end{proof}
+
+\begin{remark}[Separating Plan Classes and Balanced Cuts]
+Even on uniform $d = 2$ paths, linear plans, current-leaf plans, and unrestricted bushy plans are pairwise distinct: on opens $(2, 2, 2, 2)$, bushy and current-leaf cost $64 < 80$ (linear); on $(4, 1, 1, 5)$, linear and bushy cost $64 < 72$ (current-leaf); and on the minimal five-vertex path $(2, 4, 1, 1, 4)$, bushy $((01)((23)4))$ costs $120 < 128$ (current-leaf) $< 136$ (linear).
+Likewise, \cref{thm:uniform-d} does \emph{not} cut at the most balanced edge: on $d = 2$ with opens $(4, 4, 2, 2, 10)$ (masses $(2, 4, 2, 2, 5)$), the third cut minimizes the heavier side ($16$ vs.\ $20$), yet the second cut wins ($1536 < 1552$).
+\end{remark}
+
+\subsection{Binary Bond Alphabet \texorpdfstring{$d_e \in \{2, 3\}$}{in {2, 3}}: Warm-Up and \texorpdfstring{$O(b^{10})$}{O(b^10)} Bound}
+
+Although the binary alphabet $d_e \in \{2, 3\}$ is a special case of the general fixed-alphabet theorem proved in \cref{sec:fixed-alphabet}, treating it first accomplishes two concrete goals: it exhibits the minimal four-vertex failure of single-centroid peeling when two distinct bond dimensions coexist, and it yields an explicit $O(b^{10})$ two-round peeling algorithm without the tower constants or suffix-exception enumeration required for $K \ge 4$.
+
+With $d_e \in \{2, 3\}$, root charges depend on the chosen edge and no global normalization $S(X) = a \prod_{v \in X} w_v$ exists.
+On the $4$-vertex tree with edges $01, 02, 13$ of bonds $(3, 2, 3)$ and opens $(3, 1001, 11, 5)$, every singleton attachment strictly expands and vertex~$1$ is the unique centroid under log opens, under either uniform substitute $o_v d^{\deg(v)-2}$, and under the singleton-multiplier envelope; yet the three root-cut optima are $540{,}738$, $465{,}465$, and $747{,}747$, so only edge $02$ (disjoint from vertex~$1$) is optimal.
+Nevertheless, the arithmetic gap $5/2 < 3$ supports a \emph{two-round} centroid-peeling algorithm.
+
+\begin{theorem}[Polynomiality for Binary Alphabet $d_e \in \{2, 3\}$]
+\label{thm:binary-alphabet}
+On any open TTN with bond dimensions $d_e \in \{2, 3\}$ and arbitrary binary-encoded integer open products $o_v \ge 1$, unrestricted bushy OMS contraction without outer products is solvable in polynomial bit time with $O(b^{10})$ recursive calls per round.
+\end{theorem}
+\begin{proof}[Proof sketch]
+\emph{1. Trimming and wire normalization.} Trim all closed limbs (\cref{thm:steiner-trim}) and contract $3$-leaves with $o_v = 2$ ($q = 2$, $\rho = -1/6$, strictly below every outward operand of $q \ge 3$ or $2$-bond operand of $q \ge 2$).
+Call a degree-$2$ vertex with $o_v = 1$ a \emph{wire} ($22$, $23$, or $33$ by incident bonds).
+Exact local lower bounds force four immediate contractions: (i) a $33$ wire with any adjacent size-$6$ tensor across a $3$-edge (cost $18$); (ii) adjacent $33$ wires (cost $27$); (iii) a $2, 3, 2$ passage through two $23$ wires into a $22$ wire (cost $12$, reducing external boundary exposure from $3$ to $2$ without raising any surviving charge); and (iv) adjacent $22$ wires (cost $8$).
+Because every unbranched wire stretch then has length at most $O(1)$, any cut limb of bounded output product has bounded vertex count.
+
+\emph{2. Two-round separator projection.} In a round of bond price $D \in \{2, 3\}$, designate selected $D$-edges as \emph{separators}, partitioning $G$ into connected \emph{bags} with masses $a_B = S(B)/D^2 = (\prod_{v \in B} o_v) D^{\deg(B)-2}$ and normalized work $C = W / D^3$.
+Projecting an optimal plan across a separator with sides $X, Y$ (masses $x, y$) gives excess $\Delta = (d/D) u'(v - 1)$ at each ancestor attachment across bond $d$ growing one side from $u$ to $u'$ while the other stays $v$, covering $(u' - u)(v - 1)$ whenever $d \ge D$ or $(D, d) = (3, 2)$ with $u'/u \le 5/2$.
+Therefore \eqref{eq:uniform-proj} holds on both rounds:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Round 1 ($D = 2$, threshold $T = 3$):} All $2$-edges are separators ($d \ge D$ holds unconditionally). Whenever a \emph{strong} $2$-edge exists (both side masses $\ge 3$), any $3$-root pays $(3/2)x(y-1) \ge xy$ in excess alone (plus the first crossing), and any mass-$1$ $2$-root also exceeds $xy$, forcing every optimal root cut to be a $2$-edge with both side masses $> 1$. Peeling around a positive-log centroid bag terminates at a bag $B_0$ where every outward $2$-edge has distal complete product $q \le 5$.
+  \item \textbf{Round 2 ($D = 3$, threshold $T = 32$):} Inside the all-$3$ core of $B_0$ (with attached light $2$-limbs having complete $q \le 5$, hence $u'/u = q/2 \le 5/2$), every $3$-edge separator obeys \eqref{eq:uniform-proj} verbatim. Peeling strong $3$-edges (both side masses $\ge 32$) terminates with every remaining direction having complete output $\le 95$.
+\end{itemize}
+
+\emph{3. Corridor units and bounded-limb endgame.} Suppressing isolated degree-$2$ unit bags yields corridors of one or two separator edges; the two ownership options for a corridor unit have identical retained mass and root price, so each option is carried as an additive binary decoration at its endpoint without joint enumeration.
+Tracking $b = \log_2 m$ gives $\sum_j b_j \le 4b$ and $\max_j b_j \le 5b/6$, whence $\sum_j b_j^{10} \le 4(5/6)^9 b^{10} < b^{10}$.
+At termination, choosing a hub $v \in B_0$ leaves a star of arms each having complete output $\le 95$ (bounded order, label types, and decorations) while the hub open product remains arbitrary, solved in polynomial time by a count-vector DP over rooted arm types.
+\end{proof}
+
+\input{sections/04_fixed_alphabet}
+
+\subsection{Heterogeneous Open Integer Caterpillars via Integrality Erosion}
+\label{sec:uniform:caterpillars}
+
+While arbitrary binary bond dimensions make open TTN contraction $\NP$-complete on diameter-$4$ spiders and subcubic lobsters (\cref{sec:hardness}), restricting the topology to \emph{caterpillars} (a spine path with arbitrarily many pendant leaves per spine site) restores exact polynomial bit time for \emph{all} binary integer bond dimensions $d_e \ge 1$, including unit bonds and arbitrary rank ties.
+
+\begin{theorem}[Polynomiality on All Heterogeneous Open Integer Caterpillars]
+\label{thm:hetero-caterpillar}
+On every open integer caterpillar (arbitrary binary-encoded open products $o_v \ge 1$, arbitrary bond dimensions $d_e \ge 1$ including unit bonds, arbitrary ties, and arbitrarily many pendant leaves per spine vertex), unrestricted bushy OMS contraction without outer products is solvable in deterministic polynomial bit time.
+\end{theorem}
+
+Before proving \cref{thm:hetero-caterpillar}, we note that a naive rank-prefix DP over teeth already fails strictly on five-tensor non-unit caterpillars: on a three-site spine $(0, 1, 2)$ with spine opens $(1, 1, 5)$, spine bonds $(4, 4)$, and single teeth $(d_t, b_t) = (3, 4)$ at site~$0$ and $(5, 7)$ at site~$1$, the bushy optimum is $1{,}468 < 1{,}485$ (prefix-only); similarly, spine opens $(1, 1, 2)$, spine bonds $(6, 5)$, and teeth $(3, 2)$ at site~$0$ and $(4, 2)$ at site~$1$ give $388 < 396$.
+Exactness instead relies on bounding \emph{rank inversions} via an integrality-erosion inequality.
+
+\begin{proof}
+Handle trees of at most two vertices directly; otherwise delete all original leaves once to obtain a nonempty spine path, calling all other vertices \emph{teeth}, each adjacent to a unique spine site.
+Each tooth $t$ carries bond dimension $d_t$, open product $b_t$, mass $m_t := \min(b_t, d_t)$, multiplier $b_t / d_t$, and unperturbed attachment rank $r_t := 1/d_t - 1/b_t$.
+Call a tooth \emph{neutral} if $b_t = d_t$ ($r_t = 0$) and \emph{nonneutral} otherwise.
+
+\emph{Step 1: Strict pooling (Pool-Adjacent-Violators) on independent move lists.} For analytical tie breaking only, allow each tooth's merge cost to be scaled by a positive factor $c_t$ (keeping $c_e = 1$ on spine edges), so attaching sibling $Y$ across edge $e$ of dimension $D$ has $(p, q) = (S(Y)/D^2, c_e S(Y)/D)$ and rank $\rho = (p - 1)/q$ (equal to $1/D - 1/y$ with $y = S(Y)/D$ on spine edges, and $r_t / c_t$ on tooth $t$).
+Given independent ordered lists of affine moves whose every order-preserving shuffle is feasible, repeatedly pool any strict adjacent rank descent $\rho_A > \rho_B$ within a list into one composite block $AB$ until every list has nondecreasing block ranks~\cite{ayer1955pav}.
+In every optimal shuffle, each pooled block stays contiguous and blocks appear in nondecreasing rank order: if a nonempty word $M$ from other lists separated $A$ and $B$ with $\rho_A > \rho_B$, optimality against moving $M$ before $A$ or after $B$ via \cref{thm:bushy-asi} would require $\rho_A \le \rho_M \le \rho_B$, impossible.
+Inductively, every nonempty prefix of a pooled block has rank at least that of the whole block, so each list's first block rank equals the minimum rank over all of its nonempty prefixes (permitting ties).
+
+For any node $V$ of an optimal plan containing spine sites (which form a contiguous spine interval), partition the sibling moves from $V$ up to the root into three independent families: a \emph{left list} of all siblings anchored strictly left of $V$ (including their singleton teeth), a symmetric \emph{right list}, and one singleton list for each missing tooth anchored inside $V$.
+Every order-preserving shuffle of these lists is valid with unchanged attachment edges and sibling bills, so strict pooling applies.
+Let $a(V)$ and $h(V)$ denote the minimum prefix ranks of the left and right lists from $V$ (with $+\infty$ for an empty list).
+Whenever the next move from $V$ extends rightward, $h(V) \le a(V)$ and every missing tooth anchored in $V$ has rank at least $h(V)$; symmetrically for a leftward move.
+By induction down the plan tree, every tooth already included inside $V$ has rank at most $\max(a(V), h(V))$.
+
+\emph{Step 2: Drop lemma and directional inversion certificate.} Consider a spine merge $Z = X \cup Y$ across bond $D$ with $X$ left of $Y$, writing $x = S(X)/D$, $y = S(Y)/D$, $\gamma = h(X)$, and $\beta = h(Z)$.
+The untouched exterior lists satisfy $a(X) = a(Z)$, $h(Y) = h(Z)$, $h(X) \le a(X)$, and $a(Y) \le h(Y)$.
+We claim that whenever $\gamma > \beta$,
+\begin{equation}
+\label{eq:cat-drop}
+  \frac{1}{D} - \frac{1}{x} \;\le\; \beta < \gamma \;\le\; \frac{1}{D} - \frac{1}{y}.
+\end{equation}
+The right inequality holds because $Y$ is the first move of $X$'s right list.
+For the left inequality, note that $Y$'s left list begins with $X$, followed by the interleaving of $X$'s left list and the missing teeth anchored in $X$.
+In the optimal shuffle from $X$, the first move goes rightward, so every pooled left block and every missing tooth of $X$ has rank at least $\gamma$; deleting the right list preserves the contiguity of every pooled left block (and any partial final block also has prefix rank $\ge \gamma$), so every nonempty prefix of the remainder has rank at least $\gamma$.
+Thus $a(Y) \ge \min(1/D - 1/x, \gamma)$; since $a(Y) \le h(Y) = \beta < \gamma$, \eqref{eq:cat-drop} follows.
+
+Now let $U$ be the left child just before a spine merge (so its next move goes rightward), and suppose an included tooth $t$ and an omitted tooth $u$ anchored in $U$ satisfy $\rho_t > \rho_u$.
+Follow the plan path from the leftmost spine site of $U$ up to $U$.
+At the first node $V$ along this path containing $t$, we have $h(V) \ge \rho_t$ (either $t$ entered directly, or $t$ arrived inside the right child $Y$ of a spine merge where included teeth have rank $\le \max(a(Y), h(Y)) = h(V)$), whereas $h(U) \le \rho_u < \rho_t$.
+Because tooth merges leave $h$ unchanged, some spine merge $Z = X \cup Y$ on this path crosses from $h(X) \ge \rho_t$ to $h(Z) < \rho_t$; its left child $X$ is a prefix of the sites of $U$ containing $t$, and \eqref{eq:cat-drop} yields
+\begin{equation}
+\label{eq:cat-cert}
+  \frac{1}{D} - \frac{1}{x} < \rho_t \le \frac{1}{D} - \frac{1}{y}.
+\end{equation}
+The right-child certificate follows identically by reversing the spine.
+
+\emph{Step 3: Tie breaking, integrality erosion, and polynomial mask count.} Order all nonneutral teeth strictly by key $(r_t, i_t)$ for distinct positive IDs $i_t$, and perturb their multipliers to $c_t = 1 - \varepsilon \operatorname{sgn}(r_t) i_t$ while leaving neutral teeth and spine edges unperturbed.
+For all sufficiently small $\varepsilon > 0$, nonneutral perturbed ranks match key order; because the set of plans is finite, one fixed plan $P^*$ is optimal along a sequence $\varepsilon \downarrow 0$ (and hence optimal for the original unperturbed objective).
+Passing to the limit along a subsequence fixing the witnessing spine edge $D$ in \eqref{eq:cat-cert} gives, for every nonneutral tooth $t$ included above an omitted tooth in key order (an \emph{exceptional} tooth),
+\begin{equation}
+\label{eq:cat-erosion}
+  \frac{1}{D} - \frac{1}{x} \;\le\; r_t \;\le\; \frac{1}{D} - \frac{1}{y} < \frac{1}{D}.
+\end{equation}
+
+List the nonneutral teeth of the child interval $U$ by spine site starting from the end opposite the next spine extension (left-to-right for a left child), breaking same-site ties arbitrarily, and let $P_t$ be the product of masses $m_j = \min(b_j, d_j)$ over all teeth preceding $t$ in this list.
+Because the witnessing prefix $X$ in \eqref{eq:cat-erosion} contains $t$ and all earlier anchors, and each earlier tooth contributes either $b_j$ or $d_j$ to $S(X)$ while all other factors after cancelling $D$ are positive integers, $x$ is a positive integer satisfying $x \ge b_t P_t$.
+Abbreviating $b = b_t$, $d = d_t$, and $m = m_t = \min(b, d)$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Negative rank ($b < d$):} $1/x \ge 1/D - r_t > -r_t \ge 1/[b(b+1)]$, so $P_t < b + 1$. When $b = 1$, this forces $x = 1$, so every tooth with $b_j = 1 < d_j$ at this and all earlier sites must already be included (any omitted one would contribute $d_j > 1$ to $x$); thus exceptional $(b_j = 1 < d_j)$ teeth form a site-order prefix among keys above the first missing tooth.
+  \item \emph{Positive rank ($d < b$):} $1/[d(d+1)] \le r_t < 1/D$ forces $D < d(d+1)$. The strictly positive rational $1/D - r_t$ has denominator dividing $D d b$, so \eqref{eq:cat-erosion} gives $x \le D d b$ and hence $P_t \le D d < d^2(d + 1)$. When $d = 1$, we get $D = 1$ and $x \le b$, so at most \emph{one} positive unit-bond tooth can be exceptional: the one entering the leftmost-site path last would see every other such exceptional tooth inside $X$, each contributing at least~$2$ beyond its own $b$.
+\end{itemize}
+For every tooth with mass $m_t \ge 2$, both signs therefore force $P_t \le 2 m_t^3$.
+Call a mass-$\ge 2$ tooth \emph{eligible} if it satisfies $P_t \le 2 m_t^3$ (testable directly from the input, independently of any mask).
+Let $L$ be the total binary input bit length and set $\beta_t = \log_2 P_t$: at most two eligible teeth occur while $\beta_t < 2$, and each subsequent eligible tooth has $\log_2 m_t \ge (\beta_t - 1)/3$, multiplying $\beta_t - 1$ by at least $4/3$ while remaining below $L$.
+Hence at most $2 + \log_{4/3} L$ teeth are eligible in any oriented interval.
+Enumerating the full nonneutral mask together with, for each choice of first omitted key, every subset of higher-key eligible teeth, at most one higher-key positive unit-bond tooth, and every site-order prefix of higher-key $(b_j = 1 < d_j)$ teeth generates at most $1 + (n + 1)^3 \cdot 4 L^{\log_{4/3} 2}$ masks per oriented interval---a polynomial family guaranteed to contain every child mask of $P^*$.
+
+\emph{Step 4: Neutral-tooth projection and interval DP.} For every neutral tooth ($b_t = d_t$), delete the tooth, multiply its anchor site's open product by $d_t$, and add $d_t$ to an additive site weight $w_i$.
+Whether a neutral tooth lies inside or outside a support containing its anchor site~$i$, its size factor is $d_t$, so suppressing its unary contraction preserves every other tensor size and merge cost.
+Conversely, any projected plan can reinsert each removed neutral tooth of site~$i$ immediately above whichever node on site~$i$'s path to the root minimizes tensor size, costing $w_i$ times that minimum size without altering any nonneutral masks at spine merges.
+
+For each spine interval $I$, enumerated nonneutral mask $T$ on $I$, and scalar $H$ representing the minimum tensor size strictly above $(I, T)$ on the path to the projected root (initially $+\infty$), let $F(I, T, H)$ be the minimum projected work plus neutral bills of sites in $I$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item For a single site $I = \{i\}$, start at $S(I, \varnothing)$ and append all teeth of $T$ in increasing key order; letting $C_{\mathrm{app}}$ be their append work and $M_{\mathrm{min}}$ the smallest tensor size encountered, set $F(\{i\}, T, H) = C_{\mathrm{app}} + w_i \min(H, M_{\mathrm{min}})$.
+  \item For $|I| \ge 2$, minimize over every last spine split $I = I_1 \mid I_2$ across bond $D$ and every pair of oriented child masks $T_1, T_2$ with $T_0 = T_1 \cup T_2 \subseteq T$: pay $D S(I, T_0)$ for the spine merge, append $T \setminus T_0$ in increasing key order (work $C_{\mathrm{app}}$, minimum size $M_{\mathrm{min}}$ from $S(I, T_0)$ onward), and take
+  \[
+    D S(I, T_0) + C_{\mathrm{app}} + \sum_{j=1}^2 F\bigl(I_j, T_j, \min(H, M_{\mathrm{min}})\bigr).
+  \]
+\end{itemize}
+Sorting each appended tooth batch by key minimizes both its append cost (by \cref{thm:bushy-asi}) and its minimum intermediate size simultaneously, because all contracting teeth ($b_t / d_t < 1$) precede all expanding teeth ($b_t / d_t > 1$).
+Because every local transition $(I, T, I_1, T_1, T_2)$ produces a fixed $M_{\mathrm{min}}$ independent of $H$, the third argument $H$ ranges only over $\{+\infty\}$ and the polynomially many transition minima.
+Evaluating the recurrence in exact integer arithmetic (adding the full-root mask at the top) therefore solves the caterpillar instance in deterministic polynomial bit time.
+\end{proof}
+
+Combined with \cref{thm:subcubic-np}, \cref{thm:hetero-caterpillar} pinpoints a sharp topological cliff for heterogeneous open integer TTNs: caterpillars (distance~$1$ from a spine) lie in $\Pclass$ even with unit bonds, whereas lobsters (distance~$2$ from a spine) are already $\NP$-complete.

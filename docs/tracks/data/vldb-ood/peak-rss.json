@@ -1,0 +1,620 @@
+{
+  "benchmark": "peak-rss-single-case",
+  "timeout_ms": 2000,
+  "measurement_tool": "/usr/bin/time -l (macOS maximum resident set size in bytes -> MiB = bytes / 1048576)",
+  "exact_agreement_verified": true,
+  "cases": [
+    {
+      "case": "ood-nr-n020-000",
+      "suite": "ood-nr-trees",
+      "family": "tree-unfloored",
+      "n": 20,
+      "m": 19,
+      "algorithms": {
+        "exact-auto": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": "tree-bnb-quotient",
+          "time_ms": 0.807,
+          "complete_algorithm_ns": 807250,
+          "peak_rss_bytes": 3670016,
+          "peak_rss_mib": 3.5,
+          "peak_footprint_bytes": 1786240,
+          "peak_footprint_mib": 1.703,
+          "real_s": 0.0,
+          "user_s": 0.0,
+          "sys_s": 0.0
+        },
+        "dpccp": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": null,
+          "time_ms": 16.83,
+          "complete_algorithm_ns": 16830250,
+          "peak_rss_bytes": 4112384,
+          "peak_rss_mib": 3.922,
+          "peak_footprint_bytes": 2507160,
+          "peak_footprint_mib": 2.391,
+          "real_s": 0.02,
+          "user_s": 0.01,
+          "sys_s": 0.0
+        },
+        "partition-tdsum": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": null,
+          "time_ms": 86.357,
+          "complete_algorithm_ns": 86357084,
+          "peak_rss_bytes": 48152576,
+          "peak_rss_mib": 45.922,
+          "peak_footprint_bytes": 46563736,
+          "peak_footprint_mib": 44.407,
+          "real_s": 0.1,
+          "user_s": 0.09,
+          "sys_s": 0.0
+        }
+      }
+    },
+    {
+      "case": "ood-nr-n030-000",
+      "suite": "ood-nr-trees",
+      "family": "tree-unfloored",
+      "n": 30,
+      "m": 29,
+      "algorithms": {
+        "exact-auto": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": "tree-bnb-quotient",
+          "time_ms": 0.28,
+          "complete_algorithm_ns": 280124,
+          "peak_rss_bytes": 3555328,
+          "peak_rss_mib": 3.391,
+          "peak_footprint_bytes": 1687936,
+          "peak_footprint_mib": 1.61,
+          "real_s": 0.0,
+          "user_s": 0.0,
+          "sys_s": 0.0
+        },
+        "dpccp": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 2000.066,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 91504640,
+          "peak_rss_mib": 87.266,
+          "peak_footprint_bytes": 90112480,
+          "peak_footprint_mib": 85.938,
+          "real_s": 2.02,
+          "user_s": 1.98,
+          "sys_s": 0.02
+        },
+        "partition-tdsum": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 2000.176,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 861323264,
+          "peak_rss_mib": 821.422,
+          "peak_footprint_bytes": 860406840,
+          "peak_footprint_mib": 820.548,
+          "real_s": 2.46,
+          "user_s": 2.32,
+          "sys_s": 0.13
+        }
+      }
+    },
+    {
+      "case": "ood-nr-n050-000",
+      "suite": "ood-nr-trees",
+      "family": "tree-unfloored",
+      "n": 50,
+      "m": 49,
+      "algorithms": {
+        "exact-auto": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": "tree-bnb-quotient",
+          "time_ms": 1.158,
+          "complete_algorithm_ns": 1158126,
+          "peak_rss_bytes": 4128768,
+          "peak_rss_mib": 3.938,
+          "peak_footprint_bytes": 2261376,
+          "peak_footprint_mib": 2.157,
+          "real_s": 0.0,
+          "user_s": 0.0,
+          "sys_s": 0.0
+        },
+        "dpccp": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 2932.936,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 849379328,
+          "peak_rss_mib": 810.031,
+          "peak_footprint_bytes": 849217696,
+          "peak_footprint_mib": 809.877,
+          "real_s": 2.95,
+          "user_s": 2.82,
+          "sys_s": 0.11
+        },
+        "partition-tdsum": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 2000.091,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 1040400384,
+          "peak_rss_mib": 992.203,
+          "peak_footprint_bytes": 1039566000,
+          "peak_footprint_mib": 991.407,
+          "real_s": 2.6,
+          "user_s": 2.41,
+          "sys_s": 0.17
+        }
+      }
+    },
+    {
+      "case": "ood-nr-n100-000",
+      "suite": "ood-nr-trees",
+      "family": "tree-unfloored",
+      "n": 100,
+      "m": 99,
+      "algorithms": {
+        "exact-auto": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": "tree-bnb-quotient",
+          "time_ms": 2.764,
+          "complete_algorithm_ns": 2764250,
+          "peak_rss_bytes": 5570560,
+          "peak_rss_mib": 5.312,
+          "peak_footprint_bytes": 3670424,
+          "peak_footprint_mib": 3.5,
+          "real_s": 0.01,
+          "user_s": 0.01,
+          "sys_s": 0.0
+        },
+        "dpccp": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 3247.444,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 1026015232,
+          "peak_rss_mib": 978.484,
+          "peak_footprint_bytes": 1026231176,
+          "peak_footprint_mib": 978.69,
+          "real_s": 3.27,
+          "user_s": 3.09,
+          "sys_s": 0.15
+        },
+        "partition-tdsum": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 2000.052,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 1035567104,
+          "peak_rss_mib": 987.594,
+          "peak_footprint_bytes": 1034683568,
+          "peak_footprint_mib": 986.751,
+          "real_s": 2.4,
+          "user_s": 2.22,
+          "sys_s": 0.17
+        }
+      }
+    },
+    {
+      "case": "ood-nr-f1-n030-000",
+      "suite": "ood-nr-trees",
+      "family": "tree-floor1",
+      "n": 30,
+      "m": 29,
+      "algorithms": {
+        "exact-auto": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": "tree-bnb-quotient",
+          "time_ms": 0.201,
+          "complete_algorithm_ns": 200917,
+          "peak_rss_bytes": 3440640,
+          "peak_rss_mib": 3.281,
+          "peak_footprint_bytes": 1720704,
+          "peak_footprint_mib": 1.641,
+          "real_s": 0.0,
+          "user_s": 0.0,
+          "sys_s": 0.0
+        },
+        "dpccp": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 2000.023,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 56950784,
+          "peak_rss_mib": 54.312,
+          "peak_footprint_bytes": 55542216,
+          "peak_footprint_mib": 52.969,
+          "real_s": 2.01,
+          "user_s": 1.98,
+          "sys_s": 0.02
+        },
+        "partition-tdsum": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 2000.084,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 828162048,
+          "peak_rss_mib": 789.797,
+          "peak_footprint_bytes": 827212808,
+          "peak_footprint_mib": 788.892,
+          "real_s": 2.44,
+          "user_s": 2.3,
+          "sys_s": 0.12
+        }
+      }
+    },
+    {
+      "case": "ood-nr-f1-n050-000",
+      "suite": "ood-nr-trees",
+      "family": "tree-floor1",
+      "n": 50,
+      "m": 49,
+      "algorithms": {
+        "exact-auto": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": "tree-bnb-quotient",
+          "time_ms": 0.642,
+          "complete_algorithm_ns": 641958,
+          "peak_rss_bytes": 3964928,
+          "peak_rss_mib": 3.781,
+          "peak_footprint_bytes": 2195840,
+          "peak_footprint_mib": 2.094,
+          "real_s": 0.0,
+          "user_s": 0.0,
+          "sys_s": 0.0
+        },
+        "dpccp": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 2839.763,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 785809408,
+          "peak_rss_mib": 749.406,
+          "peak_footprint_bytes": 785647800,
+          "peak_footprint_mib": 749.252,
+          "real_s": 2.86,
+          "user_s": 2.73,
+          "sys_s": 0.11
+        },
+        "partition-tdsum": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 2000.153,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 1016283136,
+          "peak_rss_mib": 969.203,
+          "peak_footprint_bytes": 1015448752,
+          "peak_footprint_mib": 968.407,
+          "real_s": 2.53,
+          "user_s": 2.36,
+          "sys_s": 0.14
+        }
+      }
+    },
+    {
+      "case": "ood-cwing-n20-mixed-0",
+      "suite": "ood-topologies",
+      "family": "cyclic-wing",
+      "n": 20,
+      "m": 23,
+      "algorithms": {
+        "exact-auto": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": "cyclic-wings",
+          "time_ms": 2.928,
+          "complete_algorithm_ns": 2927959,
+          "peak_rss_bytes": 4571136,
+          "peak_rss_mib": 4.359,
+          "peak_footprint_bytes": 2933120,
+          "peak_footprint_mib": 2.797,
+          "real_s": 0.0,
+          "user_s": 0.0,
+          "sys_s": 0.0
+        },
+        "dpccp": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": null,
+          "time_ms": 1111.735,
+          "complete_algorithm_ns": 1111735249,
+          "peak_rss_bytes": 19726336,
+          "peak_rss_mib": 18.812,
+          "peak_footprint_bytes": 18153880,
+          "peak_footprint_mib": 17.313,
+          "real_s": 1.11,
+          "user_s": 1.1,
+          "sys_s": 0.01
+        },
+        "partition-tdsum": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": null,
+          "time_ms": 1289.486,
+          "complete_algorithm_ns": 1289485792,
+          "peak_rss_bytes": 309919744,
+          "peak_rss_mib": 295.562,
+          "peak_footprint_bytes": 308740768,
+          "peak_footprint_mib": 294.438,
+          "real_s": 1.43,
+          "user_s": 1.38,
+          "sys_s": 0.04
+        }
+      }
+    },
+    {
+      "case": "ood-cwing-n35-mixed-0",
+      "suite": "ood-topologies",
+      "family": "cyclic-wing",
+      "n": 35,
+      "m": 38,
+      "algorithms": {
+        "exact-auto": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": "cyclic-wings",
+          "time_ms": 79.18,
+          "complete_algorithm_ns": 79180375,
+          "peak_rss_bytes": 53936128,
+          "peak_rss_mib": 51.438,
+          "peak_footprint_bytes": 52199856,
+          "peak_footprint_mib": 49.782,
+          "real_s": 0.08,
+          "user_s": 0.07,
+          "sys_s": 0.0
+        },
+        "dpccp": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 3303.794,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 1061584896,
+          "peak_rss_mib": 1012.406,
+          "peak_footprint_bytes": 1062637432,
+          "peak_footprint_mib": 1013.41,
+          "real_s": 3.33,
+          "user_s": 3.16,
+          "sys_s": 0.14
+        },
+        "partition-tdsum": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 2000.027,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 2981888,
+          "peak_rss_mib": 2.844,
+          "peak_footprint_bytes": 1507712,
+          "peak_footprint_mib": 1.438,
+          "real_s": 2.0,
+          "user_s": 1.97,
+          "sys_s": 0.02
+        }
+      }
+    },
+    {
+      "case": "ood-cwing-n50-mixed-0",
+      "suite": "ood-topologies",
+      "family": "cyclic-wing",
+      "n": 50,
+      "m": 53,
+      "algorithms": {
+        "exact-auto": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": "cyclic-wings-bnb",
+          "time_ms": 253.626,
+          "complete_algorithm_ns": 253626083,
+          "peak_rss_bytes": 50544640,
+          "peak_rss_mib": 48.203,
+          "peak_footprint_bytes": 48628144,
+          "peak_footprint_mib": 46.375,
+          "real_s": 0.26,
+          "user_s": 0.25,
+          "sys_s": 0.0
+        },
+        "dpccp": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 3427.866,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 1085259776,
+          "peak_rss_mib": 1034.984,
+          "peak_footprint_bytes": 1085377008,
+          "peak_footprint_mib": 1035.096,
+          "real_s": 3.45,
+          "user_s": 3.27,
+          "sys_s": 0.16
+        },
+        "partition-tdsum": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 2000.026,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 2752512,
+          "peak_rss_mib": 2.625,
+          "peak_footprint_bytes": 1311104,
+          "peak_footprint_mib": 1.25,
+          "real_s": 2.0,
+          "user_s": 1.97,
+          "sys_s": 0.02
+        }
+      }
+    },
+    {
+      "case": "ood-grid-4x4-mixed-0",
+      "suite": "ood-topologies",
+      "family": "dense-cyclic",
+      "n": 16,
+      "m": 24,
+      "algorithms": {
+        "exact-auto": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": "bf-dense-cyclic",
+          "time_ms": 0.394,
+          "complete_algorithm_ns": 394209,
+          "peak_rss_bytes": 3588096,
+          "peak_rss_mib": 3.422,
+          "peak_footprint_bytes": 1917312,
+          "peak_footprint_mib": 1.828,
+          "real_s": 0.0,
+          "user_s": 0.0,
+          "sys_s": 0.0
+        },
+        "dpccp": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": null,
+          "time_ms": 263.622,
+          "complete_algorithm_ns": 263622250,
+          "peak_rss_bytes": 6504448,
+          "peak_rss_mib": 6.203,
+          "peak_footprint_bytes": 4931992,
+          "peak_footprint_mib": 4.704,
+          "real_s": 0.26,
+          "user_s": 0.26,
+          "sys_s": 0.0
+        },
+        "partition-tdsum": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": null,
+          "time_ms": 12.563,
+          "complete_algorithm_ns": 12562834,
+          "peak_rss_bytes": 7847936,
+          "peak_rss_mib": 7.484,
+          "peak_footprint_bytes": 6291864,
+          "peak_footprint_mib": 6.0,
+          "real_s": 0.01,
+          "user_s": 0.01,
+          "sys_s": 0.0
+        }
+      }
+    },
+    {
+      "case": "ood-clique-n16-mixed-0",
+      "suite": "ood-topologies",
+      "family": "dense-cyclic",
+      "n": 16,
+      "m": 120,
+      "algorithms": {
+        "exact-auto": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": "bf-dense-cyclic",
+          "time_ms": 4.673,
+          "complete_algorithm_ns": 4672875,
+          "peak_rss_bytes": 5308416,
+          "peak_rss_mib": 5.062,
+          "peak_footprint_bytes": 3621248,
+          "peak_footprint_mib": 3.453,
+          "real_s": 0.0,
+          "user_s": 0.0,
+          "sys_s": 0.0
+        },
+        "dpccp": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 2000.184,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 41992192,
+          "peak_rss_mib": 40.047,
+          "peak_footprint_bytes": 40616368,
+          "peak_footprint_mib": 38.735,
+          "real_s": 2.0,
+          "user_s": 1.97,
+          "sys_s": 0.02
+        },
+        "partition-tdsum": {
+          "status": "timeout",
+          "optimal": false,
+          "dispatch_engine": null,
+          "time_ms": 2001.081,
+          "complete_algorithm_ns": null,
+          "peak_rss_bytes": 517718016,
+          "peak_rss_mib": 493.734,
+          "peak_footprint_bytes": 516653848,
+          "peak_footprint_mib": 492.72,
+          "real_s": 2.12,
+          "user_s": 2.02,
+          "sys_s": 0.08
+        }
+      }
+    },
+    {
+      "case": "job_29a",
+      "suite": "job-113",
+      "family": "job-113",
+      "n": 17,
+      "m": 28,
+      "algorithms": {
+        "exact-auto": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": "bf-dense-table",
+          "time_ms": 3.767,
+          "complete_algorithm_ns": 3766541,
+          "peak_rss_bytes": 5783552,
+          "peak_rss_mib": 5.516,
+          "peak_footprint_bytes": 4243864,
+          "peak_footprint_mib": 4.047,
+          "real_s": 0.0,
+          "user_s": 0.0,
+          "sys_s": 0.0
+        },
+        "dpccp": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": null,
+          "time_ms": 36.582,
+          "complete_algorithm_ns": 36581958,
+          "peak_rss_bytes": 5275648,
+          "peak_rss_mib": 5.031,
+          "peak_footprint_bytes": 3719576,
+          "peak_footprint_mib": 3.547,
+          "real_s": 0.04,
+          "user_s": 0.03,
+          "sys_s": 0.0
+        },
+        "partition-tdsum": {
+          "status": "optimal",
+          "optimal": true,
+          "dispatch_engine": null,
+          "time_ms": 1.716,
+          "complete_algorithm_ns": 1715875,
+          "peak_rss_bytes": 5537792,
+          "peak_rss_mib": 5.281,
+          "peak_footprint_bytes": 3981720,
+          "peak_footprint_mib": 3.797,
+          "real_s": 0.0,
+          "user_s": 0.0,
+          "sys_s": 0.0
+        }
+      }
+    }
+  ]
+}

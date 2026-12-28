@@ -1,0 +1,90 @@
+diff --git a/include/mutable/IR/Optimizer.hpp b/include/mutable/IR/Optimizer.hpp
+index 7f0a100..c9f8d57 100644
+--- a/include/mutable/IR/Optimizer.hpp
++++ b/include/mutable/IR/Optimizer.hpp
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include <cstdint>
+ #include <mutable/mutable-config.hpp>
+ #include <mutable/catalog/CostFunction.hpp>
+ #include <mutable/IR/PlanEnumerator.hpp>
+@@ -49,7 +50,8 @@ struct M_EXPORT Optimizer
+     /** Initializes the plan table \p PT with the data source entries contained in \p G.  Returns the
+      * (potentially recursively optimized) logical plan for each data source. */
+     template<typename PlanTable>
+-    std::unique_ptr<Producer*[]> optimize_source_plans(const QueryGraph &G, PlanTable &PT) const;
++    std::unique_ptr<Producer*[]> optimize_source_plans(const QueryGraph &G, PlanTable &PT,
++                                                        std::uint64_t *source_state_seed_ns = nullptr) const;
+ 
+     /** Optimizes the join order using the plan table \p PT which already contains entries for all data sources of
+      * the query graph \p G. */
+diff --git a/src/IR/Optimizer.cpp b/src/IR/Optimizer.cpp
+index 00b3799..f5f2dc8 100644
+--- a/src/IR/Optimizer.cpp
++++ b/src/IR/Optimizer.cpp
+@@ -211,7 +211,12 @@ std::pair<std::unique_ptr<Producer>, PlanTable> Optimizer::optimize_with_plantab
+ #ifdef QJ_R167_DIAGNOSTICS
+     const auto qj_source_plan_started = qj_clock::now();
+ #endif
++#ifdef QJ_R174_ALG_TIMING
++    std::uint64_t qj_source_state_seed_ns = 0;
++    auto source_plans = optimize_source_plans(G, PT, &qj_source_state_seed_ns);
++#else
+     auto source_plans = optimize_source_plans(G, PT);
++#endif
+ #ifdef QJ_R167_DIAGNOSTICS
+     const auto qj_source_plan_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+         qj_clock::now() - qj_source_plan_started).count();
+@@ -247,6 +252,9 @@ std::pair<std::unique_ptr<Producer>, PlanTable> Optimizer::optimize_with_plantab
+               << " join_plan_build_ns=" << qj_join_plan_ns
+               << " remaining_plan_ns=" << qj_remaining_plan_ns
+               << " total_ns=" << qj_total_ns
++#ifdef QJ_R174_ALG_TIMING
++              << " source_state_seed_ns=" << qj_source_state_seed_ns
++#endif
+               << '\n';
+ #endif
+ 
+@@ -254,8 +262,12 @@ std::pair<std::unique_ptr<Producer>, PlanTable> Optimizer::optimize_with_plantab
+ }
+ 
+ template<typename PlanTable>
+-std::unique_ptr<Producer*[]> Optimizer::optimize_source_plans(const QueryGraph &G, PlanTable &PT) const
++std::unique_ptr<Producer*[]> Optimizer::optimize_source_plans(
++    const QueryGraph &G, PlanTable &PT, std::uint64_t *source_state_seed_ns) const
+ {
++#ifdef QJ_R174_ALG_TIMING
++    using qj_clock = std::chrono::steady_clock;
++#endif
+     const auto num_sources = G.sources().size();
+     auto &CE = Catalog::Get().get_database_in_use().cardinality_estimator();
+ 
+@@ -264,8 +276,18 @@ std::unique_ptr<Producer*[]> Optimizer::optimize_source_plans(const QueryGraph &
+         Subproblem s = Subproblem::Singleton(ds->id());
+         if (auto bt = cast<const BaseTable>(ds.get())) {
+             /* Produce a scan for base tables. */
++#ifdef QJ_R174_ALG_TIMING
++            const auto qj_state_seed_started = qj_clock::now();
++#endif
+             PT[s].cost = 0;
+             PT[s].model = CE.estimate_scan(G, s);
++#ifdef QJ_R174_ALG_TIMING
++            if (source_state_seed_ns) {
++                *source_state_seed_ns += static_cast<std::uint64_t>(
++                    std::chrono::duration_cast<std::chrono::nanoseconds>(
++                        qj_clock::now() - qj_state_seed_started).count());
++            }
++#endif
+             auto &store = bt->table().store();
+             auto source = std::make_unique<ScanOperator>(store, bt->name().assert_not_none());
+ 
+@@ -544,7 +566,7 @@ std::pair<std::unique_ptr<Producer>, PLANTABLE> \
+ Optimizer::optimize_with_plantable(QueryGraph&) const; \
+ template \
+ std::unique_ptr<Producer*[]> \
+-Optimizer::optimize_source_plans(const QueryGraph&, PLANTABLE&) const; \
++Optimizer::optimize_source_plans(const QueryGraph&, PLANTABLE&, std::uint64_t*) const; \
+ template \
+ void \
+ Optimizer::optimize_join_order(const QueryGraph&, PLANTABLE&) const; \

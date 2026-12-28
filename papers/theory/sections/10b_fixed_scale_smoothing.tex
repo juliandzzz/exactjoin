@@ -1,0 +1,371 @@
+\subsection{Bottleneck join ordering on trees}
+\label{sec:smoothed:bottleneck}
+
+In the floor-free factorized model of \cref{sec:model} with strictly positive rational inputs ($b_v > 0$, $f_e > 0$), taking binary logarithms $\alpha_v := \log_2 b_v$ and $\beta_e := \log_2 f_e$ associates to every connected support $S \subseteq V$ the additive log-weight
+\[
+  w(S) := \sum_{v \in S} \alpha_v + \sum_{e \in E(S)} \beta_e = \log_2 P(S),
+\]
+used throughout this subsection and \cref{sec:smoothed:fixed-scale}.
+The \emph{bottleneck} join-ordering problem asks whether there exists a valid full join tree $T$ on $G$ satisfying $w(S) \le \tau$ for every nonsingleton support $S$ of $T$ (singletons are uncharged; the \emph{proper} variant omits the root $V$, which on a tree reduces to testing each root cut independently).
+
+\paragraph{Polynomiality at radius $\le 2$.}
+
+\begin{proposition}[Polynomiality at Radius $\le 2$]
+\label{prop:radius2}
+On trees of radius at most~$2$ (stars and spiders with arms of length $\le 2$), both root-inclusive and proper bottleneck join ordering are solvable in polynomial time for arbitrary real or rational log weights (and in exact polynomial bit time for integer log weights or positive rational factorized inputs via exact products and ratios).
+\end{proposition}
+\begin{proof}
+Fix a center hub $h$ and threshold $\tau$.
+Each neighbor $u$ of $h$ heads a branch with outer leaves $v$; write outward increments $p_u = \alpha_u + \beta_{hu}$ and $q_v = \alpha_v + \beta_{uv}$.
+Along $h$'s path to the root, every step either launches a branch (bringing $u$ with some subset of its leaves) or appends a remaining singleton leaf.
+Moving all nonnegative leaves ($q_v \ge 0$) to the very end of the plan can only lower earlier charges, and the final monotone suffix is bounded by its endpoint $w(V)$.
+For the negative leaves ($q_v < 0$) at $u$: if $\alpha_u + \min_v q_v \le \tau$, preassembling all negative leaves privately with $u$ (starting from the smallest $q_v$) is feasible and only lowers both the launch cost and all later charges.
+Otherwise no nontrivial private branch can start at $u$, so every negative leaf at $u$ is appended immediately after $u$ arrives at $h$.
+Thus each branch $u$ collapses to a single block with net change $s_u = p_u + \sum_{q_v < 0} q_v$ and non-empty peak $r_u = s_u$ (if privately assembled) or $r_u = p_u$ (otherwise).
+
+Comparing adjacent block orders $i, j$ against $j, i$ reduces to comparing $\max(r_i, s_i + r_j)$ with $\max(r_j, s_j + r_i)$.
+Direct case analysis shows that executing negative-net blocks ($s_u < 0$) first in increasing order of $r_u$, followed by nonnegative-net blocks ($s_u \ge 0$) in decreasing order of $r_u - s_u$, is optimal by adjacent swaps.
+Testing this sequence from $\alpha_h$ (and checking the nonnegative tail) decides any threshold $\tau$ directly in additive log arithmetic (or equivalently via exact rational products and ratios without approximate logarithms); binary search over the attainable thresholds recovers the exact optimum in polynomial time.
+\end{proof}
+
+\paragraph{Strong $\mathrm{NP}$-completeness at radius~$3$ and arm length $\le 13$.}
+
+\begin{theorem}[Radius-$3$ and Long-Arm Spider Bottleneck Hardness]
+\label{thm:bottleneck-x3c}
+Both root-inclusive and proper bottleneck join-ordering decision are $\mathrm{NP}$-complete on positive rational factorized trees, and strongly $\mathrm{NP}$-complete in integer additive log weights of magnitude $O(n)$, separately on:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt]
+  \item spiders of maximum arm length $13$, and
+  \item trees of radius~$3$ (matching the sharp radius-$2$ boundary of \cref{prop:radius2}),
+\end{enumerate}
+with an exact unit gap ($w \le 0$ on YES vs.\ some proper support $w \ge 1$ on NO).
+\end{theorem}
+\begin{proof}
+We reduce from \textsc{Exact Cover by $3$-Sets} (X3C)~\cite{garey1979computers}: given $m \ge r \ge 1$ triples over $\{0, \dots, 3r - 1\}$, decide whether $r$ triples partition the universe.
+Set $J = 6r$ and $D = 5(m - r)$, and root a spider at hub $h$ with $\alpha_h = 0$.
+Specify each child vertex by $(\alpha, q)$ (so its parent edge has $\beta = q - \alpha$ and outward singleton attachment adds $q$).
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Triple arms:} For each triple, build a path starting with $u = (-(5m + J + 7),\, -1)$. For its three elements $x$, form the six complementary labels $x$ and $J - 1 - x$, ordered strictly decreasingly, and append consecutive pairs $(v_i, z_i)$ where $d_i = D + i$ and $v_i = (d_i + 1,\, 1 + d_i)$, $z_i = (0,\, -d_i)$. Each pair nets $+1$ and requires $d_i$ units of slack at its peak; the full arm nets $-1 + 6 = 5$.
+  \item \emph{Gate arm:} Add one two-vertex arm $g = (r + 5m + 1,\, r)$ followed by $g' = (0,\, -r - 5m)$, netting $-5m$.
+\end{itemize}
+This spider has $n = 13m + 3$ vertices, maximum arm length~$13$, and total weight $w(V) = 0$.
+
+\emph{Normal form at cap $0$.} On every triple arm, every edge beyond $u$ has positive pair weight ($w(v_i z_i) = 1$, $w(z_i v_j) = 1 + d_j$), and $w(g g') = 1$.
+Because every nonsingleton subtree contains a cherry, no private off-hub operand can avoid $u$ (and the gate enters singly).
+Moreover, $u$'s negative base covers every private prefix peak.
+Advancing every refund $z_i$ immediately after $v_i$ and $g'$ after $g$ only lowers intervening peaks; thus each triple arm launches once with $k \in \{0, \dots, 6\}$ private pairs (net $k - 1$), followed by $6 - k$ public pairs.
+
+\emph{Two counting bounds and exact cover.} To survive the gate peak $r$, the accumulated hub weight just before $g$ must be $\le -r$; since only $k = 0$ launches contribute negative weight ($-1$), at least $r$ arms must launch empty ($k = 0$), so at least one public pair exists.
+Immediately after the last public pair (which requires slack $\ge D$ after it, while $w(V) = 0$), only unlaunched fully private arms (worth $+5$ each) and possibly the negative-net gate can remain; hence at least $D/5 = m - r$ arms are fully private ($k = 6$).
+Since there are $m$ arms in total, \emph{exactly} $r$ arms launch empty before the gate, \emph{exactly} $m - r$ arms launch fully private after all public pairs, and no partial launch exists.
+Reading the $J = 6r$ public pairs in reverse execution order ($j = 0, \dots, J - 1$), the remaining suffix weight after pair $j$ is $D + j$, forcing its label $i_j \le j$.
+Yet the $3r$ complementary pairs sum to $\sum_{j=0}^{J-1} i_j = 3r(J - 1) = \sum_{j=0}^{J-1} j$, forcing $i_j = j$ for all $j$.
+Therefore every element $0, \dots, 3r - 1$ appears exactly once among the $r$ empty-launched triples, yielding an exact cover.
+Conversely, launching the $r$ cover arms empty, executing the gate, executing the $J$ public pairs in decreasing label order (feasible along every arm), and finally launching the $m - r$ non-cover arms fully assembled attains peak $0$.
+
+\emph{Radius-$3$ variant and canonical products.} Attaching the six $2$-vertex paths $v_i \text{--} z_i$ directly to $u$ instead of chaining them yields a tree of radius~$3$ while keeping $w(v_i z_i) = 1$ forbidden as a cherry; the identical normal form and counting arguments apply verbatim.
+Finally, shifting every vertex weight up by $M = 5m + 6r + 8$ and every edge weight down by $M$ shifts every connected support weight by $+M$ (since $|V(S)| - |E[S]| = 1$), producing positive vertex exponents and strictly negative edge exponents, hence integer bases $2^{\alpha_v + M}$ and subunit dyadic selectivities $2^{\beta_e - M}$.
+\end{proof}
+
+\paragraph{Bounded signed log weights $|\alpha_v|, |\beta_e| \le 3$.}
+
+The construction in \cref{thm:bottleneck-x3c} uses large negative vertex weights $\alpha_u = -\Theta(m)$.
+To eliminate exponential center ranges in \cref{sec:smoothed:fixed-scale}, we replace each large credit by a unary barrier-and-bank path using only constant-magnitude weights.
+
+\begin{theorem}[Bounded-Weight Tree Bottleneck Hardness]
+\label{thm:bottleneck-bounded}
+Both inclusive and proper bottleneck decision remain $\mathrm{NP}$-complete on spiders whose additive log weights satisfy $|\alpha_v|, |\beta_e| \le 3$ for every vertex and edge.
+Moreover, for any repetition parameter $R \ge 1$ ($R$ a multiple of $8$ for smoothing), there is a polynomial-size spider on $N = \Theta(m^2 R)$ vertices such that every valid plan without a forbidden cherry and with every hub charge $< R/2$ decodes to an exact cover, whereas YES instances admit a plan with all hub and post-bank private charges $\le -R/8$ (with a buffer arm) or $\le 0$ (at $R = 1$, unbuffered).
+\end{theorem}
+\begin{proof}[Proof sketch]
+From the X3C instance ($m \ge r \ge 1$, $J = 6r$, $D = 5(m - r)$), set $H = (5m + J + 7)R$ and $\alpha_h = 0$.
+Encode each arm as a word in $\{+, -\}$ representing outward singleton increments $q_v = \alpha_v + \beta_e \in \{+1, -1\}$, with default vertex base $\alpha = 2$ (hence $\beta \in \{-1, -3\}$, so $|\alpha|, |\beta| \le 3$).
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item Each triple arm consists of a \emph{barrier} $+^H$ (first $H - 1$ vertices with $\alpha = 1$), a \emph{bank} $-^{H + R}$ (first bank vertex $u$ with $\alpha = 0$), and for each of the six complementary labels $i$ (in decreasing order) a \emph{payment} $+^{(D+i+1)R} -^{(D+i)R}$, netting $+5R$ overall.
+  \item The gate arm is $+^{rR} -^{(r + 5m)R}$ (net $-5mR$). For smoothed amplification, add a buffer arm $-^{R/4}$.
+\end{itemize}
+Every off-hub cherry not containing a triple's bank start $u$ has pair weight $\ge 1$ (forbidden); thus away from the hub, every nonsingleton private operand contains $u$, leaving at most one private operand per triple arm.
+On any hub schedule with all charges $< R/2$, deleting buffer steps leaves all charges $< 3R/4$; delaying barrier steps to their launch, advancing bank/refund negatives immediately after their positive runs, and postponing incomplete positive runs yields a relaxed schedule whose peaks are multiples of $R$ strictly below $R$, hence $\le 0$.
+Dividing by $R$ recovers the exact two counting inequalities and complementary-label sum equality of \cref{thm:bottleneck-x3c}, forcing an exact cover.
+Conversely, preassembling each triple privately from $u$ (taking the bank outward, $0$ payments on cover arms and all $6$ on non-cover arms, then growing backward through the barrier---leaving $5R$ or $5R + R/8$ barrier vertices outside on non-cover arms) and executing buffer, cover launches, gate, decreasing public payments, and non-cover launches attains all stated bounds.
+\end{proof}
+
+\subsection{Fixed-scale smoothed hardness of \texorpdfstring{$\Cout$}{C\_out}}
+\label{sec:smoothed:fixed-scale}
+
+We now transfer the unit-gap bottleneck constructions to the standard root-inclusive sum objective $\Cout(T) = \sum_{S \text{ internal}} P(S)$ (at floor $F = 0$) under independent Gaussian perturbations of every log base and log selectivity:
+\[
+  \log b'_v = \log b_v + \sigma \xi_v, \qquad \log f'_e = \log f_e + \sigma \eta_e, \qquad \xi_v, \eta_e \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, 1).
+\]
+
+\paragraph{Computation model.}
+To avoid artifacts of unit-cost exact real-number RAMs, our smoothed-hardness implications assume a \emph{polynomially simulable lazy random-bit interface} (or dyadic-enclosure oracle charging requested output precision): Box--Muller sampling on uniform bits (rejecting the $2^{-N}$-tail event) yields valid dyadic enclosures of $\sigma \xi_v, \sigma \eta_e$ and $b'_v, f'_e$ in bit time polynomial in $N$ and requested precision for polynomial-time computable scales $\sigma \in \{1, \sqrt{\log N}\}$.
+Equivalently, every theorem below holds directly for efficiently sampled polynomial-bit rational multipliers obeying the stated high-probability log envelope.
+
+\paragraph{Cliques and radius-$3$ trees at scale $\sigma = 1$ and $\Theta(\sqrt{\log n})$.}
+
+\begin{theorem}[Fixed-Scale Smoothed Hardness on Cliques]
+\label{thm:smooth-clique}
+Suppose an exact plan-returning optimizer for floor-free $\Cout$ runs in expected bit time polynomial in $n$ and the binary center encoding length, uniformly over positive rational complete-graph centers under independent Gaussian log-noise of scale $\sigma = 1$ or $\sigma = \Theta(\sqrt{\log n})$.
+Then $\mathrm{NP} \subseteq \mathrm{RP}$.
+\end{theorem}
+\begin{proof}
+Reduce from unweighted \textsc{Min Bisection} on a $2r$-vertex graph $H$ with cut bound $b \in [0, |E(H)|]$ ($r \ge 2$).
+Add $r$ dummy vertices ($N = 3r$) on the complete join graph $K_N$, set $W = 1 + |E(H)| + \binom{r}{2}(b + 1) + b$, and assign pair weights $w_{uv} = W + \mathbf{1}_{uv \in E(H)} + (b + 1)\mathbf{1}_{u, v \text{ both dummy}}$.
+Put $d_v = \sum_{u \neq v} w_{uv}$, $T = 2r^2 W + b$, and $L = 16 N^4$, and define centers
+\[
+  b_v = 2^{L d_v}, \qquad f_{uv} = 2^{-2 L w_{uv}} \quad\Longrightarrow\quad \log_2 P(S) = L \sum_{u \in S,\, v \notin S} w_{uv}.
+\]
+All selectivities are $< 1$, $P(V) = 1$, and all binary lengths are polynomial in $N$.
+
+On a YES instance, joining the two bisection sides and the dummy block at a central internal node of an unrooted binary tree gives every central cut weight $\le T$ and every non-central cut smaller side $a \le r - 1$ (whose base cut $W a(N - a)$ falls below $2r^2 W$ by at least $W$, exceeding all non-uniform weight); rooting by subdividing any edge gives every proper support cut weight $\le T$.
+Conversely, suppressing the degree-$2$ root of any valid plan and picking a leaf-weight centroid yields an internal node with three incident components of sizes $\le N/2$.
+If any component has size $> r$, its base cut weight already exceeds $T$ (since $a(N - a) > 2r^2$ up to $N/2$ and $W > b$); hence all three sizes must equal $r$, and splitting the dummy set adds at least $b + 1$, forcing the other two components to be a valid bisection of cut $\le b$.
+Thus NO instances force at least one proper support of cut weight $\ge T + 1$.
+
+Under $\sigma = O(\sqrt{\log N})$ Gaussian log-noise, a union bound over the $\binom{N}{2} + N$ draws bounds every binary-log perturbation by $\le N$ with probability $1 - o(1)$, shifting every support's binary log by at most $2N^3$ simultaneously.
+On YES, the bisection plan has perturbed $\Cout \le (N - 1) 2^{LT + 2N^3}$, whereas every non-bisection plan has perturbed $\Cout \ge 2^{L(T + 1) - 2N^3}$, strictly larger since $L = 16N^4$.
+Simulating the optimizer for four times its expected polynomial bound, rejecting on timeout, and deterministically checking whether the returned tree encodes a valid bisection of $H$ never accepts a NO instance and accepts YES instances with probability $> 1/2$ by Markov's inequality, giving $\mathrm{NP} \subseteq \mathrm{RP}$.
+\end{proof}
+
+\begin{theorem}[Fixed-Scale Smoothed Hardness on Radius-$3$ Trees]
+\label{thm:smooth-tree}
+The conclusion $\mathrm{NP} \subseteq \mathrm{RP}$ of \cref{thm:smooth-clique} holds verbatim when the optimizer is restricted to radius-$3$ trees (or to spiders of arm length $\le 13$) with integer bases and subunit dyadic selectivities under $\sigma = 1$ or $\sigma = \Theta(\sqrt{\log n})$ Gaussian log-noise.
+\end{theorem}
+\begin{proof}
+Take the shifted X3C exponents $(\alpha_v + M,\, \beta_e - M)$ from \cref{thm:bottleneck-x3c} and set $L = 16n^2$, $b_v = 2^{L(\alpha_v + M)}$, $f_e = 2^{L(\beta_e - M)}$.
+With probability $1 - o(1)$, all $2n - 1$ binary-log perturbations have magnitude $\le n$, shifting every connected support simultaneously by at most $2n^2$ binary-log units.
+On YES, the covering plan costs at most $(n - 1) 2^{LM + 2n^2}$, whereas every non-covering plan hits an original log charge $\ge M + 1$ and costs at least $2^{L(M + 1) - 2n^2}$, strictly larger.
+Checking the returned plan against the original zero log cap gives the identical $\mathrm{RP}$ decision procedure.
+\end{proof}
+
+\paragraph{Polynomial-range tree centers under unit Gaussian noise.}
+
+Both \cref{thm:smooth-clique,thm:smooth-tree} use center parameters of exponential magnitude $2^{\mathrm{poly}(n)}$.
+Combining \cref{thm:bottleneck-bounded} with a two-scale noise envelope removes exponential centers completely.
+
+\begin{theorem}[Fixed-Scale Smoothed Hardness With Polynomial-Range Centers]
+\label{thm:smooth-bounded}
+Fix any constant $c > 0$.
+Suppose an exact plan-returning optimizer for floor-free $\Cout$ runs in expected bit time polynomial in $N$, uniformly over $N$-vertex tree centers satisfying $b_v, f_e \in [N^{-c}, N^c]$, under independent standard Gaussian log-noise ($\sigma = 1$).
+Then $\mathrm{NP} \subseteq \mathrm{RP}$.
+\end{theorem}
+\begin{proof}
+Fix an integer $a > 4/c$, take the buffered spider of \cref{thm:bottleneck-bounded} with repetition parameter $R = 8 m^{8a + 4}$ (so $N = \Theta(m^2 R) = \mathrm{poly}(m)$), and set $\ell = \lfloor (\log_2 N)/a \rfloor$.
+Define rational centers
+\[
+  b_v = 2^{\ell(\alpha_v + 1)}, \qquad f_e = 2^{\ell(\beta_e - 1)}.
+\]
+Since $\alpha_v \in \{0, 1, 2\}$ and $\beta_e \in \{-3, -2, -1, 0\}$, the exponents lie in $[\ell, 3\ell]$ and $[-4\ell, -\ell]$, so every $b_v, f_e \in [N^{-4/a}, N^{3/a}] \subseteq [N^{-c}, N^c]$ with $O(\log N)$ bits.
+Dividing all charges by the common shift $2^\ell$, every connected support $S$ has perturbed binary-log charge $\ell w(S) + Z(S)$, where $Z(S)$ is centered Gaussian of variance $(2|S| - 1)/(\ln 2)^2$.
+
+We separate local (constant-size) errors from macroscopic support sums:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Individual envelope:} By a union bound over $2N - 1$ draws, every individual binary-log error has magnitude $\le \ell / 10$ with failure probability $O(N) \exp(-\Omega(\ell^2)) = o(1)$.
+  \item \emph{Simultaneous support envelope:} On a spider with $m + 2$ arms, every connected support is either one of at most $N^2$ private arm intervals or one of at most $(N + 1)^{m + 2}$ hub prefix vectors. A Gaussian tail and union bound give $\max_S |Z(S)| \le \ell R / 64$ with failure probability $\exp\bigl(O(m \log N) - \Omega(\ell^2 R^2 / N)\bigr) = o(1)$, because $N = \Theta(m^2 R)$ and $R = 8 m^{8a+4} \gg m^3$.
+\end{enumerate}
+Under both events, every forbidden cherry (original weight $\ge 1$, size $2$, three noise terms) has normalized charge $\ge 2^{\ell - 3\ell/10} > 1$, and every hub support with $w(S) \ge R/2$ has normalized charge $\ge 2^{\ell R/2 - \ell R/64} > 1$.
+On a YES instance, the covering plan from \cref{thm:bottleneck-bounded} has bank-start and buffer charges bounded by $(m + 1) \sum_{t \ge 1} 2^{-0.7 t \ell} = o(1)$ via the individual envelope, while all remaining charges have $w(S) \le -R/8$ and sum to at most $N \cdot 2^{-7 \ell R / 64} = o(1)$ via the simultaneous envelope, so total normalized $\Cout < 1$ for all large $m$.
+Hence any exact optimizer on YES must return a plan avoiding all forbidden cherries and keeping all hub charges $< R/2$, which deterministically decodes to an exact cover by \cref{thm:bottleneck-bounded}.
+Running the standard Markov truncation yields $\mathrm{NP} \subseteq \mathrm{RP}$.
+\end{proof}
+
+\subsection{Budget phase transitions and active-core geometry}
+\label{sec:smoothed:phase}
+
+We now turn from worst-case smoothed barriers to the probabilistic behavior of the cherry-matching budget $h_D$ on random trees, which governs when exact branch-and-bound solvers can stop at left-deep plans~\cite{deng2026exactjoin}.
+For a positive floor-free query $G = (V, E)$, let $c_e := P(e)$, let $L_j$ be the minimum total weight of a $j$-edge matching in $G$, and for any proper budget $D = U - P(V)$ recall $h_D = \max(\{0\} \cup \{j : L_j < D\})$ and the active core $K$ spanning all edges with $c_e < D$.
+Write $D_I$ for the optimal connected left-deep (\textsc{IKKBZ}) proper cost and $D_B$ for the unrestricted bushy proper optimum; whenever $D_I \le L_2$ (equivalently $h_{D_I} = 1$) or strictly $D_B < L_2$, the matching lower bound certifies $D_I = D_B$ (non-strict $D_B \le L_2$ fails at equality on the $P_4$ witness of \cref{thm:balanced-spider}(1), where $D_B = L_2 = 3/4 < 9/4 = D_I$).
+
+\paragraph{Sharp $n^{-1/2}$ critical window on recursive-tree sweeps.}
+Consider the expanding-edge sweep on uniform random recursive trees $T_n$ (each vertex $i \in \{1, \dots, n - 1\}$ attaches uniformly to a parent in $\{0, \dots, i - 1\}$): draw each base cardinality $b_v$ as the nearest integer to $10^{U[2, 5]}$ and, independently per edge, assign an expanding tag with probability $p$ or a contracting tag with probability $1 - p$.
+On an expanding edge, draw $J_+ \sim \mathrm{Uniform}[1.1, 3]$ rounded to $0.001$ and set $f_e := J_+ / \min(b_u, b_v)$; on a contracting edge, draw $J_- \sim \mathrm{Uniform}[0.1, 0.85]$ rounded to $0.001$ and set $f_e := J_- / \max(b_u, b_v)$ (matching the expanding-edge sweep family in~\cite{deng2026exactjoin}).
+Writing $X := \log b_{\mathrm{child}}$ and $Y := \log b_{\mathrm{parent}}$ (natural logarithms throughout), the directed log increment along an edge is
+\[
+  Z = \log(b_{\mathrm{child}} f_e) = \begin{cases} \log J_- + \min(0, X - Y) & \text{(contracting)}, \\ \log J_+ + \max(0, X - Y) & \text{(expanding)}. \end{cases}
+\]
+Its mean drift is $\mu(p) = \Delta(p - p_*)$, where exact integration over the rounded bins gives $p_* \approx 0.525615$, $\Delta = \mu_+ - \mu_- \approx 3.859236$, and coupled parent--sibling variance
+\[
+  s^2 = \operatorname{Var}(Z) + 2\operatorname{Var}\bigl(\mathbb{E}[Z \mid Y]\bigr) + 2\operatorname{Cov}\bigl(\mathbb{E}[Z \mid Y],\, \mathbb{E}[Z \mid X]\bigr) \Big|_{p = p_*} \approx (2.559949)^2.
+\]
+
+\begin{theorem}[Sharp $n^{-1/2}$ Gaussian Phase Transition Window]
+\label{thm:phase-window}
+Under the expanding-edge recursive-tree sweep with $F = 0$ and $p_n = p_* + t / \sqrt{n}$ ($t \in \mathbb{R}$ fixed), let $S = \log P(V)$, $a = 10$, and $\delta = 10^{-4}$ (minimum attainable pair price and directed multiplier). Up to events of probability $o(1)$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item On $\{S < 0\}$: $D_I \to a / (1 - \delta)$ in conditional probability, $D_I = D_B$, $h_{D_I} = 1$, and the active edges are precisely those of price $a$, with $|K| = \Theta(n)$ with high probability.
+  \item On $\{S > 0\}$: $h_{D_I} = \nu = \Theta(n)$ (full matching saturation) and $K = V$.
+  \item Consequently, $\Pr(h_{D_I} = 1) \to \Phi(-t\Delta / s)$ and $\Pr(h_{D_I} = \nu) \to \Phi(t\Delta / s)$, where $\Phi$ is the standard normal CDF.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof sketch]
+\emph{1. Forest prefix bound.} In any rooted forest of height $H$ with node weights in $[-C, C]$ and total $T$, processing negative-total subtrees before nonnegative-total subtrees at every sibling list produces a parent-before-child schedule whose prefix sums never exceed $\max(0, T) + CH$.
+Since $T_n$ has height $O(\log n)$ with high probability and all edge increments are bounded by a constant $C$, it suffices to treat the complement of $|S| \le A_0 \log n$ for large $A_0 > C C_h + 4$.
+
+\emph{2. Negative side ($S < -A_0 \log n$).} For any tolerance, choose $k$ large enough that the first $k$ vertices contain a max-base hub ($10^5$) with probability $\ge 1 - \epsilon$.
+Conditional on the first $k$ vertices, the hub acquires $\ge L$ minimum-cost contracting children ($b = 100$, coefficient $0.1$) and the first $k$ vertices together acquire $\ge c_0 k \log n$ contracting children (multiplier $\le 0.85$) with high probability.
+Attaching $L$ minimum children pays $a + a\delta + \dots + a\delta^{L-1}$, connecting the first $k$ vertices and absorbing the contracting buffer drives the log product below $-A_0 \log n$ at arbitrarily small extra cost, and the forest prefix bound ensures every remaining charge is $O(n^{-4})$, giving $D_I \to a / (1 - \delta) < 10.1 < 2a \le L_2$ and hence $h_{D_I} = 1$.
+Meanwhile, minimum-price edges still occur at a positive constant density, forcing $|K| = \Theta(n)$.
+
+\emph{3. Positive side ($S > A_0 \log n$) and window CLT.} Any linear order's last proper charge is at least $e^{S - C}$, dominating the sum of all bounded pair prices and forcing $h_{D_I} = \nu = \Theta(n)$ and $K = V$.
+Conditional on $T_n$ (whose max degree is $O(\log n)$ and sibling/consecutive edge-pair counts satisfy $N_s = n + o_p(n)$, $N_c = n + o_p(n)$), every connected $r$-tuple of edges ($r \ge 3$) in the line graph numbers $O_r(n (\log n)^{r-1})$, so normalized conditional cumulants of order $r \ge 3$ vanish.
+By moment determinacy of the normal law, $S / \sqrt{n} \Rightarrow \mathcal{N}(t\Delta, s^2)$, yielding the Gaussian limits.
+\end{proof}
+
+The same argument applies directly to the contracting tree distribution of~\cite{deng2026exactjoin} (rounded $10^{U[1,6]}$ bases and $f_e = J/\max(b_u, b_v)$, where $J$ mixes $U[0.15, 1.35]$ ($80\%$) and $10^{U[-1.5, 0.8]}$ ($20\%$) rounded to $0.001$, giving negative drift $\mathbb{E} J < 0.88$, $a = 0.32$, and $\delta = 3.2 \cdot 10^{-7}$): asymptotically $h_{D_I} = 1$ with high probability (and at $F = 1$ a linear witness attains the all-floor baseline with high probability).
+
+\paragraph{Dispersion is not a substitute for contraction.}
+Under Gaussian log factors $\log b_v = \beta + \sigma_b X_v$, $\log f_e = \mu - \beta + \sigma_f Y_e$ ($X_v, Y_e \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0, 1)$, $\sigma^2 = \sigma_b^2 + \sigma_f^2 > 0$, $F = 0$), any fixed drift $\mu > 0$ forces $h_{D_I} = \nu$ and $K = V$ with high probability, whereas any fixed $\mu < 0$ on trees of maximum degree $\exp(o(\sqrt{\log n}))$ forces $D_I / c_* \to 1$ and $h_{D_I} = 1$ with high probability.
+At the critical drift $\mu = 0$, however, arbitrarily large dispersion $\sigma \to \infty$ does \emph{not} collapse $h_{D_I}$ to~$1$:
+
+\begin{theorem}[Zero-Drift Non-Collapse on Paths and Balanced Spiders]
+\label{thm:balanced-spider}
+Let $w_{\mathrm{pair}} := \sqrt{2\sigma_b^2 + \sigma_f^2}$ denote the standard deviation of a log pair price under the Gaussian log-factor model above ($F = 0$, $\mu = 0$). Zero-drift dispersion does not force $h_{D_I} = 1$:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Deterministic $P_4$ witness:} On a $4$-vertex path with $b_v = 1$ and factors $(1/4, 8, 1/2)$, the exact values $(D_B, D_I, L_2, h_{D_I}, |K|) = (3/4, 9/4, 3/4, 2, 4)$ separate $D_B < D_I$ and give $h_{D_I} = 2$ at $n = 4$.
+  \item \emph{Balanced $m$-arm spider ($N = 2m + 1$):} With $\sigma_f > 0$, fixed ratio $\sigma_b / \sigma_f$, and diverging dispersion $w_{\mathrm{pair}} / \sqrt{2 \log m} \to \infty$, the limiting probability $\lim_{m \to \infty} \Pr(h_{D_I} = 1)$ equals $15/32$ under common bases ($\sigma_b = 0$) and $\tfrac{1}{2}\bigl(3/4 - \arcsin(r)/(2\pi)\bigr)$ for $\sigma_b > 0$ where $r := \sigma_b^2 / \sigma^2$ (giving $1/3$ when $\sigma_b = \sigma_f$).
+  \item \emph{Bounded-center dichotomy under unit noise ($\sigma = 1$):} On the length-$2$ $m$-arm spider with independent standard normal log-perturbations on vertices and edges, constant centers $b = 4, f = 1/2$ yield $h_{D_B} = h_{D_I} = m$ and $K = V$ with high probability, whereas all-ones centers ($b = f = 1$) split $50/50$: with limiting probability $1/2$ ($\log P(V) > 0$) both budgets saturate to $m$, and with limiting probability $1/2$ ($\log P(V) < 0$) $h_{D_B} = h_{D_I} = 1$ with active core $|K| = N^{o(1)}$ in probability.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+\emph{Part~(1).} Direct evaluation on the path $v_1 - v_2 - v_3 - v_4$ gives pair charges $(1/4, 8, 1/2)$, triple charges $(2, 4)$, and root $P(V) = 1$. The unique two-edge matching is $\{\{v_1,v_2\}, \{v_3,v_4\}\}$ of weight $L_2 = 1/4 + 1/2 = 3/4$, attained as the proper cost $D_B = 3/4$ of the bushy plan, whereas every connected left-deep plan pays a triple and has minimum proper cost $D_I = 1/4 + 2 = 9/4 > L_2$, giving $h_{D_I} = 2$ and $K = V$.
+
+\emph{Part~(2).} Normalize charges by $e^\beta$. On arm $i \in \{1, \dots, m\}$, let $H_i$ be the log multiplier from hub $0$ to middle vertex $i$, $A_i$ from $i$ to its leaf, and $R_i = \sigma_b X_0 + \sigma_f Y_{0i}$ from $i$ back to $0$. The normalized log pair prices are $\sigma_b X_0 + H_i$ (inner) and $\sigma_b X_i + A_i$ (outer), and the total log $T = \sigma_b X_0 + \sum_i (H_i + A_i)$ satisfies $T / (\sigma\sqrt{2m}) \Rightarrow \mathcal{N}(0, 1)$. On $\{T > \sigma m^{1/4}\}$ (limiting probability $1/2$), the last proper charge of every linear plan dominates all pair prices, forcing $h_{D_I} = m$.
+On $\{T < -\sigma m^{1/4}\}$ (limiting probability $1/2$), any seed reaching hub~$0$ can be completed with relative overhead $O(e^{-C\sigma})$ by first absorbing linearly many arms with $H_i < -C\sigma$, $A_i < 0$ and then ordering remaining arms by increasing $H_i + A_i$.
+Order all pair prices as $c_1 < c_2 < \cdots$. Because $w_{\mathrm{pair}} / \sqrt{2\log m} \to \infty$, successive log gaps at fixed ranks diverge at scale $w_{\mathrm{pair}} / \sqrt{2\log m} = o(\sigma)$, so $c_j / c_{j+1} \to 0$ in probability. Call an inner seed \emph{usable}, and an outer seed \emph{usable} if its mandatory step into the hub contracts ($R_i < 0$). An unusable outer seed pays at least $c_j e^{\Omega(\sigma)}$, whereas the first usable rank $J$ achieves $D_I = c_J(1 + o_p(1))$: thus $h_{D_I} = 1$ (i.e., $D_I \le L_2$) holds asymptotically if and only if $J \le 2$ (when $J \ge 3$, the two cheapest edges are disjoint outer arms with $L_2 = c_1 + c_2 < c_J$).
+For $\sigma_b = 0$, the top ranks are asymptotically i.i.d.\ inner/outer with probability $1/2$ each and independent partner sign $\Pr(R_i < 0) = 1/2$, so each rank is usable with probability $p = 3/4$ (independent of the total sign $T$ via centered Gaussian residuals), yielding conditional limit $1 - (1 - p)^2 = 15/16$ and unconditional limit $\tfrac{1}{2} \cdot \tfrac{15}{16} = 15/32$.
+For $\sigma_b > 0$, outer log variance $w_{\mathrm{pair}}^2$ strictly exceeds conditional inner variance $\sigma^2$, so the cheapest fixed ranks are outer with high probability; conditional on $X_0$, each rank is usable with probability $p(X_0) = \Phi(-\sigma_b X_0 / \sigma_f)$, so the conditional failure probability $\mathbb{E}[(1 - p(X_0))^2]$ is the positive-quadrant probability of two centered bivariate normals with correlation $r = \sigma_b^2 / \sigma^2$, namely $1/4 + \arcsin(r)/(2\pi)$. Multiplying $1 - (1/4 + \arcsin(r)/(2\pi))$ by $\Pr(T < 0) \to 1/2$ gives $\tfrac{1}{2}(3/4 - \arcsin(r)/(2\pi))$, which evaluates to $1/3$ at $r = 1/2$ ($\sigma_b = \sigma_f$).
+
+\emph{Part~(3).} With constant centers $b = 4, f = 1/2$ (directed multiplier $q = 2 > 1$), every valid root split omits at most one arm, so its hub-side child has log charge $\log P(V) - O(\sqrt{\log m}) = 2m\log 2 + o_p(m)$, dominating all $2m$ pair prices and forcing $h_{D_B} = h_{D_I} = m$ and $K = V$ with high probability.
+With all-ones centers ($b = f = 1$), $\mu = 0$ and $\sigma = \sqrt{2}$ is fixed; $\log P(V)$ is symmetric around $0$, saturating to $m$ on $\{\log P(V) > 0\}$ by the same root-cut bound, while on $\{\log P(V) < 0\}$ the fixed-$\sigma$ regime has diverging numbers of outer arms within $O(1)$ of the minimum log price, so with high probability one has a strongly contracting partner $R_i < -C$, giving $D_I / c_1 \to 1$, $h_{D_B} = h_{D_I} = 1$, and at most $N^{o(1)}$ pair prices below $D_I$.
+\end{proof}
+
+\paragraph{Active-core span laws on random trees.}
+Even when only $k$ edges are marked (e.g., at a fixed rank cutoff independent of the tree), the spanning subtree $K$ grows rapidly with tree diameter:
+
+\begin{proposition}[Active-Core Span Laws]
+\label{prop:cayley-span}
+Conditional on a tree of order $n$, let $K$ be the minimal subtree spanning a uniformly sampled $k$-subset of its $n - 1$ edges ($k \ge 1$):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \emph{Stars and paths:} $|K| = k + 1$ on a star; $\mathbb{E}|K| = 2 + (k - 1)n/(k + 1)$ on a path (already linear at $k = 2$).
+  \item \emph{Uniform labelled (Cayley) trees:} For $k = 2$, $|K| / \sqrt{n}$ converges to the Rayleigh law ($\Pr(X > x) = e^{-x^2/2}$, mean $\sqrt{\pi / 2}$); for $1 \ll k \ll n$, $\mathbb{E}|K| \sim \sqrt{2 n k}$.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+On a Cayley tree rooted at $0$, sampling $k$ non-root vertices and taking their parent edges shifts $|K|$ by at most~$1$.
+For $k = 2$, label symmetry and Pr\"ufer extension counts give $\Pr(d = j) = (n - 2)_{j - 1}(j + 1) n^{-j}$ and $\Pr(d \ge j) = \prod_{i=2}^j (1 - i/n)$, yielding the Rayleigh limit.
+For general $k$, double-counting oriented cuts of sizes $(a, n - a)$ via Cayley's formula gives
+\[
+  \mathbb{E}|K| = 1 + \frac{1}{2} \sum_{a=1}^{n-1} \frac{\binom{n}{a} a^{a-1}(n - a)^{n - a - 1}}{n^{n - 2}} \left[ 1 - \frac{\binom{a - 1}{k} + \binom{n - a - 1}{k}}{\binom{n - 1}{k}} \right].
+\]
+Applying Stirling's formula at scale $a = x n / k$ converts the sum into the convergent Riemann integral $(2\pi)^{-1/2} \sqrt{nk} \int_0^\infty x^{-3/2}(1 - e^{-x})\,dx = \sqrt{2nk}$.
+\end{proof}
+
+\paragraph{Finite-size diagnostic sweep vs.\ solver runtime.}
+To inspect \cref{thm:phase-window} on finite-size queries, \cref{tab:sweep,fig:phase-transition} report exact structural invariants on $100$ independent $n = 40$ recursive-tree queries ($20$ per $p \in \{0, 0.25, 0.50, 0.75, 1.00\}$) drawn from the expanding-edge generator above, together with solver timings from the archived single-threaded Rust evaluation of~\cite{deng2026exactjoin} (compiled with \texttt{rustc}~1.100.1 on an Apple M1~Pro, 32\,GiB RAM, macOS arm64, 500\,ms timeout; all $100/100$ queries certified optimal).
+Write $\widehat{\mu} := (\log P(V) - n^{-1} \sum_v \log b_v)/(n - 1)$ for the topology-invariant realized drift, and $K_{\exp}$ for the expanding-leaf kernel of \cref{thm:expanding-kernel}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[scale=0.88, every node/.style={font=\footnotesize}]
+  % Panel (a): Structural crossover
+  \node[font=\footnotesize\bfseries] at (2.8, 3.75) {(a) Structural crossover ($n = 40$)};
+  \draw[-{Latex[length=2mm]}, thick, oiGray] (0, 0) -- (5.6, 0) node[right, font=\scriptsize] {$p$};
+  \draw[-{Latex[length=2mm]}, thick, oiGray] (0, 0) -- (0, 3.22);
+  \node[left=3pt, font=\scriptsize, text=oiGray] at (0, 3.16) {fraction};
+  \foreach \y/\yl in {0/0, 1.4/0.5, 2.8/1.0} {
+    \draw[oiGray] (-0.08, \y) -- (0.08, \y) node[left=3pt, font=\scriptsize] {\yl};
+  }
+  \foreach \x/\xl in {0.4/0.00, 1.55/0.25, 2.70/0.50, 3.85/0.75, 5.00/1.00} {
+    \draw[oiGray] (\x, -0.08) -- (\x, 0.08) node[below=3pt, font=\scriptsize] {\xl};
+  }
+  % Critical p* = 0.5256 -> x = 0.4 + 0.5256 * 4.6 = 2.818
+  \draw[oiGray, densely dotted, thick] (2.82, 0) -- (2.82, 3.00);
+  \node[above, font=\scriptsize, text=oiGray] at (2.82, 2.96) {$p_*$};
+  % Curve 1: I1/20 = 1.00, 0.95, 0.75, 0.00, 0.00 (solid oiBlue circles)
+  \draw[oiBlue, very thick] (0.4, 2.80) -- (1.55, 2.66) -- (2.70, 2.10) -- (3.85, 0.00) -- (5.00, 0.00);
+  \foreach \x/\y in {0.4/2.80, 1.55/2.66, 2.70/2.10, 3.85/0.00, 5.00/0.00} {
+    \fill[oiBlue] (\x, \y) circle (2.4pt);
+  }
+  % Curve 2: Med |K_I|/n = 0.100, 0.162, 0.188, 1.000, 1.000 (dashed oiVermilion squares)
+  \draw[oiVermilion, very thick, dashed] (0.4, 0.28) -- (1.55, 0.454) -- (2.70, 0.526) -- (3.85, 2.80) -- (5.00, 2.80);
+  \foreach \x/\y in {0.4/0.28, 1.55/0.454, 2.70/0.526, 3.85/2.80, 5.00/2.80} {
+    \node[fill=oiVermilion, inner sep=0pt, minimum size=4.4pt] at (\x, \y) {};
+  }
+  % Curve 3: Med |K_exp|/n = 1.000, 0.887, 0.688, 0.450, 0.050 (dash-dot oiGreen diamonds)
+  \draw[oiGreen, very thick, dash dot] (0.4, 2.80) -- (1.55, 2.484) -- (2.70, 1.926) -- (3.85, 1.26) -- (5.00, 0.14);
+  \foreach \x/\y in {0.4/2.80, 1.55/2.484, 2.70/1.926, 3.85/1.26, 5.00/0.14} {
+    \node[fill=oiGreen, rotate=45, inner sep=0pt, minimum size=4.2pt] at (\x, \y) {};
+  }
+  % Compact legend below panel (a)
+  \draw[oiBlue, very thick] (0.05, -0.78) -- (0.50, -0.78); \fill[oiBlue] (0.275, -0.78) circle (2pt);
+  \node[right, font=\scriptsize] at (0.54, -0.78) {$I_1/20$};
+  \draw[oiVermilion, very thick, dashed] (1.75, -0.78) -- (2.20, -0.78); \node[fill=oiVermilion, inner sep=0pt, minimum size=4pt] at (1.975, -0.78) {};
+  \node[right, font=\scriptsize] at (2.24, -0.78) {$|K_I|/n$};
+  \draw[oiGreen, very thick, dash dot] (3.65, -0.78) -- (4.10, -0.78); \node[fill=oiGreen, rotate=45, inner sep=0pt, minimum size=3.8pt] at (3.875, -0.78) {};
+  \node[right, font=\scriptsize] at (4.14, -0.78) {$|K_{\exp}|/n$};
+
+  % Panel (b): Solve time median + IQR (ms), y-scale: 7 ms = 2.80 cm -> 0.40 cm per ms
+  \begin{scope}[xshift=7.35cm]
+    \node[font=\footnotesize\bfseries] at (2.8, 3.75) {(b) Solve time: median \& IQR (ms)};
+    \draw[-{Latex[length=2mm]}, thick, oiGray] (0, 0) -- (5.6, 0) node[right, font=\scriptsize] {$p$};
+    \draw[-{Latex[length=2mm]}, thick, oiGray] (0, 0) -- (0, 3.22);
+    \node[left=3pt, font=\scriptsize, text=oiGray] at (0, 3.16) {ms};
+    \foreach \y/\yl in {0/0, 0.8/2, 1.6/4, 2.4/6} {
+      \draw[oiGray] (-0.08, \y) -- (0.08, \y) node[left=3pt, font=\scriptsize] {\yl};
+    }
+    \foreach \x/\xl in {0.4/0.00, 1.55/0.25, 2.70/0.50, 3.85/0.75, 5.00/1.00} {
+      \draw[oiGray] (\x, -0.08) -- (\x, 0.08) node[below=3pt, font=\scriptsize] {\xl};
+    }
+    % IQR vertical bars + median markers (0.40 cm per ms)
+    % p=0.00: q1=0.255(0.102), med=0.322(0.129), q3=0.465(0.186)
+    % p=0.25: q1=0.444(0.178), med=0.673(0.269), q3=1.796(0.718)
+    % p=0.50: q1=0.319(0.128), med=0.975(0.390), q3=6.539(2.616)
+    % p=0.75: q1=1.163(0.465), med=1.674(0.670), q3=2.977(1.191)
+    % p=1.00: q1=0.798(0.319), med=0.822(0.329), q3=0.864(0.346)
+    \foreach \x/\ql/\md/\qh/\ml in {
+      0.4/0.102/0.129/0.186/0.32,
+      1.55/0.178/0.269/0.718/0.67,
+      2.70/0.128/0.390/2.616/0.98,
+      3.85/0.465/0.670/1.191/1.67,
+      5.00/0.319/0.329/0.346/0.82} {
+      \draw[oiOrange!85!black, very thick] (\x, \ql) -- (\x, \qh);
+      \draw[oiOrange!85!black, thick] (\x-0.12, \ql) -- (\x+0.12, \ql);
+      \draw[oiOrange!85!black, thick] (\x-0.12, \qh) -- (\x+0.12, \qh);
+      \fill[oiBlue] (\x, \md) circle (2.6pt);
+    }
+    \draw[oiBlue, thick] (0.4, 0.129) -- (1.55, 0.269) -- (2.70, 0.390) -- (3.85, 0.670) -- (5.00, 0.329);
+    \node[above, font=\scriptsize, text=oiOrange!85!black] at (2.70, 2.66) {$Q_3 = 6.54$};
+    \node[above, font=\scriptsize, text=oiBlue] at (3.85, 1.24) {med $1.67$};
+    \node[above, font=\scriptsize, text=oiGreen!75!black] at (5.05, 0.56) {med $0.82$};
+    \node[font=\scriptsize, text=black!75] at (2.8, -0.78) {Peaks in mixed interior, drops at $p = 1$};
+  \end{scope}
+\end{tikzpicture}
+\caption{Expanding-edge sweep at $n = 40$ ($20$ queries per $p$; \cref{tab:sweep}). (a)~Across $p_* \approx 0.526$, one-cherry frequency $I_1/20$ drops from $1$ to $0$ while $|K_I|/n$ saturates and expanding-leaf kernel $|K_{\exp}|/n$ shrinks to $0.05$. (b)~Solve time (median and IQR) peaks in the mixed-drift interior rather than at full budget saturation ($p = 1$).}
+\label{fig:phase-transition}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact structural diagnostics and archived solver runtimes on the $n = 40$ expanding-edge recursive-tree sweep ($20$ queries per row; $I_1$: count with $h_{D_I} = 1$, split into tail $D_I \le 2c_*$ and gap $2c_* < D_I \le L_2$; medians across each row, with interquartile range $[Q_1, Q_3]$ for solve times from~\cite{deng2026exactjoin}).}
+\label{tab:sweep}
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{0pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} r r r r r r r r r r @{}}
+\toprule
+\rule{0pt}{2.4ex}$p$ & Med.\ $\widehat{\mu}$ & $I_1$ & Tail & Gap & $h_{D_I} = \nu$ & Med.\ $h_{D_I}$ & Med.\ $|K_I|/n$ & Med.\ $|K_{\exp}|/n$ & Med.\ $[Q_1, Q_3]$ (ms) \\
+\midrule
+$0.00$ & $-1.995$ & $20$ & $20$ & $0$ & $0$ & $1.0$ & $0.100$ & $1.000$ & $0.32\;[0.26, 0.47]$ \\
+$0.25$ & $-1.163$ & $19$ & $18$ & $1$ & $0$ & $1.0$ & $0.162$ & $0.887$ & $0.67\;[0.44, 1.80]$ \\
+$0.50$ & $-0.306$ & $15$ & $11$ & $4$ & $3$ & $1.0$ & $0.188$ & $0.688$ & $0.98\;[0.32, 6.54]$ \\
+$0.75$ & $+0.882$ & $0$ & $0$ & $0$ & $19$ & $16.5$ & $1.000$ & $0.450$ & $1.67\;[1.16, 2.98]$ \\
+$1.00$ & $+1.833$ & $0$ & $0$ & $0$ & $20$ & $16.0$ & $1.000$ & $0.050$ & $0.82\;[0.80, 0.86]$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Two quantitative lessons emerge from \cref{tab:sweep,fig:phase-transition}:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Realized drift sign predicts $99/100$ cases.} Testing $\widehat{\mu} < 0$ against $\widehat{\mu} > 0$ correctly classifies $54/55$ negative-drift instances and $45/45$ positive-drift instances for the one-cherry event $h_{D_I} = 1$, with $42/45$ positive-drift instances saturating $h_{D_I} = \nu$.
+  \item \textbf{Budget transition $\neq$ runtime transition.} Although $p = 1.00$ saturates $h_{D_I} = \nu$ and $|K_I|/n = 1.000$ on all $20/20$ instances, its median solve time drops back to $0.82\,\mathrm{ms}$ (IQR $[0.80, 0.86]\,\mathrm{ms}$, max $1.03\,\mathrm{ms}$)---faster and over $80\times$ tighter in tail than the mixed-drift interior at $p = 0.50$ (IQR $[0.32, 6.54]\,\mathrm{ms}$, max $83.4\,\mathrm{ms}$) and $p = 0.75$ (median $1.67\,\mathrm{ms}$)---because expanding-leaf peeling collapses the kernel $|K_{\exp}|/n$ to $0.050$ (two vertices). The broader multi-topology benchmark evaluation in~\cite{deng2026exactjoin} observes the same separation, with mixed-drift trees consistently harder than purely contracting or purely expanding regimes.
+\end{enumerate}

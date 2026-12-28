@@ -1,0 +1,91 @@
+\section{Introduction: what must a join optimizer remember?}
+\label{sec:intro}
+
+Classical join-ordering theory rests on four intertwined idealizations: (i)~a single static query graph, (ii)~inner equijoins with no aggregation, inequality predicates, or early termination, (iii)~factorized multiplicative cardinality estimates charged by the intermediate-size sum $\Cout$, and (iv)~sequential, memory-unbounded full enumeration.
+In our companion monograph~\cite{deng2026theory}, we resolved the exact complexity and structural theory of bushy join ordering under those classical premises---establishing the cherry-count cliff ($h \le 2$ in $\Pclass$ vs.\ $h = h_D = 3$ $\NP$-complete), diameter-$4$ and subcubic strong $\NP$-completeness, directional approximability trichotomy, fixed-scale smoothed hardness, and the transfer of minimax splitting to post-reduction acyclic databases.
+
+This monograph systematically removes every one of those four classical idealizations.
+Rather than treating local cost models, real SQL operators, memory spills, incremental maintenance, multi-query sharing, distributed shuffles, and online feedback as separate idealizations, we organize all of them around one question:
+\begin{quote}
+\emph{Beyond the subset of relations already joined, what physical or semantic state variable must an optimizer track---and exactly when does tracking that variable preserve polynomial sorting, require dynamic programming, or trigger $\NP$-hardness?}
+\end{quote}
+
+The answer splits sharply across cost models, operators, and workloads.
+Symmetric input sums $\alpha(x+y)$ look physical yet change zero plan rankings (\cref{lem:gauge-sufficiency}).
+By contrast, charging even a fixed positive probe fraction on a spilling hash join makes compact star ordering $\NP$-complete with no FPTAS, even when every join spills (\cref{thm:spill-models}).
+Removing dangling tuples on an acyclic database cuts left-deep efficiency by a tight factor of $\lfloor n/2\rfloor$.
+Yet a two-side minimax split holds cost strictly below $4\opt$ on every nonempty reduced tree (\cref{thm:reduced-four}).
+On multi-query DAGs, shared prefixes stay polynomial on two contracting paths but turn strongly $\NP$-complete on two contracting trees (\cref{sec:shared}).
+Tracking a single partition key keeps distributed shuffle ordering polynomial on trees, whereas smaller-only broadcast flips stars to strongly $\NP$-complete (\cref{sec:physical}).
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=#1!75!black, fill=#1!10, rounded corners=3pt, line width=0.8pt, align=left, inner sep=6pt, text width=4.35cm, minimum height=3.15cm, anchor=north},
+  core/.style={draw=oiGray!80!black, fill=oiGray!10, rounded corners=3pt, line width=0.9pt, align=center, inner sep=6pt, text width=14.3cm, anchor=south},
+  arr/.style={-{Stealth[length=2.4mm]}, line width=0.85pt, draw=oiGray!80!black}
+]
+  \node[core] (meta) at (0, 0.85) {\textbf{Common Core (\cref{sec:prelim}):} Binary plans, explicit bags vs.\ factorized products, star local exchange ($U_1$, $D^2 F_a$ chain) \& denominator budget ($U_2$, $\prod d_i \mid H$)};
+  \node[box=oiBlue] (p1) at (-5.0, 0) {
+    \textbf{\textcolor{oiBlue!80!black}{Part~I: Cost \& Resources}}\\[3pt]
+    \footnotesize\textbf{Dropped:} $\Cout$ \& infinite RAM\\[2pt]
+    \textbf{State:} $c(x,y,z)$, demand $\theta$, cores $P$, RAM $M$\\[2pt]
+    \textbf{Cliff:} $\SigmaIR$ affine gauge; $h=1$ $\NP$-c at build--probe / $\Csm$ / probe spill
+  };
+  \node[box=oiGreen] (p2) at (0, 0) {
+    \textbf{\textcolor{oiGreen!80!black}{Part~II: Real Operators}}\\[3pt]
+    \footnotesize\textbf{Dropped:} product inner equijoins\\[2pt]
+    \textbf{State:} survivors, group keys, $\Delta$-rates, bands, mixtures\\[2pt]
+    \textbf{Cliff:} $<4$ minimax split vs.\ $(4-\varepsilon)$; arity-$2$ star $\NP$-c; balance MIS
+  };
+  \node[box=oiVermilion] (p3) at (5.0, 0) {
+    \textbf{\textcolor{oiVermilion!80!black}{Part~III: Multi-Query \& Dynamic}}\\[3pt]
+    \footnotesize\textbf{Dropped:} single static query\\[2pt]
+    \textbf{State:} audiences, partition keys, revealed counts / cache\\[2pt]
+    \textbf{Cliff:} $2$-tree DAG S-$\NP$-c; Model~B $\NP$-c; $\Theta(2^m)$ censored cache gap
+  };
+  \draw[arr] (meta.south -| p1.north) -- (p1.north);
+  \draw[arr] (meta.south) -- (p2.north);
+  \draw[arr] (meta.south -| p3.north) -- (p3.north);
+\end{tikzpicture}
+\caption{Each part drops one classical idealization and pins down its tractability cliff. From the shared star meta-theory (\cref{sec:prelim}), Parts~I--III track local costs and hardware resources, exact finite-database operators, and multi-query, distributed, and online execution states.}
+\label{fig:monograph-architecture}
+\end{figure}
+
+\paragraph{Unified architecture.}
+\Cref{sec:prelim} sets up our shared model and star-level meta-theory.
+Two independent results govern star plans: local exchange ($U_1$, \cref{thm:u1a,thm:u1b}) tests whether log-scale second derivatives $D^2 F_a$ form a pointwise chain, while the denominator budget ($U_2$, \cref{thm:u2a,thm:u2b,thm:u2c}) bounds reachable product-chart states by hub size $H$.
+The rest of the monograph unfolds in three parts (\cref{fig:monograph-architecture,tab:bc-roadmap}):
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Part~I: Local cost models and execution resources (\cref{sec:cost-models,sec:exec}).} \Cref{sec:cost-models} classifies symmetric local charges $c(x,y,z)$, refutes sort--merge $\SigmaIR$-equivalence on four relations, and proves ASI rigidity and $h=1$ cliffs. \Cref{sec:exec} adds fractional \texttt{LIMIT} pipelining, parallel work/span scheduling, and spill-aware star ordering.
+  \item \textbf{Part~II: Real SQL operators and exact finite databases (\cref{sec:reduction,sec:groupby,sec:ivm,sec:nonequi-sampling}).} Dropping multiplicative estimates and inner equijoins, we prove post-reduction acyclic bounds ($\lfloor n/2\rfloor$ LD loss, $<4$ minimax split vs.\ $(4-\varepsilon)$-inapproximability; cf.\ \cite{deng2026theory,deng2026exactjoin}), eager \texttt{GROUP BY} pushdown, static/weighted IVM and recursive portfolios, non-equi band joins, and sampling mixtures.
+  \item \textbf{Part~III: Multi-query, distributed, and online execution (\cref{sec:shared,sec:physical,sec:online}).} Beyond a single static query, we analyze shared-subplan DAGs, distributed shuffle and broadcast-hybrid ordering with retained partition keys, and online adaptive execution with paid partial-cache restarts.
+\end{itemize}
+\Cref{sec:discussion} synthesizes physical surrogate gaps, prior work, and open problems.
+Core algebraic, structural, and finite-witness theorems are mechanically verified in Lean~4 at \url{https://github.com/juliandzzz/exactjoin}, while every proof in this monograph is written to be self-contained for human readers.
+
+\begin{table}[!tbp]
+\centering
+\caption{Roadmap of Parts~I--III, irreducible extra state variables, and headline boundaries.}
+\label{tab:bc-roadmap}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{2.55cm} >{\raggedright\arraybackslash}p{2.95cm} >{\raggedright\arraybackslash}X @{}}
+\toprule
+\textbf{Section} & \textbf{Extra state / axis} & \textbf{Headline boundary or guarantee} \\
+\midrule
+\cref{sec:prelim} (Core) & Star local exchange \& row budget & Exact exchange iff (Future, Sign, Order); $D^2 F_a$ chain dichotomy; finite-row denominator budget $\prod d_i \mid H$; arity-$2$ reduced-star hardness \\
+\cref{sec:cost-models} (Part~I) & Local cost $c(x, y, z)$ & $4$-relation sort--merge $\SigmaIR$ refutation; affine gauge classification; ASI rigidity; $h=1$ smooth and build--probe cliffs \\
+\cref{sec:exec} (Part~I) & Demand $\theta$, memory $M$, cores $P$ & Fractional \texttt{LIMIT} piecewise-linear DP; parallel/memory bicriteria; spill interpolation: build-only $O(n^2)$ $\Pclass$ vs.\ hybrid all-spilling $\NP$-c (no FPTAS) \\
+\cref{sec:reduction} (Part~II) & Dangling tuples / SIP filters & Reduced monotonicity \& overlap-supermodularity; tight $\lfloor n/2\rfloor$ LD loss; $<4$-approx matching $(4-\varepsilon)$-hardness; unconditional approaching-$4$ star family \\
+\cref{sec:groupby} (Part~II) & Group keys / aggregate pushdown & Finite-database eager \texttt{GROUP BY} pushdown exact DP vs.\ $\NP$-hardness boundaries across free and paid models \\
+\cref{sec:ivm} (Part~II) & Multi-delta rates / recursive cuts & Static IVM contracting gap; weighted-star FPTAS \& pseudopolynomial exact DP; recursive portfolio $W[2]$-c floor, $\NP$-c sum, exact static/menu ratio \\
+\cref{sec:nonequi-sampling} (Part~II) & Band widths / sampling mixtures & Non-equi band-join $b\le 3$ cutoff, spectral test \& correlation collapse; balance-mixture sampling bounds \\
+\cref{sec:shared} (Part~III) & Consumer audiences (DAGs) & Two-target contracting trees strongly $\NP$-c; contracting path overlap in $\Pclass$; fixed-audience star sorting \\
+\cref{sec:physical} (Part~III) & Retained partition key & Shuffle Model~A in $\Pclass$; broadcast-hybrid Model~B $\NP$-c on stars (PTAS), strong hardness on diameter-$4$ spiders \\
+\cref{sec:online} (Part~III) & Revealed cardinalities / cache & Exchangeability \& likelihood tilt; deterministic vs.\ adaptive $D \le 190\,A$ single-pivot bound; paid partial-cache restart gaps \\
+\bottomrule
+\end{tabularx}
+\end{table}

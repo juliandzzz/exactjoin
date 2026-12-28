@@ -1,0 +1,13 @@
+name = "JoinOrder"
+version = "0.1.0"
+defaultTargets = ["JoinOrder"]
+
+[[require]]
+name = "mathlib"
+path = "/Users/dzz/projects/lean/mathlib4"
+
+[[lean_lib]]
+name = "JoinOrder"
+
+[[lean_lib]]
+name = "JoinOrderNext"

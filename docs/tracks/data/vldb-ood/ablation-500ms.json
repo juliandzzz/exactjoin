@@ -1,0 +1,932 @@
+{
+  "benchmark": "progressive-mechanism-ablation",
+  "timeout_ms": 500,
+  "sgm_shift_ms": 1.0,
+  "ood_nr_trees": {
+    "total_cases": 575,
+    "timeout_ms": 500,
+    "default_bushy_ikkbz_note": "In solver/src/bnb_config.rs, BUSHY_IKKBZ enables A, B, C, D, F (edge_bijection_cherry_lb, single_cherry_linearity, expanding_kernel, active_core_collapse, lindp_seeding) while E (canonical_spine) and G (two_cherry_search) are disabled; thus default bushy-ikkbz is exact abcdf.",
+    "verification": {
+      "exact_agreement_verified": true,
+      "cases_with_at_least_one_exact_solution": 575,
+      "pairwise_exact_checks": 8949
+    },
+    "configs": {
+      "bnb-none": {
+        "cli_args": [
+          "--algorithm",
+          "bushy-ikkbz",
+          "--bnb-features",
+          "none"
+        ],
+        "description": "Support-BnB base (cherry+star cert; A\u2013G disabled)",
+        "groups": {
+          "overall": {
+            "total": 575,
+            "solved": 77,
+            "solved_any": 77,
+            "solve_rate": 0.13391304347826086,
+            "solve_rate_pct": 13.391304347826088,
+            "sgm_ms": 312.3458748015681,
+            "p50_ms": 13.154875,
+            "p90_ms": 25.659709,
+            "p99_ms": 280.838625,
+            "penalized_p50_ms": 500.0,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 575
+            }
+          },
+          "unfloored_n20_100": {
+            "total": 450,
+            "solved": 52,
+            "solved_any": 52,
+            "solve_rate": 0.11555555555555555,
+            "solve_rate_pct": 11.555555555555555,
+            "sgm_ms": 334.2790375330268,
+            "p50_ms": 13.154875,
+            "p90_ms": 32.094083,
+            "p99_ms": 280.838625,
+            "penalized_p50_ms": 500.0,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 450
+            }
+          },
+          "floor1_n20_60": {
+            "total": 125,
+            "solved": 25,
+            "solved_any": 25,
+            "solve_rate": 0.2,
+            "solve_rate_pct": 20.0,
+            "sgm_ms": 244.61069343484246,
+            "p50_ms": 12.365834,
+            "p90_ms": 24.937291,
+            "p99_ms": 32.793167,
+            "penalized_p50_ms": 500.0,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 125
+            }
+          }
+        }
+      },
+      "bnb-abc": {
+        "cli_args": [
+          "--algorithm",
+          "bushy-ikkbz",
+          "--bnb-features",
+          "abc"
+        ],
+        "description": "+ A (edge-bijection/cherry LB), B (single-cherry linearity), C (expanding kernel)",
+        "groups": {
+          "overall": {
+            "total": 575,
+            "solved": 546,
+            "solved_any": 546,
+            "solve_rate": 0.9495652173913044,
+            "solve_rate_pct": 94.95652173913044,
+            "sgm_ms": 1.6849823658869476,
+            "p50_ms": 0.816375,
+            "p90_ms": 2.501416,
+            "p99_ms": 74.417833,
+            "penalized_p50_ms": 0.906667,
+            "penalized_p90_ms": 3.79475,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 575
+            }
+          },
+          "unfloored_n20_100": {
+            "total": 450,
+            "solved": 441,
+            "solved_any": 441,
+            "solve_rate": 0.98,
+            "solve_rate_pct": 98.0,
+            "sgm_ms": 1.3449991609914709,
+            "p50_ms": 0.988583,
+            "p90_ms": 2.499042,
+            "p99_ms": 34.562,
+            "penalized_p50_ms": 1.013417,
+            "penalized_p90_ms": 2.79775,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 450
+            }
+          },
+          "floor1_n20_60": {
+            "total": 125,
+            "solved": 105,
+            "solved_any": 105,
+            "solve_rate": 0.84,
+            "solve_rate_pct": 84.0,
+            "sgm_ms": 3.371363519245323,
+            "p50_ms": 0.335416,
+            "p90_ms": 3.519417,
+            "p99_ms": 421.3265,
+            "penalized_p50_ms": 0.470334,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 125
+            }
+          }
+        }
+      },
+      "bnb-abcdf": {
+        "cli_args": [
+          "--algorithm",
+          "bushy-ikkbz",
+          "--bnb-features",
+          "abcdf"
+        ],
+        "description": "+ D (active-core collapse), F (LinearizedDP seeding); equals default BUSHY_IKKBZ preset (E,G off)",
+        "groups": {
+          "overall": {
+            "total": 575,
+            "solved": 554,
+            "solved_any": 554,
+            "solve_rate": 0.9634782608695652,
+            "solve_rate_pct": 96.34782608695652,
+            "sgm_ms": 1.4244350875491163,
+            "p50_ms": 0.785083,
+            "p90_ms": 2.595917,
+            "p99_ms": 11.102375,
+            "penalized_p50_ms": 0.872667,
+            "penalized_p90_ms": 3.334083,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 575
+            }
+          },
+          "unfloored_n20_100": {
+            "total": 450,
+            "solved": 450,
+            "solved_any": 450,
+            "solve_rate": 1.0,
+            "solve_rate_pct": 100.0,
+            "sgm_ms": 1.0400190688534536,
+            "p50_ms": 0.965833,
+            "p90_ms": 2.548042,
+            "p99_ms": 7.672583,
+            "penalized_p50_ms": 0.965833,
+            "penalized_p90_ms": 2.548042,
+            "penalized_p99_ms": 7.672583,
+            "dispatch_engines": {
+              "bushy-ikkbz": 450
+            }
+          },
+          "floor1_n20_60": {
+            "total": 125,
+            "solved": 104,
+            "solved_any": 104,
+            "solve_rate": 0.832,
+            "solve_rate_pct": 83.2,
+            "sgm_ms": 3.513623834326781,
+            "p50_ms": 0.332875,
+            "p90_ms": 3.1825,
+            "p99_ms": 18.18975,
+            "penalized_p50_ms": 0.472708,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 125
+            }
+          }
+        }
+      },
+      "bnb-local": {
+        "cli_args": [
+          "--algorithm",
+          "bushy-ikkbz",
+          "--local-shape-bound"
+        ],
+        "description": "+ H (regional/local shape bound) on top of default ABCDF",
+        "groups": {
+          "overall": {
+            "total": 575,
+            "solved": 554,
+            "solved_any": 554,
+            "solve_rate": 0.9634782608695652,
+            "solve_rate_pct": 96.34782608695652,
+            "sgm_ms": 1.42562615813585,
+            "p50_ms": 0.789875,
+            "p90_ms": 2.60325,
+            "p99_ms": 11.940417,
+            "penalized_p50_ms": 0.859625,
+            "penalized_p90_ms": 3.493333,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 575
+            }
+          },
+          "unfloored_n20_100": {
+            "total": 450,
+            "solved": 450,
+            "solved_any": 450,
+            "solve_rate": 1.0,
+            "solve_rate_pct": 100.0,
+            "sgm_ms": 1.0431412155213446,
+            "p50_ms": 0.963916,
+            "p90_ms": 2.574083,
+            "p99_ms": 7.811708,
+            "penalized_p50_ms": 0.963916,
+            "penalized_p90_ms": 2.574083,
+            "penalized_p99_ms": 7.811708,
+            "dispatch_engines": {
+              "bushy-ikkbz": 450
+            }
+          },
+          "floor1_n20_60": {
+            "total": 125,
+            "solved": 104,
+            "solved_any": 104,
+            "solve_rate": 0.832,
+            "solve_rate_pct": 83.2,
+            "sgm_ms": 3.4989959804521673,
+            "p50_ms": 0.323125,
+            "p90_ms": 3.288625,
+            "p99_ms": 19.343958,
+            "penalized_p50_ms": 0.469667,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 125
+            }
+          }
+        }
+      },
+      "exact-auto": {
+        "cli_args": [],
+        "description": "Zero-flag exact-auto: ABCDF + H + staged cherry-quotient (120 ms warmup, 30% budget)",
+        "groups": {
+          "overall": {
+            "total": 575,
+            "solved": 575,
+            "solved_any": 575,
+            "solve_rate": 1.0,
+            "solve_rate_pct": 100.0,
+            "sgm_ms": 0.8676189731333404,
+            "p50_ms": 0.713208,
+            "p90_ms": 2.39825,
+            "p99_ms": 7.508418,
+            "penalized_p50_ms": 0.713208,
+            "penalized_p90_ms": 2.39825,
+            "penalized_p99_ms": 7.508418,
+            "dispatch_engines": {
+              "tree-bnb-quotient": 575
+            }
+          },
+          "unfloored_n20_100": {
+            "total": 450,
+            "solved": 450,
+            "solved_any": 450,
+            "solve_rate": 1.0,
+            "solve_rate_pct": 100.0,
+            "sgm_ms": 1.0387421445371352,
+            "p50_ms": 0.964916,
+            "p90_ms": 2.553168,
+            "p99_ms": 7.555541,
+            "penalized_p50_ms": 0.964916,
+            "penalized_p90_ms": 2.553168,
+            "penalized_p99_ms": 7.555541,
+            "dispatch_engines": {
+              "tree-bnb-quotient": 450
+            }
+          },
+          "floor1_n20_60": {
+            "total": 125,
+            "solved": 125,
+            "solved_any": 125,
+            "solve_rate": 1.0,
+            "solve_rate_pct": 100.0,
+            "sgm_ms": 0.3621401462429148,
+            "p50_ms": 0.280042,
+            "p90_ms": 0.946959,
+            "p99_ms": 1.121709,
+            "penalized_p50_ms": 0.280042,
+            "penalized_p90_ms": 0.946959,
+            "penalized_p99_ms": 1.121709,
+            "dispatch_engines": {
+              "tree-bnb-quotient": 125
+            }
+          }
+        }
+      }
+    }
+  },
+  "ood_topologies": {
+    "total_cases": 369,
+    "timeout_ms": 500,
+    "verification": {
+      "exact_agreement_verified": true,
+      "cases_with_at_least_one_exact_solution": 356,
+      "pairwise_exact_checks": 3181
+    },
+    "configs": {
+      "bushy-ikkbz": {
+        "cli_args": [
+          "--algorithm",
+          "bushy-ikkbz"
+        ],
+        "description": "Default bushy-ikkbz (ABCDF, without --cyclic-wings)",
+        "groups": {
+          "overall": {
+            "total": 369,
+            "solved": 291,
+            "solved_any": 291,
+            "solve_rate": 0.7886178861788617,
+            "solve_rate_pct": 78.86178861788618,
+            "sgm_ms": 19.82160434598186,
+            "p50_ms": 5.511584,
+            "p90_ms": 124.317959,
+            "p99_ms": 367.41575,
+            "penalized_p50_ms": 15.414292,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 369
+            }
+          },
+          "trees": {
+            "total": 240,
+            "solved": 219,
+            "solved_any": 219,
+            "solve_rate": 0.9125,
+            "solve_rate_pct": 91.25,
+            "sgm_ms": 8.811428896399361,
+            "p50_ms": 3.552334,
+            "p90_ms": 98.961,
+            "p99_ms": 367.41575,
+            "penalized_p50_ms": 4.112208,
+            "penalized_p90_ms": 359.802208,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 240
+            }
+          },
+          "cyclic_wing": {
+            "total": 45,
+            "solved": 15,
+            "solved_any": 15,
+            "solve_rate": 0.3333333333333333,
+            "solve_rate_pct": 33.333333333333336,
+            "sgm_ms": 219.88740622707402,
+            "p50_ms": 33.555291,
+            "p90_ms": 84.247792,
+            "p99_ms": 97.641875,
+            "penalized_p50_ms": 500.0,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 45
+            }
+          },
+          "dense_cyclic": {
+            "total": 84,
+            "solved": 57,
+            "solved_any": 57,
+            "solve_rate": 0.6785714285714286,
+            "solve_rate_pct": 67.85714285714286,
+            "sgm_ms": 49.433355236207724,
+            "p50_ms": 17.411834,
+            "p90_ms": 177.266375,
+            "p99_ms": 336.8275,
+            "penalized_p50_ms": 39.300667,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 84
+            }
+          }
+        },
+        "per_family": {
+          "prufer": {
+            "total": 60,
+            "solved": 52,
+            "solved_any": 52,
+            "solve_rate": 0.8666666666666667,
+            "solve_rate_pct": 86.66666666666667,
+            "sgm_ms": 15.86967893213145,
+            "p50_ms": 5.233375,
+            "p90_ms": 198.904959,
+            "p99_ms": 387.943875,
+            "penalized_p50_ms": 7.800959,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 60
+            }
+          },
+          "caterpillar": {
+            "total": 60,
+            "solved": 57,
+            "solved_any": 57,
+            "solve_rate": 0.95,
+            "solve_rate_pct": 95.0,
+            "sgm_ms": 7.153706484895057,
+            "p50_ms": 4.132458,
+            "p90_ms": 64.141625,
+            "p99_ms": 333.576917,
+            "penalized_p50_ms": 4.213084,
+            "penalized_p90_ms": 89.489875,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 60
+            }
+          },
+          "spider": {
+            "total": 60,
+            "solved": 52,
+            "solved_any": 52,
+            "solve_rate": 0.8666666666666667,
+            "solve_rate_pct": 86.66666666666667,
+            "sgm_ms": 14.362860447726364,
+            "p50_ms": 6.238583,
+            "p90_ms": 135.1345,
+            "p99_ms": 367.41575,
+            "penalized_p50_ms": 8.37125,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 60
+            }
+          },
+          "snowflake": {
+            "total": 60,
+            "solved": 58,
+            "solved_any": 58,
+            "solve_rate": 0.9666666666666667,
+            "solve_rate_pct": 96.66666666666667,
+            "sgm_ms": 3.3852571672905274,
+            "p50_ms": 2.290917,
+            "p90_ms": 18.238708,
+            "p99_ms": 368.811416,
+            "penalized_p50_ms": 2.387,
+            "penalized_p90_ms": 21.254375,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 60
+            }
+          },
+          "cwing": {
+            "total": 45,
+            "solved": 15,
+            "solved_any": 15,
+            "solve_rate": 0.3333333333333333,
+            "solve_rate_pct": 33.333333333333336,
+            "sgm_ms": 219.88740622707402,
+            "p50_ms": 33.555291,
+            "p90_ms": 84.247792,
+            "p99_ms": 97.641875,
+            "penalized_p50_ms": 500.0,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 45
+            }
+          },
+          "grid": {
+            "total": 36,
+            "solved": 33,
+            "solved_any": 33,
+            "solve_rate": 0.9166666666666666,
+            "solve_rate_pct": 91.66666666666667,
+            "sgm_ms": 8.459046884862971,
+            "p50_ms": 3.650833,
+            "p90_ms": 39.300667,
+            "p99_ms": 48.137291,
+            "penalized_p50_ms": 5.003833,
+            "penalized_p90_ms": 48.137291,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 36
+            }
+          },
+          "clique": {
+            "total": 48,
+            "solved": 24,
+            "solved_any": 24,
+            "solve_rate": 0.5,
+            "solve_rate_pct": 50.0,
+            "sgm_ms": 175.9582133334503,
+            "p50_ms": 33.140834,
+            "p90_ms": 332.615917,
+            "p99_ms": 336.8275,
+            "penalized_p50_ms": 336.8275,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 48
+            }
+          }
+        }
+      },
+      "bushy-ikkbz-cw": {
+        "cli_args": [
+          "--algorithm",
+          "bushy-ikkbz",
+          "--cyclic-wings"
+        ],
+        "description": "bushy-ikkbz + --cyclic-wings",
+        "groups": {
+          "overall": {
+            "total": 369,
+            "solved": 307,
+            "solved_any": 307,
+            "solve_rate": 0.8319783197831978,
+            "solve_rate_pct": 83.19783197831978,
+            "sgm_ms": 16.296063242468257,
+            "p50_ms": 4.148834,
+            "p90_ms": 136.119541,
+            "p99_ms": 363.251,
+            "penalized_p50_ms": 8.644667,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 369
+            }
+          },
+          "trees": {
+            "total": 240,
+            "solved": 219,
+            "solved_any": 219,
+            "solve_rate": 0.9125,
+            "solve_rate_pct": 91.25,
+            "sgm_ms": 8.795984985959151,
+            "p50_ms": 3.547208,
+            "p90_ms": 96.655541,
+            "p99_ms": 363.251,
+            "penalized_p50_ms": 4.017958,
+            "penalized_p90_ms": 351.173125,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 240
+            }
+          },
+          "cyclic_wing": {
+            "total": 45,
+            "solved": 31,
+            "solved_any": 31,
+            "solve_rate": 0.6888888888888889,
+            "solve_rate_pct": 68.88888888888889,
+            "sgm_ms": 48.95522877186305,
+            "p50_ms": 40.900042,
+            "p90_ms": 162.384542,
+            "p99_ms": 434.551125,
+            "penalized_p50_ms": 73.104916,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 45
+            }
+          },
+          "dense_cyclic": {
+            "total": 84,
+            "solved": 57,
+            "solved_any": 57,
+            "solve_rate": 0.6785714285714286,
+            "solve_rate_pct": 67.85714285714286,
+            "sgm_ms": 48.72850135692219,
+            "p50_ms": 17.515667,
+            "p90_ms": 156.80475,
+            "p99_ms": 334.933459,
+            "penalized_p50_ms": 39.0785,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 84
+            }
+          }
+        },
+        "per_family": {
+          "prufer": {
+            "total": 60,
+            "solved": 52,
+            "solved_any": 52,
+            "solve_rate": 0.8666666666666667,
+            "solve_rate_pct": 86.66666666666667,
+            "sgm_ms": 15.93366733522403,
+            "p50_ms": 5.223875,
+            "p90_ms": 194.155625,
+            "p99_ms": 384.703667,
+            "penalized_p50_ms": 8.259042,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 60
+            }
+          },
+          "caterpillar": {
+            "total": 60,
+            "solved": 57,
+            "solved_any": 57,
+            "solve_rate": 0.95,
+            "solve_rate_pct": 95.0,
+            "sgm_ms": 7.120726419097958,
+            "p50_ms": 4.14725,
+            "p90_ms": 64.510584,
+            "p99_ms": 333.397292,
+            "penalized_p50_ms": 4.148834,
+            "penalized_p90_ms": 88.937459,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 60
+            }
+          },
+          "spider": {
+            "total": 60,
+            "solved": 52,
+            "solved_any": 52,
+            "solve_rate": 0.8666666666666667,
+            "solve_rate_pct": 86.66666666666667,
+            "sgm_ms": 14.243850847235617,
+            "p50_ms": 6.154167,
+            "p90_ms": 136.119541,
+            "p99_ms": 363.251,
+            "penalized_p50_ms": 8.115542,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 60
+            }
+          },
+          "snowflake": {
+            "total": 60,
+            "solved": 58,
+            "solved_any": 58,
+            "solve_rate": 0.9666666666666667,
+            "solve_rate_pct": 96.66666666666667,
+            "sgm_ms": 3.3929053809777736,
+            "p50_ms": 2.300833,
+            "p90_ms": 18.225583,
+            "p99_ms": 364.039875,
+            "penalized_p50_ms": 2.361208,
+            "penalized_p90_ms": 20.614291,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 60
+            }
+          },
+          "cwing": {
+            "total": 45,
+            "solved": 31,
+            "solved_any": 31,
+            "solve_rate": 0.6888888888888889,
+            "solve_rate_pct": 68.88888888888889,
+            "sgm_ms": 48.95522877186305,
+            "p50_ms": 40.900042,
+            "p90_ms": 162.384542,
+            "p99_ms": 434.551125,
+            "penalized_p50_ms": 73.104916,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 45
+            }
+          },
+          "grid": {
+            "total": 36,
+            "solved": 33,
+            "solved_any": 33,
+            "solve_rate": 0.9166666666666666,
+            "solve_rate_pct": 91.66666666666667,
+            "sgm_ms": 8.517008719584753,
+            "p50_ms": 3.72275,
+            "p90_ms": 39.0785,
+            "p99_ms": 48.418958,
+            "penalized_p50_ms": 5.044833,
+            "penalized_p90_ms": 48.418958,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 36
+            }
+          },
+          "clique": {
+            "total": 48,
+            "solved": 24,
+            "solved_any": 24,
+            "solve_rate": 0.5,
+            "solve_rate_pct": 50.0,
+            "sgm_ms": 170.86365727588733,
+            "p50_ms": 33.131375,
+            "p90_ms": 326.60725,
+            "p99_ms": 334.933459,
+            "penalized_p50_ms": 334.933459,
+            "penalized_p90_ms": 500.0,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "bushy-ikkbz": 48
+            }
+          }
+        }
+      },
+      "exact-auto": {
+        "cli_args": [],
+        "description": "Zero-flag exact-auto: BF Dense + cyclic-wings + staged tree quotient",
+        "groups": {
+          "overall": {
+            "total": 369,
+            "solved": 355,
+            "solved_any": 355,
+            "solve_rate": 0.962059620596206,
+            "solve_rate_pct": 96.2059620596206,
+            "sgm_ms": 7.448306153477644,
+            "p50_ms": 3.110875,
+            "p90_ms": 157.989167,
+            "p99_ms": 414.796208,
+            "penalized_p50_ms": 3.346126,
+            "penalized_p90_ms": 210.175875,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "tree-bnb-quotient": 240,
+              "cyclic-wings": 32,
+              "cyclic-wings-bnb": 13,
+              "bf-dense-cyclic": 72,
+              "weighted-twin": 12
+            }
+          },
+          "trees": {
+            "total": 240,
+            "solved": 229,
+            "solved_any": 229,
+            "solve_rate": 0.9541666666666667,
+            "solve_rate_pct": 95.41666666666667,
+            "sgm_ms": 8.056183016619467,
+            "p50_ms": 3.483708,
+            "p90_ms": 174.392166,
+            "p99_ms": 375.907624,
+            "penalized_p50_ms": 3.841959,
+            "penalized_p90_ms": 220.643417,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "tree-bnb-quotient": 240
+            }
+          },
+          "cyclic_wing": {
+            "total": 45,
+            "solved": 42,
+            "solved_any": 42,
+            "solve_rate": 0.9333333333333333,
+            "solve_rate_pct": 93.33333333333333,
+            "sgm_ms": 35.89801622934526,
+            "p50_ms": 58.993209,
+            "p90_ms": 215.544208,
+            "p99_ms": 461.396417,
+            "penalized_p50_ms": 71.167833,
+            "penalized_p90_ms": 355.300166,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "cyclic-wings": 32,
+              "cyclic-wings-bnb": 13
+            }
+          },
+          "dense_cyclic": {
+            "total": 84,
+            "solved": 84,
+            "solved_any": 84,
+            "solve_rate": 1.0,
+            "solve_rate_pct": 100.0,
+            "sgm_ms": 2.144645040904666,
+            "p50_ms": 0.873751,
+            "p90_ms": 15.300208,
+            "p99_ms": 420.543875,
+            "penalized_p50_ms": 0.873751,
+            "penalized_p90_ms": 15.300208,
+            "penalized_p99_ms": 420.543875,
+            "dispatch_engines": {
+              "bf-dense-cyclic": 72,
+              "weighted-twin": 12
+            }
+          }
+        },
+        "per_family": {
+          "prufer": {
+            "total": 60,
+            "solved": 56,
+            "solved_any": 56,
+            "solve_rate": 0.9333333333333333,
+            "solve_rate_pct": 93.33333333333333,
+            "sgm_ms": 14.405360916897152,
+            "p50_ms": 6.225542,
+            "p90_ms": 298.337374,
+            "p99_ms": 488.602625,
+            "penalized_p50_ms": 6.8915,
+            "penalized_p90_ms": 375.907624,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "tree-bnb-quotient": 60
+            }
+          },
+          "caterpillar": {
+            "total": 60,
+            "solved": 57,
+            "solved_any": 57,
+            "solve_rate": 0.95,
+            "solve_rate_pct": 95.0,
+            "sgm_ms": 6.957157311743948,
+            "p50_ms": 4.139,
+            "p90_ms": 87.090084,
+            "p99_ms": 220.203709,
+            "penalized_p50_ms": 4.189917,
+            "penalized_p90_ms": 107.379916,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "tree-bnb-quotient": 60
+            }
+          },
+          "spider": {
+            "total": 60,
+            "solved": 56,
+            "solved_any": 56,
+            "solve_rate": 0.9333333333333333,
+            "solve_rate_pct": 93.33333333333333,
+            "sgm_ms": 12.675376782206095,
+            "p50_ms": 5.625291,
+            "p90_ms": 266.810083,
+            "p99_ms": 366.589458,
+            "penalized_p50_ms": 6.423417,
+            "penalized_p90_ms": 301.297626,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "tree-bnb-quotient": 60
+            }
+          },
+          "snowflake": {
+            "total": 60,
+            "solved": 60,
+            "solved_any": 60,
+            "solve_rate": 1.0,
+            "solve_rate_pct": 100.0,
+            "sgm_ms": 3.0124685380279974,
+            "p50_ms": 2.207333,
+            "p90_ms": 18.585625,
+            "p99_ms": 220.643417,
+            "penalized_p50_ms": 2.207333,
+            "penalized_p90_ms": 18.585625,
+            "penalized_p99_ms": 220.643417,
+            "dispatch_engines": {
+              "tree-bnb-quotient": 60
+            }
+          },
+          "cwing": {
+            "total": 45,
+            "solved": 42,
+            "solved_any": 42,
+            "solve_rate": 0.9333333333333333,
+            "solve_rate_pct": 93.33333333333333,
+            "sgm_ms": 35.89801622934526,
+            "p50_ms": 58.993209,
+            "p90_ms": 215.544208,
+            "p99_ms": 461.396417,
+            "penalized_p50_ms": 71.167833,
+            "penalized_p90_ms": 355.300166,
+            "penalized_p99_ms": 500.0,
+            "dispatch_engines": {
+              "cyclic-wings": 32,
+              "cyclic-wings-bnb": 13
+            }
+          },
+          "grid": {
+            "total": 36,
+            "solved": 36,
+            "solved_any": 36,
+            "solve_rate": 1.0,
+            "solve_rate_pct": 100.0,
+            "sgm_ms": 0.877293359201341,
+            "p50_ms": 0.613666,
+            "p90_ms": 2.281043,
+            "p99_ms": 12.318793,
+            "penalized_p50_ms": 0.613666,
+            "penalized_p90_ms": 2.281043,
+            "penalized_p99_ms": 12.318793,
+            "dispatch_engines": {
+              "bf-dense-cyclic": 36
+            }
+          },
+          "clique": {
+            "total": 48,
+            "solved": 48,
+            "solved_any": 48,
+            "solve_rate": 1.0,
+            "solve_rate_pct": 100.0,
+            "sgm_ms": 3.630215938142408,
+            "p50_ms": 1.875501,
+            "p90_ms": 30.774707,
+            "p99_ms": 420.543875,
+            "penalized_p50_ms": 1.875501,
+            "penalized_p90_ms": 30.774707,
+            "penalized_p99_ms": 420.543875,
+            "dispatch_engines": {
+              "bf-dense-cyclic": 36,
+              "weighted-twin": 12
+            }
+          }
+        }
+      }
+    }
+  }
+}
